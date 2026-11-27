@@ -1,0 +1,14 @@
+# Build-Umgebung für den uConsole-Kernel (Cross-Compile x86-64 → arm64)
+# Wird von build/kernel.sh automatisch gebaut und benutzt.
+FROM docker.io/kalilinux/kali-rolling
+
+RUN dpkg --add-architecture arm64 \
+ && echo "deb-src http://http.kali.org/kali kali-rolling main" > /etc/apt/sources.list.d/kali-src.list \
+ && apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      build-essential crossbuild-essential-arm64 \
+      bc bison flex cpio kmod rsync file xz-utils zstd \
+      libssl-dev libssl-dev:arm64 libelf-dev libdw-dev lsb-release \
+      dpkg-dev debhelper \
+      git ca-certificates curl ccache python3 \
+ && rm -rf /var/lib/apt/lists/*

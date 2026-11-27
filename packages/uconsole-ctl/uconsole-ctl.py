@@ -1,0 +1,763 @@
+#!/usr/bin/env python3
+# uconsole-ctl – Modulsteuerung für den ClockworkPi uConsole und das HackerGadgets AIO V2
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Läuft auf Raspberry Pi OS (Bookworm/Trixie), Debian, Kali und Parrot.
+
+import fcntl
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+# ---------------------------------------------------------------------------
+# Einstellungen
+# ---------------------------------------------------------------------------
+
+MODULE = {            # Modulname -> GPIO-Nummer
+    "gps": 27,
+    "lora": 16,
+    "sdr": 7,
+    "usb": 23,
+}
+
+PULS_DAUER = 0.5      # Sekunden: alle Module beim GUI-Start kurz an
+REINIT_PAUSE = 1.0    # Sekunden: Aus-Zeit beim Neustart eines Moduls
+GUI_STARTVERZUG = 5   # Sekunden: Wartezeit beim Autostart nach dem Login
+
+ZIEL_BIN = Path("/usr/local/bin/uconsole-ctl")
+DATEN_DIR = Path("/usr/local/share/uconsole-ctl")
+ICON = DATEN_DIR / "pcb-board.png"
+SUDOERS = Path("/etc/sudoers.d/uconsole-ctl")
+
+_KONFIG_DIR = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+KONFIG = _KONFIG_DIR / "uconsole-ctl.json"
+AUTOSTART = _KONFIG_DIR / "autostart" / "uconsole-ctl.desktop"
+
+AKKU_STATUS = {
+    "Charging": "lädt",
+    "Discharging": "entlädt",
+    "Full": "voll",
+    "Not charging": "lädt nicht",
+}
+
+
+class Fehler(Exception):
+    """Fehler, der dem Nutzer als Klartext angezeigt wird."""
+
+
+# ---------------------------------------------------------------------------
+# Systembefehle ausführen (erst direkt, bei fehlenden Rechten mit 'sudo -n')
+# ---------------------------------------------------------------------------
+
+class Systemaufruf:
+    """'sudo -n' fragt nie nach einem Passwort – die GUI kann also nicht hängen."""
+
+    def __init__(self):
+        self._praefix = None   # wird beim ersten erfolgreichen Aufruf gemerkt
+
+    def __call__(self, *befehl):
+        if self._praefix is not None:
+            versuche = [self._praefix]
+        elif os.geteuid() == 0:
+            versuche = [[]]
+        else:
+            versuche = [[], ["sudo", "-n"]]
+
+        name = Path(befehl[0]).name
+        meldung = ""
+        for praefix in versuche:
+            try:
+                r = subprocess.run(praefix + list(befehl),
+                                   capture_output=True, text=True, timeout=5)
+            except FileNotFoundError:
+                raise Fehler(f"{name} wurde nicht gefunden.")
+            except subprocess.TimeoutExpired:
+                meldung = "Zeitüberschreitung"
+                continue
+            if r.returncode == 0:
+                self._praefix = praefix
+                return r.stdout
+            meldung = (r.stderr or r.stdout).strip()
+
+        raise Fehler(f"{name} fehlgeschlagen ({meldung or 'ohne Meldung'}).\n"
+                     "Abhilfe: 'sudo uconsole-ctl install' richtet den Zugriff "
+                     "ohne Passwort ein.")
+
+
+aufruf = Systemaufruf()
+
+
+# ---------------------------------------------------------------------------
+# GPIO-Treiber
+#   pinctrl  – Raspberry Pi OS (Bookworm/Trixie)
+#   gpiod 2  – Debian Trixie, Kali, Parrot 7 und neuer
+#   gpiod 1  – Debian Bookworm, Parrot 6
+# Auswahl automatisch; erzwingen mit UCONSOLE_CTL_BACKEND=pinctrl oder =gpiod
+# ---------------------------------------------------------------------------
+
+PI_CHIP_LABELS = ("pinctrl-rp1", "pinctrl-bcm2711", "pinctrl-bcm2835")
+ZUSTAND_CACHE = Path("/tmp/uconsole-ctl-zustand.json")   # nur für gpiod 1
+
+
+class PinctrlTreiber:
+    def __init__(self, pfad):
+        self.pfad = pfad
+        self.name = "pinctrl"
+
+    def lesen(self, pins):
+        ausgabe = aufruf(self.pfad, "get", ",".join(str(p) for p in pins))
+        stand = {}
+        for zeile in ausgabe.splitlines():
+            treffer = re.match(r"\s*(\d+):.*\|\s*(hi|lo)\b", zeile)
+            if treffer:
+                stand[int(treffer.group(1))] = treffer.group(2) == "hi"
+        return stand
+
+    def setzen(self, pin, an):
+        aufruf(self.pfad, "set", str(pin), "op", "dh" if an else "dl")
+
+
+class GpiodTreiber:
+    def __init__(self, gpioset, gpioget, gpiodetect):
+        self.gpioset, self.gpioget, self.gpiodetect = gpioset, gpioget, gpiodetect
+        self.version = self._version()
+        self.name = f"gpiod {self.version}"
+        self._chip = None
+
+    def _version(self):
+        try:
+            text = subprocess.run([self.gpioset, "--version"], capture_output=True,
+                                  text=True, timeout=5).stdout
+        except (OSError, subprocess.TimeoutExpired):
+            text = ""
+        treffer = re.search(r"v(\d+)\.", text)
+        return int(treffer.group(1)) if treffer else 2
+
+    def chip(self):
+        if self._chip is None:
+            for zeile in aufruf(self.gpiodetect).splitlines():
+                treffer = re.match(r"(gpiochip\d+)\s+\[([^\]]*)\]", zeile)
+                if treffer and treffer.group(2).startswith(PI_CHIP_LABELS):
+                    self._chip = treffer.group(1)
+                    break
+            else:
+                raise Fehler("GPIO-Chip des Raspberry Pi nicht gefunden "
+                             "(gpiodetect zeigt keinen pinctrl-rp1/bcm2711-Chip).")
+        return self._chip
+
+    def setzen(self, pin, an):
+        wert = f"{pin}={1 if an else 0}"
+        if self.version >= 2:
+            aufruf(self.gpioset, "-t0", "-c", self.chip(), wert)   # setzen und beenden
+        else:
+            aufruf(self.gpioset, self.chip(), wert)                # Modus 'exit' ist Standard
+            self._cache_schreiben(pin, an)
+
+    def lesen(self, pins):
+        pins = list(pins)
+        if self.version >= 2:
+            ausgabe = aufruf(self.gpioget, "--as-is", "--numeric", "-c", self.chip(),
+                             *map(str, pins))
+            werte = ausgabe.split()
+            return {p: w == "1" for p, w in zip(pins, werte)}
+        # gpiod 1 kann Ausgänge nicht lesen, ohne sie auf Eingang umzuschalten –
+        # deshalb wird der zuletzt gesetzte Zustand gemerkt.
+        cache = self._cache_lesen()
+        return {p: cache.get(str(p), False) for p in pins}
+
+    @staticmethod
+    def _cache_lesen():
+        try:
+            return json.loads(ZUSTAND_CACHE.read_text())
+        except (OSError, ValueError):
+            return {}
+
+    def _cache_schreiben(self, pin, an):
+        cache = self._cache_lesen()
+        cache[str(pin)] = an
+        try:
+            ZUSTAND_CACHE.write_text(json.dumps(cache))
+            ZUSTAND_CACHE.chmod(0o666)
+        except OSError:
+            pass
+
+
+_treiber = None
+
+
+def treiber():
+    global _treiber
+    if _treiber is None:
+        wunsch = os.environ.get("UCONSOLE_CTL_BACKEND", "").lower()
+        pinctrl = shutil.which("pinctrl")
+        gpiod = [shutil.which(n) for n in ("gpioset", "gpioget", "gpiodetect")]
+        if wunsch in ("", "pinctrl") and pinctrl:
+            _treiber = PinctrlTreiber(pinctrl)
+        elif wunsch in ("", "gpiod") and all(gpiod):
+            _treiber = GpiodTreiber(*gpiod)
+        else:
+            raise Fehler("Kein GPIO-Werkzeug gefunden.\n"
+                         "Installieren mit: sudo apt install gpiod")
+    return _treiber
+
+
+def gpio_werkzeuge():
+    """Alle vorhandenen GPIO-Programme (für die sudo-Freigabe)."""
+    return [p for p in (shutil.which(n) for n in
+                        ("pinctrl", "gpioset", "gpioget", "gpiodetect")) if p]
+
+
+def schalten(modul, an):
+    treiber().setzen(MODULE[modul], an)
+
+
+def zustand():
+    stand = treiber().lesen(MODULE.values())
+    return {m: stand.get(pin, False) for m, pin in MODULE.items()}
+
+
+def startpuls():
+    """Alle Module kurz ein- und wieder ausschalten (definierter Ausgangszustand)."""
+    for m in MODULE:
+        schalten(m, True)
+    time.sleep(PULS_DAUER)
+    for m in MODULE:
+        schalten(m, False)
+
+
+def reinit(module):
+    for m in module:
+        schalten(m, False)
+    time.sleep(REINIT_PAUSE)
+    for m in module:
+        schalten(m, True)
+
+
+# ---------------------------------------------------------------------------
+# Auto-Einstellungen und GUI-Autostart
+# ---------------------------------------------------------------------------
+
+def auto_laden():
+    try:
+        daten = json.loads(KONFIG.read_text())
+    except (OSError, ValueError):
+        daten = {}
+    return {m: bool(daten.get(m, False)) for m in MODULE}
+
+
+def auto_speichern(einstellungen):
+    KONFIG.parent.mkdir(parents=True, exist_ok=True)
+    tmp = KONFIG.with_suffix(".tmp")
+    tmp.write_text(json.dumps(einstellungen, indent=2) + "\n")
+    tmp.replace(KONFIG)
+
+
+def auto_setzen(module, an):
+    einstellungen = auto_laden()
+    for m in module:
+        einstellungen[m] = an
+    auto_speichern(einstellungen)
+
+
+def auto_anwenden():
+    eingeschaltet = []
+    for m, an in auto_laden().items():
+        if an:
+            schalten(m, True)
+            eingeschaltet.append(m)
+    return eingeschaltet
+
+
+def gui_autostart_aktiv():
+    return AUTOSTART.exists()
+
+
+def gui_autostart_setzen(an):
+    if not an:
+        AUTOSTART.unlink(missing_ok=True)
+        return
+    programm = ZIEL_BIN if ZIEL_BIN.exists() else Path(__file__).resolve()
+    AUTOSTART.parent.mkdir(parents=True, exist_ok=True)
+    AUTOSTART.write_text(
+        "[Desktop Entry]\n"
+        "Type=Application\n"
+        "Name=uConsole Steuerung\n"
+        f"Exec=sh -c \"sleep {GUI_STARTVERZUG}; exec {programm} gui\"\n"
+        f"Icon={ICON}\n"
+        "X-GNOME-Autostart-enabled=true\n"
+    )
+
+
+# ---------------------------------------------------------------------------
+# Akku
+# ---------------------------------------------------------------------------
+
+def akku_ordner():
+    """axp20x-battery bevorzugt, sonst die erste Batterie, die der Kernel meldet."""
+    basis = Path("/sys/class/power_supply")
+    if (basis / "axp20x-battery").exists():
+        return basis / "axp20x-battery"
+    for ordner in sorted(basis.glob("*")):
+        try:
+            if (ordner / "type").read_text().strip() == "Battery":
+                return ordner
+        except OSError:
+            pass
+    return None
+
+
+def _akku_wert(name):
+    ordner = akku_ordner()
+    if ordner is None:
+        return None
+    try:
+        return (ordner / name).read_text().strip()
+    except OSError:
+        return None
+
+
+def akku_text():
+    teile = []
+    prozent = _akku_wert("capacity")
+    status = _akku_wert("status")
+    spannung = _akku_wert("voltage_now")   # Mikrovolt
+    strom = _akku_wert("current_now")      # Mikroampere
+
+    if prozent:
+        teile.append(f"{prozent} %")
+    if status:
+        teile.append(AKKU_STATUS.get(status, status))
+    if spannung and strom:
+        try:
+            watt = abs(int(spannung) * int(strom)) / 1e12
+            teile.append(f"{watt:.2f} W")
+        except ValueError:
+            pass
+    return " · ".join(teile) if teile else "keine Daten"
+
+
+# ---------------------------------------------------------------------------
+# Installation
+# ---------------------------------------------------------------------------
+
+def installieren():
+    if os.geteuid() != 0:
+        raise Fehler("Bitte mit sudo ausführen: sudo uconsole-ctl install")
+
+    quelle = Path(__file__).resolve()
+    if quelle != ZIEL_BIN:
+        shutil.copy2(quelle, ZIEL_BIN)
+    ZIEL_BIN.chmod(0o755)
+    print(f"Programm:  {ZIEL_BIN}")
+
+    DATEN_DIR.mkdir(parents=True, exist_ok=True)
+    icon_quelle = quelle.parent / "pcb-board.png"
+    if icon_quelle.exists() and icon_quelle.resolve() != ICON.resolve():
+        shutil.copy2(icon_quelle, ICON)
+    print(f"Icon:      {ICON if ICON.exists() else 'nicht gefunden (Standard-Icon wird benutzt)'}")
+
+    nutzer = os.environ.get("SUDO_USER")
+    werkzeuge = gpio_werkzeuge()
+    if not nutzer or nutzer == "root":
+        print("Freigabe:  übersprungen (bitte als normaler Nutzer mit sudo aufrufen)")
+    elif not werkzeuge:
+        print("Freigabe:  übersprungen – kein GPIO-Werkzeug gefunden.\n"
+              "           Erst 'sudo apt install gpiod', dann erneut installieren.")
+    else:
+        # Dateien mit Punkt im Namen ignoriert sudo – die .tmp-Datei ist also harmlos.
+        tmp = SUDOERS.with_suffix(".tmp")
+        tmp.write_text(f"{nutzer} ALL=(root) NOPASSWD: {', '.join(werkzeuge)}\n")
+        tmp.chmod(0o440)
+        if subprocess.run(["visudo", "-cf", str(tmp)],
+                          capture_output=True).returncode == 0:
+            tmp.replace(SUDOERS)
+            namen = ", ".join(Path(w).name for w in werkzeuge)
+            print(f"Freigabe:  {nutzer} darf {namen} ohne Passwort nutzen")
+        else:
+            tmp.unlink(missing_ok=True)
+            print("Freigabe:  FEHLER – sudoers-Regel ungültig, nicht eingerichtet")
+
+    print("Fertig.")
+
+
+def deinstallieren():
+    if os.geteuid() != 0:
+        raise Fehler("Bitte mit sudo ausführen: sudo uconsole-ctl uninstall")
+    for pfad in (ZIEL_BIN, SUDOERS):
+        pfad.unlink(missing_ok=True)
+    shutil.rmtree(DATEN_DIR, ignore_errors=True)
+    print("Entfernt. Ein eventueller GUI-Autostart liegt pro Nutzer in\n"
+          f"  ~/.config/autostart/uconsole-ctl.desktop")
+
+
+# ---------------------------------------------------------------------------
+# GUI
+# ---------------------------------------------------------------------------
+
+def _einzelinstanz():
+    ordner = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp")
+    sperre = open(ordner / f"uconsole-ctl-{os.getuid()}.lock", "w")
+    try:
+        fcntl.flock(sperre, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        raise Fehler("Die GUI läuft bereits.")
+    return sperre
+
+
+def gui():
+    if os.geteuid() == 0:
+        raise Fehler("Die GUI bitte nicht als root starten.")
+    sperre = _einzelinstanz()  # noqa: F841 – Sperre muss bis zum Ende offen bleiben
+
+    try:
+        from PyQt6.QtCore import QTimer
+        from PyQt6.QtGui import QAction, QCursor, QIcon
+        from PyQt6.QtWidgets import (QApplication, QCheckBox, QGridLayout,
+                                     QLabel, QMenu, QPushButton, QStyle,
+                                     QSystemTrayIcon, QVBoxLayout, QWidget)
+    except ImportError:
+        raise Fehler("PyQt6 fehlt: sudo apt install python3-pyqt6")
+
+    app = QApplication(sys.argv)
+    app.setQuitOnLastWindowClosed(False)   # Fenster schließen ≠ Programm beenden
+
+    if ICON.exists():
+        icon = QIcon(str(ICON))
+    else:
+        icon = app.style().standardIcon(QStyle.StandardPixmap.SP_ComputerIcon)
+
+    tray = QSystemTrayIcon(icon)
+    tray.setToolTip("uConsole Steuerung")
+
+    def melden(text):
+        tray.showMessage("uConsole", text, QSystemTrayIcon.MessageIcon.Warning, 5000)
+
+    def still(widget, wert):
+        widget.blockSignals(True)
+        widget.setChecked(wert)
+        widget.blockSignals(False)
+
+    # --- Statusfenster -----------------------------------------------------
+    fenster = QWidget()
+    fenster.setWindowTitle("uConsole")
+    fenster.setWindowIcon(icon)
+    layout = QVBoxLayout(fenster)
+
+    akku_label = QLabel()
+    layout.addWidget(akku_label)
+
+    fehler_label = QLabel()
+    fehler_label.setWordWrap(True)
+    fehler_label.setStyleSheet("color: #c0392b;")
+    fehler_label.hide()
+    layout.addWidget(fehler_label)
+
+    raster = QGridLayout()
+    layout.addLayout(raster)
+    for spalte, titel in enumerate(("Modul", "An", "Auto", "")):
+        raster.addWidget(QLabel(f"<b>{titel}</b>"), 0, spalte)
+
+    schalter, autos, menue_eintraege = {}, {}, {}
+
+    # --- Aktionen ----------------------------------------------------------
+    def ausfuehren(funktion):
+        try:
+            funktion()
+        except Fehler as e:
+            melden(str(e))
+        aktualisieren()
+
+    def neustart(module):
+        def aus():
+            for m in module:
+                schalten(m, False)
+        ausfuehren(aus)
+        # Wieder einschalten, ohne die Oberfläche zu blockieren
+        QTimer.singleShot(int(REINIT_PAUSE * 1000),
+                          lambda: ausfuehren(lambda: [schalten(m, True) for m in module]))
+
+    def fenster_umschalten():
+        if fenster.isVisible():
+            fenster.hide()
+            return
+        aktualisieren()
+        fenster.adjustSize()
+        pos = QCursor.pos()
+        bildschirm = app.screenAt(pos)
+        if bildschirm:
+            r = bildschirm.availableGeometry()
+            x = min(max(pos.x() - fenster.width() // 2, r.left()), r.right() - fenster.width())
+            y = min(max(pos.y() - fenster.height(), r.top()), r.bottom() - fenster.height())
+            fenster.move(x, y)
+        fenster.show()
+        fenster.raise_()
+        fenster.activateWindow()
+
+    # --- Zeilen pro Modul --------------------------------------------------
+    for zeile, m in enumerate(MODULE, start=1):
+        raster.addWidget(QLabel(m.upper()), zeile, 0)
+
+        an = QCheckBox()
+        an.toggled.connect(lambda wert, m=m: ausfuehren(lambda: schalten(m, wert)))
+        raster.addWidget(an, zeile, 1)
+        schalter[m] = an
+
+        auto = QCheckBox()
+        auto.toggled.connect(lambda wert, m=m: auto_setzen([m], wert))
+        raster.addWidget(auto, zeile, 2)
+        autos[m] = auto
+
+        knopf = QPushButton("Neustart")
+        knopf.clicked.connect(lambda _=False, m=m: neustart([m]))
+        raster.addWidget(knopf, zeile, 3)
+
+    gui_auto = QCheckBox("Programm beim Login starten")
+    gui_auto.toggled.connect(gui_autostart_setzen)
+    layout.addWidget(gui_auto)
+
+    # --- Tray-Menü ---------------------------------------------------------
+    menue = QMenu()
+    for m in MODULE:
+        eintrag = QAction(m.upper(), menue)
+        eintrag.setCheckable(True)
+        eintrag.triggered.connect(lambda wert, m=m: ausfuehren(lambda: schalten(m, wert)))
+        menue.addAction(eintrag)
+        menue_eintraege[m] = eintrag
+
+    neustart_menue = menue.addMenu("Neustart")
+    for m in MODULE:
+        neustart_menue.addAction(m.upper()).triggered.connect(lambda _=False, m=m: neustart([m]))
+    neustart_menue.addSeparator()
+    neustart_menue.addAction("Alle").triggered.connect(lambda: neustart(list(MODULE)))
+
+    menue.addSeparator()
+    menue.addAction("Statusfenster").triggered.connect(fenster_umschalten)
+    menue.addAction("Beenden").triggered.connect(app.quit)
+    tray.setContextMenu(menue)
+
+    # --- Anzeige aktualisieren --------------------------------------------
+    def aktualisieren():
+        try:
+            stand = zustand()
+            fehler_label.hide()
+        except Fehler as e:
+            stand = None
+            fehler_label.setText(str(e))
+            fehler_label.show()
+
+        einstellungen = auto_laden()
+        for m in MODULE:
+            if stand is not None:
+                still(schalter[m], stand[m])
+                menue_eintraege[m].setChecked(stand[m])   # löst 'triggered' nicht aus
+            still(autos[m], einstellungen[m])
+        still(gui_auto, gui_autostart_aktiv())
+        akku_label.setText(f"Akku: {akku_text()}")
+
+    menue.aboutToShow.connect(aktualisieren)
+    tray.activated.connect(
+        lambda grund: fenster_umschalten()
+        if grund == QSystemTrayIcon.ActivationReason.Trigger else None)
+
+    # Nur abfragen, solange das Fenster offen ist
+    takt = QTimer()
+    takt.timeout.connect(lambda: aktualisieren() if fenster.isVisible() else None)
+    takt.start(1000)
+
+    tray.show()
+
+    # --- Startablauf -------------------------------------------------------
+    try:
+        startpuls()
+        auto_anwenden()
+    except Fehler as e:
+        melden(str(e))
+    aktualisieren()
+
+    return app.exec()
+
+
+# ---------------------------------------------------------------------------
+# Kommandozeile
+# ---------------------------------------------------------------------------
+
+def hilfe():
+    module = ", ".join(MODULE)
+    return f"""uconsole-ctl – Steuerung der Module auf dem uConsole / AIO V2
+
+Benutzung:
+  uconsole-ctl status                      Zustand, Auto-Einstellungen und Akku anzeigen
+  uconsole-ctl <modul> on|off|toggle       Modul schalten
+  uconsole-ctl reinit <modul|all>          Modul aus- und wieder einschalten
+  uconsole-ctl auto                        Auto-Einstellungen anzeigen
+  uconsole-ctl auto <modul|all> on|off     Modul beim GUI-Start automatisch einschalten
+  uconsole-ctl auto apply                  Auto-Module jetzt einschalten
+  uconsole-ctl gui                         Tray-Programm starten
+  uconsole-ctl gui-auto on|off             Tray-Programm beim Login starten
+  uconsole-ctl check                       System, GPIO-Werkzeug und Rechte prüfen
+  sudo uconsole-ctl install                Programm, Icon und pinctrl-Freigabe einrichten
+  sudo uconsole-ctl uninstall              alles wieder entfernen
+  uconsole-ctl help                        diese Hilfe
+
+Module: {module}  (Groß-/Kleinschreibung egal)
+Läuft auf Raspberry Pi OS, Debian, Kali und Parrot (pinctrl oder gpiod).
+Beispiele:
+  uconsole-ctl gps on
+  uconsole-ctl reinit lora
+  uconsole-ctl auto sdr on"""
+
+
+def _module_aus(wort):
+    if wort in ("all", "alle"):
+        return list(MODULE)
+    if wort in MODULE:
+        return [wort]
+    raise Fehler(f"Unbekanntes Modul '{wort}'. Möglich: {', '.join(MODULE)}, all")
+
+
+def _an_aus(wort, benutzung):
+    if wort == "on":
+        return True
+    if wort == "off":
+        return False
+    raise Fehler(f"Benutzung: {benutzung}")
+
+
+def status_ausgeben():
+    stand = zustand()
+    einstellungen = auto_laden()
+    print(f"{'Modul':<7}{'GPIO':<6}{'Zustand':<9}Auto")
+    for m, pin in MODULE.items():
+        print(f"{m.upper():<7}{pin:<6}{'an' if stand[m] else 'aus':<9}"
+              f"{'ja' if einstellungen[m] else 'nein'}")
+    print(f"\nAkku:          {akku_text()}")
+    print(f"GUI-Autostart: {'an' if gui_autostart_aktiv() else 'aus'}")
+
+
+def system_name():
+    try:
+        for zeile in Path("/etc/os-release").read_text().splitlines():
+            if zeile.startswith("PRETTY_NAME="):
+                return zeile.split("=", 1)[1].strip('"')
+    except OSError:
+        pass
+    return "unbekannt"
+
+
+def pruefen():
+    def zeile(titel, text):
+        print(f"{titel:<15}{text}")
+
+    zeile("System:", system_name())
+    try:
+        t = treiber()
+        extra = f" (Chip {t.chip()})" if isinstance(t, GpiodTreiber) else ""
+        zeile("GPIO:", t.name + extra)
+        if isinstance(t, GpiodTreiber) and t.version < 2:
+            zeile("", "Hinweis: gpiod 1 – Zustand wird gemerkt, nicht gelesen")
+        zustand()
+        zeile("GPIO-Zugriff:", "ok")
+    except Fehler as e:
+        zeile("GPIO:", str(e).replace("\n", "\n" + " " * 15))
+    ordner = akku_ordner()
+    zeile("Akku:", f"{ordner.name} – {akku_text()}" if ordner else "keiner gefunden")
+    try:
+        import PyQt6.QtWidgets  # noqa: F401
+        zeile("PyQt6:", "vorhanden")
+    except ImportError:
+        zeile("PyQt6:", "fehlt – sudo apt install python3-pyqt6")
+    zeile("Freigabe:", "eingerichtet" if SUDOERS.exists() else "fehlt – sudo uconsole-ctl install")
+    zeile("Installiert:", "ja" if ZIEL_BIN.exists() else "nein")
+
+
+def cli(argumente):
+    if not argumente:
+        print(hilfe())
+        return 0
+
+    befehl = argumente[0].lower().lstrip("-")
+    rest = [a.lower() for a in argumente[1:]]
+
+    if befehl in ("help", "hilfe", "h"):
+        print(hilfe())
+
+    elif befehl in MODULE:
+        benutzung = f"uconsole-ctl {befehl} on|off|toggle"
+        if len(rest) != 1:
+            raise Fehler(f"Benutzung: {benutzung}")
+        if rest[0] == "toggle":
+            neu = not zustand()[befehl]
+        else:
+            neu = _an_aus(rest[0], benutzung)
+        schalten(befehl, neu)
+        print(f"{befehl.upper()}: {'an' if neu else 'aus'}")
+
+    elif befehl == "status":
+        status_ausgeben()
+
+    elif befehl in ("check", "pruefen"):
+        pruefen()
+
+    elif befehl == "reinit":
+        if len(rest) != 1:
+            raise Fehler("Benutzung: uconsole-ctl reinit <modul|all>")
+        module = _module_aus(rest[0])
+        reinit(module)
+        print(f"Neu gestartet: {', '.join(m.upper() for m in module)}")
+
+    elif befehl == "auto":
+        if not rest:
+            for m, an in auto_laden().items():
+                print(f"{m.upper():<6}{'ja' if an else 'nein'}")
+        elif rest == ["apply"]:
+            an = auto_anwenden()
+            print("Eingeschaltet: " + (", ".join(m.upper() for m in an) or "nichts"))
+        elif len(rest) == 2:
+            module = _module_aus(rest[0])
+            wert = _an_aus(rest[1], "uconsole-ctl auto <modul|all> on|off")
+            auto_setzen(module, wert)
+            print(f"Auto {'an' if wert else 'aus'}: {', '.join(m.upper() for m in module)}")
+        else:
+            raise Fehler("Benutzung: uconsole-ctl auto [<modul|all> on|off | apply]")
+
+    elif befehl == "gui":
+        return gui()
+
+    elif befehl in ("gui-auto", "autostart"):
+        if len(rest) != 1:
+            raise Fehler("Benutzung: uconsole-ctl gui-auto on|off")
+        wert = _an_aus(rest[0], "uconsole-ctl gui-auto on|off")
+        gui_autostart_setzen(wert)
+        print(f"GUI-Autostart: {'an' if wert else 'aus'}")
+
+    elif befehl == "install":
+        installieren()
+
+    elif befehl == "uninstall":
+        deinstallieren()
+
+    else:
+        raise Fehler(f"Unbekannter Befehl '{argumente[0]}'. Hilfe: uconsole-ctl help")
+
+    return 0
+
+
+def main():
+    try:
+        return cli(sys.argv[1:])
+    except Fehler as e:
+        print(f"Fehler: {e}", file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        return 130
+    except BrokenPipeError:      # z. B. bei "uconsole-ctl status | head"
+        return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
