@@ -46,9 +46,12 @@ Der neue Kernel landet in einem **eigenen Unterordner** der Boot-Partition (`uco
    ```ini
    [all]
    os_prefix=uconsole/
+   overlay_prefix=uconsole/overlays/
    kernel=kernel_2712.img
    ```
-   Wichtig: Die Firmware liest die `config.txt` von oben nach unten. Steht `os_prefix` erst weiter unten, werden die Overlays noch aus dem alten Ordner geladen.
+   Wichtig:
+   - Die Firmware liest die `config.txt` von oben nach unten – der Block muss vor allen `dtoverlay=`-Zeilen stehen.
+   - `os_prefix` wirkt auf Kernel und `cmdline.txt`, **nicht auf Overlays**. Ohne `overlay_prefix` lädt die Firmware die Overlays weiter aus dem alten Ordner `overlays/` (getestet auf CM5).
 3. Neu starten und prüfen: `uname -r` muss auf `-uconsole` enden.
 
-**Zurück zum alten Kernel:** die Zeile `os_prefix=uconsole/` löschen (notfalls die SD-Karte/NVMe an einem anderen Rechner einhängen) und neu starten.
+**Zurück zum alten Kernel:** die Zeilen `os_prefix=…`, `overlay_prefix=…` und `kernel=…` löschen (notfalls die SD-Karte/NVMe an einem anderen Rechner einhängen) und neu starten.
