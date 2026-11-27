@@ -42,11 +42,13 @@ Der neue Kernel landet in einem **eigenen Unterordner** der Boot-Partition (`uco
    sudo install -m755 kernel/hooks/zz-uconsole-firmware /etc/kernel/postrm.d/
    sudo apt install ./linux-image-*-uconsole_*.deb ./linux-headers-*-uconsole_*.deb
    ```
-2. In der `config.txt` der Boot-Partition **ganz am Ende** ergänzen:
+2. In der `config.txt` der Boot-Partition **ganz am Anfang** (vor allen `dtoverlay=`-Zeilen) ergänzen:
    ```ini
    [all]
    os_prefix=uconsole/
+   kernel=kernel_2712.img
    ```
+   Wichtig: Die Firmware liest die `config.txt` von oben nach unten. Steht `os_prefix` erst weiter unten, werden die Overlays noch aus dem alten Ordner geladen.
 3. Neu starten und prüfen: `uname -r` muss auf `-uconsole` enden.
 
 **Zurück zum alten Kernel:** die Zeile `os_prefix=uconsole/` löschen (notfalls die SD-Karte/NVMe an einem anderen Rechner einhängen) und neu starten.
