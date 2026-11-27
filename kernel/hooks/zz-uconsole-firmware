@@ -10,9 +10,10 @@
 # Reagiert nur auf Kernel-Versionen mit der Endung "-uconsole". Andere Kernel
 # (z. B. von Debian oder Rex) werden nicht angefasst.
 #
-# Ziel ist ein Unterordner der Boot-Partition (Standard: uconsole/). Der Pi lädt
-# ihn nur, wenn in der config.txt "os_prefix=uconsole/" steht – so lässt sich ein
-# neuer Kernel testen und durch Entfernen dieser Zeile sofort zurückwechseln.
+# Ziel ist ein Unterordner der Boot-Partition (Standard: uconsole/). Der Pi nutzt
+# ihn nur mit diesen Zeilen ganz oben in der config.txt:
+#   os_prefix=uconsole/   overlay_prefix=uconsole/overlays/   kernel=kernel_2712.img
+# So lässt sich ein neuer Kernel testen und durch Entfernen der Zeilen zurückwechseln.
 #
 # Einstellungen: /etc/default/uconsole-kernel
 #   UCONSOLE_OS_PREFIX=uconsole/    Unterordner (leer = direkt in die Boot-Partition)
@@ -96,4 +97,4 @@ else
     rm -rf "$tmp"
 fi
 sync
-echo "zz-uconsole-firmware: fertig. Aktiv nur mit 'os_prefix=${UCONSOLE_OS_PREFIX}' in $boot/config.txt"
+echo "zz-uconsole-firmware: fertig. Aktiv nur mit os_prefix=${UCONSOLE_OS_PREFIX} und overlay_prefix=${UCONSOLE_OS_PREFIX}overlays/ oben in $boot/config.txt"
