@@ -1,0 +1,34 @@
+# config.txt für Kali auf dem ClockworkPi uConsole (CM5) mit HackerGadgets AIO V2
+# Stand: Entwurf – noch nicht am Gerät getestet
+
+[pi5]
+# SPI0 ohne Chip-Select-Pins (GPIO 7/8 bleiben frei, GPIO 7 = SDR-Strom)
+dtoverlay=spi0-0cs
+# RTC des AIO-Boards statt der eingebauten RTC des CM5
+dtoverlay=i2c-rtc,pcf85063a,i2c_csi_dsi0
+dtparam=rtc=off
+# uConsole-Hardware (Display, Akku usw.)
+dtoverlay=clockworkpi-uconsole-cm5
+dtoverlay=vc4-kms-v3d-pi5,cma-384
+# UART0 für das GPS (/dev/ttyAMA0)
+dtparam=uart0
+# NVMe über PCIe Gen 3
+dtparam=pciex1
+dtparam=pciex1_gen=3
+
+[all]
+dtparam=i2c_arm=on
+# SPI1 für LoRa (spidev1.0)
+dtoverlay=spi1-1cs
+ignore_lcd=1
+max_framebuffers=2
+disable_overscan=1
+dtparam=audio=on
+dtoverlay=audremap,pins_12_13
+dtoverlay=dwc2,dr_mode=host
+dtparam=ant2
+
+# Definierter Zustand der AIO-Pins beim Booten (GPIO 0–8 sind sonst per Hardware high)
+# GPIO 9 (Backlight), 10/11 (Audio) NICHT hier setzen – die gehören Kernel-Treibern.
+# TODO: auf dem CM5 testen
+gpio=7,16,27=op,dl

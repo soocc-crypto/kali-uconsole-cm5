@@ -1,0 +1,10 @@
+--- a/arch/arm/boot/dts/overlays/Makefile
++++ b/arch/arm/boot/dts/overlays/Makefile
+@@ -42,6 +42,7 @@
+ 	chipcap2.dtbo \
+ 	chipdip-dac.dtbo \
+ 	cirrus-wm5102.dtbo \
++	clockworkpi-uconsole-cm5.dtbo \
+ 	cm-swap-i2c0.dtbo \
+ 	cma.dtbo \
+ 	crystalfontz-cfa050_pi_m.dtbo \

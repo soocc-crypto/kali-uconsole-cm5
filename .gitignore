@@ -1,0 +1,22 @@
+# Build-Ausgaben
+/out/
+/work/
+*.img
+*.img.xz
+*.deb
+*.buildinfo
+*.changes
+
+# Kernel-Quellen und Caches
+/kernel/src/
+/.ccache/
+
+# Schlüssel niemals einchecken
+*.gpg
+*.asc
+*.key
+secrets/
+
+# Python
+__pycache__/
+*.pyc

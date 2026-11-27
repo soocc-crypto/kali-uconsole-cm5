@@ -1,0 +1,99 @@
+#!/bin/sh
+# zz-uconsole-firmware – kopiert einen installierten uConsole-Kernel auf die Boot-Partition
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Wird als Kernel-Hook aufgerufen:
+#   /etc/kernel/postinst.d/zz-uconsole-firmware <version>   (nach Installation)
+#   /etc/kernel/postrm.d/zz-uconsole-firmware   <version>   (nach Entfernen)
+#
+# Reagiert nur auf Kernel-Versionen mit der Endung "-uconsole". Andere Kernel
+# (z. B. von Debian oder Rex) werden nicht angefasst.
+#
+# Ziel ist ein Unterordner der Boot-Partition (Standard: uconsole/). Der Pi lädt
+# ihn nur, wenn in der config.txt "os_prefix=uconsole/" steht – so lässt sich ein
+# neuer Kernel testen und durch Entfernen dieser Zeile sofort zurückwechseln.
+#
+# Einstellungen: /etc/default/uconsole-kernel
+#   UCONSOLE_OS_PREFIX=uconsole/    Unterordner (leer = direkt in die Boot-Partition)
+
+set -e
+
+version="$1"
+case "$version" in
+    *-uconsole) ;;
+    *) exit 0 ;;
+esac
+
+UCONSOLE_OS_PREFIX="uconsole/"
+[ -r /etc/default/uconsole-kernel ] && . /etc/default/uconsole-kernel
+
+# Boot-Partition finden: /boot/firmware (wie Pi OS) oder /boot (ältere Kali-Images)
+boot=""
+for kandidat in /boot/firmware /boot; do
+    if mountpoint -q "$kandidat" && [ "$(findmnt -n -o FSTYPE "$kandidat")" = vfat ]; then
+        boot="$kandidat"; break
+    fi
+done
+if [ -z "$boot" ]; then
+    echo "zz-uconsole-firmware: keine FAT-Boot-Partition gefunden (/boot/firmware oder /boot) – übersprungen" >&2
+    exit 0
+fi
+
+ziel="$boot/${UCONSOLE_OS_PREFIX}"
+quelle="/usr/lib/linux-image-$version"
+
+# ---- Kernel entfernt ---------------------------------------------------------
+if [ "$(basename "$(dirname "$0")")" = "postrm.d" ]; then
+    if [ -n "$UCONSOLE_OS_PREFIX" ] && [ "$(cat "$ziel/uconsole-kernel-version" 2>/dev/null)" = "$version" ]; then
+        echo "zz-uconsole-firmware: entferne $ziel (Kernel $version)"
+        rm -rf "$ziel"
+    fi
+    exit 0
+fi
+
+# ---- Kernel installiert ------------------------------------------------------
+[ -f "/boot/vmlinuz-$version" ] || { echo "zz-uconsole-firmware: /boot/vmlinuz-$version fehlt" >&2; exit 1; }
+[ -d "$quelle" ] || { echo "zz-uconsole-firmware: $quelle fehlt (Device Trees)" >&2; exit 1; }
+
+echo "zz-uconsole-firmware: installiere Kernel $version nach $ziel"
+tmp="${ziel%/}.neu"
+rm -rf "$tmp"
+mkdir -p "$tmp/overlays"
+
+# Kernel: Pi-Firmware lädt kernel_2712.img (CM5/Pi 5); gzip-Kernel vorsorglich entpacken
+if gzip -t "/boot/vmlinuz-$version" 2>/dev/null; then
+    gzip -dc "/boot/vmlinuz-$version" > "$tmp/kernel_2712.img"
+else
+    cp "/boot/vmlinuz-$version" "$tmp/kernel_2712.img"
+fi
+
+# initramfs, falls vorhanden (Root liegt auf Btrfs, das ist fest eingebaut – also optional)
+[ -f "/boot/initrd.img-$version" ] && cp "/boot/initrd.img-$version" "$tmp/initramfs_2712"
+
+# Device Trees (BCM2712 = Pi 5/CM5) und Overlays
+find "$quelle" -name 'bcm2712*.dtb' -exec cp {} "$tmp/" \;
+find "$quelle" \( -name '*.dtbo' -o -name 'overlay_map.dtb' -o -name 'README' \) -path '*overlays*' \
+    -exec cp {} "$tmp/overlays/" \;
+ls "$tmp"/bcm2712*.dtb >/dev/null 2>&1 || { echo "zz-uconsole-firmware: keine bcm2712-Device-Trees gefunden" >&2; rm -rf "$tmp"; exit 1; }
+[ -f "$tmp/overlays/clockworkpi-uconsole-cm5.dtbo" ] || echo "zz-uconsole-firmware: WARNUNG – Overlay clockworkpi-uconsole-cm5.dtbo fehlt" >&2
+
+# cmdline.txt wird bei os_prefix aus dem Unterordner gelesen: vorhandene behalten, sonst kopieren
+if [ -n "$UCONSOLE_OS_PREFIX" ]; then
+    if [ -f "$ziel/cmdline.txt" ]; then cp "$ziel/cmdline.txt" "$tmp/"
+    elif [ -f "$boot/cmdline.txt" ]; then cp "$boot/cmdline.txt" "$tmp/"
+    fi
+fi
+
+echo "$version" > "$tmp/uconsole-kernel-version"
+
+# Austauschen erst, wenn alles kopiert ist
+if [ -n "$UCONSOLE_OS_PREFIX" ]; then
+    rm -rf "$ziel"
+    mv "$tmp" "${ziel%/}"
+else
+    cp -r "$tmp"/. "$boot"/
+    rm -rf "$tmp"
+fi
+sync
+echo "zz-uconsole-firmware: fertig. Aktiv nur mit 'os_prefix=${UCONSOLE_OS_PREFIX}' in $boot/config.txt"
