@@ -12,3 +12,4 @@ firmware-realtek
 raspi-utils
 alsa-utils
 snapper
+wireless-regdb
