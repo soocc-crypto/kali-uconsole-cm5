@@ -24,6 +24,7 @@ pciutils
 ca-certificates
 zstd
 nano
+eatmydata
 openssh-server
 systemd-timesyncd
 polkitd
