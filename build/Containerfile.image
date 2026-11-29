@@ -1,0 +1,9 @@
+# Build-Umgebung für das uConsole-Image (läuft privilegiert, braucht Loop-Geräte)
+FROM docker.io/kalilinux/kali-rolling
+
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      mmdebstrap arch-test kali-archive-keyring ca-certificates \
+      btrfs-progs dosfstools fdisk util-linux mount \
+      xz-utils zstd gzip file \
+ && rm -rf /var/lib/apt/lists/*

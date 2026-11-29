@@ -1,0 +1,3 @@
+# Einstellungen für den Boot-Hook zz-uconsole-firmware
+# Im fertigen Image liegt der Kernel direkt in der Boot-Partition (kein Unterordner).
+UCONSOLE_OS_PREFIX=""

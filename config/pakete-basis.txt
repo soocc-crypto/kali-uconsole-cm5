@@ -1,0 +1,23 @@
+# Pakete, die immer ins Image kommen. Fehlt eines davon, bricht der Build ab.
+# Ein Paket pro Zeile, Kommentare mit #.
+
+kali-linux-core
+sudo
+locales
+keyboard-configuration
+console-setup
+network-manager
+wpasupplicant
+iw
+bluez
+btrfs-progs
+cloud-guest-utils
+parted
+gpiod
+i2c-tools
+usbutils
+pciutils
+ca-certificates
+zstd
+nano
+openssh-server
