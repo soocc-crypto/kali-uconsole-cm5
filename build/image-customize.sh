@@ -30,8 +30,8 @@ done
 info "Kopiere Systemdateien"
 cp -r /repo/config/system/. "$T/"
 chmod 755 "$T/usr/local/sbin/uconsole-resize"
-install -m755 /repo/kernel/hooks/zz-uconsole-firmware "$T/etc/kernel/postinst.d/zz-uconsole-firmware"
-install -m755 /repo/kernel/hooks/zz-uconsole-firmware "$T/etc/kernel/postrm.d/zz-uconsole-firmware"
+install -D -m755 /repo/kernel/hooks/zz-uconsole-firmware "$T/etc/kernel/postinst.d/zz-uconsole-firmware"
+install -D -m755 /repo/kernel/hooks/zz-uconsole-firmware "$T/etc/kernel/postrm.d/zz-uconsole-firmware"
 
 # --- Name, Sprache, Zeit ---------------------------------------------------------
 echo uconsole > "$T/etc/hostname"
