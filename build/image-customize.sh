@@ -56,6 +56,16 @@ im systemctl enable NetworkManager.service uconsole-resize.service || true
 im systemctl enable bluetooth.service 2>/dev/null || true
 im systemctl disable ssh.service 2>/dev/null || true   # SSH installiert, aber aus (Passwort ist kali/kali)
 
+# GPT-Erkennung abschalten: Wir nutzen MBR, der Generator meldet sonst bei jedem Start einen Fehler
+mkdir -p "$T/etc/systemd/system-generators"
+ln -sf /dev/null "$T/etc/systemd/system-generators/systemd-gpt-auto-generator"
+
+# smartd nur starten, wenn eine NVMe da ist (SD-Karten haben kein SMART)
+install -D -m644 /dev/stdin "$T/etc/systemd/system/smartmontools.service.d/uconsole.conf" <<'EOF'
+[Unit]
+ConditionPathExistsGlob=/dev/nvme[0-9]*
+EOF
+
 # --- Aufräumen -------------------------------------------------------------------
 im apt-get clean
 rm -rf "$T/var/lib/apt/lists/"*
