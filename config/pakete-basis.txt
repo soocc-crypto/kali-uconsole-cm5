@@ -15,6 +15,7 @@ rfkill
 btrfs-progs
 cloud-guest-utils
 parted
+dosfstools
 util-linux-extra
 gpiod
 i2c-tools
