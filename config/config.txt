@@ -30,4 +30,4 @@ dtparam=ant2
 # Definierter Zustand der AIO-Pins beim Booten (GPIO 0–8 sind sonst per Hardware high)
 # GPIO 9 (Backlight), 10/11 (Audio) NICHT hier setzen – die gehören Kernel-Treibern.
 # TODO: auf dem CM5 testen
-gpio=7,16,27=op,dl
+gpio=7,16,23,27=op,dl
