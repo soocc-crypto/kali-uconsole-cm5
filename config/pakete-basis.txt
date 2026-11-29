@@ -7,12 +7,14 @@ locales
 keyboard-configuration
 console-setup
 network-manager
+network-manager-tui
 wpasupplicant
 iw
 bluez
 btrfs-progs
 cloud-guest-utils
 parted
+util-linux-extra
 gpiod
 i2c-tools
 usbutils
