@@ -9,7 +9,6 @@ firmware-mediatek
 firmware-realtek
 
 # Werkzeuge
-raspi-utils
 alsa-utils
 snapper
 wireless-regdb
