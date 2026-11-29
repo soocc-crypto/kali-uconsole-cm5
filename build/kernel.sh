@@ -27,7 +27,6 @@ STRICT_KALI_PATCHES="${STRICT_KALI_PATCHES:-0}"   # 1 = Abbruch, wenn ein Kali-P
 JOBS="${JOBS:-$(nproc)}"
 
 BUILD_DIR="${BUILD_DIR:-/srv/uconsole-build}"
-BUILD_IMG="${BUILD_IMG:-/mnt/extern/uconsole-build.img}"   # optional: Build-Laufwerk als Datei
 MIN_FREE_GB="${MIN_FREE_GB:-30}"
 # Container-Name enthält eine Prüfsumme des Containerfiles → bei Änderungen automatisch neu bauen
 CONTAINER_IMAGE="kali-uconsole-kernel:$(sha256sum "$(dirname "${BASH_SOURCE[0]}")/Containerfile.kernel" | cut -c1-12)"
@@ -51,11 +50,11 @@ host_main() {
     command -v podman >/dev/null || fehler "podman fehlt: sudo apt install podman"
 
     # Build-Laufwerk einhängen, falls es als Datei existiert und noch nicht hängt
-    if ! mountpoint -q "$BUILD_DIR" && [[ -f "$BUILD_IMG" ]]; then
-        info "Hänge Build-Laufwerk $BUILD_IMG unter $BUILD_DIR ein (sudo nötig)"
-        sudo mkdir -p "$BUILD_DIR"
-        sudo mount -o loop "$BUILD_IMG" "$BUILD_DIR"
-        sudo chown "$(id -u):$(id -g)" "$BUILD_DIR"
+    # Build-Platte: eigener Datenträger, per fstab unter $BUILD_DIR (siehe build/README.md)
+    if ! mountpoint -q "$BUILD_DIR"; then
+        info "Hänge Build-Platte unter $BUILD_DIR ein"
+        sudo mount "$BUILD_DIR" 2>/dev/null \
+            || fehler "Build-Platte nicht eingehängt: $BUILD_DIR ist kein Mountpoint (Platte angesteckt? fstab-Eintrag?)"
     fi
     mkdir -p "$BUILD_DIR" || fehler "$BUILD_DIR lässt sich nicht anlegen."
     [[ -w "$BUILD_DIR" ]] || fehler "Keine Schreibrechte auf $BUILD_DIR."
