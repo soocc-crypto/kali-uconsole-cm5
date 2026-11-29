@@ -49,12 +49,13 @@ host_main() {
 
     if ! sudo podman image exists "$CONTAINER_IMAGE"; then
         info "Baue Image-Container (einmalig)"
-        sudo podman build -t "$CONTAINER_IMAGE" -f "$REPO_DIR/build/Containerfile.image" "$REPO_DIR/build"
+        sudo podman build --network=host -t "$CONTAINER_IMAGE" -f "$REPO_DIR/build/Containerfile.image" "$REPO_DIR/build"
     fi
 
+    # --network=host: das Root-Netz von podman (Bridge) ist auf vielen Desktops blockiert
     info "Starte Image-Build (dauert – arm64 wird emuliert)"
     local tty=(); [[ -t 0 ]] && tty=(-it)
-    sudo podman run --rm "${tty[@]}" --privileged \
+    sudo podman run --rm "${tty[@]}" --privileged --network=host \
         -v /dev:/dev \
         -v "$REPO_DIR:/repo:ro" \
         -v "$BUILD_DIR:/work" \
