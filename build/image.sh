@@ -15,7 +15,6 @@
 set -euo pipefail
 
 BUILD_DIR="${BUILD_DIR:-/srv/uconsole-build}"
-BUILD_IMG="${BUILD_IMG:-/mnt/extern/uconsole-build.img}"
 MIRROR="${MIRROR:-http://kali.download/kali}"
 BOOT_MB=1024
 CONTAINER_IMAGE="kali-uconsole-image:$(sha256sum "$(dirname "${BASH_SOURCE[0]}")/Containerfile.image" | cut -c1-12)"
@@ -50,13 +49,21 @@ host_main() {
     [[ -f $bf ]] || fehler "arm64-Emulation fehlt: sudo apt install qemu-user-binfmt (oder qemu-user-static)"
     grep -q '^flags:.*F' "$bf" || fehler "arm64-Emulation ohne F-Flag – funktioniert nicht im Container. Bitte qemu-user-binfmt/qemu-user-static installieren."
 
-    if ! mountpoint -q "$BUILD_DIR" && [[ -f "$BUILD_IMG" ]]; then
-        info "Hänge Build-Laufwerk $BUILD_IMG unter $BUILD_DIR ein"
-        sudo mkdir -p "$BUILD_DIR"
-        sudo mount -o loop "$BUILD_IMG" "$BUILD_DIR"
+    # Build-Platte: eigener Datenträger, per fstab unter $BUILD_DIR (siehe build/README.md)
+    if ! mountpoint -q "$BUILD_DIR"; then
+        info "Hänge Build-Platte unter $BUILD_DIR ein"
+        sudo mount "$BUILD_DIR" 2>/dev/null \
+            || fehler "Build-Platte nicht eingehängt: $BUILD_DIR ist kein Mountpoint (Platte angesteckt? fstab-Eintrag?)"
     fi
     ls "$BUILD_DIR"/out/kernel/linux-image-*-uconsole_*_arm64.deb >/dev/null 2>&1 \
         || fehler "Kein Kernel-Paket in $BUILD_DIR/out/kernel/ – zuerst ./build/kernel.sh ausführen."
+    # Kernel-Paket muss neuer sein als die letzte Änderung an kernel/ im Repo
+    local deb_zeit repo_zeit
+    deb_zeit=$(stat -c %Y "$(ls -t "$BUILD_DIR"/out/kernel/linux-image-*-uconsole_*_arm64.deb | head -1)")
+    repo_zeit=$(git -C "$REPO_DIR" log -1 --format=%ct -- kernel/ 2>/dev/null || echo 0)
+    if (( repo_zeit > deb_zeit )) && [[ -z ${KERNEL_ALT_OK:-} ]]; then
+        fehler "Kernel-Paket ist älter als die letzte Änderung in kernel/ – zuerst ./build/kernel.sh ausführen (bewusst überspringen: KERNEL_ALT_OK=1)."
+    fi
     local frei_gb=$(( $(df --output=avail -k "$BUILD_DIR" | tail -1) / 1024 / 1024 ))
     (( frei_gb >= 20 )) || fehler "Nur ${frei_gb} GB frei in $BUILD_DIR, mindestens 20 GB nötig."
 
