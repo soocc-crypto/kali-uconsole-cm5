@@ -23,3 +23,5 @@ ca-certificates
 zstd
 nano
 openssh-server
+systemd-timesyncd
+polkitd
