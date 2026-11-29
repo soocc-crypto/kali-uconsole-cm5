@@ -276,11 +276,6 @@
 		};
 	};
 
-	/* ===== Disable builtin Ethernet alias (not present on uConsole) ===== */
-	fragment@6 {
-		target-path = "ethernet0";
-		__overlay__ {
-			status = "disabled";
-		};
-	};
+	/* Ethernet des CM5 bleibt aktiv: Mit dem HackerGadgets-Upgrade-Kit ist es auf RJ45 herausgeführt.
+	 * Ohne Adapter stört es nicht (PHY sitzt auf dem CM5, nur ohne Verbindung). */
 };
