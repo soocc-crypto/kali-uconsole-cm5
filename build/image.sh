@@ -180,7 +180,7 @@ EOF
     find "$mod" -path '*overlays*' \( -name '*.dtbo' -o -name 'overlay_map.dtb' -o -name README \) -exec cp {} "$b/overlays/" \;
     [[ -f "$b/overlays/clockworkpi-uconsole-cm5.dtbo" ]] || fehler "uConsole-Overlay fehlt im Kernel-Paket"
     cp /repo/config/config.txt "$b/config.txt"
-    echo "console=tty1 root=PARTUUID=${id}-02 rootfstype=btrfs rootflags=subvol=@ rootwait fsck.repair=yes loglevel=3" > "$b/cmdline.txt"
+    echo "console=tty1 root=PARTUUID=${id}-02 rootfstype=btrfs rootflags=subvol=@ rootwait fsck.repair=yes loglevel=3 systemd.gpt_auto=0" > "$b/cmdline.txt"
     echo "$kver" > "$b/uconsole-kernel-version"
 
     # --- fstab -------------------------------------------------------------------
