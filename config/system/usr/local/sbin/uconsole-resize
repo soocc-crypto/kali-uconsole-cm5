@@ -1,0 +1,26 @@
+#!/bin/sh
+# uconsole-resize – vergrößert beim ersten Start Root-Partition und Btrfs auf die volle Plattengröße
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Funktioniert auf SD-Karte (mmcblk…) und NVMe (nvme…), auch nach dem Kopieren auf ein anderes Laufwerk.
+
+set -u
+
+quelle=$(findmnt -n -o SOURCE /)
+geraet=${quelle%%\[*}                       # Btrfs zeigt z. B. /dev/nvme0n1p2[/@]
+name=$(basename "$geraet")
+disk=$(lsblk -no PKNAME "$geraet" 2>/dev/null)
+nummer=$(cat "/sys/class/block/$name/partition" 2>/dev/null)
+
+if [ -z "$disk" ] || [ -z "$nummer" ]; then
+    echo "uconsole-resize: Root-Partition nicht erkannt ($quelle) – nichts zu tun"
+    exit 0
+fi
+
+echo "uconsole-resize: vergrößere /dev/$disk Partition $nummer"
+growpart "/dev/$disk" "$nummer"          # Rückgabe 1 = schon maximal, kein Fehler
+btrfs filesystem resize max /
+
+systemctl disable uconsole-resize.service
+exit 0
