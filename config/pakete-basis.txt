@@ -11,6 +11,7 @@ network-manager-tui
 wpasupplicant
 iw
 bluez
+rfkill
 btrfs-progs
 cloud-guest-utils
 parted
