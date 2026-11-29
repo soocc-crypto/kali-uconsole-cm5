@@ -16,7 +16,7 @@ set -euo pipefail
 
 BUILD_DIR="${BUILD_DIR:-/srv/uconsole-build}"
 BUILD_IMG="${BUILD_IMG:-/mnt/extern/uconsole-build.img}"
-MIRROR="${MIRROR:-http://http.kali.org/kali}"
+MIRROR="${MIRROR:-http://kali.download/kali}"
 BOOT_MB=1024
 CONTAINER_IMAGE="kali-uconsole-image:$(sha256sum "$(dirname "${BASH_SOURCE[0]}")/Containerfile.image" | cut -c1-12)"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -24,6 +24,19 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 info()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 warn()  { printf '\033[1;33mWARNUNG:\033[0m %s\n' "$*" >&2; }
 fehler(){ printf '\033[1;31mFEHLER:\033[0m %s\n' "$*" >&2; exit 1; }
+
+# Loop-Gerät für einen Bereich der Image-Datei anlegen und Größe prüfen (Angaben in MiB)
+loop_anlegen() {
+    local img=$1 start_mb=$2 groesse_mb=$3 dev ist soll=$(( $3 * 1048576 ))
+    dev=$(losetup --find --show --offset $(( start_mb * 1048576 )) --sizelimit "$soll" "$img")
+    for _ in 1 2 3 4 5; do
+        ist=$(blockdev --getsize64 "$dev")
+        if [[ $ist -eq $soll ]]; then echo "$dev"; return 0; fi
+        losetup -c "$dev"; sleep 1
+    done
+    losetup -d "$dev"
+    fehler "Loop-Gerät $dev hat $ist statt $soll Bytes"
+}
 
 # ===========================================================================
 # Teil 1: auf dem Rechner
@@ -109,19 +122,21 @@ container_main() {
     local id; id=$(od -An -N4 -tx4 /dev/urandom | tr -d ' ')
     info "Image: ${gesamt_mb} MB (Boot ${BOOT_MB} MB, Root ${root_mb} MB), Disk-ID 0x$id"
     rm -f "$img"; truncate -s "${gesamt_mb}M" "$img"
+    # Partitionen mit festen Grenzen in MiB – nichts aus sfdisk-Ausgaben herauslesen
+    local p1_start_mb=8 p1_mb=$BOOT_MB
+    local p2_start_mb=$(( 8 + BOOT_MB )) p2_mb=$root_mb
     sfdisk -q "$img" <<EOF
 label: dos
 label-id: 0x$id
-start=8MiB, size=${BOOT_MB}MiB, type=c, bootable
-type=83
+start=${p1_start_mb}MiB, size=${p1_mb}MiB, type=c, bootable
+start=${p2_start_mb}MiB, size=${p2_mb}MiB, type=83
 EOF
-    local p1_start p1_size p2_start p2_size
-    read -r p1_start p1_size < <(sfdisk -d "$img" | awk -F'[=,]' '/img1/{print $2+0, $4+0}')
-    read -r p2_start p2_size < <(sfdisk -d "$img" | awk -F'[=,]' '/img2/{print $2+0, $4+0}')
+    sfdisk -d "$img" | grep -i 'img[12]'
 
     local l_boot l_root
-    l_boot=$(losetup --find --show --offset $((p1_start*512)) --sizelimit $((p1_size*512)) "$img"); LOOPS+=("$l_boot")
-    l_root=$(losetup --find --show --offset $((p2_start*512)) --sizelimit $((p2_size*512)) "$img"); LOOPS+=("$l_root")
+    l_boot=$(loop_anlegen "$img" "$p1_start_mb" "$p1_mb"); LOOPS+=("$l_boot")
+    l_root=$(loop_anlegen "$img" "$p2_start_mb" "$p2_mb"); LOOPS+=("$l_root")
+    info "Boot: $l_boot ($(blockdev --getsize64 "$l_boot") Bytes), Root: $l_root ($(blockdev --getsize64 "$l_root") Bytes)"
 
     mkfs.vfat -F 32 -n BOOT "$l_boot" >/dev/null
     mkfs.btrfs -q -f -L kali-root "$l_root"
