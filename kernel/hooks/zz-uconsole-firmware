@@ -87,7 +87,8 @@ fi
 
 # Beim Probestart liest die Firmware cmdline.txt aus dem os_prefix-Ordner
 [ -f "$boot/cmdline.txt" ] && cp "$boot/cmdline.txt" "$tmp/"
-echo "$version" > "$tmp/uconsole-kernel-version"
+paket=$(dpkg-query -W -f='${Version}' "linux-image-$version" 2>/dev/null || true)
+echo "$version${paket:+ (Paket $paket)}" > "$tmp/uconsole-kernel-version"
 
 # Platz prüfen: tmp liegt schon auf der Partition; danach müssen noch 20 MB frei sein
 frei_kb=$(df -Pk "$boot" | awk 'NR==2 { print $4 }')
