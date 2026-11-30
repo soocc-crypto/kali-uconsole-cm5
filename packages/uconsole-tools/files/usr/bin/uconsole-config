@@ -195,12 +195,12 @@ snap_waehlen() {
     SNAP_INFO=()
     for z in "${zeilen[@]}"; do
         IFS='|' read -r nr datum text stern partner <<< "$z"
-        liste+=("$nr" "$(printf '%4s  %-12s  %s %s' "$nr" "$datum" "$text" "${stern:+★}")")
+        liste+=("$nr" "$datum   $text")
         SNAP_INFO[$nr]="$datum – $text|$partner"
     done
     local h=$(( ${#zeilen[@]} + 9 )); [ $h -gt 22 ] && h=22
     local knopf=(); [ -n "${2:-}" ] && knopf=(--ok-button "$2" --nocancel)
-    wahl=$(wt "${knopf[@]}" --menu "$1\n$(t snap_legend)" $h $M $(( h - 9 )) "${liste[@]}") || return 1
+    wahl=$(wt "${knopf[@]}" --menu "$1" $h $M $(( h - 9 )) "${liste[@]}") || return 1
     [ -n "${2:-}" ] && return 1
     SNAP_NR=$wahl
     SNAP_TEXT=${SNAP_INFO[$wahl]%|*}
