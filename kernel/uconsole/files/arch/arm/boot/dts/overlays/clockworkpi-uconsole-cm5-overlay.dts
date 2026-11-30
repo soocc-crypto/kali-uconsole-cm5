@@ -256,21 +256,34 @@
 		};
 	};
 
-	/* ===== Audio amplifier switch (jack detect + HP enable) =====
-	 * - GPIO10 = jack detect, active-low
-	 * - GPIO11 = HP enable, active-high
+	/* ===== Audio amplifier switch (jack detect + speaker amp enable) =====
+	 * - GPIO10 = jack detect: low = no plug (speaker on), high = plug inserted.
+	 *   Needs a pull-up, otherwise it reads low all the time.
+	 * - GPIO11 = speaker amplifier enable, active-high
 	 */
+	fragment@8 {
+		target = <&rp1_gpio>;
+		__overlay__ {
+			audio_jack_pins: audio_jack_pins {
+				pins = "gpio10";
+				function = "gpio";
+				bias-pull-up;
+			};
+		};
+	};
+
 	fragment@5 {
 		target-path = "/";
 		__overlay__ {
 			audio_amplifier: audio-amplifier {
 				compatible = "simple-amplifier-switch";
 				pinctrl-names = "default";
+				pinctrl-0 = <&audio_jack_pins>;
 
-				/* Input: low when jack is inserted */
+				/* Input: high when a plug is inserted (pull-up) */
 				sw-gpios = <&rp1_gpio 10 GPIO_ACTIVE_LOW>;
 
-				/* Output: drive high to enable HP amplifier */
+				/* Output: high = speaker amplifier on */
 				outputs-gpios = <&rp1_gpio 11 GPIO_ACTIVE_HIGH>;
 			};
 		};
