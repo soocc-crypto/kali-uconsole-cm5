@@ -1,0 +1,164 @@
+#!/bin/bash
+# uconsole-restore – System auf einen Btrfs-Schnappschuss (snapper) zurücksetzen
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+#   uconsole-restore             Auswahl im Textmenü
+#   uconsole-restore list        Schnappschüsse anzeigen
+#   uconsole-restore NUMMER      Schnappschuss NUMMER zurückspielen (fragt nach)
+#   uconsole-restore NUMMER -y   … ohne Nachfrage
+#   uconsole-restore clean       alte, ersetzte Systemstände (@alt-*) löschen
+#
+# Ablauf: das laufende System (@) wird in @alt-DATUM umbenannt, aus dem Schnappschuss
+# entsteht ein neues @, danach Neustart. /home (@home), Protokolle (@log) und die
+# Schnappschüsse selbst bleiben unverändert. Der Kernel liegt auf der Boot-Partition
+# und wird nicht zurückgesetzt – deshalb werden seine Module ins neue @ übernommen.
+
+set -euo pipefail
+
+LOG=/var/log/uconsole/restore.log
+OBEN=/run/uconsole-restore/top
+MARKE=/run/uconsole-restore/neustart-noetig
+BOOT=/boot/firmware
+
+SPRACHE=en
+case "${LANG:-}" in de_*) SPRACHE=de ;; esac
+t() { if [ "$SPRACHE" = de ]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
+
+log()    { mkdir -p "${LOG%/*}"; echo "$(date '+%F %T') $*" >> "$LOG"; }
+fehler() { echo "$(t FEHLER ERROR): $*" >&2; log "FEHLER: $*"; exit 1; }
+info()   { echo "==> $*"; }
+
+[ "$(id -u)" -eq 0 ] || fehler "$(t 'Bitte mit sudo ausführen.' 'Please run with sudo.')"
+command -v snapper >/dev/null || fehler "$(t 'snapper ist nicht installiert.' 'snapper is not installed.')"
+snapper -c root get-config >/dev/null 2>&1 \
+    || fehler "$(t 'Keine snapper-Einrichtung für / (Ersteinrichtung abgeschlossen?).' 'No snapper config for / (first-boot setup finished?).')"
+
+# --- Voraussetzungen ----------------------------------------------------------------
+pruefen() {
+    [ "$(findmnt -no FSTYPE /)" = btrfs ] || fehler "$(t 'Wurzel ist kein Btrfs.' 'Root is not Btrfs.')"
+    grep -qw 'rootflags=subvol=@' /proc/cmdline \
+        || fehler "$(t 'System startet nicht aus dem Subvolume @ (rootflags=subvol=@ fehlt).' 'System does not boot from subvolume @ (rootflags=subvol=@ missing).')"
+    [ -e "$MARKE" ] && fehler "$(t 'Es wurde schon zurückgespielt – erst neu starten.' 'A restore is already pending – reboot first.')"
+    return 0
+}
+
+# Oberste Btrfs-Ebene (subvolid=5) einhängen, damit @ und @snapshots sichtbar sind
+oben_einhaengen() {
+    local geraet
+    geraet=$(findmnt -no SOURCE / | sed 's/\[.*//')
+    mkdir -p "$OBEN"
+    mountpoint -q "$OBEN" || mount -o subvolid=5 "$geraet" "$OBEN"
+    [ -d "$OBEN/@" ] && [ -d "$OBEN/@snapshots" ] || fehler "$(t 'Subvolumes @ / @snapshots nicht gefunden.' 'Subvolumes @ / @snapshots not found.')"
+}
+oben_aushaengen() { mountpoint -q "$OBEN" && umount "$OBEN" || true; }
+trap oben_aushaengen EXIT
+
+# Liste: Nummer|Datum|Beschreibung (ohne 0 = laufendes System)
+liste() {
+    snapper -c root --csvout --separator '|' list --columns number,date,description 2>/dev/null \
+        | tail -n +2 | awk -F'|' '$1 != 0'
+}
+
+# Kernel-Versionen, die auf der Boot-Partition liegen (aktiv + Reserve + neu)
+boot_kernel() {
+    local d
+    for d in "$BOOT" "$BOOT/uconsole-alt" "$BOOT/uconsole-neu"; do
+        [ -f "$d/uconsole-kernel-version" ] && awk '{print $1}' "$d/uconsole-kernel-version"
+    done | sort -u
+    uname -r
+}
+
+zurueckspielen() {
+    local nr=$1 ja=${2:-} quelle alt kv beschr
+    [[ $nr =~ ^[0-9]+$ ]] && [ "$nr" -gt 0 ] || fehler "$(t 'Ungültige Nummer' 'Invalid number'): $nr"
+    pruefen
+    oben_einhaengen
+    quelle="$OBEN/@snapshots/$nr/snapshot"
+    [ -d "$quelle" ] || fehler "$(t 'Schnappschuss nicht gefunden' 'Snapshot not found'): $nr"
+    beschr=$(liste | awk -F'|' -v n="$nr" '$1 == n {print $2 " – " $3}')
+
+    if [ "$ja" != -y ]; then
+        echo "$(t 'Zurückspielen' 'Restore'): #$nr  $beschr"
+        echo "$(t 'Das laufende System wird als @alt-… aufgehoben. /home und Protokolle bleiben.' \
+                  'The running system is kept as @alt-…. /home and logs are not touched.')"
+        read -r -p "$(t 'Fortfahren? [j/N] ' 'Continue? [y/N] ')" a
+        case "$a" in j|J|y|Y) ;; *) echo "$(t 'Abgebrochen.' 'Cancelled.')"; exit 0 ;; esac
+    fi
+
+    # Vorher noch den jetzigen Stand festhalten (falls man doch zurück will)
+    snapper -c root create -c number -d "vor Zurückspielen auf #$nr" --userdata important=yes || true
+
+    alt="@alt-$(date +%Y%m%d-%H%M%S)"
+    info "$(t 'Laufendes System' 'Running system') → $alt"
+    mv "$OBEN/@" "$OBEN/$alt"
+    info "$(t 'Neues @ aus Schnappschuss' 'New @ from snapshot') #$nr"
+    if ! btrfs -q subvolume snapshot "$quelle" "$OBEN/@"; then
+        mv "$OBEN/$alt" "$OBEN/@"
+        fehler "$(t 'Schnappschuss konnte nicht angelegt werden – nichts geändert.' 'Could not create snapshot – nothing changed.')"
+    fi
+    mkdir -p "$OBEN/@/.snapshots"
+
+    # Kernel-Module passend zur Boot-Partition übernehmen
+    for kv in $(boot_kernel); do
+        [ -d "/usr/lib/modules/$kv" ] || continue
+        info "$(t 'Kernel-Module' 'Kernel modules') $kv"
+        rm -rf "$OBEN/@/usr/lib/modules/$kv"
+        mkdir -p "$OBEN/@/usr/lib/modules"
+        cp -a "/usr/lib/modules/$kv" "$OBEN/@/usr/lib/modules/"
+    done
+    sync
+
+    mkdir -p "${MARKE%/*}"; : > "$MARKE"
+    log "Zurückgespielt auf #$nr ($beschr), vorheriger Stand: $alt"
+    echo
+    echo "$(t 'Fertig. Wirksam nach dem Neustart.' 'Done. Takes effect after reboot.')"
+    echo "$(t 'Alter Stand bleibt als' 'Old state kept as') $alt ($(t 'löschen mit' 'delete with'): uconsole-restore clean)"
+    if [ "$ja" != -y ]; then
+        read -r -p "$(t 'Jetzt neu starten? [J/n] ' 'Reboot now? [Y/n] ')" a
+        case "$a" in n|N) ;; *) systemctl reboot ;; esac
+    fi
+}
+
+aufraeumen() {
+    oben_einhaengen
+    local svs=() sv
+    for sv in "$OBEN"/@alt-*; do [ -d "$sv" ] && svs+=("${sv##*/}"); done
+    [ ${#svs[@]} -gt 0 ] || { echo "$(t 'Nichts zu löschen.' 'Nothing to delete.')"; return 0; }
+    [ -e "$MARKE" ] && fehler "$(t 'Erst neu starten (das laufende System ist noch ein @alt-…).' 'Reboot first (the running system is still an @alt-…).')"
+    printf '  %s\n' "${svs[@]}"
+    read -r -p "$(t 'Diese alten Systemstände löschen? [j/N] ' 'Delete these old system states? [y/N] ')" a
+    case "$a" in j|J|y|Y) ;; *) echo "$(t 'Abgebrochen.' 'Cancelled.')"; return 0 ;; esac
+    for sv in "${svs[@]}"; do
+        # verschachtelte Subvolumes (z. B. von Containern) zuerst
+        btrfs subvolume list -o "$OBEN/$sv" | awk '{print $NF}' | sort -r | while read -r n; do
+            btrfs -q subvolume delete "$OBEN/$n" || true
+        done
+        btrfs -q subvolume delete "$OBEN/$sv" && log "Gelöscht: $sv" && echo "  $(t gelöscht deleted): $sv"
+    done
+}
+
+auswahl() {
+    command -v whiptail >/dev/null || { liste; echo; echo "$(t 'Aufruf' 'Usage'): uconsole-restore NUMMER"; exit 0; }
+    pruefen
+    local eintraege=() nr datum beschr wahl
+    while IFS='|' read -r nr datum beschr; do
+        eintraege+=("$nr" "$datum  ${beschr:0:40}")
+    done < <(liste | tac)
+    [ ${#eintraege[@]} -gt 0 ] || fehler "$(t 'Keine Schnappschüsse vorhanden.' 'No snapshots available.')"
+    wahl=$(whiptail --title "uconsole-restore" --notags --menu \
+        "$(t 'Auf welchen Stand zurücksetzen? /home und Protokolle bleiben.' 'Restore which state? /home and logs are kept.')" \
+        20 72 10 "${eintraege[@]}" 3>&1 1>&2 2>&3) || exit 0
+    whiptail --title "uconsole-restore" --yesno \
+        "$(t "Schnappschuss #$wahl zurückspielen und neu starten?" "Restore snapshot #$wahl and reboot?")" 8 60 || exit 0
+    zurueckspielen "$wahl" -y
+    systemctl reboot
+}
+
+case "${1:-}" in
+    "")        auswahl ;;
+    list)      liste | column -t -s '|' ;;
+    clean)     aufraeumen ;;
+    -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//' ;;
+    *)         zurueckspielen "$1" "${2:-}" ;;
+esac
