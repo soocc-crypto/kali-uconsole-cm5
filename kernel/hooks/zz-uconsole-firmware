@@ -115,13 +115,11 @@ if [ "$ziel" = "$neu" ]; then
         echo "# Probestart (reboot \"0 tryboot\") – erzeugt von zz-uconsole-firmware, nicht bearbeiten"
         echo "kernel=uconsole-neu/kernel_2712.img"
         echo "cmdline=uconsole-neu/cmdline.txt"
+        echo "overlay_prefix=uconsole-neu/overlays/"
         [ -f "$neu/initramfs_2712" ] && echo "initramfs uconsole-neu/initramfs_2712 followkernel"
         echo
         sed -e '/^[[:space:]]*kernel=/d' -e '/^[[:space:]]*cmdline=/d' \
             -e '/^[[:space:]]*os_prefix=/d' -e '/^[[:space:]]*overlay_prefix=/d' "$boot/config.txt"
-        echo
-        echo "[all]"
-        echo "overlay_prefix=uconsole-neu/overlays/"
     } > "$boot/tryboot.txt"
     rm -f "$neu/overlays/README"   # ohne README nimmt die Firmware overlay_prefix direkt
     sync
