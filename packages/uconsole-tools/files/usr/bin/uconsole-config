@@ -16,6 +16,9 @@ set -uo pipefail
 # Alles hier braucht root → selbst mit sudo neu starten
 if [ "$(id -u)" -ne 0 ]; then exec sudo -- "$0" "$@"; fi
 
+# Zeichen statt Bytes zählen (Spalten mit Umlauten bündig), Meldungen bleiben in LANG
+export LC_CTYPE=C.UTF-8
+
 DATEN=/usr/share/uconsole-config
 EINTRAEGE=$DATEN/entries.conf
 LOG_DIR=/var/log/uconsole
@@ -41,10 +44,15 @@ sprache_laden
 
 TITEL="uConsole"
 
+# Dialogbreite nach Terminal: möglichst breit, höchstens 120 Zeichen
+B=$(( $(tput cols 2>/dev/null || echo 80) - 4 ))
+[ "$B" -gt 120 ] && B=120
+[ "$B" -lt 60 ] && B=60
+
 # --- Hilfen ------------------------------------------------------------------------------------
 wt()        { whiptail --title "$TITEL" --notags --backtitle "$(t backtitle)" "$@" 3>&1 1>&2 2>&3; }
-nachricht() { whiptail --title "$TITEL" --msgbox "$1" "${2:-10}" 72; }
-frage()     { whiptail --title "$TITEL" --yesno "$1" "${2:-10}" 72; }
+nachricht() { whiptail --title "$TITEL" --msgbox "$1" "${2:-10}" "$B"; }
+frage()     { whiptail --title "$TITEL" --yesno "$1" "${2:-10}" "$B"; }
 weiter()    { echo; read -r -p "$(t enter_back) " _; }
 kopf()      { clear; printf '\033[1;34m==> %s\033[0m\n\n' "$1"; }
 
@@ -79,16 +87,22 @@ kategorie_auswahl() {   # $1 = Kategorie, $2 = Überschrift
     local zeilen=() id pakete setup text wahl
     mapfile -t zeilen < <(eintraege "$1")
     [ ${#zeilen[@]} -gt 0 ] || { nachricht "$(t empty_category)" 8; return; }
-    local liste=()
+    local liste=() max=0
+    for z in "${zeilen[@]}"; do
+        IFS='|' read -r id pakete setup text <<< "$z"
+        [ ${#text} -gt $max ] && max=${#text}
+    done
     for z in "${zeilen[@]}"; do
         IFS='|' read -r id pakete setup text <<< "$z"
         local an=OFF
         if [ -n "${NEU[$id]:-}" ]; then an=ON
         elif [ -n "${WEG[$id]:-}" ]; then an=OFF
         elif eintrag_da "$pakete"; then an=ON; fi
-        liste+=("$id" "$(printf '%-30s %s' "$text" "(${pakete%% *})")" "$an")
+        local luecke; printf -v luecke '%*s' $(( max - ${#text} + 3 )) ''
+        liste+=("$id" "$text$luecke${pakete%% *}" "$an")
     done
-    wahl=$(wt --checklist "$2\n$(t checklist_help)" 22 78 13 "${liste[@]}") || return
+    local h=$(( ${#zeilen[@]} + 9 )); [ $h -gt 24 ] && h=24
+    wahl=$(wt --checklist "$2\n$(t checklist_help)" $h "$B" $(( h - 9 )) "${liste[@]}") || return
     for z in "${zeilen[@]}"; do
         IFS='|' read -r id pakete setup text <<< "$z"
         unset "NEU[$id]" "WEG[$id]"
@@ -145,7 +159,7 @@ ausfuehren() {
 menue_kali() {
     local w
     while true; do
-        w=$(wt --menu "$(t kali_tools)\n$(vorgemerkt)" 17 72 5 \
+        w=$(wt --menu "$(t kali_tools)\n$(vorgemerkt)" 17 $B 5 \
             kali-system "$(t cat_system)" \
             kali-tools  "$(t cat_tools)" \
             kali-menu   "$(t cat_menu)" \
@@ -169,7 +183,7 @@ menue_kategorie() {   # Software: direkt Checkliste, danach ausführen
 schnappschuesse() {
     local w nr d
     while true; do
-        w=$(wt --menu "$(t snapshots)" 17 66 6 \
+        w=$(wt --menu "$(t snapshots)" 17 $B 6 \
             liste    "$(t snap_show)" \
             neu      "$(t snap_create)" \
             zurueck  "$(t snap_restore)" \
@@ -178,11 +192,11 @@ schnappschuesse() {
             einst    "$(t snap_settings)") || return
         case "$w" in
             liste)   kopf "$(t snapshots)"; snapper -c root list; weiter ;;
-            neu)     d=$(wt --inputbox "$(t description):" 8 60 "$(t manual)") || continue
+            neu)     d=$(wt --inputbox "$(t description):" 8 $B "$(t manual)") || continue
                      nr=$(snapper -c root create -p -c number -d "$d" --userdata important=yes) \
                          && nachricht "$(t created): #$nr" 8 ;;
             zurueck) uconsole-restore ;;
-            loeschen) nr=$(wt --inputbox "$(t snap_number)" 8 50) || continue
+            loeschen) nr=$(wt --inputbox "$(t snap_number)" 8 $B) || continue
                      [[ $nr =~ ^[0-9]+$ ]] && [ "$nr" -gt 0 ] && frage "$(t snap_delete) #$nr?" 8 \
                          && snapper -c root delete "$nr" && nachricht "$(t deleted): #$nr" 8 ;;
             alt)     kopf "$(t snap_clean)"; uconsole-restore clean; weiter ;;
@@ -196,14 +210,14 @@ snap_wert() { snapper -c root get-config 2>/dev/null | awk -F'|' -v k="$1" '{gsu
 schnapp_einstellungen() {
     local w v
     while true; do
-        w=$(wt --menu "$(t snap_settings)" 14 72 3 \
+        w=$(wt --menu "$(t snap_settings)" 14 $B 3 \
             anzahl "$(t snap_keep): $(snap_wert NUMBER_LIMIT)" \
             frei   "$(t snap_free): $(snap_wert FREE_LIMIT)" \
             zeit   "$(t snap_timeline): $(snap_wert TIMELINE_CREATE)") || return
         case "$w" in
-            anzahl) v=$(wt --radiolist "$(t snap_keep)" 12 50 4 5 5 OFF 10 "10 ($(t default))" ON 20 20 OFF 30 30 OFF) || continue
+            anzahl) v=$(wt --radiolist "$(t snap_keep)" 12 $B 4 5 5 OFF 10 "10 ($(t default))" ON 20 20 OFF 30 30 OFF) || continue
                     snapper -c root set-config "NUMBER_LIMIT=$v" "NUMBER_LIMIT_IMPORTANT=$v" ;;
-            frei)   v=$(wt --radiolist "$(t snap_free)" 12 50 3 0.1 "10 %" OFF 0.2 "20 % ($(t default))" ON 0.3 "30 %" OFF) || continue
+            frei)   v=$(wt --radiolist "$(t snap_free)" 12 $B 3 0.1 "10 %" OFF 0.2 "20 % ($(t default))" ON 0.3 "30 %" OFF) || continue
                     snapper -c root set-config "FREE_LIMIT=$v" ;;
             zeit)   if frage "$(t snap_timeline_question)" 10; then
                         snapper -c root set-config TIMELINE_CREATE=yes TIMELINE_LIMIT_HOURLY=0 TIMELINE_LIMIT_DAILY=7 \
@@ -219,7 +233,7 @@ schnapp_einstellungen() {
 
 kernel() {
     local w
-    w=$(wt --menu "$(uconsole-kernel status)" 18 76 2 \
+    w=$(wt --menu "$(uconsole-kernel status)" 18 $B 2 \
         try      "$(t kernel_try)" \
         rollback "$(t kernel_rollback)") || return
     case "$w" in
@@ -242,27 +256,13 @@ bericht() {   # erst anzeigen, dann speichern
     rm -f "$tmp"
 }
 
-menue_system() {
-    local w
-    while true; do
-        w=$(wt --menu "$(t system)" 14 66 3 \
-            snapshots "$(t snapshots)" \
-            kernel    "Kernel" \
-            report    "$(t report)") || return
-        case "$w" in
-            snapshots) schnappschuesse ;;
-            kernel)    kernel ;;
-            report)    bericht ;;
-        esac
-    done
-}
 
 # =============================================================================================
 # Einstellungen
 # =============================================================================================
 sprache_setzen() {
     local w loc
-    w=$(wt --menu "$(t language)" 12 50 2 de Deutsch en English) || return
+    w=$(wt --menu "$(t language)" 12 $B 2 de Deutsch en English) || return
     case "$w" in de) loc=de_DE.UTF-8 ;; *) loc=en_US.UTF-8 ;; esac
     sed -i "s/^# *\($loc \)/\1/" /etc/locale.gen
     locale-gen >/dev/null
@@ -274,10 +274,10 @@ sprache_setzen() {
 zeitzone_setzen() {
     local region liste=() z zone
     for z in Africa America Antarctica Asia Atlantic Australia Europe Indian Pacific Etc; do liste+=("$z" "$z"); done
-    region=$(wt --menu "$(t timezone) – $(timedatectl show -p Timezone --value)" 20 50 11 "${liste[@]}") || return
+    region=$(wt --menu "$(t timezone) – $(timedatectl show -p Timezone --value)" 20 $B 11 "${liste[@]}") || return
     liste=()
     while read -r z; do liste+=("$z" "$z"); done < <(cd /usr/share/zoneinfo && find "$region" -type f | sort)
-    zone=$(wt --menu "$(t timezone)" 22 60 14 "${liste[@]}") || return
+    zone=$(wt --menu "$(t timezone)" 22 $B 14 "${liste[@]}") || return
     timedatectl set-timezone "$zone" && nachricht "$(t timezone): $zone" 8
 }
 
@@ -297,7 +297,7 @@ desktop_wechseln() {
         [ "$d" = "$alt" ] && continue
         liste+=("$d" "$(desktop_name "$d")")
     done
-    neu=$(wt --menu "$(t desktop_change)\n$(t desktop): $(desktop_name "$alt")" 18 60 7 "${liste[@]}") || return
+    neu=$(wt --menu "$(t desktop_change)\n$(t desktop): $(desktop_name "$alt")" 18 $B 7 "${liste[@]}") || return
     read -r paket dm <<< "$(desktop_paket "$neu")"
     frage "$(tf desktop_question "$(desktop_name "$alt")" "$(desktop_name "$neu")")" 14 || return
 
@@ -335,14 +335,20 @@ desktop_wechseln() {
     fi
 }
 
-menue_einstellungen() {
+menue_system() {
     local w
     while true; do
-        w=$(wt --menu "$(t settings)" 14 72 3 \
+        w=$(wt --menu "$(t system)" 17 $B 6 \
+            snapshots "$(t snapshots)" \
+            kernel    "Kernel" \
+            report    "$(t report)" \
             sprache   "$(t language): $([ "$SPRACHE" = de ] && echo Deutsch || echo English)" \
             zeit      "$(t timezone): $(timedatectl show -p Timezone --value)" \
             desktop   "$(t desktop): $(desktop_name "$(desktop_aktuell)")") || return
         case "$w" in
+            snapshots) schnappschuesse ;;
+            kernel)    kernel ;;
+            report)    bericht ;;
             sprache)   sprache_setzen ;;
             zeit)      zeitzone_setzen ;;
             desktop)   desktop_wechseln ;;
@@ -354,16 +360,14 @@ menue_einstellungen() {
 hauptmenue() {
     local w
     while true; do
-        w=$(wt --menu "$(. /etc/uconsole-release 2>/dev/null; echo "${NAME:-uConsole} ${VERSION:-}")" 15 64 4 \
+        w=$(wt --menu "$(. /etc/uconsole-release 2>/dev/null; echo "${NAME:-uConsole} ${VERSION:-}")" 14 $B 3 \
             kali     "$(t kali_tools)" \
             software "$(t cat_software)" \
-            system   "$(t system)" \
-            settings "$(t settings)") || break
+            system   "$(t system)") || break
         case "$w" in
             kali)     menue_kali ;;
             software) menue_kategorie software "$(t cat_software)" ;;
             system)   menue_system ;;
-            settings) menue_einstellungen ;;
         esac
     done
     clear

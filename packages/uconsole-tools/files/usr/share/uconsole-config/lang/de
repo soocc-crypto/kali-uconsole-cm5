@@ -43,7 +43,6 @@ collecting=Sammle Informationen …
 report_check=bitte prüfen (Esc = weiter)
 report_save=Bericht im Home-Ordner speichern?
 saved=Gespeichert
-settings=Einstellungen
 language=Sprache
 language_done=Sprache geändert. Gilt nach dem nächsten Anmelden für das ganze System.
 timezone=Zeitzone
