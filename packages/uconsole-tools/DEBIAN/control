@@ -5,7 +5,6 @@ Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
 Section: admin
 Priority: optional
 Depends: uconsole-base, btrfs-progs, snapper, apt, whiptail, util-linux
-Recommends: eatmydata
 Description: Werkzeuge für Kali auf dem ClockworkPi uConsole (CM5)
- uconsole-update aktualisiert mit Schnappschuss und Kernel-Probestart,
- uconsole-restore spielt einen Btrfs-Schnappschuss zurück.
+ uconsole-restore spielt einen Btrfs-Schnappschuss zurück (Aktualisieren:
+ apt, Schnappschüsse davor/danach legt snapper automatisch an).
