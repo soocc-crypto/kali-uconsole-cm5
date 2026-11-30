@@ -143,7 +143,7 @@ auswahl() {
     pruefen
     local eintraege=() nr datum beschr stern _p wahl
     while IFS='|' read -r nr datum beschr stern _p; do
-        eintraege+=("$nr" "$(printf '%4s  %-12s  %s %s' "$nr" "$datum" "$beschr" "${stern:+★}")")
+        eintraege+=("$nr" "$datum   $beschr")
     done < <(/usr/lib/uconsole/snapshot-list)
     [ ${#eintraege[@]} -gt 0 ] || fehler "$(t 'Keine Schnappschüsse vorhanden.' 'No snapshots available.')"
     wahl=$(whiptail --title "uconsole-restore" --notags --menu \
@@ -157,7 +157,7 @@ auswahl() {
 
 case "${1:-}" in
     "")        auswahl ;;
-    list)      /usr/lib/uconsole/snapshot-list | awk -F'|' '{printf "%4s  %-12s  %s %s\n", $1, $2, $3, ($4 ? "★" : "")}' ;;
+    list)      /usr/lib/uconsole/snapshot-list | awk -F'|' '{printf "%s   %s\n", $2, $3}' ;;
     clean)     aufraeumen ;;
     -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//' ;;
     *)         zurueckspielen "$1" "${2:-}" ;;

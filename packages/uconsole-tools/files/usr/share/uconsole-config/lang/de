@@ -60,7 +60,6 @@ kernel_reserve=Reserve
 kernel_rollback_question=Zurück auf den Reserve-Kernel %s?\n\nAktiver und Reserve-Kernel werden getauscht. Wirksam nach dem Neustart.
 kernel_reboot=Jetzt neu starten?
 snap_none=Es gibt noch keine Schnappschüsse.
-snap_legend=★ = wichtig, wird nicht automatisch gelöscht
 back=Zurück
 snap_restore_which=Auf welchen Stand zurücksetzen?
 snap_restore_question=Zurücksetzen auf:\n%s\n\nDas jetzige System wird aufgehoben, /home und Protokolle bleiben. Wirksam nach dem Neustart.

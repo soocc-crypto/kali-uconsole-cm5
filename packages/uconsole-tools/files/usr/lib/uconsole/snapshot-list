@@ -6,7 +6,7 @@
 # Ausgabe, neueste zuerst, eine Zeile je Schnappschuss:
 #   Nummer|Datum|Beschreibung|Stern (* = wichtig)|Partner (zugehöriger „danach“-Schnappschuss)
 # Gezeigt werden nur Einzel- und „vor“-Schnappschüsse; „apt“ wird durch den Inhalt
-# aus /var/log/apt/history.log ersetzt (z. B. „vor Installation: kali-tools-rfid“).
+# aus /var/log/apt/history.log ersetzt („vor Update“, „vor Installation“, „vor Entfernen“).
 
 import glob
 import gzip
@@ -21,7 +21,6 @@ TXT = {
     "remove": "vor Entfernen" if DE else "before removing",
     "update": "vor Update" if DE else "before update",
     "apt": "vor Paketänderung" if DE else "before package change",
-    "pakete": "Pakete" if DE else "packages",
 }
 
 
@@ -62,42 +61,14 @@ def apt_verlauf():
     return eintraege
 
 
-def pakete(feld):
-    """'a:arm64 (1.0), b:all (2.0, automatic)' → Namen ohne automatisch mitinstallierte."""
-    namen, tiefe, teil = [], 0, ""
-    for z in feld + ",":
-        if z == "(":
-            tiefe += 1
-        elif z == ")":
-            tiefe -= 1
-        if z == "," and tiefe == 0:
-            teil = teil.strip()
-            if teil and "automatic" not in teil:
-                namen.append(teil.split(" ")[0].split(":")[0])
-            teil = ""
-        else:
-            teil += z
-    return namen
-
-
-def kurz(namen):
-    if len(namen) <= 3:
-        return ", ".join(namen)
-    return f"{len(namen)} {TXT['pakete']}"
-
-
 def beschreibung(e):
-    befehl = e.get("Commandline", "")
-    worte = befehl.split()
+    worte = e.get("Commandline", "").split()
     if any(w in worte for w in ("upgrade", "full-upgrade", "dist-upgrade")):
-        n = pakete(e.get("Upgrade", "")) + pakete(e.get("Install", ""))
-        return f"{TXT['update']}: {kurz(n)}" if n else TXT["update"]
+        return TXT["update"]
     if any(w in worte for w in ("remove", "purge", "autoremove")) or ("Remove" in e and "Install" not in e):
-        n = pakete(e.get("Remove", "")) + pakete(e.get("Purge", ""))
-        return f"{TXT['remove']}: {kurz(n)}" if n else TXT["remove"]
-    n = pakete(e.get("Install", "")) + pakete(e.get("Reinstall", "")) + pakete(e.get("Upgrade", ""))
-    if n:
-        return f"{TXT['install']}: {kurz(n)}"
+        return TXT["remove"]
+    if "Install" in e or "Reinstall" in e or "Upgrade" in e:
+        return TXT["install"]
     return TXT["apt"]
 
 
@@ -127,7 +98,8 @@ def main():
             else:
                 text = TXT["apt"]
         stern = "*" if "important=yes" in s.get("userdata", "") else ""
-        datum = t.strftime("%d.%m. %H:%M") if t else "?"
+        datum = t.strftime("%d.%m.%y %H:%M") if t else "?"
+        text = text[:1].upper() + text[1:] if text and not text.startswith(("vor ", "before ")) else text
         zeilen.append((t or datetime.min, f"{nr}|{datum}|{text}|{stern}|{danach.get(nr, '')}"))
 
     for _, z in sorted(zeilen, key=lambda x: x[0], reverse=True):
