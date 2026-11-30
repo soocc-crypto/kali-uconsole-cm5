@@ -169,12 +169,13 @@ menue_kategorie() {   # Software: direkt Checkliste, danach ausführen
 schnappschuesse() {
     local w nr d
     while true; do
-        w=$(wt --menu "$(t snapshots)" 16 66 5 \
+        w=$(wt --menu "$(t snapshots)" 17 66 6 \
             liste    "$(t snap_show)" \
             neu      "$(t snap_create)" \
             zurueck  "$(t snap_restore)" \
             loeschen "$(t snap_delete)" \
-            alt      "$(t snap_clean)") || return
+            alt      "$(t snap_clean)" \
+            einst    "$(t snap_settings)") || return
         case "$w" in
             liste)   kopf "$(t snapshots)"; snapper -c root list; weiter ;;
             neu)     d=$(wt --inputbox "$(t description):" 8 60 "$(t manual)") || continue
@@ -185,6 +186,7 @@ schnappschuesse() {
                      [[ $nr =~ ^[0-9]+$ ]] && [ "$nr" -gt 0 ] && frage "$(t snap_delete) #$nr?" 8 \
                          && snapper -c root delete "$nr" && nachricht "$(t deleted): #$nr" 8 ;;
             alt)     kopf "$(t snap_clean)"; uconsole-restore clean; weiter ;;
+            einst)   schnapp_einstellungen ;;
         esac
     done
 }
@@ -194,7 +196,7 @@ snap_wert() { snapper -c root get-config 2>/dev/null | awk -F'|' -v k="$1" '{gsu
 schnapp_einstellungen() {
     local w v
     while true; do
-        w=$(wt --menu "$(t snapshots)" 14 72 3 \
+        w=$(wt --menu "$(t snap_settings)" 14 72 3 \
             anzahl "$(t snap_keep): $(snap_wert NUMBER_LIMIT)" \
             frei   "$(t snap_free): $(snap_wert FREE_LIMIT)" \
             zeit   "$(t snap_timeline): $(snap_wert TIMELINE_CREATE)") || return
@@ -336,16 +338,14 @@ desktop_wechseln() {
 menue_einstellungen() {
     local w
     while true; do
-        w=$(wt --menu "$(t settings)" 15 72 4 \
+        w=$(wt --menu "$(t settings)" 14 72 3 \
             sprache   "$(t language): $([ "$SPRACHE" = de ] && echo Deutsch || echo English)" \
             zeit      "$(t timezone): $(timedatectl show -p Timezone --value)" \
-            desktop   "$(t desktop): $(desktop_name "$(desktop_aktuell)")" \
-            snapshots "$(t snapshots)") || return
+            desktop   "$(t desktop): $(desktop_name "$(desktop_aktuell)")") || return
         case "$w" in
             sprache)   sprache_setzen ;;
             zeit)      zeitzone_setzen ;;
             desktop)   desktop_wechseln ;;
-            snapshots) schnapp_einstellungen ;;
         esac
     done
 }
