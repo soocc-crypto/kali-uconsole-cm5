@@ -201,7 +201,7 @@ schnappschuesse() {
                      nr=$(snapper -c root create -p -c number -d "$d" --userdata important=yes) \
                          && nachricht "$(t created): #$nr" 8 ;;
             zurueck) uconsole-restore ;;
-            loeschen) nr=$(wt --inputbox "$(t snap_number)" 8 $B) || continue
+            loeschen) nr=$(wt --inputbox "$(t snap_number)" 8 $M) || continue
                      [[ $nr =~ ^[0-9]+$ ]] && [ "$nr" -gt 0 ] && frage "$(t snap_delete) #$nr?" 8 \
                          && snapper -c root delete "$nr" && nachricht "$(t deleted): #$nr" 8 ;;
             alt)     kopf "$(t snap_clean)"; uconsole-restore clean; weiter ;;
