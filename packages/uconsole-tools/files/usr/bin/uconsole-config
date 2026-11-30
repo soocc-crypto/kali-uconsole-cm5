@@ -236,15 +236,20 @@ schnapp_einstellungen() {
     done
 }
 
-kernel() {
-    local w
-    w=$(wt --menu "$(uconsole-kernel status)" 18 $M 2 \
-        try      "$(t kernel_try)" \
-        rollback "$(t kernel_rollback)") || return
-    case "$w" in
-        try)      uconsole-kernel try || weiter ;;
-        rollback) kopf Kernel; uconsole-kernel rollback; weiter ;;
-    esac
+kernel() {   # Anzeige aktiv/Reserve, Zurück auf den Reserve-Kernel
+    local aktiv reserve
+    aktiv=$(cat /boot/firmware/uconsole-kernel-version 2>/dev/null || echo "–")
+    reserve=$(cat /boot/firmware/uconsole-alt/uconsole-kernel-version 2>/dev/null || echo "–")
+    local text="$(t kernel_active):   $aktiv\n$(t kernel_reserve):  $reserve"
+    if [ "$reserve" = "–" ]; then
+        nachricht "$text" 9
+        return
+    fi
+    wt --menu "$text" 13 $M 1 rollback "$(t kernel_rollback)" >/dev/null || return
+    frage "$(tf kernel_rollback_question "$reserve")" 11 || return
+    kopf Kernel
+    uconsole-kernel rollback || { weiter; return; }
+    frage "$(t kernel_reboot)" 8 && systemctl reboot
 }
 
 bericht() {   # erst anzeigen, dann speichern
