@@ -1,6 +1,6 @@
 # Überblick
 
-**Hardware:** uConsole mit CM5 · HackerGadgets AIO V2, Upgrade-Kit (NVMe), AC1200
+**Hardware:** uConsole mit CM5 · HackerGadgets AIO V2, Upgrade-Kit (NVMe)
 
 **System:** Kali Rolling auf Btrfs mit automatischen Snapshots. Eigene Pakete aus einem signierten apt-Repository, Updates mit `apt full-upgrade`.
 

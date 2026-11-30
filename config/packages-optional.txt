@@ -1,7 +1,7 @@
 # Pakete, die einzeln nachinstalliert werden. Fehlt eines, wird das nur protokolliert
 # (build-packages.log), der Build läuft weiter.
 
-# Firmware: WLAN/Bluetooth des CM5, AC1200 (MediaTek), sonstige
+# Firmware: WLAN/Bluetooth des CM5, internes USB-WLAN (MediaTek), sonstige
 firmware-brcm80211
 bluez-firmware
 firmware-misc-nonfree
