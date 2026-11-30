@@ -29,7 +29,7 @@ done
 # --- Systemdateien aus dem Repository --------------------------------------------
 info "Kopiere Systemdateien"
 cp -r /repo/config/system/. "$T/"
-chmod 755 "$T/usr/local/sbin/uconsole-resize"
+chmod 755 "$T/usr/local/sbin/uconsole-resize" "$T/usr/local/sbin/uconsole-kernel"
 install -D -m755 /repo/kernel/hooks/zz-uconsole-firmware "$T/etc/kernel/postinst.d/zz-uconsole-firmware"
 install -D -m755 /repo/kernel/hooks/zz-uconsole-firmware "$T/etc/kernel/postrm.d/zz-uconsole-firmware"
 
@@ -52,7 +52,7 @@ chmod 755 "$T/usr/local/sbin/uconsole-firstboot"
 im passwd -l root
 
 # --- Dienste ---------------------------------------------------------------------
-im systemctl enable NetworkManager.service uconsole-resize.service uconsole-firstboot.service || true
+im systemctl enable NetworkManager.service uconsole-resize.service uconsole-firstboot.service uconsole-kernel-commit.service || true
 im systemctl enable bluetooth.service 2>/dev/null || true
 im systemctl disable ssh.service 2>/dev/null || true   # SSH an/aus entscheidet die Ersteinrichtung
 

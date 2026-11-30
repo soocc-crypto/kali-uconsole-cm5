@@ -1,6 +1,16 @@
 # config.txt für Kali auf dem ClockworkPi uConsole (CM5) mit HackerGadgets AIO V2
 # Stand: Entwurf – noch nicht am Gerät getestet
 
+# --- Kernel-Ordner (siehe kernel/hooks/zz-uconsole-firmware) ---
+# Normal: uconsole/   Probestart (reboot "0 tryboot"): uconsole-neu/   Reserve: uconsole-alt/
+[all]
+os_prefix=uconsole/
+overlay_prefix=uconsole/overlays/
+kernel=kernel_2712.img
+[tryboot]
+os_prefix=uconsole-neu/
+overlay_prefix=uconsole-neu/overlays/
+
 [pi5]
 # Kein SPI0: es würde GPIO 9–11 belegen (Backlight, Audio-Treiber)
 # RTC des AIO-Boards statt der eingebauten RTC des CM5
@@ -25,7 +35,7 @@ disable_overscan=1
 dtparam=audio=on
 dtoverlay=audremap,pins_12_13
 dtoverlay=dwc2,dr_mode=host
-dtparam=ant2
+# Externe WLAN/BT-Antenne des CM5 nur mit angeschlossener Antenne: dtparam=ant2
 
 # Definierter Zustand der AIO-Pins beim Booten (GPIO 0–8 sind sonst per Hardware high)
 # GPIO 9 (Backlight), 10/11 (Audio) NICHT hier setzen – die gehören Kernel-Treibern.
