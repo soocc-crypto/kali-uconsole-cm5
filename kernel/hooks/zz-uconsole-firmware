@@ -80,6 +80,8 @@ find "$quelle" \( -name '*.dtbo' -o -name 'overlay_map.dtb' -o -name 'README' \)
 if ! ls "$tmp"/bcm2712*.dtb >/dev/null 2>&1; then
     echo "zz-uconsole-firmware: keine bcm2712-Device-Trees gefunden" >&2; rm -rf "$tmp"; exit 1
 fi
+# Ohne README ignoriert die Firmware os_prefix für Overlays und sucht im falschen Ordner
+[ -f "$tmp/overlays/README" ] || echo "uConsole: Overlays für diesen Kernel" > "$tmp/overlays/README"
 [ -f "$tmp/overlays/clockworkpi-uconsole-cm5.dtbo" ] || echo "zz-uconsole-firmware: WARNUNG – uConsole-Overlay fehlt" >&2
 
 # cmdline.txt liest die Firmware aus dem os_prefix-Ordner

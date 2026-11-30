@@ -179,6 +179,8 @@ EOF
     mkdir -p "$b/overlays"
     find "$mod" -name 'bcm2712*.dtb' -exec cp {} "$b/" \;
     find "$mod" -path '*overlays*' \( -name '*.dtbo' -o -name 'overlay_map.dtb' -o -name README \) -exec cp {} "$b/overlays/" \;
+    # Ohne README ignoriert die Firmware os_prefix für Overlays
+    [[ -f "$b/overlays/README" ]] || echo "uConsole: Overlays für diesen Kernel" > "$b/overlays/README"
     [[ -f "$b/overlays/clockworkpi-uconsole-cm5.dtbo" ]] || fehler "uConsole-Overlay fehlt im Kernel-Paket"
     cp /repo/config/config.txt "$bt/config.txt"
     echo "console=tty1 root=PARTUUID=${id}-02 rootfstype=btrfs rootflags=subvol=@ rootwait fsck.repair=yes loglevel=3 systemd.gpt_auto=0" > "$b/cmdline.txt"
