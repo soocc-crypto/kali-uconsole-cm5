@@ -347,11 +347,15 @@ einrichten_desktop() {   # Rückgabe 0 = gut
     export DEBIAN_FRONTEND=noninteractive
     uhr_abwarten
     if ! apt-get update 2>&1 | tee -a "$LOG"; then return 1; fi
-    if ! eatmydata apt-get install -y "$paket" 2>&1 | tee -a "$LOG"; then return 1; fi
+    # python3-pyqt6: Taskleisten-Programm von uconsole-ctl; GNOME zeigt Tray-Symbole nur mit AppIndicator
+    local extra="python3-pyqt6"
+    [ "$DESKTOP" = gnome ] && extra="$extra gnome-shell-extension-appindicator"
+    if ! eatmydata apt-get install -y "$paket" $extra 2>&1 | tee -a "$LOG"; then return 1; fi
     echo "/usr/sbin/$dm" > /etc/X11/default-display-manager
     sync
 
     drehung_einrichten "$DESKTOP"
+    uconsole_ctl_einrichten
     return 0
 }
 
@@ -375,6 +379,18 @@ drehung_einrichten() {
             ;;
     esac
     log "Drehung für $1 eingerichtet ($dsi)"
+}
+
+uconsole_ctl_einrichten() {   # Tray-Programm beim Anmelden starten
+    if [ "$DESKTOP" = gnome ]; then
+        mkdir -p /etc/dconf/profile /etc/dconf/db/local.d
+        [ -f /etc/dconf/profile/user ] || printf 'user-db:user\nsystem-db:local\n' > /etc/dconf/profile/user
+        printf "[org/gnome/shell]\nenabled-extensions=['appindicatorsupport@rgcjonas.gmail.com']\n" \
+            > /etc/dconf/db/local.d/00-uconsole-appindicator
+        dconf update >&3 2>&1 || true
+    fi
+    runuser -u "$BENUTZER" -- env HOME="/home/$BENUTZER" /usr/local/bin/uconsole-ctl gui-auto on >&3 2>&1 || true
+    log "uconsole-ctl: Autostart für $BENUTZER"
 }
 
 abschluss() {
