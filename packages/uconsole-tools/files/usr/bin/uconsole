@@ -1,0 +1,273 @@
+#!/bin/bash
+# uconsole – zentrales Menü für Kali auf dem ClockworkPi uConsole (CM5)
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+#   uconsole                 Menü
+#   uconsole update          System aktualisieren
+#   uconsole software        Kali-Werkzeuge auswählen
+#   uconsole restore [NR]    Schnappschuss zurückspielen
+#   uconsole report          Fehlerbericht
+#   uconsole kernel …        Kernel-Verwaltung (status|try|rollback)
+#   uconsole channel stable|testing   Paketkanal wählen
+
+set -uo pipefail
+
+# Alles hier braucht root → selbst mit sudo neu starten
+if [ "$(id -u)" -ne 0 ]; then exec sudo -- "$0" "$@"; fi
+
+SPRACHE=en
+case "${LANG:-}" in de_*) SPRACHE=de ;; esac
+t() { if [ "$SPRACHE" = de ]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
+
+TITEL="uConsole"
+LOG_DIR=/var/log/uconsole
+QUELLE=/etc/apt/sources.list.d/uconsole.sources
+export DEBIAN_FRONTEND=noninteractive
+APT_OPT=(-o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
+
+# --- Hilfen ----------------------------------------------------------------------------------
+wt()     { whiptail --title "$TITEL" --notags "$@" 3>&1 1>&2 2>&3; }
+nachricht() { whiptail --title "$TITEL" --msgbox "$1" "${2:-10}" 72; }
+weiter() { echo; read -r -p "$(t '[Enter] zurück zum Menü ' '[Enter] back to menu ')" _; }
+kopf()   { clear; printf '\033[1;34m==> %s\033[0m\n\n' "$1"; }
+
+protokoll_start() {   # Ausgabe zusätzlich ins Protokoll schreiben
+    mkdir -p "$LOG_DIR"
+    LOG="$LOG_DIR/menu-$(date +%Y%m%d-%H%M%S).log"
+    exec 4>&1 5>&2
+    exec > >(tee -a "$LOG") 2>&1
+}
+protokoll_ende() { exec 1>&4 2>&5 4>&- 5>&-; sleep 0.2; }
+
+kanal() { sed -n 's/^Suites:[[:space:]]*//p' "$QUELLE" 2>/dev/null || echo "?"; }
+
+# --- Software (Kali-Metapakete) ---------------------------------------------------------------
+# Paket|Gruppe|Deutsch|English
+SOFTWARE='
+kali-linux-headless|komplett|Grundausstattung ohne Desktop|Basic set without desktop
+kali-linux-arm|komplett|Empfohlen für ARM-Geräte|Recommended for ARM devices
+kali-linux-default|komplett|Standard wie Kali-Desktop|Default like Kali desktop
+kali-linux-large|komplett|Groß (viel Platz nötig)|Large (needs lots of space)
+kali-tools-information-gathering|thema|Informationen sammeln|Information gathering
+kali-tools-vulnerability|thema|Schwachstellen-Analyse|Vulnerability analysis
+kali-tools-web|thema|Web-Anwendungen|Web applications
+kali-tools-database|thema|Datenbanken|Databases
+kali-tools-passwords|thema|Passwörter|Passwords
+kali-tools-exploitation|thema|Ausnutzen (Exploitation)|Exploitation
+kali-tools-post-exploitation|thema|Nach dem Einbruch|Post exploitation
+kali-tools-sniffing-spoofing|thema|Mitschneiden und Fälschen|Sniffing and spoofing
+kali-tools-social-engineering|thema|Social Engineering|Social engineering
+kali-tools-reverse-engineering|thema|Reverse Engineering|Reverse engineering
+kali-tools-forensics|thema|Forensik|Forensics
+kali-tools-crypto-stego|thema|Krypto und Steganografie|Crypto and steganography
+kali-tools-fuzzing|thema|Fuzzing|Fuzzing
+kali-tools-reporting|thema|Berichte|Reporting
+kali-linux-labs|thema|Übungsumgebungen (Heimlabor)|Practice labs
+kali-tools-wireless|funk|Alles Funk auf einmal|All wireless at once
+kali-tools-802-11|funk|WLAN|Wi-Fi
+kali-tools-bluetooth|funk|Bluetooth|Bluetooth
+kali-tools-sdr|funk|SDR (Software Defined Radio)|SDR (software defined radio)
+kali-tools-rfid|funk|RFID / NFC|RFID / NFC
+kali-tools-hardware|funk|Hardware-Hacking|Hardware hacking
+kali-tools-voip|funk|VoIP|VoIP
+kali-tools-windows-resources|extra|Windows-Hilfsmittel|Windows resources
+'
+
+installiert() { dpkg-query -W -f '${db:Status-Abbrev}' "$1" 2>/dev/null | grep -q '^ii'; }
+
+software_gruppe() {   # $1 = Gruppe, $2 = Überschrift
+    local gruppe=$1 text=$2 eintraege=() paket g de en wahl
+    while IFS='|' read -r paket g de en; do
+        [ "$g" = "$gruppe" ] || continue
+        eintraege+=("$paket" "$(printf '%-34s %s' "$paket" "$(t "$de" "$en")")" "$(installiert "$paket" && echo ON || echo OFF)")
+    done <<< "$SOFTWARE"
+    wahl=$(wt --checklist "$text\n$(t 'Leertaste = an/aus, Enter = weiter' 'Space = select, Enter = continue')" 22 78 13 "${eintraege[@]}") || return 1
+    wahl=${wahl//\"/}
+    # Unterschiede zum jetzigen Stand
+    for ((i = 0; i < ${#eintraege[@]}; i += 3)); do
+        paket=${eintraege[i]}
+        if [[ " $wahl " == *" $paket "* ]]; then
+            installiert "$paket" || NEU+=("$paket")
+        else
+            installiert "$paket" && WEG+=("$paket")
+        fi
+    done
+    return 0
+}
+
+platzbedarf() {   # Zeile „After this operation …“ aus der apt-Simulation
+    LC_ALL=C apt-get --assume-no "${APT_OPT[@]}" install "${NEU[@]}" "${WEG[@]/%/-}" 2>/dev/null \
+        | sed -n 's/^After this operation, //p'
+}
+
+software() {
+    local wahl
+    NEU=(); WEG=()
+    while true; do
+        wahl=$(wt --menu "$(t 'Kali-Werkzeuge – Gruppe wählen' 'Kali tools – choose a group')\n$(t 'Vorgemerkt' 'Selected'): +${#NEU[@]} / -${#WEG[@]}" 18 72 6 \
+            komplett "$(t 'Komplettpakete' 'Complete sets')" \
+            thema    "$(t 'Nach Thema' 'By topic')" \
+            funk     "$(t 'Funk und SDR' 'Wireless and SDR')" \
+            extra    "$(t 'Extras' 'Extras')" \
+            los      "$(t '>> Ausführen' '>> Apply')") || return 0
+        case "$wahl" in
+            los) break ;;
+            *)   software_gruppe "$wahl" "$(t 'Installiert = angehakt. Haken weg = entfernen.' 'Installed = checked. Uncheck = remove.')" ;;
+        esac
+    done
+    # doppelte Einträge (mehrfach dieselbe Gruppe geöffnet) entfernen
+    mapfile -t NEU < <(printf '%s\n' "${NEU[@]}" | sed '/^$/d' | sort -u)
+    mapfile -t WEG < <(printf '%s\n' "${WEG[@]}" | sed '/^$/d' | sort -u)
+    [ ${#NEU[@]} -gt 0 ] || [ ${#WEG[@]} -gt 0 ] || { nachricht "$(t 'Nichts geändert.' 'Nothing changed.')" 8; return 0; }
+
+    kopf "$(t 'Prüfe Platzbedarf …' 'Checking disk space …')"
+    apt-get update -qq
+    local platz; platz=$(platzbedarf)
+    local text=""
+    [ ${#NEU[@]} -gt 0 ] && text+="$(t Installieren Install):\n  ${NEU[*]}\n\n"
+    [ ${#WEG[@]} -gt 0 ] && text+="$(t Entfernen Remove):\n  ${WEG[*]}\n\n"
+    text+="${platz:-?}\n$(t 'Frei' 'Free'): $(df -h --output=avail / | tail -1 | tr -d ' ')\n\n"
+    text+="$(t 'Vorher wird automatisch ein Schnappschuss angelegt.' 'A snapshot is taken automatically before.')"
+    whiptail --title "$TITEL" --yesno "$text" 20 76 || return 0
+
+    protokoll_start
+    kopf "$(t 'Installiere …' 'Installing …')"
+    local ok=1
+    if [ ${#NEU[@]} -gt 0 ]; then apt-get -y "${APT_OPT[@]}" install "${NEU[@]}" || ok=0; fi
+    if [ ${#WEG[@]} -gt 0 ]; then apt-get -y "${APT_OPT[@]}" remove "${WEG[@]}" || ok=0; fi
+    apt-get -y --purge autoremove || ok=0
+    apt-get clean
+    echo
+    if [ $ok = 1 ]; then echo "$(t 'Fertig.' 'Done.')"; else echo "$(t 'Es gab Fehler – siehe' 'There were errors – see') $LOG"; fi
+    protokoll_ende
+    weiter
+}
+
+# --- Aktualisieren ------------------------------------------------------------------------------
+aktualisieren() {
+    protokoll_start
+    kopf "$(t 'System aktualisieren' 'Update system') ($(t Kanal channel): $(kanal))"
+    apt-get update && apt-get -y "${APT_OPT[@]}" full-upgrade && apt-get -y --purge autoremove
+    apt-get clean
+    protokoll_ende
+    if [ -d /boot/firmware/uconsole-neu ]; then
+        if whiptail --title "$TITEL" --yesno "$(t 'Ein neuer Kernel ist installiert. Jetzt auf Probe starten?\n\nStartet er nicht: aus- und einschalten, dann läuft wieder der bisherige.' \
+                                                  'A new kernel is installed. Start it on trial now?\n\nIf it does not start: power off and on, the previous one runs again.')" 12 72; then
+            uconsole-kernel try
+        fi
+    else
+        weiter
+    fi
+}
+
+# --- Module (uconsole-ctl) ----------------------------------------------------------------------
+module() {
+    command -v uconsole-ctl >/dev/null || { nachricht "uconsole-ctl $(t 'ist nicht installiert.' 'is not installed.')"; return; }
+    local eintraege=() m an wahl
+    declare -A text=([gps]="GPS" [lora]="LoRa (SX1262)" [sdr]="SDR (RTL-SDR)" [usb]="$(t 'Internes USB (AC1200)' 'Internal USB (AC1200)')")
+    while read -r m _ an _; do
+        m=${m,,}; [ -n "${text[$m]:-}" ] || continue
+        eintraege+=("$m" "${text[$m]}" "$([ "$an" = an ] && echo ON || echo OFF)")
+    done < <(uconsole-ctl status)
+    wahl=$(wt --checklist "$(t 'Module ein-/ausschalten' 'Switch modules on/off')" 14 60 4 "${eintraege[@]}") || return
+    for ((i = 0; i < ${#eintraege[@]}; i += 3)); do
+        m=${eintraege[i]}
+        if [[ $wahl == *"\"$m\""* ]]; then uconsole-ctl "$m" on >/dev/null; else uconsole-ctl "$m" off >/dev/null; fi
+    done
+}
+
+# --- Schnappschüsse ------------------------------------------------------------------------------
+schnappschuesse() {
+    local wahl nr d
+    while true; do
+        wahl=$(wt --menu "$(t 'Schnappschüsse' 'Snapshots')" 16 66 6 \
+            liste   "$(t 'Anzeigen' 'Show')" \
+            neu     "$(t 'Jetzt anlegen' 'Create now')" \
+            zurueck "$(t 'Zurückspielen' 'Restore')" \
+            loeschen "$(t 'Einen löschen' 'Delete one')" \
+            alt     "$(t 'Alte Systemstände aufräumen' 'Clean up old system states')") || return
+        case "$wahl" in
+            liste)   kopf "$(t Schnappschüsse Snapshots)"; snapper -c root list; weiter ;;
+            neu)     d=$(wt --inputbox "$(t Beschreibung Description):" 8 60 "$(t manuell manual)") || continue
+                     nr=$(snapper -c root create -p -c number -d "$d" --userdata important=yes) \
+                         && nachricht "$(t 'Angelegt' 'Created'): #$nr" 8 ;;
+            zurueck) uconsole-restore ;;
+            loeschen) nr=$(wt --inputbox "$(t 'Nummer (siehe Anzeigen):' 'Number (see Show):')" 8 50) || continue
+                     [[ $nr =~ ^[0-9]+$ ]] && [ "$nr" -gt 0 ] && snapper -c root delete "$nr" \
+                         && nachricht "$(t 'Gelöscht' 'Deleted'): #$nr" 8 ;;
+            alt)     kopf "$(t 'Alte Systemstände' 'Old system states')"; uconsole-restore clean; weiter ;;
+        esac
+    done
+}
+
+# --- Kernel ----------------------------------------------------------------------------------------
+kernel() {
+    local wahl
+    wahl=$(wt --menu "$(uconsole-kernel status)" 18 76 4 \
+        try      "$(t 'Neuen Kernel auf Probe starten' 'Start new kernel on trial')" \
+        rollback "$(t 'Zurück auf den Reserve-Kernel' 'Back to the reserve kernel')") || return
+    case "$wahl" in
+        try)      uconsole-kernel try || weiter ;;
+        rollback) kopf Kernel; uconsole-kernel rollback; weiter ;;
+    esac
+}
+
+# --- Einstellungen ---------------------------------------------------------------------------------
+kanal_setzen() {   # $1 = stable|testing
+    [ -f "$QUELLE" ] || { echo "$QUELLE fehlt" >&2; return 1; }
+    sed -i "s/^Suites:.*/Suites: $1/" "$QUELLE"
+    apt-get update -qq
+}
+
+einstellungen() {
+    local wahl k
+    wahl=$(wt --menu "$(t 'Einstellungen' 'Settings')" 14 72 3 \
+        kanal "$(t 'Paketkanal' 'Package channel'): $(kanal)") || return
+    case "$wahl" in
+        kanal)
+            k=$(wt --radiolist "$(t 'Paketkanal für uConsole-Pakete und Kernel' 'Channel for uConsole packages and kernel')" 12 72 2 \
+                stable  "$(t 'stable – getestet (empfohlen)' 'stable – tested (recommended)')" "$([ "$(kanal)" = stable ] && echo ON || echo OFF)" \
+                testing "$(t 'testing – neueste Builds' 'testing – latest builds')" "$([ "$(kanal)" = testing ] && echo ON || echo OFF)") || return
+            kanal_setzen "$k" && nachricht "$(t 'Paketkanal' 'Channel'): $k" 8 ;;
+    esac
+}
+
+# --- Hauptmenü --------------------------------------------------------------------------------------
+menue() {
+    local wahl
+    while true; do
+        wahl=$(wt --menu "$(. /etc/uconsole-release 2>/dev/null; echo "${NAME:-uConsole} ${VERSION:-}")" 20 64 9 \
+            update    "$(t 'System aktualisieren' 'Update system')" \
+            software  "$(t 'Kali-Werkzeuge' 'Kali tools')" \
+            module    "$(t 'Module (GPS, LoRa, SDR, USB)' 'Modules (GPS, LoRa, SDR, USB)')" \
+            snapshots "$(t 'Schnappschüsse' 'Snapshots')" \
+            kernel    "Kernel" \
+            report    "$(t 'Fehlerbericht' 'Bug report')" \
+            settings  "$(t 'Einstellungen' 'Settings')" \
+            ende      "$(t 'Beenden' 'Quit')") || break
+        case "$wahl" in
+            update)    aktualisieren ;;
+            software)  software ;;
+            module)    module ;;
+            snapshots) schnappschuesse ;;
+            kernel)    kernel ;;
+            report)    kopf "$(t Fehlerbericht 'Bug report')"; uconsole-report; weiter ;;
+            settings)  einstellungen ;;
+            ende)      break ;;
+        esac
+    done
+    clear
+}
+
+case "${1:-}" in
+    "")       menue ;;
+    update)   aktualisieren ;;
+    software) software ;;
+    restore)  shift; uconsole-restore "$@" ;;
+    report)   uconsole-report ;;
+    kernel)   shift; uconsole-kernel "$@" ;;
+    channel)  case "${2:-}" in stable|testing) kanal_setzen "$2" && echo "Suites: $2" ;; *) kanal ;; esac ;;
+    -h|--help|help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//' ;;
+    *)        echo "$(t 'Unbekannt' 'Unknown'): $1 – uconsole --help" >&2; exit 2 ;;
+esac
