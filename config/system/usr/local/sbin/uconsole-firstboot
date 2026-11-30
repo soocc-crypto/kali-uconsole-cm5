@@ -313,7 +313,8 @@ snapper_einrichten() {
     mkdir -p /.snapshots
     mount /.snapshots >&3 2>&1
     snapper -c root set-config NUMBER_LIMIT=10 NUMBER_LIMIT_IMPORTANT=10 \
-        TIMELINE_CREATE=no FREE_LIMIT=0.2 SPACE_LIMIT=0.5 >&3 2>&1
+        TIMELINE_CREATE=no FREE_LIMIT=0.2 SPACE_LIMIT=0.5 \
+        ALLOW_GROUPS=sudo SYNC_ACL=yes >&3 2>&1
     log "Snapper eingerichtet"
 }
 
