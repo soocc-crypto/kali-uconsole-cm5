@@ -7,3 +7,8 @@ Gebaut wird auf einem eigenen Datenträger (ext4, ab ca. 60 GB), eingehängt unt
 
 1. `./build/kernel.sh` – Kernel und Header als `.deb`
 2. `./build/image.sh` – Image (`out/image/*.img.xz`), fragt nach dem sudo-Passwort
+
+Zwischenspeicher unter `cache/`: heruntergeladene Pakete und das fertige Grundsystem.
+Der nächste Build packt es aus und aktualisiert nur (`apt full-upgrade`).
+`./build/image.sh --neu` installiert das Grundsystem komplett neu.
+Im Image steht die Version in `/etc/uconsole-release`.

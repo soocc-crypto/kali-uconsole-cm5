@@ -1,5 +1,6 @@
 #!/bin/bash
-# image-customize.sh – wird von mmdebstrap als --customize-hook aufgerufen ($1 = Root-Dateisystem)
+# image-customize.sh – uConsole-Anpassungen im Grundsystem ($1 = Root-Dateisystem)
+# Wird von image.sh aufgerufen, wenn proc/sys/dev und der Paket-Zwischenspeicher eingehängt sind.
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -80,8 +81,7 @@ install -D -m644 /dev/stdin "$T/etc/systemd/system/smartmontools.service.d/ucons
 ConditionPathExistsGlob=/dev/nvme[0-9]*
 EOF
 
-# --- Aufräumen -------------------------------------------------------------------
-im apt-get clean
+# --- Aufräumen (apt-get clean macht image.sh nach dem Aushängen des Zwischenspeichers) ---
 rm -rf "$T/var/lib/apt/lists/"*
 : > "$T/etc/machine-id"
 info "Anpassung fertig"

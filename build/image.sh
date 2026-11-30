@@ -7,6 +7,10 @@
 #   sudo apt install podman qemu-user-binfmt     (bei älteren Systemen: qemu-user-static)
 #   vorher ./build/kernel.sh  → Kernel-Paket in $BUILD_DIR/out/kernel/
 #
+# Aufruf:   ./build/image.sh          Grundsystem aus dem Zwischenspeicher, nur aktualisieren
+#           ./build/image.sh --neu    Grundsystem komplett neu installieren
+# Zwischenspeicher: $BUILD_DIR/cache/apt (Pakete), $BUILD_DIR/cache/rootfs-*.tar.zst (Grundsystem)
+#
 # Ergebnis: $BUILD_DIR/out/image/kali-uconsole-cm5-DATUM.img.xz (+ .sha256)
 # Aufbau:   Boot FAT32 1 GiB  |  Root Btrfs mit Subvolumes @, @home, @log, @snapshots
 #
@@ -80,6 +84,7 @@ host_main() {
         -v "$REPO_DIR:/repo:ro" \
         -v "$BUILD_DIR:/work" \
         -e MIRROR -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
+        -e NEU="$NEU" -e COMMIT="$(git -C "$REPO_DIR" rev-parse --short HEAD 2>/dev/null || echo unbekannt)" \
         "$CONTAINER_IMAGE" \
         bash /repo/build/image.sh --im-container
 
@@ -93,10 +98,34 @@ host_main() {
 LOOPS=(); MOUNTS=()
 aufraeumen() {
     local m l
+    for (( i=${#CHROOT_MOUNTS[@]}-1; i>=0; i-- )); do umount "${CHROOT_MOUNTS[i]}" 2>/dev/null || true; done
     for (( i=${#MOUNTS[@]}-1; i>=0; i-- )); do umount "${MOUNTS[i]}" 2>/dev/null || true; done
     for l in "${LOOPS[@]}"; do losetup -d "$l" 2>/dev/null || true; done
 }
 einhaengen() { mount "$@"; MOUNTS+=("${@: -1}"); }
+
+# chroot ins Grundsystem vorbereiten: proc/sys/dev, Paket-Zwischenspeicher, DNS, keine Dienststarts
+CHROOT_MOUNTS=()
+chroot_an() {
+    local r=$1 m
+    mkdir -p "$r/var/cache/apt/archives"
+    mount -t proc proc "$r/proc";            CHROOT_MOUNTS+=("$r/proc")
+    mount --bind /sys "$r/sys";              CHROOT_MOUNTS+=("$r/sys")
+    mount --bind /dev "$r/dev";              CHROOT_MOUNTS+=("$r/dev")
+    mount --bind /dev/pts "$r/dev/pts";      CHROOT_MOUNTS+=("$r/dev/pts")
+    mount --bind "$APT_CACHE" "$r/var/cache/apt/archives"; CHROOT_MOUNTS+=("$r/var/cache/apt/archives")
+    [[ -e $r/etc/resolv.conf || -L $r/etc/resolv.conf ]] && mv "$r/etc/resolv.conf" "$r/etc/resolv.conf.uconsole"
+    cp /etc/resolv.conf "$r/etc/resolv.conf"
+    printf '#!/bin/sh\nexit 101\n' > "$r/usr/sbin/policy-rc.d"; chmod 755 "$r/usr/sbin/policy-rc.d"
+}
+chroot_aus() {
+    local r=$1 i
+    for (( i=${#CHROOT_MOUNTS[@]}-1; i>=0; i-- )); do umount "${CHROOT_MOUNTS[i]}" 2>/dev/null || true; done
+    CHROOT_MOUNTS=()
+    rm -f "$r/usr/sbin/policy-rc.d" "$r/etc/resolv.conf"
+    [[ -e $r/etc/resolv.conf.uconsole || -L $r/etc/resolv.conf.uconsole ]] && mv "$r/etc/resolv.conf.uconsole" "$r/etc/resolv.conf"
+    return 0
+}
 
 container_main() {
     trap aufraeumen EXIT
@@ -110,16 +139,60 @@ container_main() {
     cp "$deb" "$work/kernel.deb"
     info "Kernel: $kver"
 
-    # --- Root-Dateisystem mit mmdebstrap ----------------------------------------
-    info "Erzeuge Kali-Root-Dateisystem (arm64)"
-    rm -rf "$rootfs"
-    local basis; basis=$(grep -vE '^\s*(#|$)' /repo/config/packages-base.txt | paste -sd, -)
-    mmdebstrap --mode=root --variant=important --architectures=arm64 \
-        --keyring=/usr/share/keyrings/kali-archive-keyring.gpg \
-        --include="kali-archive-keyring,$basis" \
-        --customize-hook='bash /repo/build/image-customize.sh "$1"' \
-        kali-rolling "$rootfs" \
-        "deb $MIRROR kali-rolling main contrib non-free non-free-firmware"
+    # --- Grundsystem: aus dem Zwischenspeicher oder neu mit mmdebstrap ------------
+    APT_CACHE=/work/cache/apt
+    mkdir -p "$APT_CACHE"
+    local liste; liste=$(printf "%s\n" "$MIRROR" | cat - /repo/config/packages-base.txt | sha256sum | cut -c1-12)
+    local basis_tar=/work/cache/rootfs-$liste.tar.zst
+    rm -rf "$rootfs"; mkdir -p "$rootfs"
+
+    if [[ ${NEU:-nein} != ja && -f $basis_tar ]]; then
+        info "Grundsystem aus dem Zwischenspeicher ($(basename "$basis_tar"))"
+        tar --numeric-owner --xattrs --acls --zstd -xpf "$basis_tar" -C "$rootfs"
+        chroot_an "$rootfs"
+        info "Aktualisiere Grundsystem (apt full-upgrade)"
+        chroot "$rootfs" env DEBIAN_FRONTEND=noninteractive LC_ALL=C apt-get update
+        chroot "$rootfs" env DEBIAN_FRONTEND=noninteractive LC_ALL=C \
+            apt-get -y -o Dpkg::Options::=--force-confold full-upgrade
+        chroot "$rootfs" apt-get -y autoremove --purge
+        chroot_aus "$rootfs"
+    else
+        [[ ${NEU:-nein} == ja ]] && info "--neu: Grundsystem wird komplett neu installiert"
+        info "Erzeuge Kali-Grundsystem (arm64)"
+        local basis; basis=$(grep -vE '^\s*(#|$)' /repo/config/packages-base.txt | paste -sd, -)
+        # Pakete aus dem Zwischenspeicher einspielen und neue zurückschreiben (siehe man mmdebstrap)
+        mmdebstrap --mode=root --variant=important --architectures=arm64 \
+            --keyring=/usr/share/keyrings/kali-archive-keyring.gpg \
+            --include="kali-archive-keyring,$basis" \
+            --skip=essential/unlink \
+            --setup-hook='mkdir -p "$1"/var/cache/apt/archives/' \
+            --setup-hook="sync-in $APT_CACHE /var/cache/apt/archives/" \
+            --customize-hook="sync-out /var/cache/apt/archives $APT_CACHE" \
+            kali-rolling "$rootfs" \
+            "deb $MIRROR kali-rolling main contrib non-free non-free-firmware"
+    fi
+
+    # Grundsystem für den nächsten Build sichern (vor allen uConsole-Anpassungen)
+    info "Sichere Grundsystem im Zwischenspeicher"
+    rm -f /work/cache/rootfs-*.tar.zst.tmp
+    tar --numeric-owner --xattrs --acls --zstd -cpf "$basis_tar.tmp" -C "$rootfs" .
+    rm -f /work/cache/rootfs-*.tar.zst
+    mv "$basis_tar.tmp" "$basis_tar"
+    rm -f "$APT_CACHE"/partial/* 2>/dev/null || true
+
+    # --- uConsole-Anpassungen (Kernel, optionale Pakete, Systemdateien) ------------
+    chroot_an "$rootfs"
+    chroot "$rootfs" env DEBIAN_FRONTEND=noninteractive LC_ALL=C apt-get update
+    bash /repo/build/image-customize.sh "$rootfs"
+    {
+        echo "NAME=\"Kali uConsole CM5\""
+        echo "VERSION=$(date -u +%Y.%m.%d)"
+        echo "BUILD=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        echo "COMMIT=${COMMIT:-unbekannt}"
+        echo "KERNEL=$kver"
+    } > "$rootfs/etc/uconsole-release"
+    chroot_aus "$rootfs"
+    chroot "$rootfs" apt-get clean
 
     # --- Image-Datei mit Partitionen --------------------------------------------
     local rootfs_mb; rootfs_mb=$(du -sm --exclude=./proc --exclude=./sys "$rootfs" | cut -f1)
@@ -216,4 +289,11 @@ EOF
     info "Fertig: $out/$name.img.xz"
 }
 
-if [[ ${1:-} == --im-container ]]; then container_main; else host_main; fi
+NEU=nein
+case "${1:-}" in
+    --im-container) container_main; exit ;;
+    --neu)          NEU=ja ;;
+    "")             ;;
+    *)              fehler "Unbekannte Option: $1 (erlaubt: --neu)" ;;
+esac
+host_main
