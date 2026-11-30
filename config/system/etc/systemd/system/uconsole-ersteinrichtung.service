@@ -10,12 +10,13 @@ ExecStart=/usr/local/sbin/uconsole-ersteinrichtung
 Environment=TERM=linux
 StandardInput=tty
 StandardOutput=tty
-StandardError=journal
+StandardError=tty
 TTYPath=/dev/tty1
 TTYReset=yes
 TTYVHangup=yes
 TTYVTDisallocate=yes
 RemainAfterExit=no
+TimeoutStartSec=infinity
 
 [Install]
 WantedBy=multi-user.target
