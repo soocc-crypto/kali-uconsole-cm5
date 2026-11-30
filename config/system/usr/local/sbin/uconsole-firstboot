@@ -1,5 +1,5 @@
 #!/bin/bash
-# uconsole-ersteinrichtung – Einrichtung beim ersten Start (Deutsch/Englisch)
+# uconsole-firstboot – Einrichtung beim ersten Start (Deutsch/Englisch)
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
@@ -12,11 +12,11 @@
 set -u -o pipefail
 
 STATUS=/var/lib/uconsole
-FERTIG=$STATUS/eingerichtet
-NACHHOLEN=$STATUS/desktop-nachholen
+FERTIG=$STATUS/firstboot-done
+NACHHOLEN=$STATUS/desktop-retry
 DATEN=/usr/share/uconsole
 LOGDIR=/var/log/uconsole
-LOG=$LOGDIR/ersteinrichtung-$(date +%Y%m%d-%H%M%S).log
+LOG=$LOGDIR/firstboot-$(date +%Y%m%d-%H%M%S).log
 GRUPPEN="sudo adm dialout plugdev netdev video audio input bluetooth i2c spi gpio render"
 
 mkdir -p "$STATUS" "$LOGDIR"
@@ -351,7 +351,7 @@ drehung_einrichten() {
             ;;
         gnome) ;;   # GNOME dreht und skaliert von selbst
         *)
-            install -D -m644 "$DATEN/x11/90-uconsole-drehung.conf" /etc/X11/xorg.conf.d/90-uconsole-drehung.conf
+            install -D -m644 "$DATEN/x11/90-uconsole-rotation.conf" /etc/X11/xorg.conf.d/90-uconsole-rotation.conf
             ;;
     esac
     log "Drehung für $1 eingerichtet ($dsi)"
@@ -360,7 +360,7 @@ drehung_einrichten() {
 abschluss() {
     touch "$FERTIG"
     schnappschuss "frisch eingerichtet"
-    systemctl disable uconsole-ersteinrichtung.service >&3 2>&1
+    systemctl disable uconsole-firstboot.service >&3 2>&1
     sync
     meldung "$(t "Fertig! Die uConsole startet jetzt neu.\n\nProtokoll: $LOG" "Done! The uConsole will now restart.\n\nLog: $LOG")"
     log "fertig, Neustart"
@@ -376,7 +376,7 @@ nachholen() {
     if ! frage "$(t "Die Installation des Desktops ($DESKTOP) ist beim letzten Mal fehlgeschlagen.\n\nJetzt erneut versuchen?" \
                      "Installing the desktop ($DESKTOP) failed last time.\n\nTry again now?")"; then
         rm -f "$NACHHOLEN"
-        systemctl disable uconsole-ersteinrichtung.service >&3 2>&1
+        systemctl disable uconsole-firstboot.service >&3 2>&1
         exit 0
     fi
     online || frage_wlan
