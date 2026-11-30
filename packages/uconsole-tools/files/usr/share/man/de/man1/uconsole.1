@@ -1,0 +1,112 @@
+.TH UCONSOLE 1 "2026-11-30" "kali-uconsole-cm5" "uConsole-Hilfe"
+.SH NAME
+uconsole \- Bedienung von Kali auf dem ClockworkPi uConsole (CM5)
+.SH ÜBERSICHT
+.B uconsole-config
+.br
+.B uconsole-ctl
+.RI [ befehl ]
+.br
+.B sudo apt update && sudo apt full-upgrade
+.SH BESCHREIBUNG
+Diese Seite erklärt alle uConsole-Werkzeuge an einer Stelle. Sie öffnet sich mit
+.B man uconsole
+oder mit dem Namen eines der Werkzeuge, z.\~B.
+.BR "man uconsole-config" .
+.SH EINSTELLUNGEN UND SOFTWARE \- uconsole-config
+.B uconsole-config
+öffnet das Menü (fragt bei Bedarf selbst nach dem sudo-Passwort):
+.TP
+.B Kali-Werkzeuge
+Kali-Metapakete wie auf kali.org gegliedert (System, Tools, Menu, Others).
+Angehakt = installiert. Haken setzen installiert, Haken entfernen deinstalliert.
+Vor dem Ausführen werden Platzbedarf und freier Speicher angezeigt.
+.TP
+.B Software
+Eigene Software für die uConsole (noch leer).
+.TP
+.B System
+Schnappschüsse, Kernel, Systembericht, Sprache, Zeitzone, Desktop wechseln.
+.PP
+Jeder Installationslauf wird in
+.I /var/log/uconsole/config-*.log
+protokolliert.
+.SH MODULE \- uconsole-ctl
+Schaltet die Module des AIO-Boards (GPS, LoRa, SDR, internes USB mit AC1200):
+.TP
+.B uconsole-ctl status
+Zustand der Module und Akku.
+.TP
+.BI "uconsole-ctl " modul " on|off|toggle"
+Modul schalten, z.\~B.
+.BR "uconsole-ctl gps on" .
+.TP
+.BI "uconsole-ctl auto " modul " on|off"
+Modul beim Anmelden automatisch einschalten.
+.TP
+.B uconsole-ctl gui
+Taskleisten-Programm starten
+.RB ( "uconsole-ctl gui-auto on" :
+beim Anmelden).
+.TP
+.B uconsole-ctl help
+Alle Befehle.
+.SH AKTUALISIEREN
+.B sudo apt update && sudo apt full-upgrade
+.PP
+Vor und nach jedem apt-Lauf legt snapper automatisch einen Schnappschuss an.
+Kommt ein neuer Kernel, fragt apt am Ende, ob er jetzt auf Probe gestartet werden soll.
+.SH KERNEL
+Ein neuer Kernel wird nie sofort aktiv. Er startet erst einmal auf Probe:
+.IP 1. 3
+Startet er richtig, wird er nach einer Minute übernommen; der bisherige bleibt als Reserve.
+.IP 2. 3
+Startet er nicht: aus- und wieder einschalten, dann läuft der bisherige Kernel.
+.PP
+Menü: System \(-> Kernel (Anzeige, zurück auf den Reserve-Kernel). Im Terminal:
+.TP
+.B uconsole-kernel status
+aktiver, neuer und Reserve-Kernel
+.TP
+.B sudo uconsole-kernel try
+Probestart von Hand
+.TP
+.B sudo uconsole-kernel rollback
+zurück auf den Reserve-Kernel (wirkt nach dem Neustart)
+.SH SCHNAPPSCHÜSSE
+Menü: System \(-> Schnappschüsse (anzeigen, anlegen, zurückspielen, löschen,
+aufräumen, Einstellungen). Beim Zurückspielen bleiben
+.I /home
+und die Protokolle unverändert; das bisherige System wird als
+.I @alt-DATUM
+aufgehoben. Im Terminal:
+.TP
+.B sudo uconsole-restore
+Auswahl und Zurückspielen
+.TP
+.B sudo uconsole-restore clean
+aufgehobene alte Systemstände löschen
+.SH SYSTEMBERICHT
+Menü: System \(-> Systembericht, oder
+.BR "sudo uconsole-report" .
+Erstellt eine Textdatei im Home-Ordner (Englisch, z.\~B. für Fehlermeldungen auf GitHub).
+MAC- und IP-Adressen, Benutzer-, Rechner- und WLAN-Namen, Seriennummern und GPS-Daten
+werden entfernt. Trotzdem vor dem Weitergeben durchlesen.
+.SH DATEIEN
+.TP
+.I /etc/uconsole-release
+Version des Images
+.TP
+.I /var/log/uconsole/
+Protokolle (Ersteinrichtung, Kernel, Installationen, Zurückspielen)
+.TP
+.I /boot/firmware/config.txt
+Einstellungen der Boot-Partition
+.TP
+.I /etc/apt/sources.list.d/uconsole.sources
+Paketquelle der uConsole-Pakete
+.SH SIEHE AUCH
+.BR apt (8),
+.BR snapper (8)
+.PP
+https://github.com/soocc-crypto/kali-uconsole-cm5

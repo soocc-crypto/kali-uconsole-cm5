@@ -398,17 +398,27 @@ menue_system() {
 }
 
 # =============================================================================================
+hilfe() {   # dieselbe Seite wie „man uconsole“, als blätterbarer Text
+    local tmp; tmp=$(mktemp)
+    MANWIDTH=$(( M - 6 )) man uconsole 2>/dev/null | col -b > "$tmp"
+    [ -s "$tmp" ] || t help_missing > "$tmp"
+    whiptail --title "$(t help)" --scrolltext --textbox "$tmp" 24 "$M"
+    rm -f "$tmp"
+}
+
 hauptmenue() {
     local w
     while true; do
-        w=$(wt --menu "$(. /etc/uconsole-release 2>/dev/null; echo "${NAME:-uConsole} ${VERSION:-}")" 14 $M 3 \
+        w=$(wt --menu "$(. /etc/uconsole-release 2>/dev/null; echo "${NAME:-uConsole} ${VERSION:-}")" 15 $M 4 \
             kali     "$(t kali_tools)" \
             software "$(t cat_software)" \
-            system   "$(t system)") || break
+            system   "$(t system)" \
+            hilfe    "$(t help)") || break
         case "$w" in
             kali)     menue_kali ;;
             software) menue_kategorie software "$(t cat_software)" ;;
             system)   menue_system ;;
+            hilfe)    hilfe ;;
         esac
     done
     clear
@@ -418,6 +428,6 @@ case "${1:-}" in
     "")       hauptmenue ;;
     restore)  shift; uconsole-restore "$@" ;;
     report)   uconsole-report ;;
-    -h|--help|help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' ;;
+    -h|--help|help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; echo "Mehr / more: man uconsole" ;;
     *)        echo "uconsole-config --help" >&2; exit 2 ;;
 esac

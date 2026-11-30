@@ -620,6 +620,7 @@ Benutzung:
 
 Module: {module}  (Groß-/Kleinschreibung egal)
 Läuft auf Raspberry Pi OS, Debian, Kali und Parrot (pinctrl oder gpiod).
+Mehr: man uconsole
 Beispiele:
   uconsole-ctl gps on
   uconsole-ctl reinit lora
