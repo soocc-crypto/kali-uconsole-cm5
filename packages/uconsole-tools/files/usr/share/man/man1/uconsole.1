@@ -73,6 +73,11 @@ trial boot by hand
 .B sudo uconsole-kernel rollback
 back to the reserve kernel (takes effect after reboot)
 .SH SNAPSHOTS
+Snapshots are taken automatically: before and after every package install, upgrade
+and removal with apt \- also through
+.BR uconsole-config .
+Creating one yourself is only needed for your own changes (e.g. before editing configuration files).
+.PP
 Menu: System \(-> Snapshots (show, create, restore, delete, clean up, settings).
 Restoring keeps
 .I /home
