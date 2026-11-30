@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=uConsole Menu
-Name[de]=uConsole-Menü
+Name=uConsole Config
+Name[de]=uConsole-Einstellungen
 Comment=Kali tools, wireless, GPS, snapshots and settings
 Comment[de]=Kali-Werkzeuge, Funk, GPS, Schnappschüsse und Einstellungen
-Exec=uconsole-menu
+Exec=uconsole-config
 Icon=utilities-terminal
 Terminal=true
 Categories=System;Settings;

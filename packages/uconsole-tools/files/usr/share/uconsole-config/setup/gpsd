@@ -1,11 +1,11 @@
 #!/bin/sh
 # Einrichtung gpsd für das GPS des AIO V2 (/dev/ttyAMA0, 9600 Baud)
-# Aufruf durch uconsole-menu: $1 = install | remove
+# Aufruf durch uconsole-config: $1 = install | remove
 set -e
 case "$1" in
     install)
         cat > /etc/default/gpsd <<'EOT'
-# eingerichtet von uconsole-menu
+# eingerichtet von uconsole-config
 START_DAEMON="true"
 USBAUTO="false"
 DEVICES="/dev/ttyAMA0"
