@@ -65,3 +65,5 @@ snap_restore_which=Restore which state?
 snap_restore_question=Restore to:\n%s\n\nThe current system is kept, /home and logs stay. Takes effect after reboot.
 snap_delete_which=Delete which snapshot?
 kernel_no_reserve=No reserve kernel yet.\n\nIt is created with the next kernel update: the current kernel then becomes the reserve.
+help=Help
+help_missing=Help not found. In a terminal: man uconsole

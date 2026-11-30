@@ -15,6 +15,7 @@ SPRACHE=en
 case "${LANG:-}" in de_*) SPRACHE=de ;; esac
 t() { if [ "$SPRACHE" = de ]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
 
+case "${1:-}" in -h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; echo "Mehr / more: man uconsole"; exit 0 ;; esac
 [ "$(id -u)" -eq 0 ] || { echo "$(t 'Bitte mit sudo ausführen.' 'Please run with sudo.')" >&2; exit 1; }
 export LC_ALL=C
 

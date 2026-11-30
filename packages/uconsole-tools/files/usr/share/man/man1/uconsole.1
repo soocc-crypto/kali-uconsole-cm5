@@ -1,0 +1,111 @@
+.TH UCONSOLE 1 "2026-11-30" "kali-uconsole-cm5" "uConsole help"
+.SH NAME
+uconsole \- using Kali on the ClockworkPi uConsole (CM5)
+.SH SYNOPSIS
+.B uconsole-config
+.br
+.B uconsole-ctl
+.RI [ command ]
+.br
+.B sudo apt update && sudo apt full-upgrade
+.SH DESCRIPTION
+This page explains all uConsole tools in one place. Open it with
+.B man uconsole
+or with the name of any of the tools, e.g.
+.BR "man uconsole-config" .
+.SH SETTINGS AND SOFTWARE \- uconsole-config
+.B uconsole-config
+opens the menu (asks for the sudo password itself if needed):
+.TP
+.B Kali tools
+Kali metapackages grouped as on kali.org (System, Tools, Menu, Others).
+Checked = installed. Checking installs, unchecking removes.
+Disk space and free space are shown before anything runs.
+.TP
+.B Software
+Software made for the uConsole (empty for now).
+.TP
+.B System
+Snapshots, kernel, system report, language, time zone, change desktop.
+.PP
+Every installation run is logged in
+.IR /var/log/uconsole/config-*.log .
+.SH MODULES \- uconsole-ctl
+Switches the modules of the AIO board (GPS, LoRa, SDR, internal USB with AC1200):
+.TP
+.B uconsole-ctl status
+Module state and battery.
+.TP
+.BI "uconsole-ctl " module " on|off|toggle"
+Switch a module, e.g.
+.BR "uconsole-ctl gps on" .
+.TP
+.BI "uconsole-ctl auto " module " on|off"
+Switch a module on automatically at login.
+.TP
+.B uconsole-ctl gui
+Start the tray program
+.RB ( "uconsole-ctl gui-auto on" :
+at login).
+.TP
+.B uconsole-ctl help
+All commands.
+.SH UPDATING
+.B sudo apt update && sudo apt full-upgrade
+.PP
+snapper takes a snapshot automatically before and after every apt run.
+If a new kernel arrives, apt asks at the end whether to start it on trial now.
+.SH KERNEL
+A new kernel never becomes active right away. It is started on trial first:
+.IP 1. 3
+If it starts fine, it is taken over after one minute; the previous one stays as reserve.
+.IP 2. 3
+If it does not start: power off and on, the previous kernel runs again.
+.PP
+Menu: System \(-> Kernel (display, back to the reserve kernel). In a terminal:
+.TP
+.B uconsole-kernel status
+active, new and reserve kernel
+.TP
+.B sudo uconsole-kernel try
+trial boot by hand
+.TP
+.B sudo uconsole-kernel rollback
+back to the reserve kernel (takes effect after reboot)
+.SH SNAPSHOTS
+Menu: System \(-> Snapshots (show, create, restore, delete, clean up, settings).
+Restoring keeps
+.I /home
+and the logs; the previous system is kept as
+.IR @alt-DATE .
+In a terminal:
+.TP
+.B sudo uconsole-restore
+choose and restore
+.TP
+.B sudo uconsole-restore clean
+delete kept old system states
+.SH SYSTEM REPORT
+Menu: System \(-> System report, or
+.BR "sudo uconsole-report" .
+Creates a text file in your home folder (English, e.g. for bug reports on GitHub).
+MAC and IP addresses, user, host and Wi-Fi names, serial numbers and GPS data are
+removed. Read it before sharing anyway.
+.SH FILES
+.TP
+.I /etc/uconsole-release
+image version
+.TP
+.I /var/log/uconsole/
+logs (first-boot setup, kernel, installations, restore)
+.TP
+.I /boot/firmware/config.txt
+boot partition settings
+.TP
+.I /etc/apt/sources.list.d/uconsole.sources
+package source of the uConsole packages
+.SH SEE ALSO
+.BR apt (8),
+.BR snapper (8)
+.PP
+https://github.com/soocc-crypto/kali-uconsole-cm5
