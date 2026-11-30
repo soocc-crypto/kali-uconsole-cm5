@@ -16,10 +16,10 @@ cp /work/image/kernel.deb "$T/tmp/kernel.deb"
 im apt-get install -y /tmp/kernel.deb
 rm -f "$T/tmp/kernel.deb"
 
-# --- eigene Pakete: uconsole-base, uconsole-ctl, Kernel-Metapaket -------------------
+# --- eigene Pakete: uconsole-base, uconsole-ctl, uconsole-tools, Kernel-Metapaket -------------------
 info "Installiere eigene Pakete"
 mkdir -p "$T/tmp/uconsole-pakete"
-cp /work/out/packages/uconsole-base_*.deb /work/out/packages/uconsole-ctl_*.deb "$T/tmp/uconsole-pakete/"
+cp /work/out/packages/uconsole-base_*.deb /work/out/packages/uconsole-ctl_*.deb /work/out/packages/uconsole-tools_*.deb "$T/tmp/uconsole-pakete/"
 cp /work/out/packages/linux-image-uconsole_*.deb "$T/tmp/uconsole-pakete/" 2>/dev/null || true
 im sh -c 'apt-get install -y /tmp/uconsole-pakete/*.deb'
 rm -rf "$T/tmp/uconsole-pakete"

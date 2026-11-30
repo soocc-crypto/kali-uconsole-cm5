@@ -13,7 +13,7 @@ Der nächste Build packt es aus und aktualisiert nur (`apt full-upgrade`).
 `./build/image.sh --neu` installiert das Grundsystem komplett neu.
 Im Image steht die Version in `/etc/uconsole-release`.
 
-Eigene Pakete: `./build/packages.sh` baut `uconsole-base`, `uconsole-ctl` und die Kernel-Metapakete
+Eigene Pakete: `./build/packages.sh` baut `uconsole-base`, `uconsole-ctl`, `uconsole-tools` und die Kernel-Metapakete
 nach `out/packages/` (ruft `image.sh` automatisch auf).
 
 Paketquelle: `./build/repo.sh testing` veröffentlicht `out/packages` und den Kernel signiert auf
