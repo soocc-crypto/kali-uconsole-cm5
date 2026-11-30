@@ -83,7 +83,7 @@ ZURUECK() { t "Zurück" "Back"; }
 frage_sprache() {
     local wahl
     while true; do
-        wahl=$(whiptail --title "$TITEL" --nocancel --menu \
+        wahl=$(whiptail --title "$TITEL" --nocancel --notags --menu \
             "Sprache / Language" 14 60 3 \
             de "Deutsch" \
             en "English" \
@@ -112,8 +112,8 @@ frage_zeitzone() {
     local vorschlag wahl region liste z
     if [ "$SPRACHE" = de ]; then vorschlag=Europe/Berlin; else vorschlag=Etc/UTC; fi
     while true; do
-        wahl=$(wt --cancel-button "$(ZURUECK)" --menu "$(t "Zeitzone" "Time zone")" 14 60 2 \
-            "$vorschlag" "$(t "(Vorschlag)" "(suggested)")" \
+        wahl=$(wt --cancel-button "$(ZURUECK)" --notags --menu "$(t "Zeitzone" "Time zone")" 14 60 2 \
+            "$vorschlag" "$vorschlag $(t "(Vorschlag)" "(suggested)")" \
             andere "$(t "Andere auswählen …" "Choose another …")") || return 1
         if [ "$wahl" != andere ]; then ZEITZONE=$wahl; return 0; fi
         while true; do
@@ -185,7 +185,7 @@ frage_root() {
 # --- 5. SSH ----------------------------------------------------------------------------
 
 frage_ssh() {
-    SSH=$(wt --cancel-button "$(ZURUECK)" --default-item "${SSH:-aus}" --menu \
+    SSH=$(wt --cancel-button "$(ZURUECK)" --notags --default-item "${SSH:-aus}" --menu \
         "$(t "SSH-Zugang (Anmeldung von einem anderen Rechner):" "SSH access (log in from another computer):")" 13 70 2 \
         aus "$(t "aus (empfohlen)" "off (recommended)")" \
         an  "$(t "an" "on")") || return 1
@@ -240,7 +240,7 @@ frage_desktop() {
     fi
     local d=${DESKTOP:-kde} an
     an() { [ "$d" = "$1" ] && echo ON || echo OFF; }
-    DESKTOP=$(wt --cancel-button "$(ZURUECK)" --radiolist "$(t "Desktop auswählen (Leertaste wählt, Enter bestätigt):" "Choose a desktop (space selects, Enter confirms):")" 18 70 8 \
+    DESKTOP=$(wt --cancel-button "$(ZURUECK)" --notags --radiolist "$(t "Desktop auswählen (Leertaste wählt, Enter bestätigt):" "Choose a desktop (space selects, Enter confirms):")" 18 70 8 \
         kde     "KDE Plasma"                         "$(an kde)"     \
         gnome   "GNOME"                              "$(an gnome)"   \
         xfce    "Xfce"                               "$(an xfce)"    \
