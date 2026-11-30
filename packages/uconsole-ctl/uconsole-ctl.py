@@ -25,6 +25,8 @@ MODULE = {            # Modulname -> GPIO-Nummer
     "usb": 23,
 }
 
+LORA_RESET = 25       # SX1262 NRESET: low = Reset. Erst nach dem Strom loslassen, vor dem Abschalten setzen.
+
 PULS_DAUER = 0.5      # Sekunden: alle Module beim GUI-Start kurz an
 REINIT_PAUSE = 1.0    # Sekunden: Aus-Zeit beim Neustart eines Moduls
 GUI_STARTVERZUG = 5   # Sekunden: Wartezeit beim Autostart nach dem Login
@@ -213,7 +215,17 @@ def gpio_werkzeuge():
 
 
 def schalten(modul, an):
-    treiber().setzen(MODULE[modul], an)
+    t = treiber()
+    if modul == "lora":
+        if an:
+            t.setzen(MODULE["lora"], True)
+            time.sleep(0.05)                 # Spannung stabil, dann Reset loslassen
+            t.setzen(LORA_RESET, True)
+        else:
+            t.setzen(LORA_RESET, False)      # erst Reset, dann Strom aus
+            t.setzen(MODULE["lora"], False)
+        return
+    t.setzen(MODULE[modul], an)
 
 
 def zustand():
