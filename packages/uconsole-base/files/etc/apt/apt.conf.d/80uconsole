@@ -1,2 +1,2 @@
-// uconsole-base: nach jeder Installation erinnern, wenn ein neuer Kernel auf den Probestart wartet
-DPkg::Post-Invoke { "if [ -d /boot/firmware/uconsole-neu ]; then echo; echo 'uConsole: neuer Kernel wartet auf den Probestart -> sudo uconsole-kernel try'; fi; true"; };
+// uconsole-base: nach jeder Installation nachfragen, wenn ein neuer Kernel auf den Probestart wartet
+DPkg::Post-Invoke { "if [ -x /usr/lib/uconsole/kernel-nachfrage ]; then /usr/lib/uconsole/kernel-nachfrage; fi; true"; };
