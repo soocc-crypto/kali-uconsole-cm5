@@ -1,16 +1,13 @@
 # config.txt für Kali auf dem ClockworkPi uConsole (CM5) mit HackerGadgets AIO V2
 # Stand: Entwurf – noch nicht am Gerät getestet
 
-# --- Kernel-Ordner (siehe kernel/hooks/zz-uconsole-firmware) ---
-# Normal: uconsole/   Probestart (reboot "0 tryboot"): uconsole-neu/   Reserve: uconsole-alt/
-[all]
-os_prefix=uconsole/
-# Overlays: Firmware lädt ${os_prefix}${overlay_prefix} = uconsole/overlays/ (nur wenn dort README liegt)
-overlay_prefix=overlays/
-kernel=kernel_2712.img
+# --- Probestart neuer Kernel (siehe kernel/hooks/zz-uconsole-firmware) ---
+# Normaler Start: Kernel, Device Trees und Overlays direkt auf der Boot-Partition.
+# Nur beim Probestart (reboot "0 tryboot") lädt die Firmware den neuen Kernel aus uconsole-neu/.
 [tryboot]
 os_prefix=uconsole-neu/
 overlay_prefix=overlays/
+[all]
 
 [pi5]
 # Kein SPI0: es würde GPIO 9–11 belegen (Backlight, Audio-Treiber)

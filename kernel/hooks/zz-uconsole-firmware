@@ -8,16 +8,16 @@
 #   /etc/kernel/postrm.d/zz-uconsole-firmware   <version>   (nach Entfernen)
 # Reagiert nur auf Versionen mit der Endung "-uconsole".
 #
-# Aufbau der Boot-Partition (config.txt wählt per os_prefix):
-#   uconsole/       aktiver Kernel (normaler Start)
-#   uconsole-neu/   neuer Kernel, wird nur beim Probestart geladen ([tryboot])
+# Aufbau der Boot-Partition:
+#   (Wurzel)        aktiver Kernel – normaler Start, unverändert wie bei Pi OS
+#   uconsole-neu/   neuer Kernel, nur beim Probestart geladen ([tryboot] os_prefix in config.txt)
 #   uconsole-alt/   vorheriger Kernel als Reserve
 #
 # Ablauf bei einem Update:
 #   1. apt installiert den Kernel → dieser Hook legt ihn nach uconsole-neu/
-#   2. sudo uconsole-kernel try   → Neustart mit "0 tryboot" (nur ein Mal)
-#   3. Start klappt → uconsole-kernel-commit.service macht ihn zum aktiven Kernel
-#      Start klappt nicht → aus- und einschalten, der alte Kernel startet wieder
+#   2. sudo uconsole-kernel try   → einmaliger Neustart mit "0 tryboot"
+#   3. Start klappt → uconsole-kernel-commit.service kopiert ihn in die Wurzel
+#      Start klappt nicht → aus- und einschalten, der bisherige Kernel startet wieder
 
 set -e
 
@@ -39,7 +39,7 @@ if [ -z "$boot" ]; then
     exit 0
 fi
 
-aktiv="$boot/uconsole"
+aktiv="$boot"
 neu="$boot/uconsole-neu"
 alt="$boot/uconsole-alt"
 quelle="/usr/lib/linux-image-$version"
@@ -84,10 +84,8 @@ fi
 [ -f "$tmp/overlays/README" ] || echo "uConsole: Overlays für diesen Kernel" > "$tmp/overlays/README"
 [ -f "$tmp/overlays/clockworkpi-uconsole-cm5.dtbo" ] || echo "zz-uconsole-firmware: WARNUNG – uConsole-Overlay fehlt" >&2
 
-# cmdline.txt liest die Firmware aus dem os_prefix-Ordner
-if   [ -f "$aktiv/cmdline.txt" ]; then cp "$aktiv/cmdline.txt" "$tmp/"
-elif [ -f "$boot/cmdline.txt" ];  then cp "$boot/cmdline.txt" "$tmp/"
-fi
+# Beim Probestart liest die Firmware cmdline.txt aus dem os_prefix-Ordner
+[ -f "$boot/cmdline.txt" ] && cp "$boot/cmdline.txt" "$tmp/"
 echo "$version" > "$tmp/uconsole-kernel-version"
 
 # Platz prüfen: tmp liegt schon auf der Partition; danach müssen noch 20 MB frei sein
@@ -98,12 +96,20 @@ if [ "$frei_kb" -lt 20480 ]; then
     exit 1
 fi
 
-rm -rf "$ziel"
-mv "$tmp" "$ziel"
+if [ "$ziel" = "$aktiv" ]; then
+    # Erster Kernel: Dateien in die Wurzel (cmdline.txt dort nicht überschreiben)
+    rm -f "$tmp/cmdline.txt"
+    rm -rf "$boot/overlays"
+    cp -r "$tmp"/. "$boot"/
+    rm -rf "$tmp"
+else
+    rm -rf "$ziel"
+    mv "$tmp" "$ziel"
+fi
 sync
 
 if [ "$ziel" = "$aktiv" ]; then
-    echo "zz-uconsole-firmware: Kernel $version ist aktiv ($aktiv)"
+    echo "zz-uconsole-firmware: Kernel $version ist aktiv"
 else
     echo "zz-uconsole-firmware: Kernel $version liegt bereit ($neu)."
     echo "  Probestart:  sudo uconsole-kernel try"
