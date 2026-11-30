@@ -26,7 +26,6 @@ snap_restore=Zurückspielen
 snap_delete=Löschen
 snap_clean=Alte Systemstände aufräumen
 snap_settings=Einstellungen
-snap_number=Nummer (siehe Anzeigen):
 snap_keep=Anzahl behalten
 snap_free=Mindestens frei lassen
 snap_timeline=Zeitgesteuert
@@ -60,3 +59,9 @@ kernel_active=Aktiv
 kernel_reserve=Reserve
 kernel_rollback_question=Zurück auf den Reserve-Kernel %s?\n\nAktiver und Reserve-Kernel werden getauscht. Wirksam nach dem Neustart.
 kernel_reboot=Jetzt neu starten?
+snap_none=Es gibt noch keine Schnappschüsse.
+snap_legend=★ = wichtig, wird nicht automatisch gelöscht
+back=Zurück
+snap_restore_which=Auf welchen Stand zurücksetzen?
+snap_restore_question=Zurücksetzen auf:\n%s\n\nDas jetzige System wird aufgehoben, /home und Protokolle bleiben. Wirksam nach dem Neustart.
+snap_delete_which=Welchen Schnappschuss löschen?

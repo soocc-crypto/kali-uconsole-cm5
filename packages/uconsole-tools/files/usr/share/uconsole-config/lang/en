@@ -26,7 +26,6 @@ snap_restore=Restore
 snap_delete=Delete
 snap_clean=Clean up old system states
 snap_settings=Settings
-snap_number=Number (see Show):
 snap_keep=Number to keep
 snap_free=Keep at least free
 snap_timeline=Timed
@@ -60,3 +59,9 @@ kernel_active=Active
 kernel_reserve=Reserve
 kernel_rollback_question=Go back to the reserve kernel %s?\n\nActive and reserve kernel are swapped. Takes effect after reboot.
 kernel_reboot=Reboot now?
+snap_none=There are no snapshots yet.
+snap_legend=★ = important, not deleted automatically
+back=Back
+snap_restore_which=Restore which state?
+snap_restore_question=Restore to:\n%s\n\nThe current system is kept, /home and logs stay. Takes effect after reboot.
+snap_delete_which=Delete which snapshot?

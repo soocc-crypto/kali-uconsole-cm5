@@ -141,14 +141,14 @@ aufraeumen() {
 auswahl() {
     command -v whiptail >/dev/null || { liste; echo; echo "$(t 'Aufruf' 'Usage'): uconsole-restore NUMMER"; exit 0; }
     pruefen
-    local eintraege=() nr datum beschr wahl
-    while IFS='|' read -r nr datum beschr; do
-        eintraege+=("$nr" "$datum  ${beschr:0:40}")
-    done < <(liste | tac)
+    local eintraege=() nr datum beschr stern _p wahl
+    while IFS='|' read -r nr datum beschr stern _p; do
+        eintraege+=("$nr" "$(printf '%4s  %-12s  %s %s' "$nr" "$datum" "$beschr" "${stern:+★}")")
+    done < <(/usr/lib/uconsole/snapshot-list)
     [ ${#eintraege[@]} -gt 0 ] || fehler "$(t 'Keine Schnappschüsse vorhanden.' 'No snapshots available.')"
     wahl=$(whiptail --title "uconsole-restore" --notags --menu \
         "$(t 'Auf welchen Stand zurücksetzen? /home und Protokolle bleiben.' 'Restore which state? /home and logs are kept.')" \
-        20 72 10 "${eintraege[@]}" 3>&1 1>&2 2>&3) || exit 0
+        20 76 10 "${eintraege[@]}" 3>&1 1>&2 2>&3) || exit 0
     whiptail --title "uconsole-restore" --yesno \
         "$(t "Schnappschuss #$wahl zurückspielen und neu starten?" "Restore snapshot #$wahl and reboot?")" 8 60 || exit 0
     zurueckspielen "$wahl" -y
@@ -157,7 +157,7 @@ auswahl() {
 
 case "${1:-}" in
     "")        auswahl ;;
-    list)      liste | column -t -s '|' ;;
+    list)      /usr/lib/uconsole/snapshot-list | awk -F'|' '{printf "%4s  %-12s  %s %s\n", $1, $2, $3, ($4 ? "★" : "")}' ;;
     clean)     aufraeumen ;;
     -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//' ;;
     *)         zurueckspielen "$1" "${2:-}" ;;

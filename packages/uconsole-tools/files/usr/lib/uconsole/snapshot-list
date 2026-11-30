@@ -1,0 +1,142 @@
+#!/usr/bin/python3
+# snapshot-list – Schnappschüsse lesbar auflisten (für uconsole-config und uconsole-restore)
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Ausgabe, neueste zuerst, eine Zeile je Schnappschuss:
+#   Nummer|Datum|Beschreibung|Stern (* = wichtig)|Partner (zugehöriger „danach“-Schnappschuss)
+# Gezeigt werden nur Einzel- und „vor“-Schnappschüsse; „apt“ wird durch den Inhalt
+# aus /var/log/apt/history.log ersetzt (z. B. „vor Installation: kali-tools-rfid“).
+
+import glob
+import gzip
+import os
+import subprocess
+import sys
+from datetime import datetime, timedelta
+
+DE = os.environ.get("LANG", "").startswith("de_")
+TXT = {
+    "install": "vor Installation" if DE else "before installing",
+    "remove": "vor Entfernen" if DE else "before removing",
+    "update": "vor Update" if DE else "before update",
+    "apt": "vor Paketänderung" if DE else "before package change",
+    "pakete": "Pakete" if DE else "packages",
+}
+
+
+def snapper_liste():
+    aus = subprocess.run(
+        ["snapper", "-c", "root", "--iso", "--csvout", "--separator", "\t",
+         "list", "--columns", "number,type,pre-number,date,description,userdata"],
+        capture_output=True, text=True, check=True).stdout.splitlines()
+    kopf = aus[0].split("\t")
+    for zeile in aus[1:]:
+        yield dict(zip(kopf, zeile.split("\t")))
+
+
+def apt_verlauf():
+    """Einträge aus history.log (auch rotierte): Startzeit, Befehl, Pakete je Aktion."""
+    eintraege = []
+    dateien = sorted(glob.glob("/var/log/apt/history.log*"), reverse=True)
+    for datei in dateien:
+        oeffnen = gzip.open if datei.endswith(".gz") else open
+        try:
+            with oeffnen(datei, "rt", errors="replace") as f:
+                text = f.read()
+        except OSError:
+            continue
+        for block in text.split("\n\n"):
+            e = {}
+            for zeile in block.strip().splitlines():
+                if ": " in zeile:
+                    k, v = zeile.split(": ", 1)
+                    e[k] = v.strip()
+            if "Start-Date" not in e:
+                continue
+            try:
+                e["zeit"] = datetime.strptime(" ".join(e["Start-Date"].split()), "%Y-%m-%d %H:%M:%S")
+            except ValueError:
+                continue
+            eintraege.append(e)
+    return eintraege
+
+
+def pakete(feld):
+    """'a:arm64 (1.0), b:all (2.0, automatic)' → Namen ohne automatisch mitinstallierte."""
+    namen, tiefe, teil = [], 0, ""
+    for z in feld + ",":
+        if z == "(":
+            tiefe += 1
+        elif z == ")":
+            tiefe -= 1
+        if z == "," and tiefe == 0:
+            teil = teil.strip()
+            if teil and "automatic" not in teil:
+                namen.append(teil.split(" ")[0].split(":")[0])
+            teil = ""
+        else:
+            teil += z
+    return namen
+
+
+def kurz(namen):
+    if len(namen) <= 3:
+        return ", ".join(namen)
+    return f"{len(namen)} {TXT['pakete']}"
+
+
+def beschreibung(e):
+    befehl = e.get("Commandline", "")
+    worte = befehl.split()
+    if any(w in worte for w in ("upgrade", "full-upgrade", "dist-upgrade")):
+        n = pakete(e.get("Upgrade", "")) + pakete(e.get("Install", ""))
+        return f"{TXT['update']}: {kurz(n)}" if n else TXT["update"]
+    if any(w in worte for w in ("remove", "purge", "autoremove")) or ("Remove" in e and "Install" not in e):
+        n = pakete(e.get("Remove", "")) + pakete(e.get("Purge", ""))
+        return f"{TXT['remove']}: {kurz(n)}" if n else TXT["remove"]
+    n = pakete(e.get("Install", "")) + pakete(e.get("Reinstall", "")) + pakete(e.get("Upgrade", ""))
+    if n:
+        return f"{TXT['install']}: {kurz(n)}"
+    return TXT["apt"]
+
+
+def main():
+    snaps = list(snapper_liste())
+    zeit = {}
+    for s in snaps:
+        try:
+            zeit[s["number"]] = datetime.strptime(s["date"][:19], "%Y-%m-%d %H:%M:%S")
+        except (ValueError, KeyError):
+            pass
+    danach = {s["pre-number"]: s["number"] for s in snaps if s.get("type") == "post"}
+    verlauf = apt_verlauf()
+
+    zeilen = []
+    for s in snaps:
+        nr = s.get("number", "0")
+        if nr == "0" or s.get("type") == "post":
+            continue
+        t = zeit.get(nr)
+        text = s.get("description", "")
+        if s.get("type") == "pre" and text == "apt" and t:
+            ende = zeit.get(danach.get(nr, ""), t + timedelta(hours=2))
+            passend = [e for e in verlauf if t - timedelta(seconds=5) <= e["zeit"] <= ende]
+            if passend:
+                text = beschreibung(passend[0])
+            else:
+                text = TXT["apt"]
+        stern = "*" if "important=yes" in s.get("userdata", "") else ""
+        datum = t.strftime("%d.%m. %H:%M") if t else "?"
+        zeilen.append((t or datetime.min, f"{nr}|{datum}|{text}|{stern}|{danach.get(nr, '')}"))
+
+    for _, z in sorted(zeilen, key=lambda x: x[0], reverse=True):
+        print(z)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (subprocess.CalledProcessError, FileNotFoundError) as fehler:
+        print(fehler, file=sys.stderr)
+        sys.exit(1)

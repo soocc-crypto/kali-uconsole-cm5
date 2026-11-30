@@ -185,6 +185,28 @@ menue_kategorie() {   # Software: direkt Checkliste, danach ausführen
 # =============================================================================================
 # System
 # =============================================================================================
+# Lesbare Schnappschuss-Liste als Menü; $1 = Überschrift, $2 = Knopf-Text (leer = Auswahl)
+# Ergebnis: SNAP_NR, SNAP_TEXT, SNAP_PARTNER (zugehöriger „danach“-Schnappschuss)
+declare -A SNAP_INFO=()
+snap_waehlen() {
+    local zeilen=() liste=() nr datum text stern partner wahl
+    mapfile -t zeilen < <(/usr/lib/uconsole/snapshot-list)
+    [ ${#zeilen[@]} -gt 0 ] || { nachricht "$(t snap_none)" 8; return 1; }
+    SNAP_INFO=()
+    for z in "${zeilen[@]}"; do
+        IFS='|' read -r nr datum text stern partner <<< "$z"
+        liste+=("$nr" "$(printf '%4s  %-12s  %s %s' "$nr" "$datum" "$text" "${stern:+★}")")
+        SNAP_INFO[$nr]="$datum – $text|$partner"
+    done
+    local h=$(( ${#zeilen[@]} + 9 )); [ $h -gt 22 ] && h=22
+    local knopf=(); [ -n "${2:-}" ] && knopf=(--ok-button "$2" --nocancel)
+    wahl=$(wt "${knopf[@]}" --menu "$1\n$(t snap_legend)" $h $M $(( h - 9 )) "${liste[@]}") || return 1
+    [ -n "${2:-}" ] && return 1
+    SNAP_NR=$wahl
+    SNAP_TEXT=${SNAP_INFO[$wahl]%|*}
+    SNAP_PARTNER=${SNAP_INFO[$wahl]#*|}
+}
+
 schnappschuesse() {
     local w nr d
     while true; do
@@ -196,14 +218,23 @@ schnappschuesse() {
             alt      "$(t snap_clean)" \
             einst    "$(t snap_settings)") || return
         case "$w" in
-            liste)   kopf "$(t snapshots)"; snapper -c root list; weiter ;;
+            liste)   snap_waehlen "$(t snapshots)" "$(t back)" ;;
             neu)     d=$(wt --inputbox "$(t description):" 8 $M "$(t manual)") || continue
                      nr=$(snapper -c root create -p -c number -d "$d" --userdata important=yes) \
-                         && nachricht "$(t created): #$nr" 8 ;;
-            zurueck) uconsole-restore ;;
-            loeschen) nr=$(wt --inputbox "$(t snap_number)" 8 $M) || continue
-                     [[ $nr =~ ^[0-9]+$ ]] && [ "$nr" -gt 0 ] && frage "$(t snap_delete) #$nr?" 8 \
-                         && snapper -c root delete "$nr" && nachricht "$(t deleted): #$nr" 8 ;;
+                         && nachricht "$(t created): $d" 8 ;;
+            zurueck) snap_waehlen "$(t snap_restore_which)" || continue
+                     frage "$(tf snap_restore_question "$SNAP_TEXT")" 12 || continue
+                     kopf "$(t snap_restore)"
+                     if uconsole-restore "$SNAP_NR" -y; then
+                         frage "$(t kernel_reboot)" 8 && systemctl reboot
+                     else
+                         weiter
+                     fi ;;
+            loeschen) snap_waehlen "$(t snap_delete_which)" || continue
+                     frage "$(t snap_delete): $SNAP_TEXT?" 9 || continue
+                     # zugehörigen „danach“-Schnappschuss gleich mit löschen
+                     snapper -c root delete "$SNAP_NR" ${SNAP_PARTNER:+"$SNAP_PARTNER"} \
+                         && nachricht "$(t deleted): $SNAP_TEXT" 8 ;;
             alt)     kopf "$(t snap_clean)"; uconsole-restore clean; weiter ;;
             einst)   schnapp_einstellungen ;;
         esac
