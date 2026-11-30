@@ -169,7 +169,8 @@ EOF
 
     # --- Boot-Partition ------------------------------------------------------------
     info "Fülle Boot-Partition"
-    local b="$ziel/boot/firmware" mod="$rootfs/usr/lib/linux-image-$kver"
+    local bt="$ziel/boot/firmware" b="$ziel/boot/firmware/uconsole" mod="$rootfs/usr/lib/linux-image-$kver"
+    mkdir -p "$b"
     if gzip -t "$rootfs/boot/vmlinuz-$kver" 2>/dev/null; then
         gzip -dc "$rootfs/boot/vmlinuz-$kver" > "$b/kernel_2712.img"
     else
@@ -179,8 +180,9 @@ EOF
     find "$mod" -name 'bcm2712*.dtb' -exec cp {} "$b/" \;
     find "$mod" -path '*overlays*' \( -name '*.dtbo' -o -name 'overlay_map.dtb' -o -name README \) -exec cp {} "$b/overlays/" \;
     [[ -f "$b/overlays/clockworkpi-uconsole-cm5.dtbo" ]] || fehler "uConsole-Overlay fehlt im Kernel-Paket"
-    cp /repo/config/config.txt "$b/config.txt"
+    cp /repo/config/config.txt "$bt/config.txt"
     echo "console=tty1 root=PARTUUID=${id}-02 rootfstype=btrfs rootflags=subvol=@ rootwait fsck.repair=yes loglevel=3 systemd.gpt_auto=0" > "$b/cmdline.txt"
+    cp "$b/cmdline.txt" "$bt/cmdline.txt"     # Vorlage für den Kernel-Hook
     echo "$kver" > "$b/uconsole-kernel-version"
 
     # --- fstab -------------------------------------------------------------------

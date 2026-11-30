@@ -1,0 +1,13 @@
+[Unit]
+Description=Neuen uConsole-Kernel nach erfolgreichem Probestart übernehmen
+After=multi-user.target
+ConditionPathExists=/boot/firmware/uconsole-neu
+
+[Service]
+Type=oneshot
+# Etwas warten, damit Display, Anmeldung und Netz sicher hochgekommen sind
+ExecStartPre=/bin/sleep 60
+ExecStart=/usr/local/sbin/uconsole-kernel commit
+
+[Install]
+WantedBy=multi-user.target
