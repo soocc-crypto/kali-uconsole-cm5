@@ -34,6 +34,12 @@ chmod 755 "$T/usr/local/sbin/uconsole-resize" "$T/usr/local/sbin/uconsole-kernel
 install -D -m755 /repo/kernel/hooks/zz-uconsole-firmware "$T/etc/kernel/postinst.d/zz-uconsole-firmware"
 install -D -m755 /repo/kernel/hooks/zz-uconsole-firmware "$T/etc/kernel/postrm.d/zz-uconsole-firmware"
 
+# --- uconsole-ctl (Module des AIO-Boards schalten) ---------------------------------
+info "Installiere uconsole-ctl"
+for g in gpio spi i2c; do im getent group "$g" >/dev/null || im groupadd -r "$g"; done
+install -D -m755 /repo/packages/uconsole-ctl/uconsole-ctl.py "$T/usr/local/bin/uconsole-ctl"
+install -D -m644 /repo/packages/uconsole-ctl/pcb-board.png "$T/usr/local/share/uconsole-ctl/pcb-board.png"
+
 # --- Name, Sprache, Zeit ---------------------------------------------------------
 echo uconsole > "$T/etc/hostname"
 printf '127.0.0.1\tlocalhost\n127.0.1.1\tuconsole\n::1\t\tlocalhost ip6-localhost ip6-loopback\n' > "$T/etc/hosts"
