@@ -1,0 +1,375 @@
+#!/bin/bash
+# uconsole-menu – Auswahlmenü für Kali auf dem ClockworkPi uConsole (CM5)
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+#   uconsole-menu                 Menü
+#   uconsole-menu update          System aktualisieren
+#   uconsole-menu restore [NR]    Schnappschuss zurückspielen
+#   uconsole-menu report          Fehlerbericht
+#   uconsole-menu channel [stable|testing]   Paketkanal anzeigen/wählen
+#
+# Einträge: /usr/share/uconsole-menu/entries.conf
+# Texte:    /usr/share/uconsole-menu/lang/{de,en}
+# Einrichtungsschritte: /usr/share/uconsole-menu/setup/<name> install|remove
+
+set -uo pipefail
+
+# Alles hier braucht root → selbst mit sudo neu starten
+if [ "$(id -u)" -ne 0 ]; then exec sudo -- "$0" "$@"; fi
+
+DATEN=/usr/share/uconsole-menu
+EINTRAEGE=$DATEN/entries.conf
+LOG_DIR=/var/log/uconsole
+QUELLE=/etc/apt/sources.list.d/uconsole.sources
+export DEBIAN_FRONTEND=noninteractive
+APT_OPT=(-o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
+
+# --- Sprache: aus der Systemsprache, sonst Englisch ------------------------------------------
+sprache_laden() {
+    local l=${LANG:-}
+    [ -z "$l" ] && l=$(sed -n 's/^LANG=//p' /etc/default/locale 2>/dev/null)
+    case "$l" in de_*) SPRACHE=de ;; *) SPRACHE=en ;; esac
+    declare -gA T=()
+    local k v
+    while IFS='=' read -r k v; do
+        [[ -z $k || $k == \#* ]] && continue
+        T[$k]=$v
+    done < "$DATEN/lang/$SPRACHE"
+}
+t()  { printf '%s' "${T[$1]:-$1}"; }
+tf() { local f=${T[$1]:-$1}; shift; printf "$f" "$@"; }   # mit Platzhaltern %s
+sprache_laden
+
+TITEL="uConsole"
+
+# --- Hilfen ------------------------------------------------------------------------------------
+wt()        { whiptail --title "$TITEL" --notags --backtitle "$(t backtitle)" "$@" 3>&1 1>&2 2>&3; }
+nachricht() { whiptail --title "$TITEL" --msgbox "$1" "${2:-10}" 72; }
+frage()     { whiptail --title "$TITEL" --yesno "$1" "${2:-10}" 72; }
+weiter()    { echo; read -r -p "$(t enter_back) " _; }
+kopf()      { clear; printf '\033[1;34m==> %s\033[0m\n\n' "$1"; }
+
+protokoll_start() {   # Ausgabe zusätzlich nach /var/log/uconsole/menu-DATUM_ZEIT.log
+    mkdir -p "$LOG_DIR"
+    LOG="$LOG_DIR/menu-$(date +%Y%m%d_%H%M%S).log"
+    exec 4>&1 5>&2
+    exec > >(tee -a "$LOG") 2>&1
+}
+protokoll_ende() { exec 1>&4 2>&5 4>&- 5>&-; sleep 0.2; }
+
+kanal() { sed -n 's/^Suites:[[:space:]]*//p' "$QUELLE" 2>/dev/null || echo "?"; }
+paket_da() { dpkg-query -W -f '${db:Status-Abbrev}' "$1" 2>/dev/null | grep -q '^ii'; }
+eintrag_da() { local p; for p in $1; do paket_da "$p" || return 1; done; }
+
+# Einträge einer Kategorie: Zeilen „id|pakete|einrichtung|text“
+eintraege() {
+    local id kat pakete setup de en
+    while IFS='|' read -r id kat pakete setup de en; do
+        [[ -z $id || $id == \#* ]] && continue
+        [ "$kat" = "$1" ] || continue
+        printf '%s|%s|%s|%s\n' "$id" "$pakete" "$setup" "$([ "$SPRACHE" = de ] && echo "$de" || echo "$en")"
+    done < "$EINTRAEGE"
+}
+
+# =============================================================================================
+# Software auswählen: Checkliste → Zusammenfassung + Platz → apt (snapper legt Schnappschüsse
+# davor/danach an) → Einrichtungsschritte → Protokoll
+# =============================================================================================
+declare -A NEU=() WEG=()   # id -> "pakete|einrichtung"
+
+kategorie_auswahl() {   # $1 = Kategorie, $2 = Überschrift
+    local zeilen=() id pakete setup text wahl
+    mapfile -t zeilen < <(eintraege "$1")
+    [ ${#zeilen[@]} -gt 0 ] || { nachricht "$(t empty_category)" 8; return; }
+    local liste=()
+    for z in "${zeilen[@]}"; do
+        IFS='|' read -r id pakete setup text <<< "$z"
+        local an=OFF
+        if [ -n "${NEU[$id]:-}" ]; then an=ON
+        elif [ -n "${WEG[$id]:-}" ]; then an=OFF
+        elif eintrag_da "$pakete"; then an=ON; fi
+        liste+=("$id" "$(printf '%-30s %s' "$text" "(${pakete%% *})")" "$an")
+    done
+    wahl=$(wt --checklist "$2\n$(t checklist_help)" 22 78 13 "${liste[@]}") || return
+    for z in "${zeilen[@]}"; do
+        IFS='|' read -r id pakete setup text <<< "$z"
+        unset "NEU[$id]" "WEG[$id]"
+        if [[ $wahl == *"\"$id\""* ]]; then
+            eintrag_da "$pakete" || NEU[$id]="$pakete|$setup"
+        else
+            eintrag_da "$pakete" && WEG[$id]="$pakete|$setup"
+        fi
+    done
+}
+
+vorgemerkt() { printf '%s: +%d / -%d' "$(t selected)" "${#NEU[@]}" "${#WEG[@]}"; }
+
+ausfuehren() {
+    [ ${#NEU[@]} -gt 0 ] || [ ${#WEG[@]} -gt 0 ] || { nachricht "$(t nothing_changed)" 8; return 1; }
+    local inst=() entf=() id platz text
+    for id in "${!NEU[@]}"; do read -ra p <<< "${NEU[$id]%%|*}"; inst+=("${p[@]}"); done
+    for id in "${!WEG[@]}"; do read -ra p <<< "${WEG[$id]%%|*}"; entf+=("${p[@]}"); done
+
+    kopf "$(t checking_space)"
+    apt-get update -qq
+    platz=$(LC_ALL=C apt-get --assume-no "${APT_OPT[@]}" install "${inst[@]}" "${entf[@]/%/-}" 2>/dev/null \
+            | sed -n 's/^After this operation, //p')
+    text=""
+    [ ${#inst[@]} -gt 0 ] && text+="$(t install):\n  ${inst[*]}\n\n"
+    [ ${#entf[@]} -gt 0 ] && text+="$(t remove):\n  ${entf[*]}\n\n"
+    text+="$(t space): ${platz:-?}\n$(t free): $(df -h --output=avail / | tail -1 | tr -d ' ')\n\n$(t snapshot_auto)"
+    frage "$text" 22 || return 1
+
+    protokoll_start
+    kopf "$(t working)"
+    local ok=1
+    if [ ${#inst[@]} -gt 0 ]; then apt-get -y "${APT_OPT[@]}" install "${inst[@]}" || ok=0; fi
+    if [ ${#entf[@]} -gt 0 ]; then apt-get -y "${APT_OPT[@]}" remove "${entf[@]}" || ok=0; fi
+    apt-get -y --purge autoremove || ok=0
+    apt-get clean
+    # Einrichtungsschritte
+    local s
+    for id in "${!NEU[@]}"; do
+        s=${NEU[$id]#*|}
+        [ "$s" != - ] && [ -x "$DATEN/setup/$s" ] && { echo "--- $(t setup): $s"; "$DATEN/setup/$s" install || ok=0; }
+    done
+    for id in "${!WEG[@]}"; do
+        s=${WEG[$id]#*|}
+        [ "$s" != - ] && [ -x "$DATEN/setup/$s" ] && { echo "--- $(t setup): $s"; "$DATEN/setup/$s" remove || ok=0; }
+    done
+    echo
+    if [ $ok = 1 ]; then t done; else tf errors_see "$LOG"; fi; echo
+    protokoll_ende
+    NEU=(); WEG=()
+    weiter
+}
+
+menue_kali() {
+    local w
+    while true; do
+        w=$(wt --menu "$(t kali_tools)\n$(vorgemerkt)" 16 70 5 \
+            komplett "$(t cat_complete)" \
+            thema    "$(t cat_topic)" \
+            extra    "$(t cat_extra)" \
+            los      "$(t apply)") || return
+        case "$w" in
+            komplett) kategorie_auswahl kali-komplett "$(t cat_complete)" ;;
+            thema)    kategorie_auswahl kali-thema "$(t cat_topic)" ;;
+            extra)    kategorie_auswahl kali-extra "$(t cat_extra)" ;;
+            los)      ausfuehren && return ;;
+        esac
+    done
+}
+
+menue_kategorie() {   # Funk/GPS: direkt Checkliste, danach ausführen
+    kategorie_auswahl "$1" "$2"
+    [ ${#NEU[@]} -gt 0 ] || [ ${#WEG[@]} -gt 0 ] && ausfuehren
+}
+
+# =============================================================================================
+# System
+# =============================================================================================
+aktualisieren() {
+    protokoll_start
+    kopf "$(t update) ($(t channel): $(kanal))"
+    apt-get update && apt-get -y "${APT_OPT[@]}" full-upgrade && apt-get -y --purge autoremove
+    apt-get clean
+    protokoll_ende
+    if [ -d /boot/firmware/uconsole-neu ]; then
+        frage "$(t kernel_try_question)" 12 && uconsole-kernel try
+    else
+        weiter
+    fi
+}
+
+module() {
+    command -v uconsole-ctl >/dev/null || { nachricht "uconsole-ctl: $(t not_installed)"; return; }
+    local liste=() m an w
+    declare -A name=([gps]="GPS" [lora]="LoRa (SX1262)" [sdr]="SDR (RTL-SDR)" [usb]="$(t usb_internal)")
+    while read -r m _ an _; do
+        m=${m,,}; [ -n "${name[$m]:-}" ] || continue
+        liste+=("$m" "${name[$m]}" "$([ "$an" = an ] && echo ON || echo OFF)")
+    done < <(uconsole-ctl status)
+    w=$(wt --checklist "$(t modules_switch)" 14 60 4 "${liste[@]}") || return
+    for ((i = 0; i < ${#liste[@]}; i += 3)); do
+        m=${liste[i]}
+        if [[ $w == *"\"$m\""* ]]; then uconsole-ctl "$m" on >/dev/null; else uconsole-ctl "$m" off >/dev/null; fi
+    done
+}
+
+schnappschuesse() {
+    local w nr d
+    while true; do
+        w=$(wt --menu "$(t snapshots)" 17 66 6 \
+            liste    "$(t snap_show)" \
+            neu      "$(t snap_create)" \
+            zurueck  "$(t snap_restore)" \
+            loeschen "$(t snap_delete)" \
+            alt      "$(t snap_clean)" \
+            einst    "$(t snap_settings)") || return
+        case "$w" in
+            liste)   kopf "$(t snapshots)"; snapper -c root list; weiter ;;
+            neu)     d=$(wt --inputbox "$(t description):" 8 60 "$(t manual)") || continue
+                     nr=$(snapper -c root create -p -c number -d "$d" --userdata important=yes) \
+                         && nachricht "$(t created): #$nr" 8 ;;
+            zurueck) uconsole-restore ;;
+            loeschen) nr=$(wt --inputbox "$(t snap_number)" 8 50) || continue
+                     [[ $nr =~ ^[0-9]+$ ]] && [ "$nr" -gt 0 ] && frage "$(t snap_delete) #$nr?" 8 \
+                         && snapper -c root delete "$nr" && nachricht "$(t deleted): #$nr" 8 ;;
+            alt)     kopf "$(t snap_clean)"; uconsole-restore clean; weiter ;;
+            einst)   schnapp_einstellungen ;;
+        esac
+    done
+}
+
+snap_wert() { snapper -c root get-config 2>/dev/null | awk -F'|' -v k="$1" '{gsub(/ /,"",$1); gsub(/^ +| +$/,"",$2)} $1==k {print $2}'; }
+
+schnapp_einstellungen() {
+    local w v
+    while true; do
+        w=$(wt --menu "$(t snap_settings)" 14 72 3 \
+            anzahl "$(t snap_keep): $(snap_wert NUMBER_LIMIT)" \
+            frei   "$(t snap_free): $(snap_wert FREE_LIMIT)" \
+            zeit   "$(t snap_timeline): $(snap_wert TIMELINE_CREATE)") || return
+        case "$w" in
+            anzahl) v=$(wt --radiolist "$(t snap_keep)" 12 50 4 5 5 OFF 10 "10 ($(t default))" ON 20 20 OFF 30 30 OFF) || continue
+                    snapper -c root set-config "NUMBER_LIMIT=$v" "NUMBER_LIMIT_IMPORTANT=$v" ;;
+            frei)   v=$(wt --radiolist "$(t snap_free)" 12 50 3 0.1 "10 %" OFF 0.2 "20 % ($(t default))" ON 0.3 "30 %" OFF) || continue
+                    snapper -c root set-config "FREE_LIMIT=$v" ;;
+            zeit)   if frage "$(t snap_timeline_question)" 10; then
+                        snapper -c root set-config TIMELINE_CREATE=yes TIMELINE_LIMIT_HOURLY=0 TIMELINE_LIMIT_DAILY=7 \
+                            TIMELINE_LIMIT_WEEKLY=4 TIMELINE_LIMIT_MONTHLY=0 TIMELINE_LIMIT_YEARLY=0
+                        systemctl enable --now snapper-timeline.timer
+                    else
+                        snapper -c root set-config TIMELINE_CREATE=no
+                        systemctl disable --now snapper-timeline.timer 2>/dev/null
+                    fi ;;
+        esac
+    done
+}
+
+kernel() {
+    local w
+    w=$(wt --menu "$(uconsole-kernel status)" 18 76 2 \
+        try      "$(t kernel_try)" \
+        rollback "$(t kernel_rollback)") || return
+    case "$w" in
+        try)      uconsole-kernel try || weiter ;;
+        rollback) kopf Kernel; uconsole-kernel rollback; weiter ;;
+    esac
+}
+
+bericht() {   # erst anzeigen, dann speichern
+    local tmp; tmp=$(mktemp)
+    kopf "$(t report)"; echo "$(t collecting)"
+    uconsole-report --stdout > "$tmp"
+    whiptail --title "$(t report) – $(t report_check)" --scrolltext --textbox "$tmp" 30 90
+    if frage "$(t report_save)" 8; then
+        local nutzer=${SUDO_USER:-root} ziel
+        ziel="$(getent passwd "$nutzer" | cut -d: -f6)/uconsole-report-$(date +%Y%m%d-%H%M%S).txt"
+        cp "$tmp" "$ziel" && chown "$nutzer": "$ziel"
+        nachricht "$(t saved): $ziel" 9
+    fi
+    rm -f "$tmp"
+}
+
+menue_system() {
+    local w
+    while true; do
+        w=$(wt --menu "$(t system)" 17 66 6 \
+            update    "$(t update)" \
+            module    "$(t modules)" \
+            snapshots "$(t snapshots)" \
+            kernel    "Kernel" \
+            report    "$(t report)") || return
+        case "$w" in
+            update)    aktualisieren ;;
+            module)    module ;;
+            snapshots) schnappschuesse ;;
+            kernel)    kernel ;;
+            report)    bericht ;;
+        esac
+    done
+}
+
+# =============================================================================================
+# Einstellungen
+# =============================================================================================
+kanal_setzen() {
+    [ -f "$QUELLE" ] || return 1
+    sed -i "s/^Suites:.*/Suites: $1/" "$QUELLE"
+    apt-get update -qq
+}
+
+sprache_setzen() {
+    local w loc
+    w=$(wt --menu "$(t language)" 12 50 2 de Deutsch en English) || return
+    case "$w" in de) loc=de_DE.UTF-8 ;; *) loc=en_US.UTF-8 ;; esac
+    sed -i "s/^# *\($loc \)/\1/" /etc/locale.gen
+    locale-gen >/dev/null
+    update-locale "LANG=$loc"
+    LANG=$loc; sprache_laden
+    nachricht "$(t language_done)" 9
+}
+
+zeitzone_setzen() {
+    local region liste=() z zone
+    for z in Africa America Antarctica Asia Atlantic Australia Europe Indian Pacific Etc; do liste+=("$z" "$z"); done
+    region=$(wt --menu "$(t timezone) – $(timedatectl show -p Timezone --value)" 20 50 11 "${liste[@]}") || return
+    liste=()
+    while read -r z; do liste+=("$z" "$z"); done < <(cd /usr/share/zoneinfo && find "$region" -type f | sort)
+    zone=$(wt --menu "$(t timezone)" 22 60 14 "${liste[@]}") || return
+    timedatectl set-timezone "$zone" && nachricht "$(t timezone): $zone" 8
+}
+
+menue_einstellungen() {
+    local w k
+    while true; do
+        w=$(wt --menu "$(t settings)" 16 72 5 \
+            sprache "$(t language)" \
+            zeit    "$(t timezone): $(timedatectl show -p Timezone --value)" \
+            desktop "$(t desktop_change)" \
+            kanal   "$(t channel): $(kanal)") || return
+        case "$w" in
+            sprache) sprache_setzen ;;
+            zeit)    zeitzone_setzen ;;
+            desktop) nachricht "$(t coming_soon)" 8 ;;
+            kanal)   k=$(wt --radiolist "$(t channel_help)" 12 72 2 \
+                         stable  "$(t channel_stable)"  "$([ "$(kanal)" = stable ] && echo ON || echo OFF)" \
+                         testing "$(t channel_testing)" "$([ "$(kanal)" = testing ] && echo ON || echo OFF)") || continue
+                     kanal_setzen "$k" && nachricht "$(t channel): $k" 8 ;;
+        esac
+    done
+}
+
+# =============================================================================================
+hauptmenue() {
+    local w
+    while true; do
+        w=$(wt --menu "$(. /etc/uconsole-release 2>/dev/null; echo "${NAME:-uConsole} ${VERSION:-}")" 17 64 6 \
+            kali     "$(t kali_tools)" \
+            funk     "$(t cat_wireless)" \
+            gps      "$(t cat_gps)" \
+            system   "$(t system)" \
+            settings "$(t settings)") || break
+        case "$w" in
+            kali)     menue_kali ;;
+            funk)     menue_kategorie funk "$(t cat_wireless)" ;;
+            gps)      menue_kategorie gps "$(t cat_gps)" ;;
+            system)   menue_system ;;
+            settings) menue_einstellungen ;;
+        esac
+    done
+    clear
+}
+
+case "${1:-}" in
+    "")       hauptmenue ;;
+    update)   aktualisieren ;;
+    restore)  shift; uconsole-restore "$@" ;;
+    report)   uconsole-report ;;
+    channel)  case "${2:-}" in stable|testing) kanal_setzen "$2" && echo "Suites: $2" ;; *) kanal ;; esac ;;
+    -h|--help|help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//' ;;
+    *)        echo "uconsole-menu --help" >&2; exit 2 ;;
+esac

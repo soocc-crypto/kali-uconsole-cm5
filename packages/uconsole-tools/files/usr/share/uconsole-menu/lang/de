@@ -1,0 +1,65 @@
+# Texte für uconsole-menu – Deutsch (Schlüssel=Text, \n = Zeilenumbruch, %s = Platzhalter)
+backtitle=Kali auf dem ClockworkPi uConsole – Pfeiltasten, Leertaste, Enter, Esc = zurück
+enter_back=[Enter] zurück zum Menü
+empty_category=In dieser Kategorie gibt es noch keine Einträge.
+checklist_help=Angehakt = installiert. Leertaste = an/aus, Enter = übernehmen.
+selected=Vorgemerkt
+nothing_changed=Nichts geändert.
+checking_space=Prüfe Platzbedarf …
+install=Installieren
+remove=Entfernen
+space=Platzbedarf
+free=Frei
+snapshot_auto=Davor und danach legt snapper automatisch einen Schnappschuss an.\nAusführen?
+working=Bitte warten …
+setup=Einrichtung
+done=Fertig.
+errors_see=Es gab Fehler – siehe %s
+kali_tools=Kali-Werkzeuge
+cat_complete=Komplettpakete
+cat_topic=Nach Thema
+cat_extra=Extras
+apply=>> Ausführen
+cat_wireless=Funk & SDR
+cat_gps=GPS & Meshtastic
+system=System
+update=System aktualisieren
+channel=Paketkanal
+kernel_try_question=Ein neuer Kernel ist installiert. Jetzt auf Probe starten?\n\nStartet er nicht: aus- und einschalten, dann läuft wieder der bisherige.
+not_installed=ist nicht installiert.
+usb_internal=Internes USB (AC1200)
+modules=Module (GPS, LoRa, SDR, USB)
+modules_switch=Module ein-/ausschalten
+snapshots=Schnappschüsse
+snap_show=Anzeigen
+snap_create=Jetzt anlegen
+snap_restore=Zurückspielen
+snap_delete=Löschen
+snap_clean=Alte Systemstände aufräumen
+snap_settings=Einstellungen
+snap_number=Nummer (siehe Anzeigen):
+snap_keep=Anzahl behalten
+snap_free=Mindestens frei lassen
+snap_timeline=Zeitgesteuert
+snap_timeline_question=Zusätzlich zeitgesteuerte Schnappschüsse anlegen (7 täglich, 4 wöchentlich)?\n\nNein = nur vor und nach Installationen.
+default=Standard
+description=Beschreibung
+manual=manuell
+created=Angelegt
+deleted=Gelöscht
+kernel_try=Neuen Kernel auf Probe starten
+kernel_rollback=Zurück auf den Reserve-Kernel
+report=Fehlerbericht
+collecting=Sammle Informationen …
+report_check=bitte prüfen (Esc = weiter)
+report_save=Bericht im Home-Ordner speichern?
+saved=Gespeichert
+settings=Einstellungen
+language=Sprache
+language_done=Sprache geändert. Gilt nach dem nächsten Anmelden für das ganze System.
+timezone=Zeitzone
+desktop_change=Desktop wechseln
+coming_soon=Kommt in der nächsten Version.
+channel_help=Paketkanal für uConsole-Pakete und Kernel
+channel_stable=stable – getestet (empfohlen)
+channel_testing=testing – neueste Builds
