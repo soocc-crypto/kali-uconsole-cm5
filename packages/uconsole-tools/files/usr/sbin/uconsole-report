@@ -1,0 +1,127 @@
+#!/bin/bash
+# uconsole-report – Fehlerbericht für Issues (Englisch, ohne persönliche Daten)
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+#   uconsole-report          Bericht erstellen, im Home-Ordner speichern
+#   uconsole-report --stdout Bericht nur ausgeben
+#
+# Entfernt werden: MAC- und IP-Adressen, Benutzer- und Rechnernamen, WLAN-Namen,
+# Seriennummern, GPS-Positionen. Bitte trotzdem vor dem Weitergeben durchlesen.
+
+set -u
+
+SPRACHE=en
+case "${LANG:-}" in de_*) SPRACHE=de ;; esac
+t() { if [ "$SPRACHE" = de ]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
+
+[ "$(id -u)" -eq 0 ] || { echo "$(t 'Bitte mit sudo ausführen.' 'Please run with sudo.')" >&2; exit 1; }
+export LC_ALL=C
+
+abschnitt() { printf '\n===== %s =====\n' "$1"; }
+cmd() {   # Befehl ausführen, wenn vorhanden; Ausgabe begrenzen
+    local titel=$1; shift
+    abschnitt "$titel"
+    if command -v "$1" >/dev/null 2>&1; then timeout 20 "$@" 2>&1 | head -n 300; else echo "($1 not installed)"; fi
+}
+datei() { abschnitt "$1"; if [ -r "$1" ]; then head -n 300 "$1"; else echo "(missing)"; fi; }
+
+bericht() {
+    echo "uConsole report – $(date -u '+%F %T UTC')"
+    datei /etc/uconsole-release
+
+    abschnitt "system"
+    uname -srvm
+    tr -d '\0' < /proc/device-tree/model 2>/dev/null; echo
+    awk '/^Revision/' /proc/cpuinfo
+    echo "uptime: $(uptime -p)"
+    grep -E '^(PRETTY_NAME|VERSION_ID)=' /etc/os-release
+
+    cmd "uconsole-kernel status" uconsole-kernel status
+    abschnitt "packages"
+    dpkg-query -W -f '${db:Status-Abbrev} ${Package} ${Version}\n' \
+        'uconsole-*' 'linux-image-*' 'linux-headers-*' 'kali-desktop-*' 'firmware-*' 2>/dev/null | awk '$1 ~ /^ii/'
+    abschnitt "held / broken packages"
+    apt-mark showhold; dpkg --audit 2>&1 | head -n 50
+
+    datei /boot/firmware/config.txt
+    datei /boot/firmware/cmdline.txt
+    abschnitt "boot partition"
+    ls -la /boot/firmware/ /boot/firmware/uconsole-neu /boot/firmware/uconsole-alt 2>&1 | grep -v '\.dtbo$' | head -n 80
+    df -h /boot/firmware
+
+    abschnitt "storage"
+    lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS
+    findmnt -t btrfs,vfat -o TARGET,SOURCE,OPTIONS
+    df -h / /home
+    cmd "btrfs usage" btrfs filesystem usage -T /
+    cmd "snapper" snapper -c root list
+
+    abschnitt "power"
+    for ps in /sys/class/power_supply/*; do
+        [ -r "$ps/uevent" ] && { echo "[${ps##*/}]"; grep -vE 'SERIAL|MODEL_NAME' "$ps/uevent"; }
+    done
+
+    abschnitt "gpio"
+    if command -v pinctrl >/dev/null; then pinctrl get 0-27; else gpioinfo gpiochip0 2>/dev/null | head -n 40; fi
+
+    cmd "usb" lsusb
+    cmd "usb tree" lsusb -t
+    abschnitt "pci"; lspci 2>/dev/null || ls /sys/bus/pci/devices
+    abschnitt "display"
+    for c in /sys/class/drm/card*-*; do [ -r "$c/status" ] && echo "${c##*/}: $(cat "$c/status")"; done
+    ls /sys/class/backlight/ && cat /sys/class/backlight/*/brightness /sys/class/backlight/*/max_brightness 2>/dev/null
+    cmd "sound cards" cat /proc/asound/cards
+    cmd "rfkill" rfkill list
+    cmd "network devices" nmcli -t -f DEVICE,TYPE,STATE device
+    cmd "network links" ip -br link
+    cmd "wifi regdom" iw reg get
+    cmd "bluetooth" bluetoothctl list
+    cmd "bluetooth service" systemctl is-active bluetooth
+    cmd "serial / spi / i2c" ls -l /dev/ttyAMA0 /dev/spidev* /dev/i2c-*
+
+    abschnitt "modules"; lsmod | sort
+    cmd "failed units" systemctl --failed --no-legend
+    cmd "errors this boot (journal)" journalctl -b -p err --no-pager -o short-monotonic
+    abschnitt "kernel warnings (dmesg)"; dmesg --level=err,warn 2>&1 | tail -n 200
+    abschnitt "uconsole logs"
+    for f in /var/log/uconsole/*.log; do [ -f "$f" ] && { echo "--- ${f##*/}"; tail -n 40 "$f"; }; done
+}
+
+# --- Persönliches entfernen -------------------------------------------------------------
+ersetzungen=()
+ersetze() { [ -n "$1" ] && [ ${#1} -ge 3 ] && ersetzungen+=(-e "s/$(printf '%s' "$1" | sed 's/[][\.*^$/&]/\\&/g')/$2/g"); }
+
+ersetze "$(hostname)" "HOSTNAME"
+while IFS=: read -r name _ uid _; do
+    [ "$uid" -ge 1000 ] && [ "$uid" -lt 60000 ] && ersetze "$name" "USER"
+done < /etc/passwd
+if command -v nmcli >/dev/null; then
+    while IFS= read -r n; do ersetze "$n" "CONNECTION"; done < <(nmcli -t -f NAME connection show 2>/dev/null)
+fi
+
+saeubern() {
+    sed -E "${ersetzungen[@]}" \
+        -e 's/([0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}/XX:XX:XX:XX:XX:XX/g' \
+        -e 's/\b(25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])(\.(25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])){3}\b/x.x.x.x/g' \
+        -e 's/\b([0-9a-fA-F]{1,4}:){3,7}[0-9a-fA-F]{1,4}\b/IPv6/g' \
+        -e 's/(serial|Serial|SERIAL|SerialNumber)([=: ]+)[^ ,]+/\1\2REMOVED/g' \
+        -e 's/(PARTUUID|UUID)=[0-9a-fA-F-]+/\1=REMOVED/g' \
+        -e '/\$G[PNL][A-Z]{3},/d' \
+        -e 's/(ssid|SSID)([=: ]+)"?[^" ]+"?/\1\2REMOVED/g'
+}
+
+if [ "${1:-}" = --stdout ]; then
+    bericht 2>&1 | saeubern
+    exit 0
+fi
+
+ziel_user=${SUDO_USER:-root}
+ziel_dir=$(getent passwd "$ziel_user" | cut -d: -f6); [ -d "$ziel_dir" ] || ziel_dir=/root
+ziel="$ziel_dir/uconsole-report-$(date +%Y%m%d-%H%M%S).txt"
+
+echo "$(t 'Sammle Informationen …' 'Collecting information …')"
+bericht 2>&1 | saeubern > "$ziel"
+chown "$ziel_user": "$ziel" 2>/dev/null || true
+echo "$(t 'Bericht gespeichert' 'Report saved'): $ziel ($(wc -l < "$ziel") $(t Zeilen lines))"
+echo "$(t 'Vor dem Weitergeben bitte durchlesen' 'Please read before sharing'): less $ziel"
