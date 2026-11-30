@@ -7,7 +7,7 @@ ConditionPathExists=/boot/firmware/uconsole-neu
 Type=oneshot
 # Etwas warten, damit Display, Anmeldung und Netz sicher hochgekommen sind
 ExecStartPre=/bin/sleep 60
-ExecStart=/usr/local/sbin/uconsole-kernel commit
+ExecStart=/usr/sbin/uconsole-kernel commit
 
 [Install]
 WantedBy=multi-user.target

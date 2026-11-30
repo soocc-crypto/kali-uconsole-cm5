@@ -64,7 +64,7 @@ host_main() {
     # Kernel-Paket muss neuer sein als die letzte Änderung an kernel/ im Repo
     local deb_zeit repo_zeit
     deb_zeit=$(stat -c %Y "$(ls -t "$BUILD_DIR"/out/kernel/linux-image-*-uconsole_*_arm64.deb | head -1)")
-    repo_zeit=$(git -C "$REPO_DIR" log -1 --format=%ct -- kernel/ ':!kernel/hooks' ':!kernel/README.md' 2>/dev/null || echo 0)   # Hook kommt direkt aus dem Repo
+    repo_zeit=$(git -C "$REPO_DIR" log -1 --format=%ct -- kernel/ ':!kernel/README.md' 2>/dev/null || echo 0)
     if (( repo_zeit > deb_zeit )) && [[ -z ${KERNEL_ALT_OK:-} ]]; then
         fehler "Kernel-Paket ist älter als die letzte Änderung in kernel/ – zuerst ./build/kernel.sh ausführen (bewusst überspringen: KERNEL_ALT_OK=1)."
     fi
@@ -75,6 +75,9 @@ host_main() {
         info "Baue Image-Container (einmalig)"
         sudo podman build --network=host -t "$CONTAINER_IMAGE" -f "$REPO_DIR/build/Containerfile.image" "$REPO_DIR/build"
     fi
+
+    info "Baue eigene Pakete"
+    BUILD_DIR="$BUILD_DIR" "$REPO_DIR/build/packages.sh"
 
     # --network=host: das Root-Netz von podman (Bridge) ist auf vielen Desktops blockiert
     info "Starte Image-Build (dauert – arm64 wird emuliert)"

@@ -1,11 +1,11 @@
 [Unit]
 Description=Root-Dateisystem einmalig auf volle Größe bringen
 After=local-fs.target
-ConditionPathExists=/usr/local/sbin/uconsole-resize
+ConditionPathExists=/usr/sbin/uconsole-resize
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/sbin/uconsole-resize
+ExecStart=/usr/sbin/uconsole-resize
 RemainAfterExit=yes
 
 [Install]

@@ -1,0 +1,12 @@
+Package: uconsole-base
+Version: @VERSION@
+Architecture: all
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Section: admin
+Priority: optional
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, whiptail, network-manager, iw, locales, dpkg, util-linux
+Recommends: snapper, eatmydata, uconsole-ctl, linux-image-uconsole
+Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
+ Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
+ (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,
+ Rechte für GPIO/SPI/I2C und Einstellungen für die Hardware der uConsole.

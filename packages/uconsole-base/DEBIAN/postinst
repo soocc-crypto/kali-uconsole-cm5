@@ -1,0 +1,35 @@
+#!/bin/sh
+# postinst – uconsole-base
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -e
+
+if [ "$1" = configure ]; then
+    # Gruppen für GPIO, SPI und I2C (udev-Regel 60-uconsole-gpio.rules)
+    for g in gpio spi i2c; do
+        getent group "$g" >/dev/null || groupadd -r "$g"
+    done
+
+    # GPT-Erkennung von systemd abschalten (MBR-Partitionstabelle, sonst Fehlermeldung beim Start)
+    mkdir -p /etc/systemd/system-generators
+    [ -e /etc/systemd/system-generators/systemd-gpt-auto-generator ] || \
+        ln -s /dev/null /etc/systemd/system-generators/systemd-gpt-auto-generator
+
+    # Umzug von älteren Images: Dateien lagen früher von Hand in /etc und /usr/local
+    for f in /usr/local/sbin/uconsole-firstboot /usr/local/sbin/uconsole-kernel /usr/local/sbin/uconsole-resize \
+             /etc/systemd/system/uconsole-firstboot.service /etc/systemd/system/uconsole-kernel-commit.service \
+             /etc/systemd/system/uconsole-resize.service /etc/udev/rules.d/60-uconsole-gpio.rules \
+             /etc/modprobe.d/uconsole-sdr.conf /etc/systemd/sleep.conf.d/uconsole.conf \
+             /etc/systemd/system/smartmontools.service.d/uconsole.conf /etc/sudoers.d/uconsole-path; do
+        rm -f "$f"
+    done
+    find /etc/systemd/system -xtype l -name 'uconsole-*.service' -delete 2>/dev/null || true
+
+    # Übernahme neuer Kernel nach dem Probestart immer aktiv
+    systemctl enable uconsole-kernel-commit.service >/dev/null 2>&1 || true
+
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload || true
+        udevadm control --reload 2>/dev/null || true
+    fi
+fi
+exit 0
