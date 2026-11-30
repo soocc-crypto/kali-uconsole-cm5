@@ -64,3 +64,4 @@ back=Zurück
 snap_restore_which=Auf welchen Stand zurücksetzen?
 snap_restore_question=Zurücksetzen auf:\n%s\n\nDas jetzige System wird aufgehoben, /home und Protokolle bleiben. Wirksam nach dem Neustart.
 snap_delete_which=Welchen Schnappschuss löschen?
+kernel_no_reserve=Noch kein Reserve-Kernel vorhanden.\n\nEr entsteht beim nächsten Kernel-Update: Der bisherige Kernel wird dann zur Reserve.
