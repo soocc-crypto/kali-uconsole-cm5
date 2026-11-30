@@ -272,11 +272,11 @@ kernel() {   # Anzeige aktiv/Reserve, Zurück auf den Reserve-Kernel
     aktiv=$(cat /boot/firmware/uconsole-kernel-version 2>/dev/null || echo "–")
     reserve=$(cat /boot/firmware/uconsole-alt/uconsole-kernel-version 2>/dev/null || echo "–")
     local text="$(t kernel_active):   $aktiv\n$(t kernel_reserve):  $reserve"
+    wt --menu "$text" 13 $M 1 rollback "$(t kernel_rollback)" >/dev/null || return
     if [ "$reserve" = "–" ]; then
-        nachricht "$text" 9
+        nachricht "$(t kernel_no_reserve)" 9
         return
     fi
-    wt --menu "$text" 13 $M 1 rollback "$(t kernel_rollback)" >/dev/null || return
     frage "$(tf kernel_rollback_question "$reserve")" 11 || return
     kopf Kernel
     uconsole-kernel rollback || { weiter; return; }
