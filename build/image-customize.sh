@@ -60,6 +60,15 @@ im systemctl disable ssh.service 2>/dev/null || true   # SSH installiert, aber a
 mkdir -p "$T/etc/systemd/system-generators"
 ln -sf /dev/null "$T/etc/systemd/system-generators/systemd-gpt-auto-generator"
 
+# Kein Ruhezustand: Der Pi-Kernel unterstützt ihn nicht, Desktops sollen ihn nicht anbieten
+install -D -m644 /dev/stdin "$T/etc/systemd/sleep.conf.d/uconsole.conf" <<'EOF'
+[Sleep]
+AllowSuspend=no
+AllowHibernation=no
+AllowHybridSleep=no
+AllowSuspendThenHibernate=no
+EOF
+
 # smartd nur starten, wenn eine NVMe da ist (SD-Karten haben kein SMART)
 install -D -m644 /dev/stdin "$T/etc/systemd/system/smartmontools.service.d/uconsole.conf" <<'EOF'
 [Unit]
