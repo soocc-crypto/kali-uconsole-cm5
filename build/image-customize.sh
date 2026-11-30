@@ -5,7 +5,7 @@
 
 set -euo pipefail
 T="$1"
-LOG=/work/out/image/build-pakete.log
+LOG=/work/out/image/build-packages.log
 im() { chroot "$T" env DEBIAN_FRONTEND=noninteractive LC_ALL=C "$@"; }
 info() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 
@@ -18,7 +18,7 @@ rm -f "$T/tmp/kernel.deb"
 # --- optionale Pakete einzeln, Fehler nur protokollieren -------------------------
 info "Installiere optionale Pakete"
 : > "$LOG"
-grep -vE '^\s*(#|$)' /repo/config/pakete-optional.txt | while read -r paket; do
+grep -vE '^\s*(#|$)' /repo/config/packages-optional.txt | while read -r paket; do
     if im apt-get install -y "$paket" >>"$LOG" 2>&1; then
         echo "OK      $paket" | tee -a "$LOG"
     else
@@ -44,15 +44,15 @@ echo Etc/UTC > "$T/etc/timezone"
 
 # --- Ersteinrichtung statt Standardbenutzer ---------------------------------------
 # Kein kali/kali: Benutzer, Passwörter, Sprache, WLAN und Desktop fragt
-# uconsole-ersteinrichtung beim ersten Start ab. Root bleibt bis dahin gesperrt.
+# uconsole-firstboot beim ersten Start ab. Root bleibt bis dahin gesperrt.
 info "Bereite Ersteinrichtung vor"
 install -d "$T/usr/share/uconsole"
 cp -r /repo/config/x11 /repo/config/kde /repo/config/sddm "$T/usr/share/uconsole/"
-chmod 755 "$T/usr/local/sbin/uconsole-ersteinrichtung"
+chmod 755 "$T/usr/local/sbin/uconsole-firstboot"
 im passwd -l root
 
 # --- Dienste ---------------------------------------------------------------------
-im systemctl enable NetworkManager.service uconsole-resize.service uconsole-ersteinrichtung.service || true
+im systemctl enable NetworkManager.service uconsole-resize.service uconsole-firstboot.service || true
 im systemctl enable bluetooth.service 2>/dev/null || true
 im systemctl disable ssh.service 2>/dev/null || true   # SSH an/aus entscheidet die Ersteinrichtung
 

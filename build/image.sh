@@ -113,7 +113,7 @@ container_main() {
     # --- Root-Dateisystem mit mmdebstrap ----------------------------------------
     info "Erzeuge Kali-Root-Dateisystem (arm64)"
     rm -rf "$rootfs"
-    local basis; basis=$(grep -vE '^\s*(#|$)' /repo/config/pakete-basis.txt | paste -sd, -)
+    local basis; basis=$(grep -vE '^\s*(#|$)' /repo/config/packages-base.txt | paste -sd, -)
     mmdebstrap --mode=root --variant=important --architectures=arm64 \
         --keyring=/usr/share/keyrings/kali-archive-keyring.gpg \
         --include="kali-archive-keyring,$basis" \
