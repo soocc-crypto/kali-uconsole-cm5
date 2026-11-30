@@ -65,7 +65,7 @@ case "${1:-status}" in
         echo "Neustart mit dem neuen Kernel. Startet er nicht: aus- und einschalten,"
         echo "dann läuft wieder der bisherige Kernel."
         sleep 3
-        systemctl reboot "0 tryboot"
+        systemctl reboot --reboot-argument="0 tryboot"
         ;;
     commit)
         root
