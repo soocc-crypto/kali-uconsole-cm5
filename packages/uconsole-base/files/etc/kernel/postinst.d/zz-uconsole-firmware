@@ -50,7 +50,7 @@ vers() { cat "$1/uconsole-kernel-version" 2>/dev/null || true; }
 # ---- Kernel entfernt: nur Reserve oder wartenden Probe-Kernel löschen, nie den aktiven ----
 if [ "$(basename "$(dirname "$0")")" = "postrm.d" ]; then
     for d in "$neu" "$alt"; do
-        if [ "$(vers "$d")" = "$version" ]; then
+        if [ "$(vers "$d" | cut -d" " -f1)" = "$version" ]; then
             echo "zz-uconsole-firmware: entferne $d (Kernel $version)"
             rm -rf "$d"
             [ "$d" = "$neu" ] && rm -f "$boot/tryboot.txt"
