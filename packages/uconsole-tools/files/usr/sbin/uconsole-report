@@ -1,5 +1,5 @@
 #!/bin/bash
-# uconsole-report – Fehlerbericht für Issues (Englisch, ohne persönliche Daten)
+# uconsole-report – Systembericht, z. B. für Issues (Englisch, ohne persönliche Daten)
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
