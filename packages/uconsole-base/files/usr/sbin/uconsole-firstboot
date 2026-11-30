@@ -389,7 +389,7 @@ uconsole_ctl_einrichten() {   # Tray-Programm beim Anmelden starten
             > /etc/dconf/db/local.d/00-uconsole-appindicator
         dconf update >&3 2>&1 || true
     fi
-    runuser -u "$BENUTZER" -- env HOME="/home/$BENUTZER" /usr/local/bin/uconsole-ctl gui-auto on >&3 2>&1 || true
+    runuser -u "$BENUTZER" -- env HOME="/home/$BENUTZER" /usr/bin/uconsole-ctl gui-auto on >&3 2>&1 || true
     log "uconsole-ctl: Autostart für $BENUTZER"
 }
 

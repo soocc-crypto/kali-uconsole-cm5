@@ -31,8 +31,10 @@ PULS_DAUER = 0.5      # Sekunden: alle Module beim GUI-Start kurz an
 REINIT_PAUSE = 1.0    # Sekunden: Aus-Zeit beim Neustart eines Moduls
 GUI_STARTVERZUG = 5   # Sekunden: Wartezeit beim Autostart nach dem Login
 
-ZIEL_BIN = Path("/usr/local/bin/uconsole-ctl")
-DATEN_DIR = Path("/usr/local/share/uconsole-ctl")
+# Als Paket in /usr, von Hand installiert ('uconsole-ctl install') in /usr/local
+_PAKET = Path("/usr/bin/uconsole-ctl").exists()
+ZIEL_BIN = Path("/usr/bin/uconsole-ctl" if _PAKET else "/usr/local/bin/uconsole-ctl")
+DATEN_DIR = Path("/usr/share/uconsole-ctl" if _PAKET else "/usr/local/share/uconsole-ctl")
 ICON = DATEN_DIR / "pcb-board.png"
 SUDOERS = Path("/etc/sudoers.d/uconsole-ctl")
 
