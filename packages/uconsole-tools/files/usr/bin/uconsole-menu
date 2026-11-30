@@ -40,6 +40,7 @@ sprache_laden() {
 t()  { printf '%s' "${T[$1]:-$1}"; }
 tf() { local f=${T[$1]:-$1}; shift; printf "$f" "$@"; }   # mit Platzhaltern %s
 sprache_laden
+. /usr/lib/uconsole/desktop.sh
 
 TITEL="uConsole"
 
@@ -148,16 +149,15 @@ ausfuehren() {
 menue_kali() {
     local w
     while true; do
-        w=$(wt --menu "$(t kali_tools)\n$(vorgemerkt)" 16 70 5 \
-            komplett "$(t cat_complete)" \
-            thema    "$(t cat_topic)" \
-            extra    "$(t cat_extra)" \
-            los      "$(t apply)") || return
+        w=$(wt --menu "$(t kali_tools)\n$(vorgemerkt)" 17 72 5 \
+            kali-system "$(t cat_system)" \
+            kali-tools  "$(t cat_tools)" \
+            kali-menu   "$(t cat_menu)" \
+            kali-others "$(t cat_others)" \
+            los         "$(t apply)") || return
         case "$w" in
-            komplett) kategorie_auswahl kali-komplett "$(t cat_complete)" ;;
-            thema)    kategorie_auswahl kali-thema "$(t cat_topic)" ;;
-            extra)    kategorie_auswahl kali-extra "$(t cat_extra)" ;;
-            los)      ausfuehren && return ;;
+            los) ausfuehren && return ;;
+            *)   kategorie_auswahl "$w" "$(t "cat_${w#kali-}")" ;;
         esac
     done
 }
@@ -201,13 +201,12 @@ module() {
 schnappschuesse() {
     local w nr d
     while true; do
-        w=$(wt --menu "$(t snapshots)" 17 66 6 \
+        w=$(wt --menu "$(t snapshots)" 16 66 5 \
             liste    "$(t snap_show)" \
             neu      "$(t snap_create)" \
             zurueck  "$(t snap_restore)" \
             loeschen "$(t snap_delete)" \
-            alt      "$(t snap_clean)" \
-            einst    "$(t snap_settings)") || return
+            alt      "$(t snap_clean)") || return
         case "$w" in
             liste)   kopf "$(t snapshots)"; snapper -c root list; weiter ;;
             neu)     d=$(wt --inputbox "$(t description):" 8 60 "$(t manual)") || continue
@@ -218,7 +217,6 @@ schnappschuesse() {
                      [[ $nr =~ ^[0-9]+$ ]] && [ "$nr" -gt 0 ] && frage "$(t snap_delete) #$nr?" 8 \
                          && snapper -c root delete "$nr" && nachricht "$(t deleted): #$nr" 8 ;;
             alt)     kopf "$(t snap_clean)"; uconsole-restore clean; weiter ;;
-            einst)   schnapp_einstellungen ;;
         esac
     done
 }
@@ -228,7 +226,7 @@ snap_wert() { snapper -c root get-config 2>/dev/null | awk -F'|' -v k="$1" '{gsu
 schnapp_einstellungen() {
     local w v
     while true; do
-        w=$(wt --menu "$(t snap_settings)" 14 72 3 \
+        w=$(wt --menu "$(t snapshots)" 14 72 3 \
             anzahl "$(t snap_keep): $(snap_wert NUMBER_LIMIT)" \
             frei   "$(t snap_free): $(snap_wert FREE_LIMIT)" \
             zeit   "$(t snap_timeline): $(snap_wert TIMELINE_CREATE)") || return
@@ -323,22 +321,73 @@ zeitzone_setzen() {
     timedatectl set-timezone "$zone" && nachricht "$(t timezone): $zone" 8
 }
 
+desktop_name() {
+    case $1 in
+        kde) echo "KDE Plasma" ;; gnome) echo GNOME ;; xfce) echo Xfce ;; mate) echo MATE ;;
+        lxde) echo LXDE ;; i3) echo i3 ;; e17) echo Enlightenment ;; *) t console_only ;;
+    esac
+}
+
+# Immer ersetzen, nie zuerst entfernen: Schnappschuss → neuen Desktop + Anmeldemanager
+# installieren → Drehung + Tray einrichten → prüfen → alten Desktop entfernen → Neustart
+desktop_wechseln() {
+    local alt neu liste=() d paket dm altpaket nutzer
+    alt=$(desktop_aktuell)
+    for d in kde gnome xfce mate lxde i3 e17; do
+        [ "$d" = "$alt" ] && continue
+        liste+=("$d" "$(desktop_name "$d")")
+    done
+    neu=$(wt --menu "$(t desktop_change)\n$(t desktop): $(desktop_name "$alt")" 18 60 7 "${liste[@]}") || return
+    read -r paket dm <<< "$(desktop_paket "$neu")"
+    frage "$(tf desktop_question "$(desktop_name "$alt")" "$(desktop_name "$neu")")" 14 || return
+
+    protokoll_start
+    kopf "$(t desktop_change): $(desktop_name "$neu")"
+    snapper -c root create -c number -d "vor Desktopwechsel ($alt → $neu)" --userdata important=yes 2>/dev/null || true
+    echo "$dm shared/default-x-display-manager select $dm" | debconf-set-selections
+    local ok=1
+    apt-get update || ok=0
+    if [ $ok = 1 ]; then
+        command -v eatmydata >/dev/null && EMD=(eatmydata) || EMD=()
+        # shellcheck disable=SC2046
+        "${EMD[@]}" apt-get -y "${APT_OPT[@]}" install "$paket" $(desktop_extra "$neu") || ok=0
+        sync
+    fi
+    if [ $ok = 1 ] && paket_da "$paket"; then
+        echo "/usr/sbin/$dm" > /etc/X11/default-display-manager
+        mapfile -t nutzer < <(benutzer_liste)
+        drehung_einrichten_fuer "$neu" "${nutzer[@]}"
+        tray_einrichten "$neu" "${nutzer[@]}"
+        if [ -n "$alt" ]; then
+            # Entfernen erst beim nächsten Start (sonst endet eine laufende Desktop-Sitzung)
+            altpaket=$(desktop_paket "$alt" | cut -d' ' -f1)
+            mkdir -p /var/lib/uconsole
+            echo "$altpaket" > /var/lib/uconsole/desktop-entfernen
+            echo "--- $(t remove) ($(t next_boot)): $altpaket"
+        fi
+        apt-get clean
+        protokoll_ende
+        frage "$(t desktop_done)" 10 && systemctl reboot
+    else
+        echo; tf desktop_failed "$LOG"; echo
+        protokoll_ende
+        weiter
+    fi
+}
+
 menue_einstellungen() {
-    local w k
+    local w
     while true; do
-        w=$(wt --menu "$(t settings)" 16 72 5 \
-            sprache "$(t language)" \
-            zeit    "$(t timezone): $(timedatectl show -p Timezone --value)" \
-            desktop "$(t desktop_change)" \
-            kanal   "$(t channel): $(kanal)") || return
+        w=$(wt --menu "$(t settings)" 15 72 4 \
+            sprache   "$(t language): $([ "$SPRACHE" = de ] && echo Deutsch || echo English)" \
+            zeit      "$(t timezone): $(timedatectl show -p Timezone --value)" \
+            desktop   "$(t desktop): $(desktop_name "$(desktop_aktuell)")" \
+            snapshots "$(t snapshots)") || return
         case "$w" in
-            sprache) sprache_setzen ;;
-            zeit)    zeitzone_setzen ;;
-            desktop) nachricht "$(t coming_soon)" 8 ;;
-            kanal)   k=$(wt --radiolist "$(t channel_help)" 12 72 2 \
-                         stable  "$(t channel_stable)"  "$([ "$(kanal)" = stable ] && echo ON || echo OFF)" \
-                         testing "$(t channel_testing)" "$([ "$(kanal)" = testing ] && echo ON || echo OFF)") || continue
-                     kanal_setzen "$k" && nachricht "$(t channel): $k" 8 ;;
+            sprache)   sprache_setzen ;;
+            zeit)      zeitzone_setzen ;;
+            desktop)   desktop_wechseln ;;
+            snapshots) schnapp_einstellungen ;;
         esac
     done
 }
@@ -347,12 +396,11 @@ menue_einstellungen() {
 hauptmenue() {
     local w
     while true; do
-        w=$(wt --menu "$(. /etc/uconsole-release 2>/dev/null; echo "${NAME:-uConsole} ${VERSION:-}")" 17 64 6 \
-            kali     "$(t kali_tools)" \
-            funk     "$(t cat_wireless)" \
-            gps      "$(t cat_gps)" \
-            system   "$(t system)" \
-            settings "$(t settings)") || break
+        local punkte=(kali "$(t kali_tools)")
+        [ -n "$(eintraege funk)" ] && punkte+=(funk "$(t cat_wireless)")
+        [ -n "$(eintraege gps)" ]  && punkte+=(gps "$(t cat_gps)")
+        punkte+=(system "$(t system)" settings "$(t settings)")
+        w=$(wt --menu "$(. /etc/uconsole-release 2>/dev/null; echo "${NAME:-uConsole} ${VERSION:-}")" 17 64 6 "${punkte[@]}") || break
         case "$w" in
             kali)     menue_kali ;;
             funk)     menue_kategorie funk "$(t cat_wireless)" ;;
