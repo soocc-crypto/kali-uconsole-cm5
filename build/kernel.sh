@@ -21,7 +21,7 @@ set -euo pipefail
 KERNEL_REPO="${KERNEL_REPO:-https://github.com/raspberrypi/linux}"
 KERNEL_BRANCH="${KERNEL_BRANCH:-rpi-6.18.y}"     # Standard-Zweig von Raspberry Pi (LTS)
 LOCALVERSION="${LOCALVERSION:--uconsole}"
-PKG_REVISION="${PKG_REVISION:-1}"
+PKG_REVISION="${PKG_REVISION:-$(date -u +%Y%m%d%H%M)}"   # jeder Build neuer → apt aktualisiert
 KALI_PATCHES="${KALI_PATCHES:-1}"                 # 1 = Kali-Patches (WLAN-Injection) anwenden
 STRICT_KALI_PATCHES="${STRICT_KALI_PATCHES:-0}"   # 1 = Abbruch, wenn ein Kali-Patch nicht passt
 JOBS="${JOBS:-$(nproc)}"
