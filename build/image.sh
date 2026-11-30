@@ -64,7 +64,7 @@ host_main() {
     # Kernel-Paket muss neuer sein als die letzte Änderung an kernel/ im Repo
     local deb_zeit repo_zeit
     deb_zeit=$(stat -c %Y "$(ls -t "$BUILD_DIR"/out/kernel/linux-image-*-uconsole_*_arm64.deb | head -1)")
-    repo_zeit=$(git -C "$REPO_DIR" log -1 --format=%ct -- kernel/ 2>/dev/null || echo 0)
+    repo_zeit=$(git -C "$REPO_DIR" log -1 --format=%ct -- kernel/ ':!kernel/hooks' ':!kernel/README.md' 2>/dev/null || echo 0)   # Hook kommt direkt aus dem Repo
     if (( repo_zeit > deb_zeit )) && [[ -z ${KERNEL_ALT_OK:-} ]]; then
         fehler "Kernel-Paket ist älter als die letzte Änderung in kernel/ – zuerst ./build/kernel.sh ausführen (bewusst überspringen: KERNEL_ALT_OK=1)."
     fi
