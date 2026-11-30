@@ -35,7 +35,8 @@ disable_overscan=1
 dtparam=audio=on
 dtoverlay=audremap,pins_12_13
 dtoverlay=dwc2,dr_mode=host
-# Externe WLAN/BT-Antenne des CM5 nur mit angeschlossener Antenne: dtparam=ant2
+# Externe Antenne am U.FL-Anschluss des CM5 (WLAN und Bluetooth teilen sie sich)
+dtparam=ant2
 
 # Definierter Zustand der AIO-Pins beim Booten (GPIO 0–8 sind sonst per Hardware high)
 # GPIO 9 (Backlight), 10/11 (Audio) NICHT hier setzen – die gehören Kernel-Treibern.
