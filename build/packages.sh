@@ -30,6 +30,9 @@ bauen() {
     cp -a "$debian" "$ziel/DEBIAN"
     sed -i "s/@VERSION@/$VERSION/" "$ziel/DEBIAN/control"
     find "$ziel" -name '__pycache__' -prune -exec rm -rf {} +
+    # Rechte vereinheitlichen (umask des Build-Rechners darf nicht durchschlagen):
+    # Ordner und Programme 755, alles andere 644
+    chmod -R u=rwX,go=rX "$ziel"
     dpkg-deb --root-owner-group -Zxz --build "$ziel" "$OUT/${name}_${VERSION}_all.deb" >/dev/null
     info "$name $VERSION"
 }
@@ -73,6 +76,7 @@ Depends: $paket (= $kversion)
 Description: uConsole-Kernel ($art), immer die neueste Version
  Metapaket: zieht den aktuellen Kernel für den ClockworkPi uConsole (CM5) nach.
 EOF
+        chmod -R u=rwX,go=rX "$TMP/meta-$art"
         dpkg-deb --root-owner-group --build "$TMP/meta-$art" "$OUT/linux-${art}-uconsole_${kversion}_arm64.deb" >/dev/null
         info "linux-$art-uconsole $kversion → $paket"
     done
