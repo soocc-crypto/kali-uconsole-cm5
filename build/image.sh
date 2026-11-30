@@ -254,7 +254,7 @@ EOF
     [[ -f "$b/overlays/clockworkpi-uconsole-cm5.dtbo" ]] || fehler "uConsole-Overlay fehlt im Kernel-Paket"
     cp /repo/config/config.txt "$b/config.txt"
     echo "console=tty1 root=PARTUUID=${id}-02 rootfstype=btrfs rootflags=subvol=@ rootwait fsck.repair=yes loglevel=3 systemd.gpt_auto=0" > "$b/cmdline.txt"
-    echo "$kver" > "$b/uconsole-kernel-version"
+    echo "$kver (Paket $(dpkg-deb -f "$work/kernel.deb" Version))" > "$b/uconsole-kernel-version"
 
     # --- fstab -------------------------------------------------------------------
     local uuid_root uuid_boot
