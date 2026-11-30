@@ -37,6 +37,7 @@ struct ocp8178_backlight {
 	struct gpio_desc *gpiod;
 	int def_value;
 	int current_value;
+	bool in_1wire;	/* chip already in 1-wire mode? */
 };
 
 #define DETECT_DELAY 200
@@ -135,8 +136,18 @@ static int ocp8178_update_status(struct backlight_device *bl)
 	if(brightness > MAX_BRIGHTNESS_VALUE)
 		brightness = MAX_BRIGHTNESS_VALUE;
 
-	for(i = 0; i < 2; i++) {
-		entry_1wire_mode(gbl);
+	/*
+	 * Entering 1-wire mode switches the backlight off for ~3 ms.
+	 * Doing that on every change makes dimming flicker, so enter it
+	 * only once and afterwards just send the new value.
+	 */
+	if (!gbl->in_1wire) {
+		for (i = 0; i < 2; i++) {
+			entry_1wire_mode(gbl);
+			write_byte(gbl, brightness);
+		}
+		gbl->in_1wire = true;
+	} else {
 		write_byte(gbl, brightness);
 	}
 	gbl->current_value = brightness;
