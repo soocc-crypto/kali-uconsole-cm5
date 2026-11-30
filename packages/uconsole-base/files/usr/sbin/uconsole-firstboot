@@ -224,8 +224,8 @@ frage_wlan() {
 
 frage_desktop() {
     if ! online; then
-        meldung "$(t "Keine Internetverbindung. Es wird nur die Konsole eingerichtet.\n\nEinen Desktop kannst du später mit uconsole-menu installieren." \
-                     "No internet connection. Only the console will be set up.\n\nYou can install a desktop later with uconsole-menu.")"
+        meldung "$(t "Keine Internetverbindung. Es wird nur die Konsole eingerichtet.\n\nEinen Desktop kannst du später mit uconsole-config installieren." \
+                     "No internet connection. Only the console will be set up.\n\nYou can install a desktop later with uconsole-config.")"
         DESKTOP=konsole; return 2
     fi
     local d=${DESKTOP:-kde} an

@@ -1,4 +1,4 @@
-# Texte für uconsole-menu – Deutsch (Schlüssel=Text, \n = Zeilenumbruch, %s = Platzhalter)
+# Texte für uconsole-config – Deutsch (Schlüssel=Text, \n = Zeilenumbruch, %s = Platzhalter)
 backtitle=Kali auf dem ClockworkPi uConsole – Pfeiltasten, Leertaste, Enter, Esc = zurück
 enter_back=[Enter] zurück zum Menü
 empty_category=In dieser Kategorie gibt es noch keine Einträge.
@@ -17,7 +17,7 @@ done=Fertig.
 errors_see=Es gab Fehler – siehe %s
 kali_tools=Kali-Werkzeuge
 apply=>> Ausführen
-cat_wireless=Funk & SDR
+cat_software=Weitere Software
 cat_gps=GPS & Meshtastic
 system=System
 update=System aktualisieren

@@ -1,4 +1,4 @@
-# desktop.sh – gemeinsame Desktop-Funktionen für uconsole-firstboot und uconsole-menu
+# desktop.sh – gemeinsame Desktop-Funktionen für uconsole-firstboot und uconsole-config
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
 # (wird mit „. /usr/lib/uconsole/desktop.sh“ eingebunden)

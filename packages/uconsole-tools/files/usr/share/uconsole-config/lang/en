@@ -1,4 +1,4 @@
-# Texts for uconsole-menu – English (key=text, \n = line break, %s = placeholder)
+# Texts for uconsole-config – English (key=text, \n = line break, %s = placeholder)
 backtitle=Kali on the ClockworkPi uConsole – arrow keys, space, Enter, Esc = back
 enter_back=[Enter] back to menu
 empty_category=There are no entries in this category yet.
@@ -17,7 +17,7 @@ done=Done.
 errors_see=There were errors – see %s
 kali_tools=Kali tools
 apply=>> Apply
-cat_wireless=Wireless & SDR
+cat_software=More software
 cat_gps=GPS & Meshtastic
 system=System
 update=Update system
