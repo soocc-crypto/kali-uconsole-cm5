@@ -85,6 +85,7 @@ for s in testing stable; do
     f="dists/$s/main/binary-arm64/Packages"
     [[ -f $f ]] || : > "$f"
     gzip -9kf "$f"
+    rm -f "dists/$s/Release" "dists/$s/InRelease" "dists/$s/Release.gpg"   # sonst listet Release sich selbst
     apt-ftparchive \
         -o APT::FTPArchive::Release::Origin="soocc-crypto" \
         -o APT::FTPArchive::Release::Label="Kali uConsole CM5" \
@@ -93,9 +94,8 @@ for s in testing stable; do
         -o APT::FTPArchive::Release::Architectures="arm64 all" \
         -o APT::FTPArchive::Release::Components="main" \
         -o APT::FTPArchive::Release::Description="Pakete für Kali auf dem ClockworkPi uConsole (CM5)" \
-        release "dists/$s" > "dists/$s/Release.tmp"
-    mv "dists/$s/Release.tmp" "dists/$s/Release"
-    rm -f "dists/$s/InRelease" "dists/$s/Release.gpg"
+        release "dists/$s" > "$BUILD_DIR/Release.tmp"
+    mv "$BUILD_DIR/Release.tmp" "dists/$s/Release"
     gpg --batch --yes --local-user "$GPG_KEY" --clearsign -o "dists/$s/InRelease" "dists/$s/Release"
     gpg --batch --yes --local-user "$GPG_KEY" -abs -o "dists/$s/Release.gpg" "dists/$s/Release"
 done
