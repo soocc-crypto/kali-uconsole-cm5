@@ -1,0 +1,21 @@
+[Unit]
+Description=uConsole Ersteinrichtung (Sprache, Benutzer, Netzwerk, Desktop)
+After=uconsole-resize.service NetworkManager.service systemd-user-sessions.service
+Wants=NetworkManager.service
+Before=getty@tty1.service display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/uconsole-ersteinrichtung
+Environment=TERM=linux
+StandardInput=tty
+StandardOutput=tty
+StandardError=journal
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+RemainAfterExit=no
+
+[Install]
+WantedBy=multi-user.target

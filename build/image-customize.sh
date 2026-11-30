@@ -42,19 +42,19 @@ echo 'LANG=en_US.UTF-8' > "$T/etc/default/locale"
 ln -sf /usr/share/zoneinfo/Etc/UTC "$T/etc/localtime"
 echo Etc/UTC > "$T/etc/timezone"
 
-# --- Benutzer kali / kali (Kali-Standard) ----------------------------------------
-info "Lege Benutzer kali an"
-gruppen=""
-for g in sudo adm dialout plugdev netdev video audio input bluetooth i2c spi gpio render; do
-    im getent group "$g" >/dev/null && gruppen+="${gruppen:+,}$g"
-done
-im useradd -m -s /usr/bin/zsh -G "$gruppen" kali 2>/dev/null || im useradd -m -s /bin/bash -G "$gruppen" kali
-echo 'kali:kali' | im chpasswd
+# --- Ersteinrichtung statt Standardbenutzer ---------------------------------------
+# Kein kali/kali: Benutzer, Passwörter, Sprache, WLAN und Desktop fragt
+# uconsole-ersteinrichtung beim ersten Start ab. Root bleibt bis dahin gesperrt.
+info "Bereite Ersteinrichtung vor"
+install -d "$T/usr/share/uconsole"
+cp -r /repo/config/x11 /repo/config/kde /repo/config/sddm "$T/usr/share/uconsole/"
+chmod 755 "$T/usr/local/sbin/uconsole-ersteinrichtung"
+im passwd -l root
 
 # --- Dienste ---------------------------------------------------------------------
-im systemctl enable NetworkManager.service uconsole-resize.service || true
+im systemctl enable NetworkManager.service uconsole-resize.service uconsole-ersteinrichtung.service || true
 im systemctl enable bluetooth.service 2>/dev/null || true
-im systemctl disable ssh.service 2>/dev/null || true   # SSH installiert, aber aus (Passwort ist kali/kali)
+im systemctl disable ssh.service 2>/dev/null || true   # SSH an/aus entscheidet die Ersteinrichtung
 
 # GPT-Erkennung abschalten: Wir nutzen MBR, der Generator meldet sonst bei jedem Start einen Fehler
 mkdir -p "$T/etc/systemd/system-generators"

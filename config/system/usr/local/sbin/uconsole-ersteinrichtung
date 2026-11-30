@@ -1,0 +1,423 @@
+#!/bin/bash
+# uconsole-ersteinrichtung – Einrichtung beim ersten Start (Deutsch/Englisch)
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Läuft einmal auf tty1 vor der Anmeldung. Fragt nacheinander:
+#   Sprache, Zeitzone, Benutzer, Root-Passwort, SSH, WLAN, Desktop
+# und richtet danach alles ein. Tastatur bleibt fest US (uConsole-Tastatur).
+# Schlägt die Desktop-Installation fehl, bleibt das System auf „nur Konsole“
+# und fragt beim nächsten Start, ob der Desktop nachinstalliert werden soll.
+
+set -u -o pipefail
+
+STATUS=/var/lib/uconsole
+FERTIG=$STATUS/eingerichtet
+NACHHOLEN=$STATUS/desktop-nachholen
+DATEN=/usr/share/uconsole
+LOGDIR=/var/log/uconsole
+LOG=$LOGDIR/ersteinrichtung-$(date +%Y%m%d-%H%M%S).log
+GRUPPEN="sudo adm dialout plugdev netdev video audio input bluetooth i2c spi gpio render"
+
+mkdir -p "$STATUS" "$LOGDIR"
+exec 3>>"$LOG"
+log() { printf '%s %s\n' "$(date +%T)" "$*" >&3; }
+
+export TERM=${TERM:-linux}
+export NEWT_COLORS='root=,black'
+SPRACHE=en   # bis zur Auswahl Englisch
+
+# t "deutsch" "english"
+t() { if [ "$SPRACHE" = de ]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
+
+TITEL="uConsole"
+wt() { whiptail --title "$TITEL" "$@" 3>&1 1>&2 2>&3; }
+
+meldung() { wt --msgbox "$1" 16 70; }
+frage()   { wt "${@:2}" --yesno "$1" 20 70; }   # weitere Optionen vor --yesno
+
+# --- Helfer ----------------------------------------------------------------------
+
+dsi_name() {   # z. B. DSI-2
+    local s
+    for s in /sys/class/drm/card*-DSI-*; do
+        [ -e "$s/status" ] || continue
+        if [ "$(cat "$s/status")" = connected ]; then
+            basename "$s" | sed 's/^card[0-9]*-//'
+            return
+        fi
+    done
+    echo DSI-1
+}
+
+online() {   # wartet bis zu 15 s auf eine volle Verbindung
+    local i
+    for i in 1 2 3 4 5; do
+        [ "$(nmcli -t networking connectivity check 2>/dev/null)" = full ] && return 0
+        sleep 3
+    done
+    return 1
+}
+
+uhr_abwarten() {   # apt braucht die richtige Uhrzeit
+    local i
+    for i in $(seq 1 15); do
+        [ "$(timedatectl show -p NTPSynchronized --value 2>/dev/null)" = yes ] && return 0
+        sleep 2
+    done
+}
+
+kabel_verbunden() {
+    nmcli -t -f TYPE,STATE device 2>/dev/null | grep -q '^ethernet:connected'
+}
+
+# --- 1. Sprache --------------------------------------------------------------------
+
+frage_sprache() {
+    local wahl
+    wahl=$(whiptail --title "$TITEL" --nocancel --menu \
+        "Sprache / Language" 14 60 3 \
+        de "Deutsch" \
+        en "English" \
+        andere "Andere / Other …" 3>&1 1>&2 2>&3) || wahl=en
+    case $wahl in
+        de) SPRACHE=de; LOCALE=de_DE.UTF-8 ;;
+        en) SPRACHE=en; LOCALE=en_US.UTF-8 ;;
+        *)  SPRACHE=en; waehle_locale ;;
+    esac
+}
+
+waehle_locale() {
+    local liste=() l
+    while read -r l _; do
+        case $l in *.UTF-8) liste+=("$l" "") ;; esac
+    done < /usr/share/i18n/SUPPORTED
+    LOCALE=$(wt --menu "Language / Locale" 22 60 14 "${liste[@]}") || LOCALE=en_US.UTF-8
+    case $LOCALE in de_*) SPRACHE=de ;; esac
+}
+
+# --- 2. Zeitzone -------------------------------------------------------------------
+
+frage_zeitzone() {
+    local vorschlag region liste=() z
+    if [ "$SPRACHE" = de ]; then vorschlag=Europe/Berlin; else vorschlag=Etc/UTC; fi
+    if frage "$(t "Zeitzone: $vorschlag\n\nÜbernehmen?" "Time zone: $vorschlag\n\nUse it?")"; then
+        ZEITZONE=$vorschlag; return
+    fi
+    for z in Africa America Antarctica Asia Atlantic Australia Europe Indian Pacific Etc; do
+        liste+=("$z" "")
+    done
+    region=$(wt --menu "$(t "Region" "Region")" 20 50 11 "${liste[@]}") || { ZEITZONE=$vorschlag; return; }
+    liste=()
+    while read -r z; do liste+=("$z" ""); done < <(
+        cd /usr/share/zoneinfo && find "$region" -type f | sort)
+    ZEITZONE=$(wt --menu "$(t "Zeitzone" "Time zone")" 22 60 14 "${liste[@]}") || ZEITZONE=$vorschlag
+}
+
+wlan_land() {   # Ländercode aus der Zeitzone (zone1970.tab)
+    local cc
+    cc=$(awk -v z="$ZEITZONE" '!/^#/ && $3 == z { split($1, a, ","); print a[1]; exit }' \
+        /usr/share/zoneinfo/zone1970.tab 2>/dev/null)
+    echo "${cc:-00}"
+}
+
+# --- 3. Benutzer -------------------------------------------------------------------
+
+passwort_abfragen() {   # $1 = Text, $2 = leer erlaubt (ja/nein); Ergebnis in PW
+    local p1 p2
+    while true; do
+        p1=$(wt --passwordbox "$1" 12 70) || p1=""
+        if [ -z "$p1" ] && [ "$2" = ja ]; then PW=""; return; fi
+        if [ ${#p1} -lt 8 ]; then
+            meldung "$(t "Das Passwort muss mindestens 8 Zeichen haben." "The password must be at least 8 characters long.")"
+            continue
+        fi
+        p2=$(wt --passwordbox "$(t "Passwort wiederholen:" "Repeat password:")" 10 70) || p2=""
+        if [ "$p1" != "$p2" ]; then
+            meldung "$(t "Die Passwörter stimmen nicht überein." "The passwords do not match.")"
+            continue
+        fi
+        PW=$p1; return
+    done
+}
+
+frage_benutzer() {
+    while true; do
+        BENUTZER=$(wt --nocancel --inputbox "$(t "Benutzername (klein, ohne Leerzeichen):" "User name (lower case, no spaces):")" 10 70) || BENUTZER=""
+        if ! [[ $BENUTZER =~ ^[a-z_][a-z0-9_-]{0,31}$ ]]; then
+            meldung "$(t "Ungültiger Name. Erlaubt: a–z, 0–9, - und _, Beginn mit Buchstabe." "Invalid name. Allowed: a–z, 0–9, - and _, starting with a letter.")"
+            continue
+        fi
+        if getent passwd "$BENUTZER" >/dev/null; then
+            meldung "$(t "Diesen Namen gibt es schon im System." "This name already exists on the system.")"
+            continue
+        fi
+        break
+    done
+    passwort_abfragen "$(t "Passwort für $BENUTZER (mindestens 8 Zeichen):" "Password for $BENUTZER (at least 8 characters):")" nein
+    BENUTZER_PW=$PW
+}
+
+# --- 4. Root ---------------------------------------------------------------------------
+
+frage_root() {
+    passwort_abfragen "$(t "Root-Passwort.\n\nLeer lassen = Root gesperrt, Verwaltung mit sudo (empfohlen)." \
+                           "Root password.\n\nLeave empty = root locked, administration with sudo (recommended).")" ja
+    ROOT_PW=$PW
+}
+
+# --- 5. SSH ----------------------------------------------------------------------------
+
+frage_ssh() {
+    if frage "$(t "SSH-Zugang einschalten?\n\nDamit kannst du dich vom Laptop aus anmelden." \
+                  "Enable SSH access?\n\nThis lets you log in from another computer.")" --defaultno; then
+        SSH=an
+    else
+        SSH=aus
+    fi
+}
+
+# --- 6. Netzwerk -------------------------------------------------------------------------
+
+frage_wlan() {
+    local liste=() zeile sig sec ssid wahl pw
+    if kabel_verbunden; then
+        log "Kabel verbunden, WLAN übersprungen"
+        return
+    fi
+    while true; do
+        whiptail --title "$TITEL" --infobox "$(t "Suche WLAN-Netze …" "Scanning for Wi-Fi networks …")" 8 50
+        nmcli device wifi rescan >/dev/null 2>&1; sleep 4
+        liste=()
+        while IFS= read -r zeile; do
+            sig=${zeile%%:*}; zeile=${zeile#*:}
+            sec=${zeile%%:*}; ssid=${zeile#*:}
+            [ -n "$ssid" ] || continue
+            liste+=("$ssid" "$sig%  ${sec:-$(t offen open)}")
+        done < <(nmcli -t --escape no -f SIGNAL,SECURITY,SSID device wifi list 2>/dev/null | sort -t: -k1,1nr | awk -F: '!seen[$3]++')
+        liste+=("-" "$(t "Neu suchen" "Scan again")" "--" "$(t "Ohne Netzwerk weiter" "Continue without network")")
+        wahl=$(wt --menu "$(t "WLAN auswählen:" "Select Wi-Fi:")" 20 70 12 "${liste[@]}") || wahl="--"
+        case $wahl in
+            -)  continue ;;
+            --) log "WLAN übersprungen"; return ;;
+        esac
+        pw=$(wt --passwordbox "$(t "Passwort für $wahl (leer bei offenem Netz):" "Password for $wahl (empty for open network):")" 10 70) || continue
+        whiptail --title "$TITEL" --infobox "$(t "Verbinde mit $wahl …" "Connecting to $wahl …")" 8 50
+        if [ -n "$pw" ]; then
+            nmcli device wifi connect "$wahl" password "$pw" >&3 2>&1
+        else
+            nmcli device wifi connect "$wahl" >&3 2>&1
+        fi
+        if [ $? -eq 0 ]; then
+            log "WLAN verbunden: $wahl"
+            return
+        fi
+        meldung "$(t "Verbindung fehlgeschlagen. Passwort prüfen und erneut versuchen." "Connection failed. Check the password and try again.")"
+    done
+}
+
+# --- 7. Desktop ------------------------------------------------------------------------------
+
+frage_desktop() {
+    if ! online; then
+        meldung "$(t "Keine Internetverbindung. Es wird nur die Konsole eingerichtet.\n\nEinen Desktop kannst du später mit uconsole-menu installieren." \
+                     "No internet connection. Only the console will be set up.\n\nYou can install a desktop later with uconsole-menu.")"
+        DESKTOP=konsole; return
+    fi
+    DESKTOP=$(wt --nocancel --radiolist "$(t "Desktop auswählen (Leertaste wählt, Enter bestätigt):" "Choose a desktop (space selects, Enter confirms):")" 18 70 8 \
+        kde     "KDE Plasma"                         ON  \
+        gnome   "GNOME"                              OFF \
+        xfce    "Xfce"                               OFF \
+        mate    "MATE"                               OFF \
+        lxde    "LXDE"                               OFF \
+        i3      "i3 $(t "(nur Tastatur)" "(keyboard only)")" OFF \
+        e17     "Enlightenment"                      OFF \
+        konsole "$(t "Nur Konsole" "Console only")"  OFF)
+}
+
+# --- Zusammenfassung ---------------------------------------------------------------------------
+
+zusammenfassung() {
+    local root ssh
+    root=$(t "gesperrt (sudo)" "locked (sudo)"); [ -n "$ROOT_PW" ] && root=$(t "Passwort gesetzt" "password set")
+    ssh=$(t aus off); [ "$SSH" = an ] && ssh=$(t an on)
+    frage "$(t "Bitte prüfen:" "Please check:")
+
+$(t Sprache Language):  $LOCALE
+$(t Zeitzone "Time zone"):  $ZEITZONE
+$(t Benutzer User):  $BENUTZER
+Root:  $root
+SSH:  $ssh
+Desktop:  $DESKTOP
+
+$(t "Jetzt einrichten?" "Set up now?")" --yes-button "$(t Einrichten "Set up")" --no-button "$(t "Ändern" "Change")"
+}
+
+# --- Einrichten ------------------------------------------------------------------------------
+
+einrichten_system() {
+    log "Sprache $LOCALE, Zeitzone $ZEITZONE"
+    sed -i "s/^# *\($LOCALE \)/\1/" /etc/locale.gen
+    locale-gen >&3 2>&1
+    update-locale "LANG=$LOCALE" >&3 2>&1
+
+    timedatectl set-timezone "$ZEITZONE" >&3 2>&1 || ln -sf "/usr/share/zoneinfo/$ZEITZONE" /etc/localtime
+    echo "$ZEITZONE" > /etc/timezone
+
+    local land; land=$(wlan_land)
+    log "WLAN-Land $land"
+    echo "options cfg80211 ieee80211_regdom=$land" > /etc/modprobe.d/uconsole-wlan-land.conf
+    iw reg set "$land" >&3 2>&1 || true
+
+    local gruppen="" g
+    for g in $GRUPPEN; do getent group "$g" >/dev/null && gruppen+="${gruppen:+,}$g"; done
+    useradd -m -s /usr/bin/zsh -G "$gruppen" "$BENUTZER" >&3 2>&1 \
+        || useradd -m -s /bin/bash -G "$gruppen" "$BENUTZER" >&3 2>&1
+    printf '%s:%s\n' "$BENUTZER" "$BENUTZER_PW" | chpasswd
+    log "Benutzer $BENUTZER angelegt ($gruppen)"
+
+    if [ -n "$ROOT_PW" ]; then
+        printf 'root:%s\n' "$ROOT_PW" | chpasswd; log "Root-Passwort gesetzt"
+    else
+        passwd -l root >&3 2>&1; log "Root gesperrt"
+    fi
+
+    if [ "$SSH" = an ]; then systemctl enable --now ssh >&3 2>&1; else systemctl disable --now ssh >&3 2>&1; fi
+    log "SSH $SSH"
+}
+
+snapper_einrichten() {
+    [ -x /usr/bin/snapper ] || return 0
+    snapper -c root get-config >/dev/null 2>&1 && return 0
+    # /.snapshots ist schon das Subvolume @snapshots – snapper will es selbst anlegen
+    umount /.snapshots 2>/dev/null
+    rmdir /.snapshots 2>/dev/null
+    snapper -c root create-config / >&3 2>&1 || return 0
+    btrfs subvolume delete /.snapshots >&3 2>&1
+    mkdir -p /.snapshots
+    mount /.snapshots >&3 2>&1
+    snapper -c root set-config NUMBER_LIMIT=10 NUMBER_LIMIT_IMPORTANT=10 \
+        TIMELINE_CREATE=no FREE_LIMIT=0.2 SPACE_LIMIT=0.5 >&3 2>&1
+    log "Snapper eingerichtet"
+}
+
+schnappschuss() {   # $1 = Beschreibung
+    [ -x /usr/bin/snapper ] && snapper -c root create -c number -d "$1" --userdata important=yes >&3 2>&1
+}
+
+einrichten_desktop() {   # Rückgabe 0 = gut
+    local paket dm
+    case $DESKTOP in
+        konsole) return 0 ;;
+        kde)   paket=kali-desktop-kde;   dm=sddm ;;
+        gnome) paket=kali-desktop-gnome; dm=gdm3 ;;
+        xfce)  paket=kali-desktop-xfce;  dm=lightdm ;;
+        mate)  paket=kali-desktop-mate;  dm=lightdm ;;
+        lxde)  paket=kali-desktop-lxde;  dm=lightdm ;;
+        i3)    paket=kali-desktop-i3;    dm=lightdm ;;
+        e17)   paket=kali-desktop-e17;   dm=lightdm ;;
+    esac
+    schnappschuss "vor Desktop-Installation ($DESKTOP)"
+
+    clear
+    echo "$(t "Installiere $paket – das dauert eine Weile …" "Installing $paket – this takes a while …")"
+    echo "$(t "Protokoll:" "Log:") $LOG"
+    echo
+    echo "$dm shared/default-x-display-manager select $dm" | debconf-set-selections
+    export DEBIAN_FRONTEND=noninteractive
+    uhr_abwarten
+    if ! apt-get update 2>&1 | tee -a "$LOG"; then return 1; fi
+    if ! eatmydata apt-get install -y "$paket" 2>&1 | tee -a "$LOG"; then return 1; fi
+    echo "/usr/sbin/$dm" > /etc/X11/default-display-manager
+    sync
+
+    drehung_einrichten "$DESKTOP"
+    return 0
+}
+
+drehung_einrichten() {
+    local dsi; dsi=$(dsi_name)
+    case $1 in
+        kde)
+            install -D -m644 "$DATEN/sddm/10-wayland.conf" /etc/sddm.conf.d/10-wayland.conf
+            sed "s/@DSI@/$dsi/" "$DATEN/kde/kwinoutputconfig.json" > /tmp/kwinoutputconfig.json
+            install -D -m644 /tmp/kwinoutputconfig.json /etc/skel/.config/kwinoutputconfig.json
+            install -D -m644 -o "$BENUTZER" -g "$BENUTZER" /tmp/kwinoutputconfig.json "/home/$BENUTZER/.config/kwinoutputconfig.json"
+            if getent passwd sddm >/dev/null; then
+                local h; h=$(getent passwd sddm | cut -d: -f6)
+                install -D -m644 -o sddm -g sddm /tmp/kwinoutputconfig.json "$h/.config/kwinoutputconfig.json"
+            fi
+            rm -f /tmp/kwinoutputconfig.json
+            ;;
+        gnome) ;;   # GNOME dreht und skaliert von selbst
+        *)
+            install -D -m644 "$DATEN/x11/90-uconsole-drehung.conf" /etc/X11/xorg.conf.d/90-uconsole-drehung.conf
+            ;;
+    esac
+    log "Drehung für $1 eingerichtet ($dsi)"
+}
+
+abschluss() {
+    touch "$FERTIG"
+    schnappschuss "frisch eingerichtet"
+    systemctl disable uconsole-ersteinrichtung.service >&3 2>&1
+    sync
+    meldung "$(t "Fertig! Die uConsole startet jetzt neu.\n\nProtokoll: $LOG" "Done! The uConsole will now restart.\n\nLog: $LOG")"
+    log "fertig, Neustart"
+    systemctl reboot
+}
+
+# --- Desktop nachholen (nach fehlgeschlagener Installation) ------------------------------------
+
+nachholen() {
+    DESKTOP=$(cat "$NACHHOLEN")
+    BENUTZER=$(awk -F: '$3 >= 1000 && $3 < 60000 { print $1; exit }' /etc/passwd)
+    case $(sed -n 's/^LANG=//p' /etc/default/locale 2>/dev/null) in de_*) SPRACHE=de ;; esac
+    if ! frage "$(t "Die Installation des Desktops ($DESKTOP) ist beim letzten Mal fehlgeschlagen.\n\nJetzt erneut versuchen?" \
+                     "Installing the desktop ($DESKTOP) failed last time.\n\nTry again now?")"; then
+        rm -f "$NACHHOLEN"
+        systemctl disable uconsole-ersteinrichtung.service >&3 2>&1
+        exit 0
+    fi
+    online || frage_wlan
+    if einrichten_desktop; then
+        rm -f "$NACHHOLEN"; abschluss
+    fi
+    meldung "$(t "Wieder fehlgeschlagen. Protokoll: $LOG" "Failed again. Log: $LOG")"
+    exit 0
+}
+
+# --- Ablauf ------------------------------------------------------------------------------------
+
+if [ -f "$FERTIG" ]; then
+    [ -f "$NACHHOLEN" ] && nachholen
+    exit 0
+fi
+
+log "Ersteinrichtung startet"
+setterm --blank 0 2>/dev/null
+frage_sprache
+while true; do
+    frage_zeitzone
+    frage_benutzer
+    frage_root
+    frage_ssh
+    frage_wlan
+    frage_desktop
+    zusammenfassung && break
+done
+
+einrichten_system
+snapper_einrichten
+
+if ! einrichten_desktop; then
+    log "Desktop-Installation fehlgeschlagen"
+    echo "$DESKTOP" > "$NACHHOLEN"
+    touch "$FERTIG"
+    meldung "$(t "Die Desktop-Installation ist fehlgeschlagen. Das System startet mit der Konsole.\n\nBeim nächsten Start kannst du es erneut versuchen.\n\nProtokoll: $LOG" \
+                 "The desktop installation failed. The system will start with the console.\n\nYou can try again on the next start.\n\nLog: $LOG")"
+    sync
+    systemctl reboot
+fi
+
+abschluss
