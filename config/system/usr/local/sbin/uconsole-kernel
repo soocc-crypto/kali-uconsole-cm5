@@ -7,28 +7,56 @@
 #   uconsole-kernel try        startet einmal mit dem neuen Kernel (tryboot)
 #   uconsole-kernel commit     neuen Kernel übernehmen (macht der Dienst nach dem Probestart)
 #   uconsole-kernel rollback   Reserve-Kernel wieder aktiv machen (wirkt nach dem Neustart)
+#
+# Aktiver Kernel liegt direkt auf der Boot-Partition, neuer in uconsole-neu/,
+# Reserve in uconsole-alt/ (siehe /etc/kernel/postinst.d/zz-uconsole-firmware).
 
 set -e
 boot=/boot/firmware
-aktiv=$boot/uconsole; neu=$boot/uconsole-neu; alt=$boot/uconsole-alt
+neu=$boot/uconsole-neu; alt=$boot/uconsole-alt; tmp=$boot/uconsole-tmp
 LOG=/var/log/uconsole/kernel.log
 
 vers() { cat "$1/uconsole-kernel-version" 2>/dev/null || echo "–"; }
 log()  { mkdir -p "${LOG%/*}"; echo "$(date '+%F %T') $*" >> "$LOG"; echo "$*"; }
 root() { [ "$(id -u)" -eq 0 ] || { echo "Bitte mit sudo ausführen." >&2; exit 1; }; }
 
-probestart() {   # 1 = dieser Start ist ein tryboot-Start
+probestart() {   # wahr, wenn dieser Start ein tryboot-Start ist
     f=/proc/device-tree/chosen/bootloader/tryboot
     [ -r "$f" ] && [ "$(od -An -tu4 --endian=big "$f" | tr -d ' ')" = 1 ]
+}
+
+# Kernel-Satz der Wurzel in einen Ordner kopieren
+sichern() {   # $1 = Zielordner
+    rm -rf "$1"; mkdir -p "$1"
+    cp "$boot/kernel_2712.img" "$1/"
+    [ -f "$boot/initramfs_2712" ] && cp "$boot/initramfs_2712" "$1/"
+    cp "$boot"/bcm2712*.dtb "$1/"
+    cp -r "$boot/overlays" "$1/"
+    cp "$boot/cmdline.txt" "$1/"
+    [ -f "$boot/uconsole-kernel-version" ] && cp "$boot/uconsole-kernel-version" "$1/"
+    [ -f "$1/overlays/README" ] || echo "uConsole: Overlays" > "$1/overlays/README"
+}
+
+# Kernel-Satz aus einem Ordner in die Wurzel kopieren (cmdline.txt bleibt)
+einspielen() {   # $1 = Quellordner
+    rm -f "$boot"/bcm2712*.dtb "$boot/initramfs_2712"
+    rm -rf "$boot/overlays"
+    cp "$1/kernel_2712.img" "$boot/kernel_2712.img.neu"
+    [ -f "$1/initramfs_2712" ] && cp "$1/initramfs_2712" "$boot/"
+    cp "$1"/bcm2712*.dtb "$boot/"
+    cp -r "$1/overlays" "$boot/"
+    cp "$1/uconsole-kernel-version" "$boot/" 2>/dev/null || true
+    mv "$boot/kernel_2712.img.neu" "$boot/kernel_2712.img"
+    sync
 }
 
 case "${1:-status}" in
     status)
         echo "Läuft:    $(uname -r) ($(uname -v))"
-        echo "Aktiv:    $(vers "$aktiv")"
+        echo "Aktiv:    $(vers "$boot")"
         echo "Neu:      $(vers "$neu")"
         echo "Reserve:  $(vers "$alt")"
-        probestart && echo "Dieser Start ist ein Probestart (tryboot)." || true
+        if probestart; then echo "Dieser Start ist ein Probestart (tryboot)."; fi
         ;;
     try)
         root
@@ -43,20 +71,20 @@ case "${1:-status}" in
         root
         probestart || { echo "Kein Probestart – nichts zu übernehmen."; exit 0; }
         [ -d "$neu" ] || { echo "Kein neuer Kernel vorhanden."; exit 0; }
-        rm -rf "$alt"
-        mv "$aktiv" "$alt"
-        mv "$neu" "$aktiv"
+        sichern "$alt"
+        einspielen "$neu"
+        rm -rf "$neu"
         sync
-        log "Übernommen: $(vers "$aktiv") aktiv, Reserve $(vers "$alt")"
+        log "Übernommen: $(vers "$boot") aktiv, Reserve $(vers "$alt")"
         ;;
     rollback)
         root
         [ -d "$alt" ] || { echo "Kein Reserve-Kernel vorhanden."; exit 1; }
-        mv "$aktiv" "$boot/uconsole-tmp"
-        mv "$alt" "$aktiv"
-        mv "$boot/uconsole-tmp" "$alt"
+        sichern "$tmp"
+        einspielen "$alt"
+        rm -rf "$alt"; mv "$tmp" "$alt"
         sync
-        log "Zurück: $(vers "$aktiv") aktiv, Reserve $(vers "$alt") – bitte neu starten"
+        log "Zurück: $(vers "$boot") aktiv, Reserve $(vers "$alt") – bitte neu starten"
         ;;
     *)
         echo "Aufruf: uconsole-kernel status|try|commit|rollback" >&2; exit 2 ;;
