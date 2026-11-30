@@ -62,8 +62,10 @@ bericht() {
         [ -r "$ps/uevent" ] && { echo "[${ps##*/}]"; grep -vE 'SERIAL|MODEL_NAME' "$ps/uevent"; }
     done
 
+    cmd "uconsole-ctl status" uconsole-ctl status
     abschnitt "gpio"
-    if command -v pinctrl >/dev/null; then pinctrl get 0-27; else gpioinfo gpiochip0 2>/dev/null | head -n 40; fi
+    if command -v pinctrl >/dev/null; then pinctrl get 0-27
+    else gpioinfo -c gpiochip0 2>&1 | head -n 30; fi
 
     cmd "usb" lsusb
     cmd "usb tree" lsusb -t
@@ -90,9 +92,11 @@ bericht() {
 
 # --- Persönliches entfernen -------------------------------------------------------------
 ersetzungen=()
-ersetze() { [ -n "$1" ] && [ ${#1} -ge 3 ] && ersetzungen+=(-e "s/$(printf '%s' "$1" | sed 's/[][\.*^$/&]/\\&/g')/$2/g"); }
+# nur ganze Wörter ersetzen (sonst wird z. B. aus uconsole-base „HOSTNAME-base“)
+ersetze() { [ -n "$1" ] && [ ${#1} -ge 3 ] && ersetzungen+=(-e "s/(^|[^[:alnum:]_.-])$(printf '%s' "$1" | sed 's/[][\.*^$/&|()+?{}]/\\&/g')([^[:alnum:]_-]|$)/\\1$2\\2/g"); }
 
-ersetze "$(hostname)" "HOSTNAME"
+# Standardname „uconsole“ ist nichts Persönliches – nur einen eigenen Rechnernamen ersetzen
+[ "$(hostname)" != uconsole ] && ersetze "$(hostname)" "HOSTNAME"
 while IFS=: read -r name _ uid _; do
     [ "$uid" -ge 1000 ] && [ "$uid" -lt 60000 ] && ersetze "$name" "USER"
 done < /etc/passwd
@@ -105,7 +109,9 @@ saeubern() {
         -e 's/([0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}/XX:XX:XX:XX:XX:XX/g' \
         -e 's/\b(25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])(\.(25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])){3}\b/x.x.x.x/g' \
         -e 's/\b([0-9a-fA-F]{1,4}:){3,7}[0-9a-fA-F]{1,4}\b/IPv6/g' \
-        -e 's/(serial|Serial|SERIAL|SerialNumber)([=: ]+)[^ ,]+/\1\2REMOVED/g' \
+        -e 's/(serial|Serial|SERIAL|SerialNumber)([=:] *)[^ ,]+/\1\2REMOVED/g' \
+        -e 's/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/UUID/g' \
+        -e 's/\x1b\[[0-9;]*[A-Za-z]//g' -e 's/\r//g' \
         -e 's/(PARTUUID|UUID)=[0-9a-fA-F-]+/\1=REMOVED/g' \
         -e '/\$G[PNL][A-Z]{3},/d' \
         -e 's/(ssid|SSID)([=: ]+)"?[^" ]+"?/\1\2REMOVED/g'

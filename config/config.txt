@@ -1,5 +1,5 @@
 # config.txt für Kali auf dem ClockworkPi uConsole (CM5) mit HackerGadgets AIO V2
-# Stand: Entwurf – noch nicht am Gerät getestet
+# Am Gerät getestet (CM5 Lite, AIO V2, AC1200, NVMe Battery Board)
 
 # Probestart neuer Kernel: Die Firmware liest dann tryboot.txt statt dieser Datei.
 # tryboot.txt erzeugt der Kernel-Hook (zz-uconsole-firmware) aus dieser config.txt.
@@ -33,5 +33,4 @@ dtparam=ant2
 
 # Definierter Zustand der AIO-Pins beim Booten (GPIO 0–8 sind sonst per Hardware high)
 # GPIO 9 (Backlight), 10/11 (Audio) NICHT hier setzen – die gehören Kernel-Treibern.
-# TODO: auf dem CM5 testen
 gpio=7,16,23,25,27=op,dl
