@@ -10,7 +10,9 @@
 #
 # Aufbau der Boot-Partition:
 #   (Wurzel)        aktiver Kernel – normaler Start, unverändert wie bei Pi OS
-#   uconsole-neu/   neuer Kernel, nur beim Probestart geladen ([tryboot] os_prefix in config.txt)
+#   uconsole-neu/   neuer Kernel, nur beim Probestart geladen
+#   tryboot.txt     liest die Firmware beim Probestart statt config.txt:
+#                   Kopie der config.txt, Kernel/cmdline/Overlays aus uconsole-neu/
 #   uconsole-alt/   vorheriger Kernel als Reserve
 #
 # Ablauf bei einem Update:
@@ -51,6 +53,7 @@ if [ "$(basename "$(dirname "$0")")" = "postrm.d" ]; then
         if [ "$(vers "$d")" = "$version" ]; then
             echo "zz-uconsole-firmware: entferne $d (Kernel $version)"
             rm -rf "$d"
+            [ "$d" = "$neu" ] && rm -f "$boot/tryboot.txt"
         fi
     done
     exit 0
@@ -80,8 +83,6 @@ find "$quelle" \( -name '*.dtbo' -o -name 'overlay_map.dtb' -o -name 'README' \)
 if ! ls "$tmp"/bcm2712*.dtb >/dev/null 2>&1; then
     echo "zz-uconsole-firmware: keine bcm2712-Device-Trees gefunden" >&2; rm -rf "$tmp"; exit 1
 fi
-# Ohne README ignoriert die Firmware os_prefix für Overlays und sucht im falschen Ordner
-[ -f "$tmp/overlays/README" ] || echo "uConsole: Overlays für diesen Kernel" > "$tmp/overlays/README"
 [ -f "$tmp/overlays/clockworkpi-uconsole-cm5.dtbo" ] || echo "zz-uconsole-firmware: WARNUNG – uConsole-Overlay fehlt" >&2
 
 # Beim Probestart liest die Firmware cmdline.txt aus dem os_prefix-Ordner
@@ -107,6 +108,24 @@ else
     mv "$tmp" "$ziel"
 fi
 sync
+
+if [ "$ziel" = "$neu" ]; then
+    # tryboot.txt: ohne os_prefix (lädt Overlays sonst nicht zuverlässig), Pfade direkt
+    {
+        echo "# Probestart (reboot \"0 tryboot\") – erzeugt von zz-uconsole-firmware, nicht bearbeiten"
+        echo "kernel=uconsole-neu/kernel_2712.img"
+        echo "cmdline=uconsole-neu/cmdline.txt"
+        [ -f "$neu/initramfs_2712" ] && echo "initramfs uconsole-neu/initramfs_2712 followkernel"
+        echo
+        sed -e '/^[[:space:]]*kernel=/d' -e '/^[[:space:]]*cmdline=/d' \
+            -e '/^[[:space:]]*os_prefix=/d' -e '/^[[:space:]]*overlay_prefix=/d' "$boot/config.txt"
+        echo
+        echo "[all]"
+        echo "overlay_prefix=uconsole-neu/overlays/"
+    } > "$boot/tryboot.txt"
+    rm -f "$neu/overlays/README"   # ohne README nimmt die Firmware overlay_prefix direkt
+    sync
+fi
 
 if [ "$ziel" = "$aktiv" ]; then
     echo "zz-uconsole-firmware: Kernel $version ist aktiv"

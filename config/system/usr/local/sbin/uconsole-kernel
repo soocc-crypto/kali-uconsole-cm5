@@ -34,7 +34,6 @@ sichern() {   # $1 = Zielordner
     cp -r "$boot/overlays" "$1/"
     cp "$boot/cmdline.txt" "$1/"
     [ -f "$boot/uconsole-kernel-version" ] && cp "$boot/uconsole-kernel-version" "$1/"
-    [ -f "$1/overlays/README" ] || echo "uConsole: Overlays" > "$1/overlays/README"
 }
 
 # Kernel-Satz aus einem Ordner in die Wurzel kopieren (cmdline.txt bleibt)
@@ -61,6 +60,7 @@ case "${1:-status}" in
     try)
         root
         [ -f "$neu/kernel_2712.img" ] || { echo "Kein neuer Kernel vorhanden."; exit 1; }
+        [ -f "$boot/tryboot.txt" ] || { echo "$boot/tryboot.txt fehlt – Kernel neu installieren."; exit 1; }
         log "Probestart mit $(vers "$neu")"
         echo "Neustart mit dem neuen Kernel. Startet er nicht: aus- und einschalten,"
         echo "dann läuft wieder der bisherige Kernel."
@@ -73,7 +73,7 @@ case "${1:-status}" in
         [ -d "$neu" ] || { echo "Kein neuer Kernel vorhanden."; exit 0; }
         sichern "$alt"
         einspielen "$neu"
-        rm -rf "$neu"
+        rm -rf "$neu" "$boot/tryboot.txt"
         sync
         log "Übernommen: $(vers "$boot") aktiv, Reserve $(vers "$alt")"
         ;;
