@@ -1,0 +1,15 @@
+#!/bin/sh
+# Alten Desktop nach einem Desktopwechsel entfernen – beim Start, bevor ein Anmeldemanager läuft
+# (im laufenden Desktop würde das Entfernen die eigene Sitzung beenden)
+set -u
+MARKE=/var/lib/uconsole/desktop-entfernen
+LOG=/var/log/uconsole/desktop-cleanup.log
+[ -s "$MARKE" ] || exit 0
+mkdir -p "${LOG%/*}"
+paket=$(cat "$MARKE")
+{
+    echo "$(date '+%F %T') entferne $paket"
+    DEBIAN_FRONTEND=noninteractive apt-get -y purge --autoremove "$paket"
+    apt-get clean
+} >> "$LOG" 2>&1
+rm -f "$MARKE"

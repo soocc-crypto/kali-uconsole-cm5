@@ -16,6 +16,7 @@ STATUS=/var/lib/uconsole
 FERTIG=$STATUS/firstboot-done
 NACHHOLEN=$STATUS/desktop-retry
 DATEN=/usr/share/uconsole
+. /usr/lib/uconsole/desktop.sh
 LOGDIR=/var/log/uconsole
 LOG=$LOGDIR/firstboot-$(date +%Y%m%d-%H%M%S).log
 GRUPPEN="sudo adm dialout plugdev netdev video audio input bluetooth i2c spi gpio render"
@@ -39,17 +40,6 @@ frage()   { wt "${@:2}" --yesno "$1" 20 70; }   # weitere Optionen vor --yesno
 
 # --- Helfer ----------------------------------------------------------------------
 
-dsi_name() {   # z. B. DSI-2
-    local s
-    for s in /sys/class/drm/card*-DSI-*; do
-        [ -e "$s/status" ] || continue
-        if [ "$(cat "$s/status")" = connected ]; then
-            basename "$s" | sed 's/^card[0-9]*-//'
-            return
-        fi
-    done
-    echo DSI-1
-}
 
 online() {   # wartet bis zu 15 s auf eine volle Verbindung
     local i
@@ -327,16 +317,8 @@ schnappschuss() {   # $1 = Beschreibung
 
 einrichten_desktop() {   # Rückgabe 0 = gut
     local paket dm
-    case $DESKTOP in
-        konsole) return 0 ;;
-        kde)   paket=kali-desktop-kde;   dm=sddm ;;
-        gnome) paket=kali-desktop-gnome; dm=gdm3 ;;
-        xfce)  paket=kali-desktop-xfce;  dm=lightdm ;;
-        mate)  paket=kali-desktop-mate;  dm=lightdm ;;
-        lxde)  paket=kali-desktop-lxde;  dm=lightdm ;;
-        i3)    paket=kali-desktop-i3;    dm=lightdm ;;
-        e17)   paket=kali-desktop-e17;   dm=lightdm ;;
-    esac
+    [ "$DESKTOP" = konsole ] && return 0
+    read -r paket dm <<< "$(desktop_paket "$DESKTOP")"
     schnappschuss "vor Desktop-Installation ($DESKTOP)"
 
     clear
@@ -348,8 +330,7 @@ einrichten_desktop() {   # Rückgabe 0 = gut
     uhr_abwarten
     if ! apt-get update 2>&1 | tee -a "$LOG"; then return 1; fi
     # python3-pyqt6: Taskleisten-Programm von uconsole-ctl; GNOME zeigt Tray-Symbole nur mit AppIndicator
-    local extra="python3-pyqt6"
-    [ "$DESKTOP" = gnome ] && extra="$extra gnome-shell-extension-appindicator"
+    local extra; extra=$(desktop_extra "$DESKTOP" | tr '\n' ' ')
     if ! eatmydata apt-get install -y "$paket" $extra 2>&1 | tee -a "$LOG"; then return 1; fi
     echo "/usr/sbin/$dm" > /etc/X11/default-display-manager
     sync
@@ -360,36 +341,12 @@ einrichten_desktop() {   # Rückgabe 0 = gut
 }
 
 drehung_einrichten() {
-    local dsi; dsi=$(dsi_name)
-    case $1 in
-        kde)
-            install -D -m644 "$DATEN/sddm/10-wayland.conf" /etc/sddm.conf.d/10-wayland.conf
-            sed "s/@DSI@/$dsi/" "$DATEN/kde/kwinoutputconfig.json" > /tmp/kwinoutputconfig.json
-            install -D -m644 /tmp/kwinoutputconfig.json /etc/skel/.config/kwinoutputconfig.json
-            install -D -m644 -o "$BENUTZER" -g "$BENUTZER" /tmp/kwinoutputconfig.json "/home/$BENUTZER/.config/kwinoutputconfig.json"
-            if getent passwd sddm >/dev/null; then
-                local h; h=$(getent passwd sddm | cut -d: -f6)
-                install -D -m644 -o sddm -g sddm /tmp/kwinoutputconfig.json "$h/.config/kwinoutputconfig.json"
-            fi
-            rm -f /tmp/kwinoutputconfig.json
-            ;;
-        gnome) ;;   # GNOME dreht und skaliert von selbst
-        *)
-            install -D -m644 "$DATEN/x11/90-uconsole-rotation.conf" /etc/X11/xorg.conf.d/90-uconsole-rotation.conf
-            ;;
-    esac
-    log "Drehung für $1 eingerichtet ($dsi)"
+    drehung_einrichten_fuer "$1" "$BENUTZER"
+    log "Drehung für $1 eingerichtet ($(dsi_name))"
 }
 
 uconsole_ctl_einrichten() {   # Tray-Programm beim Anmelden starten
-    if [ "$DESKTOP" = gnome ]; then
-        mkdir -p /etc/dconf/profile /etc/dconf/db/local.d
-        [ -f /etc/dconf/profile/user ] || printf 'user-db:user\nsystem-db:local\n' > /etc/dconf/profile/user
-        printf "[org/gnome/shell]\nenabled-extensions=['appindicatorsupport@rgcjonas.gmail.com']\n" \
-            > /etc/dconf/db/local.d/00-uconsole-appindicator
-        dconf update >&3 2>&1 || true
-    fi
-    runuser -u "$BENUTZER" -- env HOME="/home/$BENUTZER" /usr/bin/uconsole-ctl gui-auto on >&3 2>&1 || true
+    tray_einrichten "$DESKTOP" "$BENUTZER" >&3 2>&1
     log "uconsole-ctl: Autostart für $BENUTZER"
 }
 

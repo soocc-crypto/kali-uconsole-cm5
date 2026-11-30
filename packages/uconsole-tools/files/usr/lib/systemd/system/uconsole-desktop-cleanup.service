@@ -1,0 +1,13 @@
+[Unit]
+Description=Alten Desktop nach Desktopwechsel entfernen
+ConditionPathExists=/var/lib/uconsole/desktop-entfernen
+After=local-fs.target
+Before=display-manager.service systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/uconsole/desktop-cleanup
+TimeoutStartSec=15min
+
+[Install]
+WantedBy=multi-user.target
