@@ -3,7 +3,7 @@
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Aufruf:  ./build/repo.sh testing     neue Pakete aus out/ nach testing
+# Aufruf:  ./build/repo.sh testing     Pakete bauen (packages.sh) und nach testing hochladen
 #          ./build/repo.sh stable      Stand von testing nach stable übernehmen (nach Test am Gerät)
 #
 # Voraussetzungen: apt-utils (apt-ftparchive), gpg mit dem privaten Schlüssel von $GPG_KEY.
@@ -29,6 +29,11 @@ suite="${1:-}"
 [[ $suite == testing || $suite == stable ]] || fehler "Aufruf: ./build/repo.sh testing|stable"
 command -v apt-ftparchive >/dev/null || fehler "apt-ftparchive fehlt: sudo apt install apt-utils"
 gpg --list-secret-keys "$GPG_KEY" >/dev/null 2>&1 || fehler "Kein privater GPG-Schlüssel für $GPG_KEY"
+
+# testing: Pakete vorher frisch bauen (ein Befehl statt zwei)
+if [[ $suite == testing ]]; then
+    BUILD_DIR="$BUILD_DIR" "$REPO_DIR/build/packages.sh"
+fi
 
 # --- Arbeitskopie des Zweigs gh-pages ------------------------------------------------
 if [[ ! -d $PAGES/.git && ! -f $PAGES/.git ]]; then
