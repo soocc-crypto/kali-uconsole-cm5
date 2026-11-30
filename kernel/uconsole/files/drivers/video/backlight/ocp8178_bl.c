@@ -49,7 +49,8 @@ struct ocp8178_backlight {
 #define LOW_BIT_LOW_TIME 50
 #define HIGH_BIT_HIGH_TIME 50
 #define HIGH_BIT_LOW_TIME 10
-#define MAX_BRIGHTNESS_VALUE 9
+/* OCP8178 has 32 steps (5 bit); expose all of them for smooth dimming */
+#define MAX_BRIGHTNESS_VALUE 31
 
 static void entry_1wire_mode(struct ocp8178_backlight *gbl)
 {
@@ -121,7 +122,6 @@ static void write_byte(struct ocp8178_backlight *gbl, int byte)
 	local_irq_restore(flags);
 }
 
-unsigned char ocp8178_bl_table[MAX_BRIGHTNESS_VALUE+1] = {0, 1, 4, 8, 12, 16, 20, 24, 28, 31};
 
 static int ocp8178_update_status(struct backlight_device *bl)
 {
@@ -137,7 +137,7 @@ static int ocp8178_update_status(struct backlight_device *bl)
 
 	for(i = 0; i < 2; i++) {
 		entry_1wire_mode(gbl);
-		write_byte(gbl, ocp8178_bl_table[brightness]);
+		write_byte(gbl, brightness);
 	}
 	gbl->current_value = brightness;
 

@@ -207,7 +207,7 @@
 			ocp8178_backlight: backlight@0 {
 				compatible = "ocp8178-backlight";
 				backlight-control-gpios = <&rp1_gpio 9 GPIO_ACTIVE_HIGH>;
-				default-brightness = <5>;
+				default-brightness = <16>;	/* 0–31, matches the old level 5 */
 			};
 		};
 	};
