@@ -1,0 +1,347 @@
+Package: linux-headers-6.18.65-uconsole
+Architecture: arm64
+Version: 6.18.65-202611301428
+Priority: optional
+Section: kernel
+Source: linux-upstream
+Maintainer: kali-uconsole-cm5 <soocc-crypto@users.noreply.github.com>
+Installed-Size: 54870
+Filename: pool/main/linux-headers-6.18.65-uconsole_6.18.65-202611301428_arm64.deb
+Size: 9166400
+MD5sum: 05e9eb1c4304bfa9310d105cd0126654
+SHA1: 7e5e294ba32d9360a2e562775fcdd221a6232588
+SHA256: 8bc8d85be851be07473629117b93d9344cc3efaedba273aaf5903e85b7c2884b
+SHA512: 0cc30f68d9544aa4a7d33a8b37e8e1ab953d05707a361c59507c40355ac068387fa0c945a086acaa7419cae8278d8c693abf5821105059639fc5c7f19e0d42f1
+Homepage: https://www.kernel.org/
+Description: Linux kernel headers for 6.18.65-uconsole on arm64
+ This package provides kernel header files for 6.18.65-uconsole on arm64
+ .
+ This is useful for people who need to build external modules
+
+Package: linux-headers-uconsole
+Architecture: arm64
+Version: 6.18.65-202611301428
+Priority: optional
+Section: kernel
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: linux-headers-6.18.65-uconsole (= 6.18.65-202611301428)
+Filename: pool/main/linux-headers-uconsole_6.18.65-202611301428_arm64.deb
+Size: 820
+MD5sum: ec06d0e07fb120728bd03b61aa099681
+SHA1: c0dd2728ba8a5486da739a0d2f9375801345eb42
+SHA256: ae60e4f7b87ac387c8d670aecec3a746f124d7695e005afa6a49a61f6d42919d
+SHA512: 59393c04f240315d3c8d04dbaf18448219eff5ec2f819be3ec2ab21bb4271035147491ee324851f152aa488ef90df5ea70010a892f705102fb92b4abd1e80dbc
+Description: uConsole-Kernel (headers), immer die neueste Version
+ Metapaket: zieht den aktuellen Kernel für den ClockworkPi uConsole (CM5) nach.
+
+Package: linux-image-6.18.65-uconsole
+Architecture: arm64
+Version: 6.18.65-202611301428
+Priority: optional
+Section: kernel
+Source: linux-upstream
+Maintainer: kali-uconsole-cm5 <soocc-crypto@users.noreply.github.com>
+Installed-Size: 43943
+Filename: pool/main/linux-image-6.18.65-uconsole_6.18.65-202611301428_arm64.deb
+Size: 33993268
+MD5sum: 5db2d9f0194b257dcc7a64991ebe8ecb
+SHA1: 0a64456781b3fb6eef6948dd7cf70184181d8257
+SHA256: 6f04701bf64ee3de385eba645736e9a688541e63befa150201045a92f905d6bf
+SHA512: a5e6d64bfca9d5cacccb1e31335f2862030a5044c0eefad67fe81f740ed3646fd6227cc336a4b77fb3eec84319d798ceae7b0427c8e0e0ae6628d2745af3ccc0
+Homepage: https://www.kernel.org/
+Description: Linux kernel, version 6.18.65-uconsole
+ This package contains the Linux kernel, modules and corresponding other
+ files, version: 6.18.65-uconsole.
+
+Package: linux-image-uconsole
+Architecture: arm64
+Version: 6.18.65-202611301428
+Priority: optional
+Section: kernel
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: linux-image-6.18.65-uconsole (= 6.18.65-202611301428)
+Filename: pool/main/linux-image-uconsole_6.18.65-202611301428_arm64.deb
+Size: 820
+MD5sum: a23e4eb32bd10eec94adefe2b97e7143
+SHA1: 7df1c31d9424544151231dae9f43ed0dc22c6111
+SHA256: d3aa271e3cebada6fbf848721154dddcfb8cfd5d07c5e60faaca2a4782d9b629
+SHA512: ab52b093c1ed5c3cb0dc450610ec5074f2140ed5b8b1d2584a1135f23f615f5df8ca0c3ee7b26041ea1553c6bdf593e580b62795543e391d104bab40996dca03
+Description: uConsole-Kernel (image), immer die neueste Version
+ Metapaket: zieht den aktuellen Kernel für den ClockworkPi uConsole (CM5) nach.
+
+Package: uconsole-base
+Architecture: all
+Version: 2026.11.30.1839
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, whiptail, network-manager, iw, locales, dpkg, util-linux
+Recommends: snapper, eatmydata, uconsole-ctl, linux-image-uconsole
+Filename: pool/main/uconsole-base_2026.11.30.1839_all.deb
+Size: 14652
+MD5sum: 6bb1ea68fd4c680d2f8322287fd93079
+SHA1: cf975bab1732affc6eb5655fc6a6fedc1b29c132
+SHA256: 2483b5cd891076467e5165ef862e6f954a6f51b69f56434b2ebfae209687eb76
+SHA512: bb1fc3e99eb299d245ec4cd3a3fb262944a250eca435e3d5cdfbf55c989832509529262552a18e9d6d35667b126ead74c927adc0e5892de09ab12c6ea681e51a
+Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
+ Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
+ (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,
+ Rechte für GPIO/SPI/I2C und Einstellungen für die Hardware der uConsole.
+
+Package: uconsole-base
+Architecture: all
+Version: 2026.11.30.1849
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, whiptail, network-manager, iw, locales, dpkg, util-linux
+Recommends: snapper, eatmydata, uconsole-ctl, linux-image-uconsole
+Filename: pool/main/uconsole-base_2026.11.30.1849_all.deb
+Size: 14644
+MD5sum: 5e2fb375227b5a2cd7f07a3dbc598e8e
+SHA1: a5b8af90d1f6ca462659b8db419144bae07dedcc
+SHA256: ac435b218d74944bf0906e918ff016865a4a4999143462c6ab082c4837b307ca
+SHA512: e33e0b4a6c02a26318aac36289f7ac9e96d1878a6bedafd4c50864b29d330465ff50be1125b678f3df503d0aef1c88cfee77bb8082965e93bf4a048811b24779
+Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
+ Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
+ (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,
+ Rechte für GPIO/SPI/I2C und Einstellungen für die Hardware der uConsole.
+
+Package: uconsole-base
+Architecture: all
+Version: 2026.11.30.1859
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, whiptail, network-manager, iw, locales, dpkg, util-linux
+Recommends: snapper, eatmydata, uconsole-ctl, linux-image-uconsole
+Filename: pool/main/uconsole-base_2026.11.30.1859_all.deb
+Size: 14636
+MD5sum: e58cd9107bd01bad6adc2729ff94a25a
+SHA1: 0d788d14a253b489ec8bc7b363adc1cdfd8d4fa9
+SHA256: 83b4a89423155ff08b7dfad43c5e7ee907b7bacb90f35e45f39c5fb1f70678b3
+SHA512: da09fb6e71c7a7d6efcacef166ce6cffb2a79f9f39ef946acfe6372aaf14e92a01ef9074cf0047b7c8370da838bc6afd9243936138aae51b85a1e073a38dee1f
+Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
+ Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
+ (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,
+ Rechte für GPIO/SPI/I2C und Einstellungen für die Hardware der uConsole.
+
+Package: uconsole-base
+Architecture: all
+Version: 2026.11.30.2057
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, whiptail, network-manager, iw, locales, dpkg, util-linux
+Recommends: snapper, eatmydata, uconsole-ctl, uconsole-tools, linux-image-uconsole
+Filename: pool/main/uconsole-base_2026.11.30.2057_all.deb
+Size: 15768
+MD5sum: e5311359fcd6faab508c32873d539cee
+SHA1: dc627141b83498953c5783b4663740c36f32cdb4
+SHA256: 4e6ff3be92e3cff7945c7c3e4427a1c06c230c2b699bd59ad90ebc603b9d6bbe
+SHA512: ccd418c8c9a08176a60b703463f104981635aace54c9679c699771fc8ec1d8f0b0c645cbcfdd791d1de7e619479662801e16f2100a3e476278d784166810a1cf
+Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
+ Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
+ (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,
+ Rechte für GPIO/SPI/I2C und Einstellungen für die Hardware der uConsole.
+
+Package: uconsole-base
+Architecture: all
+Version: 2026.11.30.2110
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, whiptail, network-manager, iw, locales, dpkg, util-linux
+Recommends: snapper, eatmydata, uconsole-ctl, uconsole-tools, linux-image-uconsole
+Filename: pool/main/uconsole-base_2026.11.30.2110_all.deb
+Size: 15828
+MD5sum: 76ee6c40eb9622161dc14a3d3a1248fc
+SHA1: 25aba56c3872cb9c00e9d030df7aadf5a912309b
+SHA256: d05fede87b87ef3a62230321d23d9e1c0f30750994b6b218aaf9c64d5cc59247
+SHA512: 93251d7e100cd9b30d9e32cd84093fffd69bca8dfa60e49be7a99443ddefe6e16141be047a46d85ef2b5802dc6075a7fa8a2592f394ed28c1c1e90fcde5fe8c4
+Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
+ Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
+ (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,
+ Rechte für GPIO/SPI/I2C und Einstellungen für die Hardware der uConsole.
+
+Package: uconsole-base
+Architecture: all
+Version: 2026.11.30.2124
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, whiptail, network-manager, iw, locales, dpkg, util-linux
+Recommends: snapper, eatmydata, uconsole-ctl, uconsole-tools, linux-image-uconsole
+Filename: pool/main/uconsole-base_2026.11.30.2124_all.deb
+Size: 15832
+MD5sum: 9d75828fcc4dbba5dbc57498cbb22724
+SHA1: 89479490bb90f02077ed11f608db6cca55ebe210
+SHA256: 287f0ee1e621e446b4a0c655b7d6f8950ca1b2968decf5e5df12c04e0a4ab49f
+SHA512: 421abba12675a4cf7bcb16edc9fb2b610a3af658fe32143cf38e9065fb27dd18dfac58f7b22c4a812b9cc4e088cec9f44530bc51cea92bc1167983316edcee3e
+Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
+ Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
+ (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,
+ Rechte für GPIO/SPI/I2C und Einstellungen für die Hardware der uConsole.
+
+Package: uconsole-ctl
+Architecture: all
+Version: 2026.11.30.1839
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3, gpiod
+Recommends: python3-pyqt6
+Filename: pool/main/uconsole-ctl_2026.11.30.1839_all.deb
+Size: 53064
+MD5sum: ec8844dd7b30e5f06b514cfc247efd44
+SHA1: 91ad0bc771ecb56b8550c15b3ab0291d2309a681
+SHA256: 57abf1cb97078636367f4b52cb2c665ef3501049da1d6e13e073a3670db7f681
+SHA512: 2879a119048002b43409c4dd556dd2786b0af0770815d113df208b2cba37f9000b26297edb9ee1691d314f21dc49bafc47e939e070b3ab3b0943711188721369
+Description: Module des uConsole / HackerGadgets AIO V2 schalten
+ GPS, LoRa, SDR und internes USB (AC1200) ein- und ausschalten, per Befehl
+ oder als Taskleisten-Programm, mit Akkuanzeige.
+
+Package: uconsole-ctl
+Architecture: all
+Version: 2026.11.30.1849
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3, gpiod
+Recommends: python3-pyqt6
+Filename: pool/main/uconsole-ctl_2026.11.30.1849_all.deb
+Size: 53040
+MD5sum: 96f2ff41f691c019d944eed6107fced2
+SHA1: a53537ad3c06a65ff176a0daa57a2e57bc50b4cd
+SHA256: 096da16ac7cc98044feb2a68f5e3c10a9603f8d404119c374eef99be7afa576d
+SHA512: c65418087dcb8cb3e0ee09996edb6b0973db34e9ce1c2a715d2d306c670e72ce580375ea7591db0342fa081cacca4ddc14fd363c6d3378c356345efa002fac2f
+Description: Module des uConsole / HackerGadgets AIO V2 schalten
+ GPS, LoRa, SDR und internes USB (AC1200) ein- und ausschalten, per Befehl
+ oder als Taskleisten-Programm, mit Akkuanzeige.
+
+Package: uconsole-ctl
+Architecture: all
+Version: 2026.11.30.1859
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3, gpiod
+Recommends: python3-pyqt6
+Filename: pool/main/uconsole-ctl_2026.11.30.1859_all.deb
+Size: 53036
+MD5sum: 84f7827e31c952a37a7612e6504a4538
+SHA1: f8ac359687b894501c15a949b1856ddcf204622f
+SHA256: 3bb893dfee9c5f4f318975be7a1b4dfbae60760840435cb3532aceb953120286
+SHA512: 14df8e5a344e8fc1cdce37481532068371ade6703ea14bfc230a98304c7f35c37e82665f9aaa33f7cbf9775a02256da34c499280344b479589a29188d6809671
+Description: Module des uConsole / HackerGadgets AIO V2 schalten
+ GPS, LoRa, SDR und internes USB (AC1200) ein- und ausschalten, per Befehl
+ oder als Taskleisten-Programm, mit Akkuanzeige.
+
+Package: uconsole-ctl
+Architecture: all
+Version: 2026.11.30.2057
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3, gpiod
+Recommends: python3-pyqt6
+Filename: pool/main/uconsole-ctl_2026.11.30.2057_all.deb
+Size: 53044
+MD5sum: af4ddcf9087068bfe694a17b571e5dd9
+SHA1: f85d7ab60c7e666d5481603294a975e555b67acd
+SHA256: 97708089c4010d65cf67277cd00b1dfb653337d4a4e76debb8fafdb888939a82
+SHA512: d5cff5aef253ca79896c416b8ddafb6a99e76a6a34661db3bdbb14f40cd4873296b8db9a5564eefb608389fa1673ef6aff9b8bf2bb284bb5c4f1aa6abababacf
+Description: Module des uConsole / HackerGadgets AIO V2 schalten
+ GPS, LoRa, SDR und internes USB (AC1200) ein- und ausschalten, per Befehl
+ oder als Taskleisten-Programm, mit Akkuanzeige.
+
+Package: uconsole-ctl
+Architecture: all
+Version: 2026.11.30.2110
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3, gpiod
+Recommends: python3-pyqt6
+Filename: pool/main/uconsole-ctl_2026.11.30.2110_all.deb
+Size: 53056
+MD5sum: eb7bc8a7e88324c344fda829222e61f5
+SHA1: e7bcf448e918bdca62f5ed03671e1227aa4f5f39
+SHA256: b4d3c87a0fa9841ff93ab018b96b762012ce8410b0414a56b2a3550fbee91d10
+SHA512: 198f3aaa81d8eb96a89f468429034851c0900b94c9184af07429effb1b43407fd103557f4705750daea033c024bb536876ddca09fc1dc9cf570f2c2557ab664c
+Description: Module des uConsole / HackerGadgets AIO V2 schalten
+ GPS, LoRa, SDR und internes USB (AC1200) ein- und ausschalten, per Befehl
+ oder als Taskleisten-Programm, mit Akkuanzeige.
+
+Package: uconsole-ctl
+Architecture: all
+Version: 2026.11.30.2124
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3, gpiod
+Recommends: python3-pyqt6
+Filename: pool/main/uconsole-ctl_2026.11.30.2124_all.deb
+Size: 53040
+MD5sum: 845f94f1789a021bdfbb1bfca645ee30
+SHA1: a453162bce69ee37204733a71a4637c919838273
+SHA256: 8dd9212e8e08e61f244381e3553d2ba4995b945e1793ca0110d3ff3d8328fddc
+SHA512: 6a3f383b64d41a9f68a1361c743add4da4c9c6962600a1d0c6c70b08ef6f09f0e57916ab3c8f4c9803ba1f1354c65ff272924b02111dc40359e96a26875f8f62
+Description: Module des uConsole / HackerGadgets AIO V2 schalten
+ GPS, LoRa, SDR und internes USB ein- und ausschalten, per Befehl
+ oder als Taskleisten-Programm, mit Akkuanzeige.
+
+Package: uconsole-tools
+Architecture: all
+Version: 2026.11.30.2057
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.11.30.2000), btrfs-progs, snapper, apt, whiptail, util-linux, kmod, usbutils, python3
+Filename: pool/main/uconsole-tools_2026.11.30.2057_all.deb
+Size: 16908
+MD5sum: 9074f916def63703f92dd2bfdc7f0de1
+SHA1: 29763d031a56aea2831cdde77d06af9906391e21
+SHA256: ba50b679e408db631c5ddd379b244ad48d67920c97b8edd36f12c2c559141405
+SHA512: 96352411891172bf22d5f51c23a674d7369e36edaeb115c155450cc8ac4d4131cc5ed668d145a3c78f755ca8621bdbbdaae2b0046171ba8ebf5cf32168c8cc66
+Description: Einstellungen und Software für Kali auf dem ClockworkPi uConsole (CM5)
+ uconsole-config: Kali-Werkzeuge auswählen (installiert = angehakt),
+ Software und System (Schnappschüsse, Kernel, Systembericht, Sprache,
+ Zeitzone, Desktop). Deutsch und Englisch.
+
+Package: uconsole-tools
+Architecture: all
+Version: 2026.11.30.2110
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.11.30.2000), btrfs-progs, snapper, apt, whiptail, util-linux, kmod, usbutils, python3, man-db
+Filename: pool/main/uconsole-tools_2026.11.30.2110_all.deb
+Size: 19508
+MD5sum: 691b18d71fb38dc18c257cd8a32a94b1
+SHA1: dcb172cbdb1ec31a28fd8d21a53f40907da8bf33
+SHA256: 0327dd41fbe5ec21f16c222c880bc49df1ae1b4372b34119ba1d7028ecbc0c32
+SHA512: 7a6ad04f875a870e9720a5e1f505812cc9e60f959248c1be90fbb7ad50278ce3a786a78c501e5ff69caa1f8fc31b7db4597d326eece56c025ef65db537d11543
+Description: Einstellungen und Software für Kali auf dem ClockworkPi uConsole (CM5)
+ uconsole-config: Kali-Werkzeuge auswählen (installiert = angehakt),
+ Software und System (Schnappschüsse, Kernel, Systembericht, Sprache,
+ Zeitzone, Desktop). Deutsch und Englisch.
+
+Package: uconsole-tools
+Architecture: all
+Version: 2026.11.30.2124
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.11.30.2000), btrfs-progs, snapper, apt, whiptail, util-linux, kmod, usbutils, python3, man-db
+Filename: pool/main/uconsole-tools_2026.11.30.2124_all.deb
+Size: 19684
+MD5sum: b61a022183daf8e3f3789996c6ebbba5
+SHA1: 48e4784d8813ccc64732e980ed69d97a2a486bbb
+SHA256: c9abbc7f3172143c3f06c8b7edaf8a1f97f5942d5e75bba76d089269df45511f
+SHA512: 179ade8463045304d09d39fbb237c8c7661c654a0241cb8c5935dcf0fd10a1bb2a1555bf4bd3e78a843ee97dd96d398354fda51485afa6f4b916ab5b0815c229
+Description: Einstellungen und Software für Kali auf dem ClockworkPi uConsole (CM5)
+ uconsole-config: Kali-Werkzeuge auswählen (installiert = angehakt),
+ Software und System (Schnappschüsse, Kernel, Systembericht, Sprache,
+ Zeitzone, Desktop). Deutsch und Englisch.
+

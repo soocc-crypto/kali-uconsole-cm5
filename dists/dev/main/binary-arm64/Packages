@@ -1,0 +1,2908 @@
+Package: kms++-utils
+Architecture: arm64
+Version: 0~git20250807.1813ada-1
+Multi-Arch: foreign
+Priority: optional
+Section: libs
+Source: kms++
+Maintainer: Serge Schneider <serge@raspberrypi.com>
+Installed-Size: 474
+Depends: libc6 (>= 2.38), libfmt10 (>= 10.1.1+ds1), libgcc-s1 (>= 3.0), libkms++0 (>= 0~git20250807.1813ada), libstdc++6 (>= 13.1)
+Filename: pool/main/kms++-utils_0~git20250807.1813ada-1_arm64.deb
+Size: 132394
+MD5sum: f83059b22ca95da5a5a25fc25355f305
+SHA1: c2b7cb35573b9f34ba5052f3a6a2886fce4879f0
+SHA256: a4c2cfe1d6e9458d43c508344c2516b672033135d373392a646a3084fbcc7f11
+SHA512: 804fef9758f8f13d24b1d8be692ec464bf7aa82b785c71e5e270fec830d9df781d655a99c836fd3c4cabb2392317bfaa8e911b0278f2e5b92bb62c3026a757f5
+Homepage: https://github.com/tomba/kmsxx
+Description: C++ library for kernel mode setting - utilities
+ C++11 library, utilities and python bindings for Linux kernel mode setting
+ .
+ This package contains:
+  * kmsblank - blank screen(s)
+  * kmstest - set modes and planes and show test pattern on crtcs/planes,
+    and test page flips
+  * kmsprint - print information about DRM objects
+  * fbtest
+
+Package: libdtovl0
+Architecture: arm64
+Version: 20261202-1
+Multi-Arch: same
+Priority: optional
+Section: utils
+Source: raspi-utils
+Maintainer: Serge Schneider <serge@raspberrypi.com>
+Installed-Size: 90
+Depends: libc6 (>= 2.17), libfdt1 (>= 1.7.2)
+Breaks: libraspberrypi-dev, libraspberrypi-doc, libraspberrypi0
+Replaces: libraspberrypi-dev, libraspberrypi-doc, libraspberrypi0
+Filename: pool/main/libdtovl0_20261202-1_arm64.deb
+Size: 31866
+MD5sum: 167ac2b2dd88bd91f92b203141c0e235
+SHA1: d09ff5471071525bc084720a4c6c9b1c9ce12efc
+SHA256: 0c60614bfecc3b639686d8795d051327749ddf4903eb17d93428ef41c774f9a2
+SHA512: 9048a6eab1d8c70c78a70c9e0ca92fb27773ad46b361d37d519bb72773aaa76d8837a62aac128e30373cf3e02c6ad81c3ee5dc8467b3c35b7a7f34de237f14a2
+Homepage: https://github.com/raspberrypi/utils
+Description: Library for manipulating Device Tree overlays
+ A development library providing an API for manipulating
+ device tree overlays
+ .
+ This library powers the dtmerge and dtoverlay utilities, providing
+ functions for loading, merging, and applying device tree overlays,
+ resolving fixups, handling parameters, and managing the device tree
+ blob structure.
+ .
+ This package contains the shared library.
+
+Package: libgpiolib0
+Architecture: arm64
+Version: 20261202-1
+Multi-Arch: same
+Priority: optional
+Section: utils
+Source: raspi-utils
+Maintainer: Serge Schneider <serge@raspberrypi.com>
+Installed-Size: 153
+Depends: libc6 (>= 2.17)
+Filename: pool/main/libgpiolib0_20261202-1_arm64.deb
+Size: 42846
+MD5sum: ab671ebc8a3dacf24105f0db6416dd4e
+SHA1: c45517cdfbcd15f04c506b29bf961d7ec1ca2648
+SHA256: d35bc213365b0ede745ca42d2476f28f866871b5de757a4eb353c6e3a95574bd
+SHA512: fb83e6c75dab34928e1d066a3c1302ca40d089b3664e2686295e4b7b1e5be6009a06a9e6a99596909c10c264e23cf67d3f8147e3f99e745e094cd375e095525e
+Homepage: https://github.com/raspberrypi/utils
+Description: GPIO library for Raspberry Pi devices
+ A development library providing a user-space API for accessing and controlling
+ GPIO pins on Raspberry Pi hardware.
+ .
+ The library supports runtime detection of GPIO controllers from Device Tree,
+ referring to GPIOs by name or number, and provides both basic pin control
+ and monitoring capabilities.
+ .
+ This package contains the shared library.
+
+Package: libkms++0
+Architecture: arm64
+Version: 0~git20250807.1813ada-1
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: kms++
+Maintainer: Serge Schneider <serge@raspberrypi.com>
+Installed-Size: 472
+Depends: libc6 (>= 2.38), libdrm2 (>= 2.4.101), libfmt10 (>= 10.1.1+ds1), libgcc-s1 (>= 3.0), libstdc++6 (>= 13.1)
+Filename: pool/main/libkms++0_0~git20250807.1813ada-1_arm64.deb
+Size: 139046
+MD5sum: e41ef64894c8a2635d488c7421601be0
+SHA1: ecdd242977081c23cc9a2866b1b3229bcd6ded28
+SHA256: 1a22a36750d8133c1f30868c18c22ab3d5ac526f4183bfb050a34ee1c46da8db
+SHA512: 1162b164dad5fe0f6dd9965dc9918c4f4bc73833bc9e5b21bce4f144b2f12104d9580047e6cac7f893172f945a608b469032b8d37d80abfa0a4f8712a6c877c9
+Homepage: https://github.com/tomba/kmsxx
+Description: C++ library for kernel mode setting
+ C++11 library, utilities and python bindings for Linux kernel mode setting
+
+Package: linux-headers-6.18.65-uconsole
+Architecture: arm64
+Version: 6.18.65-202611301428
+Priority: optional
+Section: kernel
+Source: linux-upstream
+Maintainer: kali-uconsole-cm5 <soocc-crypto@users.noreply.github.com>
+Installed-Size: 54870
+Filename: pool/main/linux-headers-6.18.65-uconsole_6.18.65-202611301428_arm64.deb
+Size: 9166400
+MD5sum: 05e9eb1c4304bfa9310d105cd0126654
+SHA1: 7e5e294ba32d9360a2e562775fcdd221a6232588
+SHA256: 8bc8d85be851be07473629117b93d9344cc3efaedba273aaf5903e85b7c2884b
+SHA512: 0cc30f68d9544aa4a7d33a8b37e8e1ab953d05707a361c59507c40355ac068387fa0c945a086acaa7419cae8278d8c693abf5821105059639fc5c7f19e0d42f1
+Homepage: https://www.kernel.org/
+Description: Linux kernel headers for 6.18.65-uconsole on arm64
+ This package provides kernel header files for 6.18.65-uconsole on arm64
+ .
+ This is useful for people who need to build external modules
+
+Package: linux-headers-6.18.66-uconsole
+Architecture: arm64
+Version: 6.18.66-202612022053
+Priority: optional
+Section: kernel
+Source: linux-upstream
+Maintainer: kali-uconsole-cm5 <soocc-crypto@users.noreply.github.com>
+Installed-Size: 54887
+Filename: pool/main/linux-headers-6.18.66-uconsole_6.18.66-202612022053_arm64.deb
+Size: 9170772
+MD5sum: d878bf9fc6cf71a08eb478e0dc0d37c6
+SHA1: 6f04a7f66f5b8689b5301d05a013708dca4435bb
+SHA256: 36cf8971441e15152e856d381a3d7be8db4bfd22bc0b0aa8c626d4187d39943d
+SHA512: 8845fc155b524237c9622e5abdfbe50c0b56e22e728c309e35a5bae459d1a14719e847968d78b7c328d9678e848ae1b876a801f2faa13dbc70a6f3d7d8638a55
+Homepage: https://www.kernel.org/
+Description: Linux kernel headers for 6.18.66-uconsole on arm64
+ This package provides kernel header files for 6.18.66-uconsole on arm64
+ .
+ This is useful for people who need to build external modules
+
+Package: linux-headers-6.18.66-uconsole
+Architecture: arm64
+Version: 6.18.66-202612031856
+Priority: optional
+Section: kernel
+Source: linux-upstream
+Maintainer: kali-uconsole-cm5 <soocc-crypto@users.noreply.github.com>
+Installed-Size: 54887
+Filename: pool/main/linux-headers-6.18.66-uconsole_6.18.66-202612031856_arm64.deb
+Size: 9170568
+MD5sum: 1af2cbef8effedb564c3b2320cefbcf5
+SHA1: 2c19767a8c88caa2c9529fc1e6fb73da5e164d19
+SHA256: 89b0844fc3dba236011c88a13f2cf1714c01d8f3353c7daf91fada53056583a8
+SHA512: dd14fe803d5116267fb479e9bb59cb5f3c61d642d28c6f513c1585ae9fc7fe07b902d7ae00f24e667b58ebc83f674882f2f0ca52a3846127e30abc8b635f1698
+Homepage: https://www.kernel.org/
+Description: Linux kernel headers for 6.18.66-uconsole on arm64
+ This package provides kernel header files for 6.18.66-uconsole on arm64
+ .
+ This is useful for people who need to build external modules
+
+Package: linux-headers-uconsole-lts
+Architecture: arm64
+Version: 6.18.65-202611301428
+Priority: optional
+Section: kernel
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: linux-headers-6.18.65-uconsole (= 6.18.65-202611301428)
+Conflicts: linux-headers-uconsole-7, linux-headers-uconsole
+Filename: pool/main/linux-headers-uconsole-lts_6.18.65-202611301428_arm64.deb
+Size: 880
+MD5sum: 3548b238b6d04e7168dd584f3eecf4e7
+SHA1: 6335ddb8947fdfabe9d2c7d6c2ddf63c42277abd
+SHA256: ed76cab5e99205ae892928a55e8fb44a0702ec69c597ef63137f890f6c8bead3
+SHA512: 9320c860c463606f339a4f081f3f97cf96d19240f5fdd08cbf755187011dcf7b82d5a703ea4cc311b07ef999fad2a8be09b329db5dd70542aaf376a5350b39c2
+Description: uConsole-Kernel (headers, Zweig lts), immer die neueste Version
+ Metapaket: zieht den aktuellen Kernel des Zweigs lts für den
+ ClockworkPi uConsole (CM5) nach. lts = Kanal stable, 7 = Kanal testing.
+
+Package: linux-headers-uconsole-lts
+Architecture: arm64
+Version: 6.18.66-202612022053
+Priority: optional
+Section: kernel
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: linux-headers-6.18.66-uconsole (= 6.18.66-202612022053)
+Conflicts: linux-headers-uconsole-7, linux-headers-uconsole
+Filename: pool/main/linux-headers-uconsole-lts_6.18.66-202612022053_arm64.deb
+Size: 880
+MD5sum: 30151becfccb888e88d2812fd41550a0
+SHA1: 9d69f186b7c4432c5a4e45ec6b10a9286de79898
+SHA256: 5c058a5af4718c15452480b952d72aeab47a841b620e47907c2830b8fc531a42
+SHA512: 40888b8b34eed89e573dbcdfb6440888e8aff4a270099a4935959250ffd20fd4f21d182db96ada04a3e9c64ba2816acfb2022126755d80056c50100278fc4d48
+Description: uConsole-Kernel (headers, Zweig lts), immer die neueste Version
+ Metapaket: zieht den aktuellen Kernel des Zweigs lts für den
+ ClockworkPi uConsole (CM5) nach. lts = Kanal stable, 7 = Kanal testing.
+
+Package: linux-headers-uconsole-lts
+Architecture: arm64
+Version: 6.18.66-202612031856
+Priority: optional
+Section: kernel
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: linux-headers-6.18.66-uconsole (= 6.18.66-202612031856)
+Conflicts: linux-headers-uconsole-7, linux-headers-uconsole
+Filename: pool/main/linux-headers-uconsole-lts_6.18.66-202612031856_arm64.deb
+Size: 880
+MD5sum: 24752eefad218c133ffb507d9807c0a3
+SHA1: 4b3523a79bb6f08182b2b784a9314ccd68faa4aa
+SHA256: d914347288ccd398d66a2d4778c1b797917931ed6aad0847bb1e87c7e628aa26
+SHA512: 279a0d64b698cefc2d62134cadac974f92f1f970486bb61271402afdff726501e9ef306296445180314e8028eb7e99fdceee9bb6a364eef067929c8ca91d7771
+Description: uConsole-Kernel (headers, Zweig lts), immer die neueste Version
+ Metapaket: zieht den aktuellen Kernel des Zweigs lts für den
+ ClockworkPi uConsole (CM5) nach. lts = Kanal stable, 7 = Kanal testing.
+
+Package: linux-image-6.18.65-uconsole
+Architecture: arm64
+Version: 6.18.65-202611301428
+Priority: optional
+Section: kernel
+Source: linux-upstream
+Maintainer: kali-uconsole-cm5 <soocc-crypto@users.noreply.github.com>
+Installed-Size: 43943
+Filename: pool/main/linux-image-6.18.65-uconsole_6.18.65-202611301428_arm64.deb
+Size: 33993268
+MD5sum: 5db2d9f0194b257dcc7a64991ebe8ecb
+SHA1: 0a64456781b3fb6eef6948dd7cf70184181d8257
+SHA256: 6f04701bf64ee3de385eba645736e9a688541e63befa150201045a92f905d6bf
+SHA512: a5e6d64bfca9d5cacccb1e31335f2862030a5044c0eefad67fe81f740ed3646fd6227cc336a4b77fb3eec84319d798ceae7b0427c8e0e0ae6628d2745af3ccc0
+Homepage: https://www.kernel.org/
+Description: Linux kernel, version 6.18.65-uconsole
+ This package contains the Linux kernel, modules and corresponding other
+ files, version: 6.18.65-uconsole.
+
+Package: linux-image-6.18.66-uconsole
+Architecture: arm64
+Version: 6.18.66-202612022053
+Priority: optional
+Section: kernel
+Source: linux-upstream
+Maintainer: kali-uconsole-cm5 <soocc-crypto@users.noreply.github.com>
+Installed-Size: 43993
+Filename: pool/main/linux-image-6.18.66-uconsole_6.18.66-202612022053_arm64.deb
+Size: 34014280
+MD5sum: c1ac8ad9df124f5bbb1ce038da7e23e1
+SHA1: 7de096f4174e3dc2967fac245b000b6be8402cc0
+SHA256: fd448f65ccc83ff2ad306690bcb1718a02bd597d060c9db84f1b7ec82a6999b7
+SHA512: 90fcdd44d901c3739218f5738688050bff063cb262e5f3352c890e6ff063ed4b86e275b74a930db1a0ee1570286b6cb9688532ba8d1f1e3e70ebe585cb780166
+Homepage: https://www.kernel.org/
+Description: Linux kernel, version 6.18.66-uconsole
+ This package contains the Linux kernel, modules and corresponding other
+ files, version: 6.18.66-uconsole.
+
+Package: linux-image-6.18.66-uconsole
+Architecture: arm64
+Version: 6.18.66-202612031856
+Priority: optional
+Section: kernel
+Source: linux-upstream
+Maintainer: kali-uconsole-cm5 <soocc-crypto@users.noreply.github.com>
+Installed-Size: 43993
+Filename: pool/main/linux-image-6.18.66-uconsole_6.18.66-202612031856_arm64.deb
+Size: 34013168
+MD5sum: eb7b67a172a5bb6653557780902920e8
+SHA1: 9985068447659cb7141a5c786564b55365034c88
+SHA256: 78cea78abd06f5549125dfefa76ac2a1cb4c0b1aa58963b3c6e3e1347fcb0c0d
+SHA512: 14e75dced56ff51ba9ae0ef7cedb6f217f88b80389b59c8e35860e5d9464ea9ff7732a06cd332c291d9b362997b3af4886db54e52b4c334f9a5e49d6d545392e
+Homepage: https://www.kernel.org/
+Description: Linux kernel, version 6.18.66-uconsole
+ This package contains the Linux kernel, modules and corresponding other
+ files, version: 6.18.66-uconsole.
+
+Package: linux-image-uconsole-lts
+Architecture: arm64
+Version: 6.18.65-202611301428
+Priority: optional
+Section: kernel
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: linux-image-6.18.65-uconsole (= 6.18.65-202611301428)
+Conflicts: linux-image-uconsole-7, linux-image-uconsole
+Filename: pool/main/linux-image-uconsole-lts_6.18.65-202611301428_arm64.deb
+Size: 880
+MD5sum: 4dcfb58791b0dc26cda01659871157dc
+SHA1: 971a1fb532e7a7c3e695f6b256441464ea3f04a8
+SHA256: 5ba8b2589b595c2420329aa2db8fbe28c6a8a60e2e1b5fe9879bae9c3a562cf3
+SHA512: 098216393a4810220be288100287dc55664f5d32fa3324c129a13e3fe4cc76f3864ec350ee006d5c3a09ffa0ee4ee05453c70aa91ff3435973976a5b46747a8b
+Description: uConsole-Kernel (image, Zweig lts), immer die neueste Version
+ Metapaket: zieht den aktuellen Kernel des Zweigs lts für den
+ ClockworkPi uConsole (CM5) nach. lts = Kanal stable, 7 = Kanal testing.
+
+Package: linux-image-uconsole-lts
+Architecture: arm64
+Version: 6.18.66-202612022053
+Priority: optional
+Section: kernel
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: linux-image-6.18.66-uconsole (= 6.18.66-202612022053)
+Conflicts: linux-image-uconsole-7, linux-image-uconsole
+Filename: pool/main/linux-image-uconsole-lts_6.18.66-202612022053_arm64.deb
+Size: 880
+MD5sum: 2de693d14084fb7717572191dd61ef98
+SHA1: b07105fc74f3be5e1594ab5ef89e5331a8817bbc
+SHA256: 030b3fa3254cc1c050c28cc1c0a851c11ccd1526837ae321acdb7d97f605583b
+SHA512: 025ca3359fee910af382f65be5940d14b32e9ba86d6547ff9a302b897af7ff0aeb59d47312e0e0ea37d6ac8b252b83c9dce8e4a9bbd5ca5a57b35e94798e31b6
+Description: uConsole-Kernel (image, Zweig lts), immer die neueste Version
+ Metapaket: zieht den aktuellen Kernel des Zweigs lts für den
+ ClockworkPi uConsole (CM5) nach. lts = Kanal stable, 7 = Kanal testing.
+
+Package: linux-image-uconsole-lts
+Architecture: arm64
+Version: 6.18.66-202612031856
+Priority: optional
+Section: kernel
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: linux-image-6.18.66-uconsole (= 6.18.66-202612031856)
+Conflicts: linux-image-uconsole-7, linux-image-uconsole
+Filename: pool/main/linux-image-uconsole-lts_6.18.66-202612031856_arm64.deb
+Size: 880
+MD5sum: 90d210fd5e2b7998f8b40e93c8ba4b36
+SHA1: da7277c95b67a2e43af7c67058b563e92e018828
+SHA256: 7f57d3620c046ae2d7b84951c07c743669bab9f72a29e041b5093b1d03731cea
+SHA512: 70dde07cff60fea2013df9c04a6fcc27e5a4f4b1d9cff102660a21a9de69ca111e6ccfce89aae7be70a05ba6ba8e999ce720dc7ac34aa4d4ce05a495d6683486
+Description: uConsole-Kernel (image, Zweig lts), immer die neueste Version
+ Metapaket: zieht den aktuellen Kernel des Zweigs lts für den
+ ClockworkPi uConsole (CM5) nach. lts = Kanal stable, 7 = Kanal testing.
+
+Package: meshtasticd
+Architecture: arm64
+Version: 2.7.26.61~obs54e0d8d~beta
+Priority: optional
+Section: misc
+Maintainer: Austin Lane <vidplace7@gmail.com>
+Installed-Size: 9775
+Depends: adduser, libc6 (>= 2.38), libgcc-s1 (>= 3.0), libgpiod3 (>= 2.1), libi2c0 (>= 4.0), libinput10 (>= 0.15.0), liborcania2.3 (>= 2.1.0), libsdl2-2.0-0 (>= 2.0.18), libssl3t64 (>= 3.0.0), libstdc++6 (>= 11), libulfius2.7t64 (>= 2.7.0), libusb-1.0-0 (>= 2:1.0.22), libuv1t64 (>= 1.4.2), libx11-6, libxkbcommon0 (>= 0.5.0), libyaml-cpp0.8 (>= 0.8.0+dfsg-7)
+Filename: pool/main/meshtasticd_2.7.26.61~obs54e0d8d~beta_arm64.deb
+Size: 2076164
+MD5sum: 3b17b78a0c00c400fbe92bd097883f17
+SHA1: 14d497bec6ec91cdc3d002a5a49d14f7fd8db5bb
+SHA256: 8a5377ffeb89d98f11f64562f519aa000a536abbf0f40ac44bc2892607855a72
+SHA512: 8c4198364d51f809f5fcda93fac2d9800c4a1ef2e0f0e8e3e42d41b1323b6e065a6d35d6fca7a69e58ac6f096035d521aad0081524e4f205d8213e44a8a5aa50
+Homepage: https://github.com/meshtastic/firmware
+Description: Meshtastic daemon for communicating with Meshtastic devices
+ Meshtastic is an off-grid text communication platform that uses inexpensive
+ LoRa radios.
+
+Package: pygpsclient
+Architecture: all
+Version: 1.8.1-202612061602
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3 (>= 3.10), python3-tk, python3-pil, python3-pil.imagetk, python3-serial, python3-requests, python3-certifi
+Suggests: python3-cryptography
+Filename: pool/main/pygpsclient_1.8.1-202612061602_all.deb
+Size: 788696
+MD5sum: 85d4fe8a6390bef07e438d04178df812
+SHA1: 3b67aa74562b4ef7a2ff8dcd758770e3f7137d98
+SHA256: 5b92b394a44e86ad3f3610f604c08a1fc60781b6ee9e3771261b77082c97d81c
+SHA512: 898eeaa881642e6fbf1ace906832cb99f1ea06c1f5446d6b5de16203e06ffcfaf99a7ebffff59ac67fa0e304709c322c10022db156f5991f139a8b5b91c9b40c
+Homepage: https://github.com/semuconsulting/PyGPSClient
+Description: PyGPSClient – grafische Anzeige für GNSS-Empfänger
+ Zeigt Satelliten (Himmelsansicht, Signalstärken), Position, Karte, Spur und
+ die Rohdaten (NMEA, UBX, RTCM …) eines GNSS-Empfängers. Mit NTRIP-Client.
+ .
+ Unverändert übernommen (PyGPSClient 1.8.1 und die semuconsulting-Bibliotheken
+ pyubx2, pynmeagps, pyrtcm, pygnssutils …), ohne pip in /usr/lib/pygpsclient.
+
+Package: raspi-utils-core
+Architecture: arm64
+Version: 20261202-1
+Priority: optional
+Section: utils
+Source: raspi-utils
+Maintainer: Serge Schneider <serge@raspberrypi.com>
+Installed-Size: 389
+Depends: libc6 (>= 2.38), libgpiolib0 (>= 20250514), libncurses6 (>= 6), libtinfo6 (>= 6)
+Breaks: libraspberrypi-bin, raspi-utils (<< 20240402-4)
+Replaces: libraspberrypi-bin, raspi-utils (<< 20240402-4)
+Filename: pool/main/raspi-utils-core_20261202-1_arm64.deb
+Size: 56446
+MD5sum: 5596f46243a9afa0d3c6f67a89173bbf
+SHA1: 5d56c7fad6c7a084ae306a1ca13187d83cdaa376
+SHA256: 7a5bf20171b99c7fc6cc60585437fd82a3f832e85d10eda1d8cd150109fb997f
+SHA512: c61b324920599ee4038716a8a70095cb9b8e44e94c8f6e13e38fdfe9da84eb97d8bc6821d6f82c82c21d9dd021935802480a564154444d2820a5b331a63bf5b1
+Homepage: https://github.com/raspberrypi/utils
+Description: Collection of scripts and simple applications
+ vclog - A tool to get VideoCore 'assert' or 'msg' logs with optional -f to wait
+ for new logs to arrive
+ pinctrl - A tool for displaying and modifying the GPIO and pin muxing state of
+   a system, bypassing the kernel.
+ rpi-gpu-usage - A tool to monitor VideoCore GPU block utilisation on
+ Raspberry Pi 5 family devices
+ rpi-manufacture-info - A tool to display the manufacturing information
+ provisioned in OTP
+ rpi-pmic - A tool to report PMIC events on Raspberry Pi 5 family devices
+ vcgencmd - A tool to get various bits of information from the VideoCore
+ vcmailbox - A tool to send a message to the VideoCore
+
+Package: raspi-utils-dt
+Architecture: arm64
+Version: 20261202-1
+Priority: optional
+Section: utils
+Source: raspi-utils
+Maintainer: Serge Schneider <serge@raspberrypi.com>
+Installed-Size: 297
+Depends: perl:any, python3:any, libc6 (>= 2.34), libdtovl0 (>= 20250514), libfdt1 (>= 1.7.2), device-tree-compiler
+Breaks: libraspberrypi-bin, ovmerge (<< 20230123-1), raspi-utils (<< 20240402-4)
+Replaces: libraspberrypi-bin, ovmerge (<< 20230123-1), raspi-utils (<< 20240402-4)
+Filename: pool/main/raspi-utils-dt_20261202-1_arm64.deb
+Size: 71094
+MD5sum: 396db3e4a96a0478ef554be31c44de45
+SHA1: 854868d06d5ae73ee7db74ad74af169fc8a51430
+SHA256: 1369ce3c0198e4063fc068e0fe6e7edd466abc8abcd7c8cef1f64e328ea21703
+SHA512: da8f3d4eb80716f9f0f123c9e115438097b84d0a88f3d566a9a3969a90a2c5c2915ac6ee6e1bda4ba8d616de0f1f00a6e7586db1a2611001ae7e1e92e6d17678
+Homepage: https://github.com/raspberrypi/utils
+Description: Device Tree overlay utilities
+ dtapply - A tool for applying the dtparam and dtoverlay directives in a
+ config.txt to a base Device Tree file, producing a merged .dtb
+ dtmerge - A tool for applying compiled DT overlays (*.dtbo) to base Device Tree
+ files (*.dtb)
+ overlaycheck - A tool for validating the overlay files and README in a kernel
+ source tree
+ ovmerge - A tool for merging DT overlay source files (*-overlay.dts),
+ flattening and sorting .dts files for easy comparison, displaying the include
+ tree, etc
+
+Package: raspi-utils-eeprom
+Architecture: arm64
+Version: 20261202-1
+Priority: optional
+Section: utils
+Source: raspi-utils
+Maintainer: Serge Schneider <serge@raspberrypi.com>
+Installed-Size: 156
+Depends: libc6 (>= 2.34)
+Breaks: raspi-utils (<< 20240402-4)
+Replaces: raspi-utils (<< 20240402-4)
+Filename: pool/main/raspi-utils-eeprom_20261202-1_arm64.deb
+Size: 29352
+MD5sum: 4b55318f687e96be134591d158a3202a
+SHA1: dda2e7a776f8cbe849c02e9ddffd855c97c2bae8
+SHA256: f0b4d49806c5df70f71bd0c285c6b429af1312e1cd041320ca54d49897967ecd
+SHA512: 9bf84af8abafc4a537936de919c4e9a7e93c97843811d0dba36008a091eff4dc47faf331bece411a06eb9b104a43e79ccae37915796687e64d8aa7d7b85d2ff0
+Homepage: https://github.com/raspberrypi/utils
+Description: Tools for creating and managing EEPROMs for HAT+ and HAT board
+ Tools for building, flashing and reading Raspberry Pi HAT+  and HAT .eep files
+
+Package: raspi-utils-otp
+Architecture: all
+Version: 20261202-1
+Priority: optional
+Section: utils
+Source: raspi-utils
+Maintainer: Serge Schneider <serge@raspberrypi.com>
+Installed-Size: 28
+Depends: python3:any
+Breaks: raspi-utils (<< 20240402-4)
+Replaces: raspi-utils (<< 20240402-4)
+Filename: pool/main/raspi-utils-otp_20261202-1_all.deb
+Size: 13638
+MD5sum: 151106bdf353c304cc30c9756b96398e
+SHA1: afd61f31fba561eba63a3b3e148316bfbdc96c2c
+SHA256: 4ed53873d4a38d898889f1d05fcca334b664fbcf967ead56ea4460b80e0d9e1f
+SHA512: 763ed6c69d7d4ee6fc669fe5bd2a3e4e2c49880f5069643cefc613ba444b8a718a7a125b262b7292a7a79fe5f536ab9792d127d37ee99721f3d45bdbf4962e4c
+Homepage: https://github.com/raspberrypi/utils
+Description: Tools for reading and setting Raspberry Pi OTP bits
+ A short script to help with reading and setting the customer OTP bits
+
+Package: raspi-utils
+Architecture: all
+Version: 20261202-1
+Priority: optional
+Section: utils
+Maintainer: Serge Schneider <serge@raspberrypi.com>
+Installed-Size: 16
+Depends: raspi-utils-core, raspi-utils-otp, raspi-utils-dt, raspi-utils-eeprom, raspinfo (>= 20240402-4)
+Filename: pool/main/raspi-utils_20261202-1_all.deb
+Size: 9574
+MD5sum: 7c7a83f57b3acaf27c6491e4fe646970
+SHA1: a2782ee5005b62636e0099dfe14ef4a9dbd83a07
+SHA256: 39622dbdb0ce43095d96cec087a696b4782a2ba7157bb35050d514d63cfcceab
+SHA512: e6adfa18062bc84cfeb3ce020ff34058f1a4383d339701db96f0f40204a196bb458c1b6f8ae3c0e03bff1f5463d396371dfac32287b32c8a5312ddd6801ea6b3
+Homepage: https://github.com/raspberrypi/utils
+Description: Collection of scripts and simple applications
+ This is a meta-package that installs all of utilities
+
+Package: raspinfo
+Architecture: all
+Version: 20261202-1
+Priority: optional
+Section: utils
+Source: raspi-utils
+Maintainer: Serge Schneider <serge@raspberrypi.com>
+Installed-Size: 26
+Depends: raspi-utils-core, net-tools, kms++-utils, sudo, usbutils
+Recommends: pastebinit, rpi-eeprom
+Breaks: raspi-utils (<< 20240402-4)
+Replaces: raspi-utils (<< 20240402-4)
+Filename: pool/main/raspinfo_20261202-1_all.deb
+Size: 12710
+MD5sum: 7f9cfb0cdaf1993a822f8584bab842fc
+SHA1: a6e5621f76228735320db8bb356d65dc66bc7b3f
+SHA256: 32d5051d6c7406efc29d765677c13168d734622860166cc907631b07b4cf8ad7
+SHA512: 84e26b7df61ce6a6d24f74272d2d5956c62e34a493975bb644ccbc95a8fab7b0e8a60f905a61ceee26d6207204ccb8cee0e79b921b6fff755025ce50a0ee63d0
+Homepage: https://github.com/raspberrypi/utils
+Description: Prints information about the Raspberry Pi for bug reports
+ A short script to dump information about the Pi. Intended for the
+ submission of bug reports
+
+Package: rpi-eeprom
+Architecture: all
+Version: 28.41-1
+Priority: optional
+Section: misc
+Maintainer: Tim Gover <tim.gover@raspberrypi.com>
+Installed-Size: 60801
+Provides: rpi-eeprom-images
+Depends: raspi-utils, python3, binutils, pciutils, python3-pycryptodome
+Recommends: flashrom, rpieepromab (>= 20260304+1)
+Breaks: rpi-eeprom-images (<< 7.2)
+Replaces: rpi-eeprom-images (<< 7.2)
+Filename: pool/main/rpi-eeprom_28.41-1_all.deb
+Size: 18974610
+MD5sum: 84ccbdd1ea20ac04370f1f98669d28a8
+SHA1: 2a32a9a631c0039f51ccdee34fd1d2a09a973c39
+SHA256: 333a2a0d81731f21ba770e912ee5d02592728d3e3787af7fa03f805426ef4afb
+SHA512: 5efadd30657cfe7d3abd5f4698694014b27074081305dd2fb66abf64fa54302534753e6564d442780b8854c4c35b0365efd5edf0f10b8784c52efbe53fc0dfad
+Homepage: https://github.com/raspberrypi/rpi-eeprom/
+Description: Raspberry Pi 4/5 boot EEPROM updater
+ Checks whether the Raspberry Pi bootloader EEPROM is up-to-date and updates
+ the EEPROM.
+
+Package: sdrpp-brown
+Architecture: arm64
+Version: 1.2.1+brown.git20261123.c4535db-202612052249
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Provides: sdrpp
+Depends: libad9361-0 (>= 0.3), libairspy0 (>= 1.0), libairspyhf1 (>= 1.6.8), libc6 (>= 2.43), libfftw3-single3 (>= 3.3.11), libgcc-s1 (>= 4.5), libgl1, libglfw3 (>= 3.3), libhackrf0 (>= 0.9.2), libiio0 (>= 0.26), libportaudio2 (>= 19+svn20101113), libpulse0 (>= 0.99.1), librtaudio7 (>= 6.0.1~ds), librtlsdr0, libstdc++6 (>= 14), libusb-1.0-0 (>= 2:1.0.21), libvolk3.3 (>= 3.3.0), libzstd1 (>= 1.5.5)
+Conflicts: sdrpp
+Replaces: sdrpp
+Filename: pool/main/sdrpp-brown_1.2.1+brown.git20261123.c4535db-202612052249_arm64.deb
+Size: 7021396
+MD5sum: 04064572fcf0d0678447dbebc47ebcbf
+SHA1: 9e062fe7b32285f891af04615b61f8dfbc86199f
+SHA256: 5ca30114d8376dffcc49e542ff9f1f2c996cc5f796a5da2302bec24683bf5f90
+SHA512: 3f0de1e30bf014c03e3cc994b72b4034a24cdc846306247bef479c26b18081122e9bc3ff81c4ece78e94e046dc81dc2f9a3b216da5fc106c6e372a2496cbed88
+Homepage: https://github.com/sannysanoff/SDRPlusPlusBrown
+Description: SDR++Brown – SDR-Empfänger mit vielen Decodern (DAB+, FT8, Pager …)
+ Fork von SDR++ mit zusätzlichen Decodern (u. a. DAB/DAB+, FT8, Pager,
+ Meteor, Radiosonden), unverändert aus dem Quellcode gebaut für den
+ ClockworkPi uConsole (CM5, arm64). Ersetzt das sdrpp-Paket von Kali.
+ Abgeschaltet: Discord-Anzeige, TETRA-Demodulator, SDRplay.
+
+Package: tar1090
+Architecture: all
+Version: 3.14.1827+git20261121.9e1b6a4-202612061601
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Filename: pool/main/tar1090_3.14.1827+git20261121.9e1b6a4-202612061601_all.deb
+Size: 2088496
+MD5sum: 37cd9f51488e8b839b0545b565d62f22
+SHA1: 30308a754d25c64912774897c20d7400e6d61821
+SHA256: 9765ff27b49ddfd015fdd927d1ca6aba115dea6ee470c4085a4b8654809dc7dd
+SHA512: c6883b66e3d92870835ab1579028dbd1cb55034ab22955ee189ee9c51665022dcbd968c9f94829c992ed75fb3e5a5974623a8ca24cd3b41ecd6f8840802b7962
+Homepage: https://github.com/wiedehopf/tar1090
+Description: tar1090 – Webkarte für ADS-B-Flugzeugdaten von readsb
+ Webseite (HTML/JavaScript) zur Anzeige der Flugzeuge, die readsb empfängt.
+ Unverändert übernommen (Stand 20261121); die Flugzeug-Datenbank wird auf dem
+ Gerät nachgeladen. Wird von uconsole-adsb ausgeliefert.
+
+Package: uconsole-adsb
+Architecture: all
+Version: 2026.12.06.1603
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.06.1603), uconsole-ctl, readsb, tar1090, python3, curl, iproute2, polkitd, libnotify-bin, firefox-esr | firefox | chromium
+Recommends: uconsole-gps
+Filename: pool/main/uconsole-adsb_2026.12.06.1603_all.deb
+Size: 5680
+MD5sum: b642e6ee94f3b00873772caa3bfd3dd9
+SHA1: cf8f6141818bed5bd88d777e9c80da5939c60043
+SHA256: ef9e9bc3140baa308acaab859840894936edcfdd6f474da3276b24f2d9673bda
+SHA512: a9ea9cf801840612382dda86176396c5a57be1146f57a48dc91771ec4bf4d5508701c7ba6c17ed059812ca88c2f8120e6533ad7e6841ffc1e16281b6c99150a0
+Description: Flugradar (ADS-B) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Empfängt Flugzeuge per ADS-B (1090 MHz) mit readsb (aus Kali) über den RTL-SDR
+ der HackerGadgets AIO V2 und zeigt sie auf der Karte tar1090 – nur auf dem
+ Gerät (http://127.0.0.1:8504/), in einem eigenen Browserfenster.
+ .
+ Der Startmenü-Eintrag „Flugradar“ schaltet RTL-SDR und Empfang ein; Fenster
+ zu = alles aus. Eigener Standort für die Karte vom GPS (uconsole-gps) oder
+ aus /etc/default/uconsole-adsb. Die Flugzeug-Datenbank (Typen, Kennzeichen)
+ wird beim Start höchstens einmal pro Woche aus dem Internet nachgeladen.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade
+ APRS, DAB+-Radio oder SDR++, startet das Flugradar nicht und meldet das.
+
+Package: uconsole-adsb
+Architecture: all
+Version: 2026.12.06.1629
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.06.1629), uconsole-ctl, readsb, tar1090, python3, curl, iproute2, polkitd, libnotify-bin, firefox-esr | firefox | chromium
+Recommends: uconsole-gps
+Filename: pool/main/uconsole-adsb_2026.12.06.1629_all.deb
+Size: 5680
+MD5sum: 6be346a4f127f44665decaf9f5e815c9
+SHA1: a078bd378fa5ac3a3ce904f707a0a150e27934ac
+SHA256: 3dda6d046036fd3f2de141479cd56be9d0c3b277f0394aa188088286ba2f828c
+SHA512: 0b02169308828832f43c84b39387210d32ad9157ca986a1e2e16e75b29d26edb0602e9052e718323e43a45a7518499c073791e14321dce982c36b4f02d093771
+Description: Flugradar (ADS-B) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Empfängt Flugzeuge per ADS-B (1090 MHz) mit readsb (aus Kali) über den RTL-SDR
+ der HackerGadgets AIO V2 und zeigt sie auf der Karte tar1090 – nur auf dem
+ Gerät (http://127.0.0.1:8504/), in einem eigenen Browserfenster.
+ .
+ Der Startmenü-Eintrag „Flugradar“ schaltet RTL-SDR und Empfang ein; Fenster
+ zu = alles aus. Eigener Standort für die Karte vom GPS (uconsole-gps) oder
+ aus /etc/default/uconsole-adsb. Die Flugzeug-Datenbank (Typen, Kennzeichen)
+ wird beim Start höchstens einmal pro Woche aus dem Internet nachgeladen.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade
+ APRS, DAB+-Radio oder SDR++, startet das Flugradar nicht und meldet das.
+
+Package: uconsole-aprs
+Architecture: all
+Version: 2026.12.04.1832
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, uconsole-gps, direwolf, xastir, rtl-sdr, polkitd, iproute2
+Filename: pool/main/uconsole-aprs_2026.12.04.1832_all.deb
+Size: 5348
+MD5sum: 2c756d5ecb8c646263a45cf556a42bcd
+SHA1: 0943a8ca1c3ca2efea0c595bdcdf78a3042401bb
+SHA256: 409e9ad6024c44d1eb302cfb090f8b7284f7701ea0fc45e4bab26f66c82fffb7
+SHA512: 32ec3aca3136c3b48d27d77ce5bd35c19719d4db44e56ba6c36e8a5a60870dcff8dcd046d77299947c0b5d24e5ae0b6e11d7a6e7c56c193ffe878fe204f37967
+Description: APRS-Empfang mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Empfängt APRS auf 144,800 MHz (Europa) über den RTL-SDR: rtl_fm → Direwolf.
+ Xastir zeigt die Stationen auf einer OpenStreetMap-Karte, die eigene Position
+ kommt von gpsd (uconsole-gps). Optional zusätzlich Stationen aus dem Internet
+ (APRS-IS, im Fenster Interface Control einschalten).
+ .
+ Nur Empfang, kein Senden. Der Empfang (Dienst uconsole-aprs) läuft nur,
+ solange Xastir geöffnet ist; RTL-SDR und GPS werden dabei automatisch
+ ein- und ausgeschaltet. Solange er läuft, ist der RTL-SDR für andere
+ SDR-Programme belegt.
+
+Package: uconsole-aprs
+Architecture: all
+Version: 2026.12.04.1855
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, uconsole-gps (>= 2026.12.04.1900), direwolf, xastir, rtl-sdr, polkitd, iproute2
+Filename: pool/main/uconsole-aprs_2026.12.04.1855_all.deb
+Size: 5424
+MD5sum: 621aca6e81072036a02f4b1aed40cdf8
+SHA1: 9dac2a2f716fff3e9ed333dae0b029cce3f0c690
+SHA256: b4a2f40693a3299c26d1215854d0e10b5a5b58486f4005f5921a1accb7da151c
+SHA512: 144ce88e2624e5a12ea487ed4eb35448cfd4818cc9951f77c334cb2e25d9dcbf8d2adeb0b5b5356de4dae9d9650714f4a613f02f282268d4cd1594f9aae889ce
+Description: APRS-Empfang mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Empfängt APRS auf 144,800 MHz (Europa) über den RTL-SDR: rtl_fm → Direwolf.
+ Xastir zeigt die Stationen auf einer OpenStreetMap-Karte, die eigene Position
+ kommt von gpsd (uconsole-gps). Optional zusätzlich Stationen aus dem Internet
+ (APRS-IS, im Fenster Interface Control einschalten).
+ .
+ Nur Empfang, kein Senden. Der Empfang (Dienst uconsole-aprs) läuft nur,
+ solange Xastir geöffnet ist; RTL-SDR und GPS werden dabei automatisch
+ ein- und ausgeschaltet. Solange er läuft, ist der RTL-SDR für andere
+ SDR-Programme belegt.
+
+Package: uconsole-aprs
+Architecture: all
+Version: 2026.12.04.1902
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), direwolf, xastir, rtl-sdr, polkitd, iproute2
+Filename: pool/main/uconsole-aprs_2026.12.04.1902_all.deb
+Size: 5432
+MD5sum: 01ef57542135edd1bbac82e014814115
+SHA1: e8e6ae6ce423727caba9af90bcf20d98b0116c67
+SHA256: 3411c3c73b4e42cca6a15150beb9f9432c278107ace1a5e8fbafa775a7e449ad
+SHA512: 18574c07c8e8f8399c79ba9690678f1f46168fb4240301a18475bbafd8f478727799fc84884d911dd3a7ef693faaec3dec7c11d70826754ba62689dc32f428fe
+Description: APRS-Empfang mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Empfängt APRS auf 144,800 MHz (Europa) über den RTL-SDR: rtl_fm → Direwolf.
+ Xastir zeigt die Stationen auf einer OpenStreetMap-Karte, die eigene Position
+ kommt von gpsd (uconsole-gps). Optional zusätzlich Stationen aus dem Internet
+ (APRS-IS, im Fenster Interface Control einschalten).
+ .
+ Nur Empfang, kein Senden. Der Empfang (Dienst uconsole-aprs) läuft nur,
+ solange Xastir geöffnet ist; RTL-SDR und GPS werden dabei automatisch
+ ein- und ausgeschaltet. Solange er läuft, ist der RTL-SDR für andere
+ SDR-Programme belegt.
+
+Package: uconsole-aprs
+Architecture: all
+Version: 2026.12.04.2225
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), direwolf, xastir, rtl-sdr, polkitd, iproute2
+Filename: pool/main/uconsole-aprs_2026.12.04.2225_all.deb
+Size: 5564
+MD5sum: 9a2e0f5f43a30451d4f4db23bb2ad5d8
+SHA1: b62684607ffebfcc3eaef2324415d99756cd769d
+SHA256: 785c9d7f565c79899bd72feede2538a106b9eaaad34d975ad3cbe7d8ffa808fe
+SHA512: 4d109a800725c00f27ebffcf62fa8235207de92969373b0db3c6d82be3b987bcb95c486c1c4e62d4281b54b593a3cc01a6af08c0153a556a9957258c35ae7cc8
+Description: APRS-Empfang mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Empfängt APRS auf 144,800 MHz (Europa) über den RTL-SDR: rtl_fm → Direwolf.
+ Xastir zeigt die Stationen auf einer OpenStreetMap-Karte, die eigene Position
+ kommt von gpsd (uconsole-gps). Optional zusätzlich Stationen aus dem Internet
+ (APRS-IS, im Fenster Interface Control einschalten).
+ .
+ Nur Empfang, kein Senden. Der Empfang (Dienst uconsole-aprs) läuft nur,
+ solange Xastir geöffnet ist; RTL-SDR und GPS werden dabei automatisch
+ ein- und ausgeschaltet. Solange er läuft, ist der RTL-SDR für andere
+ SDR-Programme belegt.
+
+Package: uconsole-aprs
+Architecture: all
+Version: 2026.12.04.2256
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), direwolf, xastir, rtl-sdr, polkitd, iproute2
+Filename: pool/main/uconsole-aprs_2026.12.04.2256_all.deb
+Size: 5560
+MD5sum: bc77083318e0a83c9f09869f3d50cb87
+SHA1: 366398da478a7f280b006bf8d24a9662d2c7c202
+SHA256: d8c45579526366c1ae7ab2eb0ed7eb7854da64d404fcece7e51eb66f51e059d6
+SHA512: 918e93660126445a381e60a0aaa015d2a73af299fccf0ab9bbfa0f00688c9d0ab196523bb760d593f04e9dd50ba4036145d6c242fd227707724b625abc589dd9
+Description: APRS-Empfang mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Empfängt APRS auf 144,800 MHz (Europa) über den RTL-SDR: rtl_fm → Direwolf.
+ Xastir zeigt die Stationen auf einer OpenStreetMap-Karte, die eigene Position
+ kommt von gpsd (uconsole-gps). Optional zusätzlich Stationen aus dem Internet
+ (APRS-IS, im Fenster Interface Control einschalten).
+ .
+ Nur Empfang, kein Senden. Der Empfang (Dienst uconsole-aprs) läuft nur,
+ solange Xastir geöffnet ist; RTL-SDR und GPS werden dabei automatisch
+ ein- und ausgeschaltet. Solange er läuft, ist der RTL-SDR für andere
+ SDR-Programme belegt.
+
+Package: uconsole-aprs
+Architecture: all
+Version: 2026.12.04.2301
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), direwolf, xastir, rtl-sdr, polkitd, iproute2
+Filename: pool/main/uconsole-aprs_2026.12.04.2301_all.deb
+Size: 5560
+MD5sum: 6314a6b3bac8b08a9ef6e1ee9e739341
+SHA1: 8e62779a875bd4c7b75591586d71bdd123e69653
+SHA256: 0d9a2c1997076a93bf9f60a89dcc666b904a671512abb253337dbdd154810211
+SHA512: 26312a13d3be1b4a5847b707cd24c699477eb7489d7261ad1e139c8050a3f6873ca764ff0e72dec95ef3fd4486d9b94b91d3ac6ff9bd0124db8d13b8c5b94d0b
+Description: APRS-Empfang mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Empfängt APRS auf 144,800 MHz (Europa) über den RTL-SDR: rtl_fm → Direwolf.
+ Xastir zeigt die Stationen auf einer OpenStreetMap-Karte, die eigene Position
+ kommt von gpsd (uconsole-gps). Optional zusätzlich Stationen aus dem Internet
+ (APRS-IS, im Fenster Interface Control einschalten).
+ .
+ Nur Empfang, kein Senden. Der Empfang (Dienst uconsole-aprs) läuft nur,
+ solange Xastir geöffnet ist; RTL-SDR und GPS werden dabei automatisch
+ ein- und ausgeschaltet. Solange er läuft, ist der RTL-SDR für andere
+ SDR-Programme belegt.
+
+Package: uconsole-aprs
+Architecture: all
+Version: 2026.12.05.2232
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.05.2232), uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), direwolf, xastir, rtl-sdr, polkitd, iproute2, libnotify-bin
+Filename: pool/main/uconsole-aprs_2026.12.05.2232_all.deb
+Size: 5696
+MD5sum: a3458bc7952ef97511039be39e027f23
+SHA1: ef4de9cf7e040fcb3a0a4ae356f6e62ab24b6823
+SHA256: 88df957b5e7d6ae8326796a9b9815ba928c596b8ec16fa55970e996066bebc44
+SHA512: ed0a934e4eabecf26a4f81e7bc817e76031e459a2b209f7dd10bf30256dad0d60cfe6afbe1796405fd8ccaa9a14dbda2da8c6d6eb06f0fab14a4ec771f9b3d45
+Description: APRS-Empfang mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Empfängt APRS auf 144,800 MHz (Europa) über den RTL-SDR: rtl_fm → Direwolf.
+ Xastir zeigt die Stationen auf einer OpenStreetMap-Karte, die eigene Position
+ kommt von gpsd (uconsole-gps). Optional zusätzlich Stationen aus dem Internet
+ (APRS-IS, im Fenster Interface Control einschalten).
+ .
+ Nur Empfang, kein Senden. Der Empfang (Dienst uconsole-aprs) läuft nur,
+ solange Xastir geöffnet ist; RTL-SDR und GPS werden dabei automatisch
+ ein- und ausgeschaltet. Solange er läuft, ist der RTL-SDR für andere
+ SDR-Programme belegt.
+
+Package: uconsole-aprs
+Architecture: all
+Version: 2026.12.06.1603
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.06.1603), uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), direwolf, xastir, rtl-sdr, polkitd, iproute2, libnotify-bin
+Filename: pool/main/uconsole-aprs_2026.12.06.1603_all.deb
+Size: 5696
+MD5sum: 8b743bb49d39b2dced7fca136b927ff8
+SHA1: a23076eb0d608b01284f8509839ffbc635b98a22
+SHA256: 0013322fe714887fe8b13b46cb4015304567f703a421d314e0b4a5beab0a7917
+SHA512: c1d83ba2506429c4e2f0342de3b05dc9512039485b03488e8be50ce8fece984ce04af613455d2e937cadac5087ab788815f5c7c0211eec59b760078f62bf8d7f
+Description: APRS-Empfang mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Empfängt APRS auf 144,800 MHz (Europa) über den RTL-SDR: rtl_fm → Direwolf.
+ Xastir zeigt die Stationen auf einer OpenStreetMap-Karte, die eigene Position
+ kommt von gpsd (uconsole-gps). Optional zusätzlich Stationen aus dem Internet
+ (APRS-IS, im Fenster Interface Control einschalten).
+ .
+ Nur Empfang, kein Senden. Der Empfang (Dienst uconsole-aprs) läuft nur,
+ solange Xastir geöffnet ist; RTL-SDR und GPS werden dabei automatisch
+ ein- und ausgeschaltet. Solange er läuft, ist der RTL-SDR für andere
+ SDR-Programme belegt.
+
+Package: uconsole-aprs
+Architecture: all
+Version: 2026.12.06.1629
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.06.1629), uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), direwolf, xastir, rtl-sdr, polkitd, iproute2, libnotify-bin
+Filename: pool/main/uconsole-aprs_2026.12.06.1629_all.deb
+Size: 5700
+MD5sum: 0c1e9f3dbd21da8332e00110b1e0b4a3
+SHA1: fd0cf95a481660cb80e4f11eec1bffaf89ea94e9
+SHA256: ad0b7edffa2d8edcaade33617ff30a08c054dc2e7f0191e8313fd68f20204e94
+SHA512: fae447c08113e37e9c3f4837bb5da5f1b32123db13931b3dbab25304916a22760ab335d96d39df2bfd92532b61b327b753926cb8e2ce704914839ffd03640302
+Description: APRS-Empfang mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Empfängt APRS auf 144,800 MHz (Europa) über den RTL-SDR: rtl_fm → Direwolf.
+ Xastir zeigt die Stationen auf einer OpenStreetMap-Karte, die eigene Position
+ kommt von gpsd (uconsole-gps). Optional zusätzlich Stationen aus dem Internet
+ (APRS-IS, im Fenster Interface Control einschalten).
+ .
+ Nur Empfang, kein Senden. Der Empfang (Dienst uconsole-aprs) läuft nur,
+ solange Xastir geöffnet ist; RTL-SDR und GPS werden dabei automatisch
+ ein- und ausgeschaltet. Solange er läuft, ist der RTL-SDR für andere
+ SDR-Programme belegt.
+
+Package: uconsole-base
+Architecture: all
+Version: 2026.11.30.1839
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, whiptail, network-manager, iw, locales, dpkg, util-linux
+Recommends: snapper, eatmydata, uconsole-ctl, linux-image-uconsole
+Filename: pool/main/uconsole-base_2026.11.30.1839_all.deb
+Size: 14652
+MD5sum: 6bb1ea68fd4c680d2f8322287fd93079
+SHA1: cf975bab1732affc6eb5655fc6a6fedc1b29c132
+SHA256: 2483b5cd891076467e5165ef862e6f954a6f51b69f56434b2ebfae209687eb76
+SHA512: bb1fc3e99eb299d245ec4cd3a3fb262944a250eca435e3d5cdfbf55c989832509529262552a18e9d6d35667b126ead74c927adc0e5892de09ab12c6ea681e51a
+Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
+ Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
+ (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,
+ Rechte für GPIO/SPI/I2C und Einstellungen für die Hardware der uConsole.
+
+Package: uconsole-base
+Architecture: all
+Version: 2026.11.30.1849
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, whiptail, network-manager, iw, locales, dpkg, util-linux
+Recommends: snapper, eatmydata, uconsole-ctl, linux-image-uconsole
+Filename: pool/main/uconsole-base_2026.11.30.1849_all.deb
+Size: 14644
+MD5sum: 5e2fb375227b5a2cd7f07a3dbc598e8e
+SHA1: a5b8af90d1f6ca462659b8db419144bae07dedcc
+SHA256: ac435b218d74944bf0906e918ff016865a4a4999143462c6ab082c4837b307ca
+SHA512: e33e0b4a6c02a26318aac36289f7ac9e96d1878a6bedafd4c50864b29d330465ff50be1125b678f3df503d0aef1c88cfee77bb8082965e93bf4a048811b24779
+Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
+ Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
+ (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,
+ Rechte für GPIO/SPI/I2C und Einstellungen für die Hardware der uConsole.
+
+Package: uconsole-base
+Architecture: all
+Version: 2026.11.30.1859
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, whiptail, network-manager, iw, locales, dpkg, util-linux
+Recommends: snapper, eatmydata, uconsole-ctl, linux-image-uconsole
+Filename: pool/main/uconsole-base_2026.11.30.1859_all.deb
+Size: 14636
+MD5sum: e58cd9107bd01bad6adc2729ff94a25a
+SHA1: 0d788d14a253b489ec8bc7b363adc1cdfd8d4fa9
+SHA256: 83b4a89423155ff08b7dfad43c5e7ee907b7bacb90f35e45f39c5fb1f70678b3
+SHA512: da09fb6e71c7a7d6efcacef166ce6cffb2a79f9f39ef946acfe6372aaf14e92a01ef9074cf0047b7c8370da838bc6afd9243936138aae51b85a1e073a38dee1f
+Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
+ Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
+ (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,
+ Rechte für GPIO/SPI/I2C und Einstellungen für die Hardware der uConsole.
+
+Package: uconsole-base
+Architecture: all
+Version: 2026.11.30.2057
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, whiptail, network-manager, iw, locales, dpkg, util-linux
+Recommends: snapper, eatmydata, uconsole-ctl, uconsole-tools, linux-image-uconsole
+Filename: pool/main/uconsole-base_2026.11.30.2057_all.deb
+Size: 15768
+MD5sum: e5311359fcd6faab508c32873d539cee
+SHA1: dc627141b83498953c5783b4663740c36f32cdb4
+SHA256: 4e6ff3be92e3cff7945c7c3e4427a1c06c230c2b699bd59ad90ebc603b9d6bbe
+SHA512: ccd418c8c9a08176a60b703463f104981635aace54c9679c699771fc8ec1d8f0b0c645cbcfdd791d1de7e619479662801e16f2100a3e476278d784166810a1cf
+Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
+ Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
+ (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,
+ Rechte für GPIO/SPI/I2C und Einstellungen für die Hardware der uConsole.
+
+Package: uconsole-base
+Architecture: all
+Version: 2026.11.30.2110
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, whiptail, network-manager, iw, locales, dpkg, util-linux
+Recommends: snapper, eatmydata, uconsole-ctl, uconsole-tools, linux-image-uconsole
+Filename: pool/main/uconsole-base_2026.11.30.2110_all.deb
+Size: 15828
+MD5sum: 76ee6c40eb9622161dc14a3d3a1248fc
+SHA1: 25aba56c3872cb9c00e9d030df7aadf5a912309b
+SHA256: d05fede87b87ef3a62230321d23d9e1c0f30750994b6b218aaf9c64d5cc59247
+SHA512: 93251d7e100cd9b30d9e32cd84093fffd69bca8dfa60e49be7a99443ddefe6e16141be047a46d85ef2b5802dc6075a7fa8a2592f394ed28c1c1e90fcde5fe8c4
+Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
+ Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
+ (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,
+ Rechte für GPIO/SPI/I2C und Einstellungen für die Hardware der uConsole.
+
+Package: uconsole-base
+Architecture: all
+Version: 2026.11.30.2124
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, whiptail, network-manager, iw, locales, dpkg, util-linux
+Recommends: snapper, eatmydata, uconsole-ctl, uconsole-tools, linux-image-uconsole
+Filename: pool/main/uconsole-base_2026.11.30.2124_all.deb
+Size: 15832
+MD5sum: 9d75828fcc4dbba5dbc57498cbb22724
+SHA1: 89479490bb90f02077ed11f608db6cca55ebe210
+SHA256: 287f0ee1e621e446b4a0c655b7d6f8950ca1b2968decf5e5df12c04e0a4ab49f
+SHA512: 421abba12675a4cf7bcb16edc9fb2b610a3af658fe32143cf38e9065fb27dd18dfac58f7b22c4a812b9cc4e088cec9f44530bc51cea92bc1167983316edcee3e
+Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
+ Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
+ (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,
+ Rechte für GPIO/SPI/I2C und Einstellungen für die Hardware der uConsole.
+
+Package: uconsole-base
+Architecture: all
+Version: 2026.12.03.2041
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, dosfstools, whiptail, network-manager, iw, locales, dpkg, util-linux
+Recommends: snapper, eatmydata, rpi-eeprom, uconsole-ctl, uconsole-tools, linux-image-uconsole-lts | linux-image-uconsole-7
+Filename: pool/main/uconsole-base_2026.12.03.2041_all.deb
+Size: 20580
+MD5sum: 5c67b3be04919c54e9af5c344a620e33
+SHA1: 68fc3d2df78686660d3585c257481434ac6f034e
+SHA256: fee6ff7dc45d904bf77effb61db8f1ca45e15d3022b5e4ccb67099c2f090a26f
+SHA512: 313ea8ea2bd1722aebd1b8c8d567d5f6e08eb08cf20dc474844275edfce13a40d3498820b27f83262879669dee2d16141d9b774d12fbf444f4f1a0cb1cc43047
+Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
+ Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
+ (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,
+ Rechte für GPIO/SPI/I2C und Einstellungen für die Hardware der uConsole.
+
+Package: uconsole-base
+Architecture: all
+Version: 2026.12.03.2047
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, dosfstools, whiptail, network-manager, iw, locales, dpkg, util-linux
+Recommends: snapper, eatmydata, rpi-eeprom, uconsole-ctl, uconsole-tools, linux-image-uconsole-lts | linux-image-uconsole-7
+Filename: pool/main/uconsole-base_2026.12.03.2047_all.deb
+Size: 20580
+MD5sum: cd291aa20f04ca7ccdd05aeff83a37e5
+SHA1: e46f510d5b5e675e2f405e3d389c8e2122958d33
+SHA256: 738c74680c408ed2bc5a3bb60939522c9e887fd73666e267bfda071b8bf69c3c
+SHA512: d53a09917443a7c3ba6a69f5e0ed36eba9b735fc0eee117ed31aa60b7734fd31bd80c8fe9c63592580277c28922b19f8a717b18ea313af3fa867cc127420c10e
+Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
+ Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
+ (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,
+ Rechte für GPIO/SPI/I2C und Einstellungen für die Hardware der uConsole.
+
+Package: uconsole-base
+Architecture: all
+Version: 2026.12.03.2105
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, dosfstools, whiptail, network-manager, iw, locales, dpkg, util-linux
+Recommends: snapper, eatmydata, rpi-eeprom, uconsole-ctl, uconsole-tools, linux-image-uconsole-lts | linux-image-uconsole-7
+Filename: pool/main/uconsole-base_2026.12.03.2105_all.deb
+Size: 20568
+MD5sum: 009aaec4d771a82606a94fe7afc086b9
+SHA1: fc482fa28e37e356238a68b06eeb6ea7b5cebff2
+SHA256: ef9e826d8bd4403002b3adb37cfae44bd2b98242cfc4fd2ac2dc86471a84b1ce
+SHA512: 147a937bef54d976d3d2a6d002c9ed28f65227d4c517ff0e7ebb053678ea03847f9d81122fd99bb7adadc16cc98fcb62d3664e06e3eee5fcc5ac9821a27bb02f
+Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
+ Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
+ (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,
+ Rechte für GPIO/SPI/I2C und Einstellungen für die Hardware der uConsole.
+
+Package: uconsole-base
+Architecture: all
+Version: 2026.12.04.1832
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, dosfstools, whiptail, network-manager, iw, locales, dpkg, util-linux
+Recommends: snapper, eatmydata, rpi-eeprom, uconsole-ctl, uconsole-tools, linux-image-uconsole-lts | linux-image-uconsole-7
+Filename: pool/main/uconsole-base_2026.12.04.1832_all.deb
+Size: 20584
+MD5sum: 0af37e2423c5124d4a6a536827009680
+SHA1: 32687797eaa4722b4738778412c3bae0076c1ade
+SHA256: 65793f563265eaed5529e38647899825c18823863d0ecca4aa515544d7877b8e
+SHA512: 33ab64eeb703c31a6bba790a45cffa4d2124bc65a0e774c3da36cc577cd33724c62c9a7339fec526d62f9e9b7a1f5906c2ec9420448a02b23afd41111e753f9b
+Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
+ Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
+ (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,
+ Rechte für GPIO/SPI/I2C und Einstellungen für die Hardware der uConsole.
+
+Package: uconsole-base
+Architecture: all
+Version: 2026.12.04.1855
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, dosfstools, whiptail, network-manager, iw, locales, dpkg, util-linux
+Recommends: snapper, eatmydata, rpi-eeprom, uconsole-ctl, uconsole-tools, linux-image-uconsole-lts | linux-image-uconsole-7
+Filename: pool/main/uconsole-base_2026.12.04.1855_all.deb
+Size: 20576
+MD5sum: beeb080b09f4a45e70bb3a2287bc108a
+SHA1: b607a0c8115d195c89d2dc9899b771fc3652b686
+SHA256: 087a7b20bcf3765eca7b98d55e2e8b33df0e0cc22a47167ef34d384d0b48e671
+SHA512: 8eb5a8db10e0b197fde8eba0117d265fdd97d3ad4ab8049aa8ec33f2ff7ce8d56385e0c7a81aaf7bd898f8708790b34bb80a77aec6fe079c24d7969c12147c59
+Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
+ Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
+ (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,
+ Rechte für GPIO/SPI/I2C und Einstellungen für die Hardware der uConsole.
+
+Package: uconsole-base
+Architecture: all
+Version: 2026.12.04.1902
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, dosfstools, whiptail, network-manager, iw, locales, dpkg, util-linux
+Recommends: snapper, eatmydata, rpi-eeprom, uconsole-ctl, uconsole-tools, linux-image-uconsole-lts | linux-image-uconsole-7
+Filename: pool/main/uconsole-base_2026.12.04.1902_all.deb
+Size: 20572
+MD5sum: cf95c2412d4e38f4f9196faeb49b3c06
+SHA1: dc8a3ab12718d50bb69cbe34b5c35df9640b978a
+SHA256: ee201b65a13f82f35063c402f32af68b6c8ada5bfc0b9fa7353c440f6e83d3e8
+SHA512: c497c1a5fa5e234a1c44fcaaa2a838dbb4ddab9509f98ecf71801b0b1212f1ed236a79e8ecbebe9306670b0a6290afbf58caa63c2ba7fdaca4c0c088fb349808
+Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
+ Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
+ (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,
+ Rechte für GPIO/SPI/I2C und Einstellungen für die Hardware der uConsole.
+
+Package: uconsole-base
+Architecture: all
+Version: 2026.12.04.2225
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, dosfstools, whiptail, network-manager, iw, locales, dpkg, util-linux
+Recommends: snapper, eatmydata, rpi-eeprom, uconsole-ctl, uconsole-tools, linux-image-uconsole-lts | linux-image-uconsole-7
+Filename: pool/main/uconsole-base_2026.12.04.2225_all.deb
+Size: 20576
+MD5sum: 683db8b89bc86ab2e77ea8927fd4eb1b
+SHA1: 68c77312f487ca30af894848032fa73f219ce5ae
+SHA256: 6611fc3a57285c173cb51ca2e5c43ac26150a671c7588267518617466dda9592
+SHA512: 272322f4f6fca222b98d34aef091624bb60ddaf2f8d754537e0506d9d0d862dccaec39efb212e528f534df5825447128d9c8e1123ece9b4101f7439a30a0df6d
+Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
+ Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
+ (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,
+ Rechte für GPIO/SPI/I2C und Einstellungen für die Hardware der uConsole.
+
+Package: uconsole-base
+Architecture: all
+Version: 2026.12.04.2256
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, dosfstools, whiptail, network-manager, iw, locales, dpkg, util-linux
+Recommends: snapper, eatmydata, rpi-eeprom, uconsole-ctl, uconsole-tools, linux-image-uconsole-lts | linux-image-uconsole-7
+Filename: pool/main/uconsole-base_2026.12.04.2256_all.deb
+Size: 20568
+MD5sum: 5680c4a3ac0fe2e10d989d683c9c2600
+SHA1: 972f626bf2bbd8bbf2915e971313fd6fbd42efaa
+SHA256: 724dc364b0df3a3052da8547ff4723daef669cde78de0a66c8f7960e21ee7ee5
+SHA512: 2accc164e8061dc97a992463a090e219f0135eb2077d45022021c00678bb33afa0f14fa53c4590c3c19ffd918ddfbfc90f13cc9691b2da1d163cbe75e67959ae
+Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
+ Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
+ (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,
+ Rechte für GPIO/SPI/I2C und Einstellungen für die Hardware der uConsole.
+
+Package: uconsole-base
+Architecture: all
+Version: 2026.12.04.2301
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, dosfstools, whiptail, network-manager, iw, locales, dpkg, util-linux
+Recommends: snapper, eatmydata, rpi-eeprom, uconsole-ctl, uconsole-tools, linux-image-uconsole-lts | linux-image-uconsole-7
+Filename: pool/main/uconsole-base_2026.12.04.2301_all.deb
+Size: 20568
+MD5sum: 7eaf4f70663322c36e43c6636894b3cc
+SHA1: 7cba0feb7d4b6a890cd799babb4dc2d0a610acf2
+SHA256: f60bec0c58fb6d9f00fb80c73d547f1064b078a66ddbd1d7d0de349c19117425
+SHA512: 854c9827663b22ecf2cf97e2ee7c4ec9077727aa97afb54408f67fb24ff54fab9250979c38d08a0fed166f759177554472d3bad14ae0d92be47c9968f63b27d6
+Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
+ Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
+ (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,
+ Rechte für GPIO/SPI/I2C und Einstellungen für die Hardware der uConsole.
+
+Package: uconsole-base
+Architecture: all
+Version: 2026.12.05.2232
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, dosfstools, whiptail, network-manager, iw, locales, dpkg, util-linux
+Recommends: snapper, eatmydata, rpi-eeprom, uconsole-ctl, uconsole-tools, linux-image-uconsole-lts | linux-image-uconsole-7
+Breaks: uconsole-meshtastic (<< 2026.12.05.2232), uconsole-aprs (<< 2026.12.05.2232)
+Replaces: uconsole-meshtastic (<< 2026.12.05.2232), uconsole-aprs (<< 2026.12.05.2232)
+Filename: pool/main/uconsole-base_2026.12.05.2232_all.deb
+Size: 22736
+MD5sum: 6d088731a7f2ea2586d08808f69d31d6
+SHA1: af1210a65185ea1deab5c3c408cebabadb1345be
+SHA256: df7e0d9bdcbe29fc7207c03bd07e976de29ddf9e4e598597e7c2a0ba9fd95ac9
+SHA512: 000ca70d50f31419306b42f19b1dae40b8856a4affc6baf36e5b1ce3fbcf6a3bbd1826dd34fcc32a7d3e2f2602ef8fdbdb06ec74ad967909abf811c1ba062fe6
+Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
+ Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
+ (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,
+ Rechte für GPIO/SPI/I2C und Einstellungen für die Hardware der uConsole.
+
+Package: uconsole-base
+Architecture: all
+Version: 2026.12.06.1603
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, dosfstools, whiptail, network-manager, iw, locales, dpkg, util-linux
+Recommends: snapper, eatmydata, rpi-eeprom, uconsole-ctl, uconsole-tools, linux-image-uconsole-lts | linux-image-uconsole-7
+Breaks: uconsole-meshtastic (<< 2026.12.06.1603), uconsole-aprs (<< 2026.12.06.1603)
+Replaces: uconsole-meshtastic (<< 2026.12.06.1603), uconsole-aprs (<< 2026.12.06.1603)
+Filename: pool/main/uconsole-base_2026.12.06.1603_all.deb
+Size: 22756
+MD5sum: 42b6fcf7d8d034b4073a834d7e02c0fd
+SHA1: c312e5103c865d7e7d5791a18eaaf56dea70142d
+SHA256: db0cb644b673fc1d81dabc484448da304e54cdafdeffadd704701078e0cbac53
+SHA512: 0e1db896e5eb432764bed4f92dbb15a3bce76a198784b083deedb88dacefc810ec8997c19f6342e03c5e77354fadf6db66966231de76b6ed5a59bc19bbc1e176
+Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
+ Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
+ (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,
+ Rechte für GPIO/SPI/I2C und Einstellungen für die Hardware der uConsole.
+
+Package: uconsole-base
+Architecture: all
+Version: 2026.12.06.1629
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, dosfstools, whiptail, network-manager, iw, locales, dpkg, util-linux
+Recommends: snapper, eatmydata, rpi-eeprom, uconsole-ctl, uconsole-tools, linux-image-uconsole-lts | linux-image-uconsole-7
+Breaks: uconsole-meshtastic (<< 2026.12.06.1629), uconsole-aprs (<< 2026.12.06.1629)
+Replaces: uconsole-meshtastic (<< 2026.12.06.1629), uconsole-aprs (<< 2026.12.06.1629)
+Filename: pool/main/uconsole-base_2026.12.06.1629_all.deb
+Size: 22800
+MD5sum: c2fdac833dd4af16ebdba7001407a50d
+SHA1: 8731d5435f2b8d201f3ca616aae0dd95b0256bee
+SHA256: e5b088ed1e0bebb4dc304c19c59998c528c295b7fe19cad113e49f01745d6db3
+SHA512: fd59bbccddfbb93292da6a8068b5c2be3c1ebfcfc896e582d417f667578270ad12fd0b5713f4d432c9c0ecd8108a876d63bb73cda9f927a755a5580764448924
+Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
+ Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
+ (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,
+ Rechte für GPIO/SPI/I2C und Einstellungen für die Hardware der uConsole.
+
+Package: uconsole-ctl
+Architecture: all
+Version: 2026.11.30.1839
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3, gpiod
+Recommends: python3-pyqt6
+Filename: pool/main/uconsole-ctl_2026.11.30.1839_all.deb
+Size: 53064
+MD5sum: ec8844dd7b30e5f06b514cfc247efd44
+SHA1: 91ad0bc771ecb56b8550c15b3ab0291d2309a681
+SHA256: 57abf1cb97078636367f4b52cb2c665ef3501049da1d6e13e073a3670db7f681
+SHA512: 2879a119048002b43409c4dd556dd2786b0af0770815d113df208b2cba37f9000b26297edb9ee1691d314f21dc49bafc47e939e070b3ab3b0943711188721369
+Description: Module des uConsole / HackerGadgets AIO V2 schalten
+ GPS, LoRa, SDR und internes USB (AC1200) ein- und ausschalten, per Befehl
+ oder als Taskleisten-Programm, mit Akkuanzeige.
+
+Package: uconsole-ctl
+Architecture: all
+Version: 2026.11.30.1849
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3, gpiod
+Recommends: python3-pyqt6
+Filename: pool/main/uconsole-ctl_2026.11.30.1849_all.deb
+Size: 53040
+MD5sum: 96f2ff41f691c019d944eed6107fced2
+SHA1: a53537ad3c06a65ff176a0daa57a2e57bc50b4cd
+SHA256: 096da16ac7cc98044feb2a68f5e3c10a9603f8d404119c374eef99be7afa576d
+SHA512: c65418087dcb8cb3e0ee09996edb6b0973db34e9ce1c2a715d2d306c670e72ce580375ea7591db0342fa081cacca4ddc14fd363c6d3378c356345efa002fac2f
+Description: Module des uConsole / HackerGadgets AIO V2 schalten
+ GPS, LoRa, SDR und internes USB (AC1200) ein- und ausschalten, per Befehl
+ oder als Taskleisten-Programm, mit Akkuanzeige.
+
+Package: uconsole-ctl
+Architecture: all
+Version: 2026.11.30.1859
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3, gpiod
+Recommends: python3-pyqt6
+Filename: pool/main/uconsole-ctl_2026.11.30.1859_all.deb
+Size: 53036
+MD5sum: 84f7827e31c952a37a7612e6504a4538
+SHA1: f8ac359687b894501c15a949b1856ddcf204622f
+SHA256: 3bb893dfee9c5f4f318975be7a1b4dfbae60760840435cb3532aceb953120286
+SHA512: 14df8e5a344e8fc1cdce37481532068371ade6703ea14bfc230a98304c7f35c37e82665f9aaa33f7cbf9775a02256da34c499280344b479589a29188d6809671
+Description: Module des uConsole / HackerGadgets AIO V2 schalten
+ GPS, LoRa, SDR und internes USB (AC1200) ein- und ausschalten, per Befehl
+ oder als Taskleisten-Programm, mit Akkuanzeige.
+
+Package: uconsole-ctl
+Architecture: all
+Version: 2026.11.30.2057
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3, gpiod
+Recommends: python3-pyqt6
+Filename: pool/main/uconsole-ctl_2026.11.30.2057_all.deb
+Size: 53044
+MD5sum: af4ddcf9087068bfe694a17b571e5dd9
+SHA1: f85d7ab60c7e666d5481603294a975e555b67acd
+SHA256: 97708089c4010d65cf67277cd00b1dfb653337d4a4e76debb8fafdb888939a82
+SHA512: d5cff5aef253ca79896c416b8ddafb6a99e76a6a34661db3bdbb14f40cd4873296b8db9a5564eefb608389fa1673ef6aff9b8bf2bb284bb5c4f1aa6abababacf
+Description: Module des uConsole / HackerGadgets AIO V2 schalten
+ GPS, LoRa, SDR und internes USB (AC1200) ein- und ausschalten, per Befehl
+ oder als Taskleisten-Programm, mit Akkuanzeige.
+
+Package: uconsole-ctl
+Architecture: all
+Version: 2026.11.30.2110
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3, gpiod
+Recommends: python3-pyqt6
+Filename: pool/main/uconsole-ctl_2026.11.30.2110_all.deb
+Size: 53056
+MD5sum: eb7bc8a7e88324c344fda829222e61f5
+SHA1: e7bcf448e918bdca62f5ed03671e1227aa4f5f39
+SHA256: b4d3c87a0fa9841ff93ab018b96b762012ce8410b0414a56b2a3550fbee91d10
+SHA512: 198f3aaa81d8eb96a89f468429034851c0900b94c9184af07429effb1b43407fd103557f4705750daea033c024bb536876ddca09fc1dc9cf570f2c2557ab664c
+Description: Module des uConsole / HackerGadgets AIO V2 schalten
+ GPS, LoRa, SDR und internes USB (AC1200) ein- und ausschalten, per Befehl
+ oder als Taskleisten-Programm, mit Akkuanzeige.
+
+Package: uconsole-ctl
+Architecture: all
+Version: 2026.11.30.2124
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3, gpiod
+Recommends: python3-pyqt6
+Filename: pool/main/uconsole-ctl_2026.11.30.2124_all.deb
+Size: 53040
+MD5sum: 845f94f1789a021bdfbb1bfca645ee30
+SHA1: a453162bce69ee37204733a71a4637c919838273
+SHA256: 8dd9212e8e08e61f244381e3553d2ba4995b945e1793ca0110d3ff3d8328fddc
+SHA512: 6a3f383b64d41a9f68a1361c743add4da4c9c6962600a1d0c6c70b08ef6f09f0e57916ab3c8f4c9803ba1f1354c65ff272924b02111dc40359e96a26875f8f62
+Description: Module des uConsole / HackerGadgets AIO V2 schalten
+ GPS, LoRa, SDR und internes USB ein- und ausschalten, per Befehl
+ oder als Taskleisten-Programm, mit Akkuanzeige.
+
+Package: uconsole-ctl
+Architecture: all
+Version: 2026.12.03.2041
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3, gpiod
+Suggests: python3-pyqt6
+Filename: pool/main/uconsole-ctl_2026.12.03.2041_all.deb
+Size: 53212
+MD5sum: e4bbf72e3661d56b26951d9bc642e7c6
+SHA1: a547c08024649f279818df69482ba3fb1ff9f0ed
+SHA256: 49eb9cc2d7c41d28b30a82ec8b6c2f98648e50bd5efbb0dbb792093d815b79d9
+SHA512: 25cdb7d8be0a62308f89c19508f4e7a4b35c4ff25b70a801317f2d5d9212c9893ad6800348db13858642413942de319512bec856ffe122a9ea91a66aa5ddaff4
+Description: Module des uConsole / HackerGadgets AIO V2 schalten
+ GPS, LoRa, SDR und internes USB ein- und ausschalten, per Befehl
+ oder als Taskleisten-Programm, mit Akkuanzeige.
+
+Package: uconsole-ctl
+Architecture: all
+Version: 2026.12.03.2047
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3, gpiod
+Suggests: python3-pyqt6
+Filename: pool/main/uconsole-ctl_2026.12.03.2047_all.deb
+Size: 53208
+MD5sum: 7102f5895dea9d58cf1f8bd5b3ef2abe
+SHA1: 2554b453986835060f4d81409ed4c74ba298a0f3
+SHA256: 591f05eeca7c4c7dc1d672c3ad144ba6f830111944b60784292ca4cdfe4ee6d4
+SHA512: 9a10298b0aa6ffd16b9b1c3af609aa0c511de1e0cfff161b525209181da5b4466aa8e0cdc2c1dd164970a1aef9c7a1467136605d3d7d6d6a2ea84464f1aae96b
+Description: Module des uConsole / HackerGadgets AIO V2 schalten
+ GPS, LoRa, SDR und internes USB ein- und ausschalten, per Befehl
+ oder als Taskleisten-Programm, mit Akkuanzeige.
+
+Package: uconsole-ctl
+Architecture: all
+Version: 2026.12.03.2105
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3, gpiod
+Suggests: python3-pyqt6
+Filename: pool/main/uconsole-ctl_2026.12.03.2105_all.deb
+Size: 53192
+MD5sum: 4901f4ec7d2bac6a3985ca38296d074b
+SHA1: 871b7d85a54c2f05cff603c480fea4eae74af2d9
+SHA256: c1472c8be1a822e0c15e9131e5de3d221563fb6ce3a508db833ec257ca677662
+SHA512: 65728ef93867c5e2864b28642027655736ee43055bb5f696a88833937a453e772fe766bc8a5f42176592a58fd91dc24c43edaf08abe41a93077cb8bb56c5ad84
+Description: Module des uConsole / HackerGadgets AIO V2 schalten
+ GPS, LoRa, SDR und internes USB ein- und ausschalten, per Befehl
+ oder als Taskleisten-Programm, mit Akkuanzeige.
+
+Package: uconsole-ctl
+Architecture: all
+Version: 2026.12.04.1832
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3, gpiod
+Suggests: python3-pyqt6
+Filename: pool/main/uconsole-ctl_2026.12.04.1832_all.deb
+Size: 53488
+MD5sum: bdba83a0b1c32dd5f90e72b2f6bd1923
+SHA1: 8d758db55b8ca2ccc6dd388c537d1e32873559b3
+SHA256: 5a3af2730b54737651ac60678542cbeb174c2a9f2761d6128e4bae46a1bdd3e8
+SHA512: 7301063d3e233ae685095c6ad77e260d21f1e549acc7b04acf0e29385d39917c0d0d89121c493953e26e458526ddd9a9deeed300fdf250dc08634826917994e7
+Description: Module des uConsole / HackerGadgets AIO V2 schalten
+ GPS, LoRa, SDR und internes USB ein- und ausschalten, per Befehl
+ oder als Taskleisten-Programm, mit Akkuanzeige.
+
+Package: uconsole-ctl
+Architecture: all
+Version: 2026.12.04.1855
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3, gpiod
+Suggests: python3-pyqt6
+Filename: pool/main/uconsole-ctl_2026.12.04.1855_all.deb
+Size: 53476
+MD5sum: 6dfdf7db7ce5a2650e921a0ddc23c77d
+SHA1: ed754457437c9d30115b5281c35dd5a12da6a8d1
+SHA256: a4151fc9e72db51525e6c093e61fb5fdcb4b30df7fdd1c178d7360a45f07ee7c
+SHA512: b5646ff220e7abc187f107ff49e714ef6e1d28037885e287d3b9c8cf20f69add5d4594ab37477be095874df4e7aac82d9c9219dc0d6c5fbfc36721b5b02056cc
+Description: Module des uConsole / HackerGadgets AIO V2 schalten
+ GPS, LoRa, SDR und internes USB ein- und ausschalten, per Befehl
+ oder als Taskleisten-Programm, mit Akkuanzeige.
+
+Package: uconsole-ctl
+Architecture: all
+Version: 2026.12.04.1902
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3, gpiod
+Suggests: python3-pyqt6
+Filename: pool/main/uconsole-ctl_2026.12.04.1902_all.deb
+Size: 53480
+MD5sum: ecbdffb293d744fa5c1e6cb26bb5ab4a
+SHA1: c9b2a17017cadb9f0119bfaf10c9dd9b597eb6e4
+SHA256: 98fd920bb17856046a3242bb552c87b5dbbb3030be6d0fd07913f3843b61b248
+SHA512: 3e03eb8aeeb3a396d1835629e44bf5f4c44d33d6a9a85b69eba36b84eb54b16d44ebe34527171909f3b36daf5a74a9e5c5e42b847745007e20d1ac5173fe3aa9
+Description: Module des uConsole / HackerGadgets AIO V2 schalten
+ GPS, LoRa, SDR und internes USB ein- und ausschalten, per Befehl
+ oder als Taskleisten-Programm, mit Akkuanzeige.
+
+Package: uconsole-ctl
+Architecture: all
+Version: 2026.12.04.2225
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3, gpiod
+Suggests: python3-pyqt6
+Filename: pool/main/uconsole-ctl_2026.12.04.2225_all.deb
+Size: 53512
+MD5sum: 326d9490dba203d0ca5676438cb00162
+SHA1: af7bc360d5fae24b59027011d92b6010a7e49f7e
+SHA256: 1c42ed94fe8d1ece4fcf01ed0cc0e90a86d35c66c93611933bcdc8422aefa1d4
+SHA512: 192244ea68051710f588afacc26213dc4208ec094d50b946e9dba6f1936540dacc843431db43f1b8e8694ab99669df12e114a7c1700a727fa41bbbbc0247925a
+Description: Module des uConsole / HackerGadgets AIO V2 schalten
+ GPS, LoRa, SDR und internes USB ein- und ausschalten, per Befehl
+ oder als Taskleisten-Programm, mit Akkuanzeige.
+
+Package: uconsole-ctl
+Architecture: all
+Version: 2026.12.04.2256
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3, gpiod
+Suggests: python3-pyqt6
+Filename: pool/main/uconsole-ctl_2026.12.04.2256_all.deb
+Size: 53496
+MD5sum: df4bc54b9880e85a57afd960303d1cb9
+SHA1: d567d8bbec5dc13628ad24228644da912b3dfaf5
+SHA256: a895467c66b6ba53efcfd8cf13bdca89bc048eaac5456537dbffdc3ba6fd8df3
+SHA512: 56180cf2b6b5133b906ea8ada939b325a65491fd2479071fd69749f318ec50576cf06610e71c53aa5d77be7ac1095447f7854c0df2c2096830e3632969fdd5ee
+Description: Module des uConsole / HackerGadgets AIO V2 schalten
+ GPS, LoRa, SDR und internes USB ein- und ausschalten, per Befehl
+ oder als Taskleisten-Programm, mit Akkuanzeige.
+
+Package: uconsole-ctl
+Architecture: all
+Version: 2026.12.04.2301
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3, gpiod
+Suggests: python3-pyqt6
+Filename: pool/main/uconsole-ctl_2026.12.04.2301_all.deb
+Size: 53492
+MD5sum: f0a42840d889d0443b58e0183df74dff
+SHA1: 7f46a62e478c32082d439c836807d8670828600e
+SHA256: ecf9c229a10cf5e43bb36c2e23f76adc02eca921a58ec0b5bad8fd014e7dfb58
+SHA512: ff82fa46d37486407fcbf54be621ffe6e57d85d4abaaab8d10326e0bddfdcef0fd7bf6b3d1fa17901e67e64f74cb88fd7c0899c940aa42500efab56788250fbb
+Description: Module des uConsole / HackerGadgets AIO V2 schalten
+ GPS, LoRa, SDR und internes USB ein- und ausschalten, per Befehl
+ oder als Taskleisten-Programm, mit Akkuanzeige.
+
+Package: uconsole-ctl
+Architecture: all
+Version: 2026.12.05.2232
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3, gpiod
+Suggests: python3-pyqt6
+Filename: pool/main/uconsole-ctl_2026.12.05.2232_all.deb
+Size: 53488
+MD5sum: 70a47ae011e879cd3f1952fe9226f0fe
+SHA1: 0fd56a485c7c82a58349e808e182c9858df9a756
+SHA256: ed37ccb1062c2e58b34f93e28072eee849e68372957539c653b1e34df18d9056
+SHA512: 92bcfdd055eb31c04bec798216580ad9ca2258f3b6fc9de66570af6f5a2d788617182f7af514d9a48649a5d0aaa4cc6fd17c7abf5ee20aaa2aeffdcd1cf117ff
+Description: Module des uConsole / HackerGadgets AIO V2 schalten
+ GPS, LoRa, SDR und internes USB ein- und ausschalten, per Befehl
+ oder als Taskleisten-Programm, mit Akkuanzeige.
+
+Package: uconsole-ctl
+Architecture: all
+Version: 2026.12.06.1603
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3, gpiod
+Suggests: python3-pyqt6
+Filename: pool/main/uconsole-ctl_2026.12.06.1603_all.deb
+Size: 53516
+MD5sum: 6122f475800362dd8469db6433d29654
+SHA1: 74e22a8e4aec4aa4c36f23f7c3273c7855b66083
+SHA256: 5da284f9649d20e26da34989a1139b1e7c56c46c0bfbc0dbddfcf434675cf0e9
+SHA512: 01cda294324229d42d312d555799b06a1562b763bb7f5911a9328353a5928f8c9ea91108e26143476a21abae42c4cb33d1b84aefaffb57b67c25dc503bfa9781
+Description: Module des uConsole / HackerGadgets AIO V2 schalten
+ GPS, LoRa, SDR und internes USB ein- und ausschalten, per Befehl
+ oder als Taskleisten-Programm, mit Akkuanzeige.
+
+Package: uconsole-ctl
+Architecture: all
+Version: 2026.12.06.1629
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3, gpiod
+Suggests: python3-pyqt6
+Filename: pool/main/uconsole-ctl_2026.12.06.1629_all.deb
+Size: 53504
+MD5sum: a2a74a1f4ba0eae2fec551171b5b90e5
+SHA1: 6fac769b3d5b16bd45e1c3b83caa5d8cee124cd5
+SHA256: db0b014c3d2d6738e60aa36b50bd5285c3097967c2490cafcc579416ce4414de
+SHA512: 228f768e732dffc664a0c0ed75a392e48cf69db3227522e126ecdb8f960fb242ffc8b4b2ef9523b90949375604263d0fbf552b287d33237a3ad26ab526367615
+Description: Module des uConsole / HackerGadgets AIO V2 schalten
+ GPS, LoRa, SDR und internes USB ein- und ausschalten, per Befehl
+ oder als Taskleisten-Programm, mit Akkuanzeige.
+
+Package: uconsole-dab
+Architecture: all
+Version: 2026.12.05.2232
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.05.2232), uconsole-ctl, welle.io, polkitd, libnotify-bin
+Filename: pool/main/uconsole-dab_2026.12.05.2232_all.deb
+Size: 2044
+MD5sum: 5bbf6d1907ad86010c711f0a76e8819f
+SHA1: 0a04e9cc50f95cf864d9d457e15c3fc83db16a86
+SHA256: e07f0e156708486db0a603b7e8a6b76ecaee53dc60a587c52253f284bbe7c0a9
+SHA512: 4b0a2ce25b0cdd5830b9319df32bbc9e626ff420c69f84b166447cbdfb19cb0c7a0ec7fd8394aefe50be8cc74bae342b0544ab4d48457065c3a9e9469f440e73
+Description: DAB+-Radio (welle.io) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Digitalradio (DAB/DAB+, Band III) über den RTL-SDR der HackerGadgets AIO V2
+ mit welle.io (unverändert aus Kali). Der Startmenü-Eintrag von welle.io
+ schaltet den RTL-SDR beim Öffnen ein und beim Schließen wieder aus.
+ .
+ Beim ersten Start sucht welle.io alle Sender (Kanalsuche, ca. 1 Minute).
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade
+ der APRS-Empfang (Xastir), startet das Radio nicht.
+
+Package: uconsole-dab
+Architecture: all
+Version: 2026.12.06.1603
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.06.1603), uconsole-ctl, welle.io, polkitd, libnotify-bin
+Filename: pool/main/uconsole-dab_2026.12.06.1603_all.deb
+Size: 2048
+MD5sum: 3a627406b7ff919246fb4e8d213f958d
+SHA1: 26ed1ad444299032d5baa9015fbc84d15a3ac5fb
+SHA256: 28a912b7e2f06b855652f5fc907520d96ddeaf44331f2aa0c151ae8b5d2e6ffc
+SHA512: 787c2e71403008d33ee04ce730967ec86fa609a8d3c0cdc4357b03703c9332dda568a0ac00d6565b6f0a0d43a096bd210f32d55cf3b35fd13df85a68fce0ba00
+Description: DAB+-Radio (welle.io) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Digitalradio (DAB/DAB+, Band III) über den RTL-SDR der HackerGadgets AIO V2
+ mit welle.io (unverändert aus Kali). Der Startmenü-Eintrag von welle.io
+ schaltet den RTL-SDR beim Öffnen ein und beim Schließen wieder aus.
+ .
+ Beim ersten Start sucht welle.io alle Sender (Kanalsuche, ca. 1 Minute).
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade
+ der APRS-Empfang (Xastir), startet das Radio nicht.
+
+Package: uconsole-dab
+Architecture: all
+Version: 2026.12.06.1629
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.06.1629), uconsole-ctl, welle.io, polkitd, libnotify-bin
+Filename: pool/main/uconsole-dab_2026.12.06.1629_all.deb
+Size: 2052
+MD5sum: 9de2131da63b9ec7933553f5267aee55
+SHA1: 4d2036e232bf7d1c25471150b10e5a7d0cee43c7
+SHA256: e4ca47c92a56e635d0a4dd0b86d13a11db208fcdef69ebe82005bca1a440e490
+SHA512: f01549d7f720132931f5ea7719c79ea245ef111dc056205931c0a3f109bc4075d4b6a5c2a4723f5e9b9e3ab6dc0f4abf8af60bb994fdced2051d6020f87b5c34
+Description: DAB+-Radio (welle.io) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Digitalradio (DAB/DAB+, Band III) über den RTL-SDR der HackerGadgets AIO V2
+ mit welle.io (unverändert aus Kali). Der Startmenü-Eintrag von welle.io
+ schaltet den RTL-SDR beim Öffnen ein und beim Schließen wieder aus.
+ .
+ Beim ersten Start sucht welle.io alle Sender (Kanalsuche, ca. 1 Minute).
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade
+ der APRS-Empfang (Xastir), startet das Radio nicht.
+
+Package: uconsole-gpredict
+Architecture: all
+Version: 2026.12.04.2225
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-gps (>= 2026.12.04.1850), gpredict
+Filename: pool/main/uconsole-gpredict_2026.12.04.2225_all.deb
+Size: 2896
+MD5sum: 24a35b637c8289e45ad4ecf2fcd0a3d6
+SHA1: 158b383ff1971f112cdcc5c7f5108e802efde8cb
+SHA256: 3155efb08bafbdf7fe285d4bc1a779e49325df562b4b35151a3a7a645152eb5a
+SHA512: 707558c774571ff96458cf2c0ba539861e9f9a383f3cf2f710be92fed5cfe061a652cabd979ea42115a5aea3c5a44348049b798c72f5c79b9cc26067fd32e0f3
+Description: Satellitenverfolgung mit gpredict und GPS-Standort (ClockworkPi uConsole)
+ Richtet gpredict beim ersten Start ein: Standort „uConsole (GPS)“ wird bei
+ jedem Start und Beenden von gpsd (uconsole-gps) übernommen, Bahndaten (TLE) werden beim Öffnen
+ automatisch aktualisiert, wenn sie älter als einen Tag sind. Module:
+ Amateur (Amateurfunk-Satelliten + ISS) und Wetter (Meteor-M).
+ .
+ gpredict selbst bleibt unverändert; bestehende gpredict-Einstellungen
+ werden nicht angefasst.
+
+Package: uconsole-gpredict
+Architecture: all
+Version: 2026.12.04.2256
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-gps (>= 2026.12.04.1850), gpredict
+Filename: pool/main/uconsole-gpredict_2026.12.04.2256_all.deb
+Size: 2904
+MD5sum: d1d279c5d3cee11dea6086219de887d0
+SHA1: 64b0a64cb9916904c7ff815fcd7bc785a6987ae0
+SHA256: eca5ed5f130e1994a4ec726faedfd41936bea77571a897b0846d0113a71ecb20
+SHA512: 31539fd7d046d5c3240384cd861c356a12b42444e2251c4c884ef5ca4ed3cdaa6029c41a7f24e888b852a2e43f90e517e92873162d73a66ef56afccf8c9ce771
+Description: Satellitenverfolgung mit gpredict und GPS-Standort (ClockworkPi uConsole)
+ Richtet gpredict beim ersten Start ein: Standort „uConsole (GPS)“ wird bei
+ jedem Start und Beenden von gpsd (uconsole-gps) übernommen, Bahndaten (TLE) werden beim Öffnen
+ automatisch aktualisiert, wenn sie älter als einen Tag sind. Module:
+ Amateur (Amateurfunk-Satelliten + ISS) und Wetter (Meteor-M).
+ .
+ gpredict selbst bleibt unverändert; bestehende gpredict-Einstellungen
+ werden nicht angefasst.
+
+Package: uconsole-gpredict
+Architecture: all
+Version: 2026.12.04.2301
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-gps (>= 2026.12.04.1850), gpredict
+Filename: pool/main/uconsole-gpredict_2026.12.04.2301_all.deb
+Size: 2900
+MD5sum: 8d80b3a8cc9217906162f5e7de9f57a5
+SHA1: 3869e660fab32bc0767ac41431975cbf33d12339
+SHA256: d9cde426d610da456e59c72cae802b9e116d6ee938ade61f8705ef6d398f262e
+SHA512: 834e53916534873d80fed5ba5995da5c3a995df460da80d1186e6f905a97ef10e484c407e13544e72082cfc46acfb2541321b62e13e8de5e9c9e4823313aade0
+Description: Satellitenverfolgung mit gpredict und GPS-Standort (ClockworkPi uConsole)
+ Richtet gpredict beim ersten Start ein: Standort „uConsole (GPS)“ wird bei
+ jedem Start und Beenden von gpsd (uconsole-gps) übernommen, Bahndaten (TLE) werden beim Öffnen
+ automatisch aktualisiert, wenn sie älter als einen Tag sind. Module:
+ Amateur (Amateurfunk-Satelliten + ISS) und Wetter (Meteor-M).
+ .
+ gpredict selbst bleibt unverändert; bestehende gpredict-Einstellungen
+ werden nicht angefasst.
+
+Package: uconsole-gpredict
+Architecture: all
+Version: 2026.12.05.2232
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-gps (>= 2026.12.04.1850), gpredict
+Filename: pool/main/uconsole-gpredict_2026.12.05.2232_all.deb
+Size: 2908
+MD5sum: 047eab97b78202a6e2d456c11e1fe409
+SHA1: 982b67964b5ad8b0688389fc4b86d18cadddc169
+SHA256: 2844d796138eb8bb095af0d11377d91199b9343894e3f28545ed41f9dab91ff2
+SHA512: 69b88ac6b132d81d5c2f72216a056d57671211373096068e9b5337621e9990a9e83c324564dff7cc55a4e5c90c48eec9bcb75e8d58c1cba60eb8e3f871dc1f9b
+Description: Satellitenverfolgung mit gpredict und GPS-Standort (ClockworkPi uConsole)
+ Richtet gpredict beim ersten Start ein: Standort „uConsole (GPS)“ wird bei
+ jedem Start und Beenden von gpsd (uconsole-gps) übernommen, Bahndaten (TLE) werden beim Öffnen
+ automatisch aktualisiert, wenn sie älter als einen Tag sind. Module:
+ Amateur (Amateurfunk-Satelliten + ISS) und Wetter (Meteor-M).
+ .
+ gpredict selbst bleibt unverändert; bestehende gpredict-Einstellungen
+ werden nicht angefasst.
+
+Package: uconsole-gpredict
+Architecture: all
+Version: 2026.12.06.1603
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-gps (>= 2026.12.04.1850), gpredict
+Filename: pool/main/uconsole-gpredict_2026.12.06.1603_all.deb
+Size: 2908
+MD5sum: 724685c2c0c12d1da4f562d4135ec888
+SHA1: e5fb3f0dde8ad595e088e9c5bb9b73aa72c93381
+SHA256: 4e9381ae8e55fe98080633df88da21580898afcf52d7bf94f540e333d924d234
+SHA512: b019602a21e89d493fc3e635a212399da5d65cc3419acf1dcfb0e679ae662b3f7ffd0a15bf88934ac8041358d329ea479c9313e52520bceb2cdea4cebb3e11bc
+Description: Satellitenverfolgung mit gpredict und GPS-Standort (ClockworkPi uConsole)
+ Richtet gpredict beim ersten Start ein: Standort „uConsole (GPS)“ wird bei
+ jedem Start und Beenden von gpsd (uconsole-gps) übernommen, Bahndaten (TLE) werden beim Öffnen
+ automatisch aktualisiert, wenn sie älter als einen Tag sind. Module:
+ Amateur (Amateurfunk-Satelliten + ISS) und Wetter (Meteor-M).
+ .
+ gpredict selbst bleibt unverändert; bestehende gpredict-Einstellungen
+ werden nicht angefasst.
+
+Package: uconsole-gpredict
+Architecture: all
+Version: 2026.12.06.1629
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-gps (>= 2026.12.04.1850), gpredict
+Filename: pool/main/uconsole-gpredict_2026.12.06.1629_all.deb
+Size: 2904
+MD5sum: 2d6e52998ac8820f3e2e9b566888c59a
+SHA1: c848bef247cf2b9397639c8109629cd4fa2fedfe
+SHA256: 2702901a8179752bfd9611ff8f5d3fd8cb127f3ead41010339c749863454cda6
+SHA512: 6537b2de25d1044f85a9562ca4a84e516683a17a15482f0952740f5b9464abd6d00e274d43c6f4f8f09e7dbf021e830a6db5c6152f4922bb143ff478a68a20ef
+Description: Satellitenverfolgung mit gpredict und GPS-Standort (ClockworkPi uConsole)
+ Richtet gpredict beim ersten Start ein: Standort „uConsole (GPS)“ wird bei
+ jedem Start und Beenden von gpsd (uconsole-gps) übernommen, Bahndaten (TLE) werden beim Öffnen
+ automatisch aktualisiert, wenn sie älter als einen Tag sind. Module:
+ Amateur (Amateurfunk-Satelliten + ISS) und Wetter (Meteor-M).
+ .
+ gpredict selbst bleibt unverändert; bestehende gpredict-Einstellungen
+ werden nicht angefasst.
+
+Package: uconsole-gps
+Architecture: all
+Version: 2026.12.03.2041
+Priority: optional
+Section: misc
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, gpsd, gpsd-clients, socat, chrony
+Filename: pool/main/uconsole-gps_2026.12.03.2041_all.deb
+Size: 2812
+MD5sum: 51b1ac98fb73f49eceb8734de1373aff
+SHA1: 12216b85bcd25b128c38f28d4a10cc0f20335e9a
+SHA256: ec86a711888180443aae3d57352cd2687abab42aefc324cda68a89d969fc22c3
+SHA512: 0ac4ba00cd855f2b76be40937b63ddec55a04acdd41bcbb80c8290bca98bd532b0c8da72a1140d8c650d2b0c695ad1b9eecc8192fbc463cd9e58a50430094c52
+Description: GPS des AIO-Boards für mehrere Programme gleichzeitig (ClockworkPi uConsole)
+ gpsd liest als einziges Programm das GPS-Modul (/dev/ttyAMA0, 9600 Baud).
+ Alle anderen holen die Daten von gpsd: Programme mit gpsd-Unterstützung direkt,
+ Programme, die nur eine serielle Schnittstelle können, über /dev/ttyGPS
+ (Dienst uconsole-gps-tty). gpsd startet erst, wenn ein Programm GPS anfordert;
+ das GPS-Modul wird dabei automatisch ein- und danach wieder ausgeschaltet.
+ chrony nutzt die GPS-Zeit, solange gpsd läuft.
+
+Package: uconsole-gps
+Architecture: all
+Version: 2026.12.03.2047
+Priority: optional
+Section: misc
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, gpsd, gpsd-tools, socat, chrony
+Suggests: gpsd-clients
+Filename: pool/main/uconsole-gps_2026.12.03.2047_all.deb
+Size: 2828
+MD5sum: 1f5dfd226324fd374e83763be4c6ffcb
+SHA1: 14e788926df742bda19258adabdf0bc3b5e170ad
+SHA256: 3103f71040889125771bd1ef39ce4fe988ca9ff7d0c13c5606dcb5c20f439ff2
+SHA512: 953a1c178d8d4a6ca5327859ee8c4081ff63963e9beaefc89ec90e268cd5e18e80603c3a65f0a9164dfc83157a3d1a3029983c49b2dd2d46a51c90449f66d2d2
+Description: GPS des AIO-Boards für mehrere Programme gleichzeitig (ClockworkPi uConsole)
+ gpsd liest als einziges Programm das GPS-Modul (/dev/ttyAMA0, 9600 Baud).
+ Alle anderen holen die Daten von gpsd: Programme mit gpsd-Unterstützung direkt,
+ Programme, die nur eine serielle Schnittstelle können, über /dev/ttyGPS
+ (Dienst uconsole-gps-tty). gpsd startet erst, wenn ein Programm GPS anfordert;
+ das GPS-Modul wird dabei automatisch ein- und danach wieder ausgeschaltet.
+ chrony nutzt die GPS-Zeit, solange gpsd läuft.
+
+Package: uconsole-gps
+Architecture: all
+Version: 2026.12.03.2105
+Priority: optional
+Section: misc
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, gpsd, gpsd-tools, socat, chrony, iproute2
+Suggests: gpsd-clients
+Filename: pool/main/uconsole-gps_2026.12.03.2105_all.deb
+Size: 3520
+MD5sum: f09f1cf3beaada53e61dcc942b85e37e
+SHA1: 651e104ef1a6b7f65513dc8030a5051fd239c656
+SHA256: fcec9569ed40e341ea1e30bce79491e24307b784e924dbe1404baf8b5af587df
+SHA512: 57f84855a8f031c455519696429239ce5063dab941bae2a0bae625154a9df919b9e3b1180dc39b216e7c68a3fafecc59e9af82386d42202b05f56acff28a4cba
+Description: GPS des AIO-Boards für mehrere Programme gleichzeitig (ClockworkPi uConsole)
+ gpsd liest als einziges Programm das GPS-Modul (/dev/ttyAMA0, 9600 Baud).
+ Alle anderen holen die Daten von gpsd: Programme mit gpsd-Unterstützung direkt,
+ Programme, die nur eine serielle Schnittstelle können, über /dev/ttyGPS
+ (Dienst uconsole-gps-tty). gpsd startet erst, wenn ein Programm GPS anfordert, und endet 2 Minuten nach
+ dem letzten; das GPS-Modul wird dabei automatisch ein- und ausgeschaltet.
+ chrony nutzt die GPS-Zeit, solange gpsd läuft.
+
+Package: uconsole-gps
+Architecture: all
+Version: 2026.12.04.1832
+Priority: optional
+Section: misc
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, gpsd, gpsd-tools, socat, chrony, iproute2
+Suggests: gpsd-clients
+Filename: pool/main/uconsole-gps_2026.12.04.1832_all.deb
+Size: 3700
+MD5sum: 4e398c3ed19490933b89794dfe766715
+SHA1: c1e0ee962292ad2253b86c8826df6a27e5c5937f
+SHA256: 0ccb8e81946e950562b8cb54d849f4eab79dd47c3c737a46ef86c4a94e9e4715
+SHA512: 6ef52ab162736590f379e9d735e6e5174be8dfc04efd49654f0f9572e2881deacbcbc3414c99e2b194a4be62a60097f7a14f5d49eb80e5fc85a3d57684a31cc7
+Description: GPS des AIO-Boards für mehrere Programme gleichzeitig (ClockworkPi uConsole)
+ gpsd liest als einziges Programm das GPS-Modul (/dev/ttyAMA0, 9600 Baud).
+ Alle anderen holen die Daten von gpsd: Programme mit gpsd-Unterstützung direkt,
+ Programme, die nur eine serielle Schnittstelle können, über /dev/ttyGPS
+ (Dienst uconsole-gps-tty). gpsd startet erst, wenn ein Programm GPS anfordert, und endet 2 Minuten nach
+ dem letzten; das GPS-Modul wird dabei automatisch ein- und ausgeschaltet.
+ chrony nutzt die GPS-Zeit, solange gpsd läuft.
+
+Package: uconsole-gps
+Architecture: all
+Version: 2026.12.04.1855
+Priority: optional
+Section: misc
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, gpsd, gpsd-tools, socat, chrony, iproute2, python3
+Suggests: gpsd-clients
+Filename: pool/main/uconsole-gps_2026.12.04.1855_all.deb
+Size: 4668
+MD5sum: 99ef606d94ce3f1f12fc8b0df2c79da3
+SHA1: ef1659a1efc6253918e561470ca3caa6f5b5d81c
+SHA256: dd8598061af693b7384354b91d91b8e4af2a2c5e5204a4306f3620063e46c5dd
+SHA512: c16054e1d8a6c7b6cabfebca745f57d272614de3abc05796a6954510279c201f2be024e22c4dafb29a56ed8668989ce75e3d922932cadc060c3a2c4090bfdbf3
+Description: GPS des AIO-Boards für mehrere Programme gleichzeitig (ClockworkPi uConsole)
+ gpsd liest als einziges Programm das GPS-Modul (/dev/ttyAMA0, 9600 Baud).
+ Alle anderen holen die Daten von gpsd: Programme mit gpsd-Unterstützung direkt,
+ Programme, die nur eine serielle Schnittstelle können, über /dev/ttyGPS
+ (Dienst uconsole-gps-tty). gpsd startet erst, wenn ein Programm GPS anfordert, und endet 2 Minuten nach
+ dem letzten; das GPS-Modul wird dabei automatisch ein- und ausgeschaltet.
+ chrony nutzt die GPS-Zeit, solange gpsd läuft.
+
+Package: uconsole-gps
+Architecture: all
+Version: 2026.12.04.1902
+Priority: optional
+Section: misc
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, gpsd, gpsd-tools, socat, chrony, iproute2, python3
+Suggests: gpsd-clients
+Filename: pool/main/uconsole-gps_2026.12.04.1902_all.deb
+Size: 4672
+MD5sum: a97e94ba723e802b1d4198834e33b653
+SHA1: 80993675b57581e37ed09b1995ebcfe60363032b
+SHA256: 904a911f8edadfc2a29761543dd237bec358800c3353e4fe316d7ae63883607d
+SHA512: 0daeffb810c7f6e2db9188416e6a77216896d096fa775276a535e9435774eb081930d2d60b27392472828b5f4e4fe42fd8550a020ef4c0217e831c02b0b8a527
+Description: GPS des AIO-Boards für mehrere Programme gleichzeitig (ClockworkPi uConsole)
+ gpsd liest als einziges Programm das GPS-Modul (/dev/ttyAMA0, 9600 Baud).
+ Alle anderen holen die Daten von gpsd: Programme mit gpsd-Unterstützung direkt,
+ Programme, die nur eine serielle Schnittstelle können, über /dev/ttyGPS
+ (Dienst uconsole-gps-tty). gpsd startet erst, wenn ein Programm GPS anfordert, und endet 2 Minuten nach
+ dem letzten; das GPS-Modul wird dabei automatisch ein- und ausgeschaltet.
+ chrony nutzt die GPS-Zeit, solange gpsd läuft.
+
+Package: uconsole-gps
+Architecture: all
+Version: 2026.12.04.2225
+Priority: optional
+Section: misc
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, gpsd, gpsd-tools, socat, chrony, iproute2, python3
+Suggests: gpsd-clients
+Filename: pool/main/uconsole-gps_2026.12.04.2225_all.deb
+Size: 4672
+MD5sum: 47be689d863f1f7d2659878780515dac
+SHA1: 967a8e175f412deec9a2f67b8e71db3bb6982103
+SHA256: 1782137327ba0ad4f0efd50f6344574dea2062b9c3440a62701ec7cfcb5d60a0
+SHA512: b4c10d25b506ada462f4dc85aa84626ab643be66480cc331571ed469f888b04f72ac1f86e73293d94ad5a60f9b4bd2d22dd1aa669cb9068a91aab2b95a2b626e
+Description: GPS des AIO-Boards für mehrere Programme gleichzeitig (ClockworkPi uConsole)
+ gpsd liest als einziges Programm das GPS-Modul (/dev/ttyAMA0, 9600 Baud).
+ Alle anderen holen die Daten von gpsd: Programme mit gpsd-Unterstützung direkt,
+ Programme, die nur eine serielle Schnittstelle können, über /dev/ttyGPS
+ (Dienst uconsole-gps-tty). gpsd startet erst, wenn ein Programm GPS anfordert, und endet 2 Minuten nach
+ dem letzten; das GPS-Modul wird dabei automatisch ein- und ausgeschaltet.
+ chrony nutzt die GPS-Zeit, solange gpsd läuft.
+
+Package: uconsole-gps
+Architecture: all
+Version: 2026.12.04.2256
+Priority: optional
+Section: misc
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, gpsd, gpsd-tools, socat, chrony, iproute2, python3
+Suggests: gpsd-clients
+Filename: pool/main/uconsole-gps_2026.12.04.2256_all.deb
+Size: 4744
+MD5sum: c9145c3976e445dc956fc3c148ebb57b
+SHA1: df1b28f3830497bf9e40718311ad24145db081bf
+SHA256: b90ed189a220e28cf5bad45620aaa316959fcca9a03a84727b89f0fcace4b6a0
+SHA512: 448c2ecef90840ff82e6017f85d469e32453bb47fe4473ab807961c1189083412c612029ab1770843f1ba01e8abc9231e55fe40d2197dc4a4515fe40054c22ea
+Description: GPS des AIO-Boards für mehrere Programme gleichzeitig (ClockworkPi uConsole)
+ gpsd liest als einziges Programm das GPS-Modul (/dev/ttyAMA0, 9600 Baud).
+ Alle anderen holen die Daten von gpsd: Programme mit gpsd-Unterstützung direkt,
+ Programme, die nur eine serielle Schnittstelle können, über /dev/ttyGPS
+ (Dienst uconsole-gps-tty). gpsd startet erst, wenn ein Programm GPS anfordert, und endet 2 Minuten nach
+ dem letzten; das GPS-Modul wird dabei automatisch ein- und ausgeschaltet.
+ chrony nutzt die GPS-Zeit, solange gpsd läuft.
+
+Package: uconsole-gps
+Architecture: all
+Version: 2026.12.04.2301
+Priority: optional
+Section: misc
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, gpsd, gpsd-tools, socat, chrony, iproute2, python3
+Suggests: gpsd-clients
+Filename: pool/main/uconsole-gps_2026.12.04.2301_all.deb
+Size: 4740
+MD5sum: 75153672681d87717a84c8f5cc42d98f
+SHA1: 53d3639e78c9dd1a3bb883220635a96a289a7a9b
+SHA256: 5cc0abfb02a7869ac1b7a11c2d0a64bd45b8d6f7aebb66ffe417a90a3aca7b1e
+SHA512: 66009ee8ea090947af215c19bc96c8a8c2c886a5289f858e88485e73cbef65c85a3a23ac9b7579a4449eea2e6ebaf55db3dd71bd46d5ac0abb17ad5c548ffee8
+Description: GPS des AIO-Boards für mehrere Programme gleichzeitig (ClockworkPi uConsole)
+ gpsd liest als einziges Programm das GPS-Modul (/dev/ttyAMA0, 9600 Baud).
+ Alle anderen holen die Daten von gpsd: Programme mit gpsd-Unterstützung direkt,
+ Programme, die nur eine serielle Schnittstelle können, über /dev/ttyGPS
+ (Dienst uconsole-gps-tty). gpsd startet erst, wenn ein Programm GPS anfordert, und endet 2 Minuten nach
+ dem letzten; das GPS-Modul wird dabei automatisch ein- und ausgeschaltet.
+ chrony nutzt die GPS-Zeit, solange gpsd läuft.
+
+Package: uconsole-gps
+Architecture: all
+Version: 2026.12.05.2232
+Priority: optional
+Section: misc
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, gpsd, gpsd-tools, socat, chrony, iproute2, python3
+Suggests: gpsd-clients
+Filename: pool/main/uconsole-gps_2026.12.05.2232_all.deb
+Size: 4744
+MD5sum: 070b106fc89cf2646dc527fd1eb7b415
+SHA1: f357ae9ffaaf740cb20c818ecdb1b2cfbacbc20e
+SHA256: 400db4f72b959f1726f9eb63c1a8af8edb0ac0fe4eebf86fe7fea879880003b5
+SHA512: 5bd059c8f16b92d41831ea8e7be7d550ac303e68ffb0940791cb8a56f04807f6821c33b862117d42b096618b2e97fa5a3d6fe928b7dbf8489ef5729e4c8f0b41
+Description: GPS des AIO-Boards für mehrere Programme gleichzeitig (ClockworkPi uConsole)
+ gpsd liest als einziges Programm das GPS-Modul (/dev/ttyAMA0, 9600 Baud).
+ Alle anderen holen die Daten von gpsd: Programme mit gpsd-Unterstützung direkt,
+ Programme, die nur eine serielle Schnittstelle können, über /dev/ttyGPS
+ (Dienst uconsole-gps-tty). gpsd startet erst, wenn ein Programm GPS anfordert, und endet 2 Minuten nach
+ dem letzten; das GPS-Modul wird dabei automatisch ein- und ausgeschaltet.
+ chrony nutzt die GPS-Zeit, solange gpsd läuft.
+
+Package: uconsole-gps
+Architecture: all
+Version: 2026.12.06.1603
+Priority: optional
+Section: misc
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, gpsd, gpsd-tools, socat, chrony, iproute2, python3
+Suggests: gpsd-clients
+Filename: pool/main/uconsole-gps_2026.12.06.1603_all.deb
+Size: 4744
+MD5sum: 11158af929b6058d23310295bcfc9183
+SHA1: 867064394da06c7b41b39e007a04a1295f323b62
+SHA256: 0c7b5294d504d691f05b7eb1dc19fac80739bb61f94062e5f6e419f11eed901a
+SHA512: 4bc024f80ca29d1c802965ca90af46cf787bdbe2f0792fe8033b99ea7e6f5c86f109919a26c2913e8257de769d7e766a3a5c63e70e5403ae0754f4e577197f0e
+Description: GPS des AIO-Boards für mehrere Programme gleichzeitig (ClockworkPi uConsole)
+ gpsd liest als einziges Programm das GPS-Modul (/dev/ttyAMA0, 9600 Baud).
+ Alle anderen holen die Daten von gpsd: Programme mit gpsd-Unterstützung direkt,
+ Programme, die nur eine serielle Schnittstelle können, über /dev/ttyGPS
+ (Dienst uconsole-gps-tty). gpsd startet erst, wenn ein Programm GPS anfordert, und endet 2 Minuten nach
+ dem letzten; das GPS-Modul wird dabei automatisch ein- und ausgeschaltet.
+ chrony nutzt die GPS-Zeit, solange gpsd läuft.
+
+Package: uconsole-gps
+Architecture: all
+Version: 2026.12.06.1629
+Priority: optional
+Section: misc
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, gpsd, gpsd-tools, socat, chrony, iproute2, python3
+Suggests: gpsd-clients
+Filename: pool/main/uconsole-gps_2026.12.06.1629_all.deb
+Size: 4744
+MD5sum: 9bec54c1697fde7cb93e6cd050b8d6fb
+SHA1: 25be6a7915352c84609f41138bad0db69522c355
+SHA256: 722275941792554e135421ae551c3e7763995c98094689c46d949f5c203a7180
+SHA512: e936bfadd4ae8307fdbfcaf705e8b97e4eedce4f3a478adacc250710c8ec7da5812cbbde09668bade1f12d172cafe316bb9adb02ddce371e2b826005e3eb5bff
+Description: GPS des AIO-Boards für mehrere Programme gleichzeitig (ClockworkPi uConsole)
+ gpsd liest als einziges Programm das GPS-Modul (/dev/ttyAMA0, 9600 Baud).
+ Alle anderen holen die Daten von gpsd: Programme mit gpsd-Unterstützung direkt,
+ Programme, die nur eine serielle Schnittstelle können, über /dev/ttyGPS
+ (Dienst uconsole-gps-tty). gpsd startet erst, wenn ein Programm GPS anfordert, und endet 2 Minuten nach
+ dem letzten; das GPS-Modul wird dabei automatisch ein- und ausgeschaltet.
+ chrony nutzt die GPS-Zeit, solange gpsd läuft.
+
+Package: uconsole-kismet
+Architecture: all
+Version: 2026.12.04.2225
+Priority: optional
+Section: net
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), kismet, iproute2, xdg-utils
+Filename: pool/main/uconsole-kismet_2026.12.04.2225_all.deb
+Size: 4000
+MD5sum: ee1bfdcfd1c1b412cc06b9ccac46df17
+SHA1: 0a3fb857471c8b89495a1f7bd3e75a801945832a
+SHA256: 7deb83dd3f1e2f1e2b4eda04decc0ed24e186d48a1fdcdd33ef96b07af26f924
+SHA512: 72562713f06c87da0918bfae3f38a64ca0d783f5761024a168282ad3a0192931b9143b96794ac8ca1ca395832f8bbaf720f76917db71cfeacecd79c2b3dc7cec
+Description: Kismet mit AC1200-WLAN und GPS (ClockworkPi uConsole)
+ Startet Kismet mit der AC1200 (MediaTek, internes USB) als WLAN-Quelle im
+ Monitor-Modus; das eingebaute WLAN des CM5 bleibt für das Internet frei.
+ Die AC1200 wird dafür eingeschaltet und danach wieder ausgeschaltet, die
+ Position kommt über gpsd (uconsole-gps), die Weboberfläche öffnet sich im
+ Browser und ist nur auf dem Gerät selbst erreichbar (127.0.0.1:2501).
+ .
+ Aufzeichnung in ~/kismet nur als Kismet-Datenbank ohne Datenpakete
+ (Netze, Geräte, Positionen, Verwaltungsrahmen – keine Inhalte).
+ Kismet selbst bleibt unverändert.
+
+Package: uconsole-kismet
+Architecture: all
+Version: 2026.12.04.2256
+Priority: optional
+Section: net
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), kismet, iproute2, xdg-utils
+Filename: pool/main/uconsole-kismet_2026.12.04.2256_all.deb
+Size: 4000
+MD5sum: d6488d7bcf438e908f8a752161607271
+SHA1: 954bcd43026c908e9597106b38c769a08f2465e1
+SHA256: 74bd86c18faa85548d2baea07113fb1b52ec917d790f7861841e3672a06659ec
+SHA512: c0da6600bb97fc2d62a59aec65ab9b5223d3b7fe7b932b652374841f395fa73dc39cb7ed79f69cf78ca02f1bb514837681f30fb7e4915e4281801300c796d4d1
+Description: Kismet mit AC1200-WLAN und GPS (ClockworkPi uConsole)
+ Startet Kismet mit der AC1200 (MediaTek, internes USB) als WLAN-Quelle im
+ Monitor-Modus; das eingebaute WLAN des CM5 bleibt für das Internet frei.
+ Die AC1200 wird dafür eingeschaltet und danach wieder ausgeschaltet, die
+ Position kommt über gpsd (uconsole-gps), die Weboberfläche öffnet sich im
+ Browser und ist nur auf dem Gerät selbst erreichbar (127.0.0.1:2501).
+ .
+ Aufzeichnung in ~/kismet nur als Kismet-Datenbank ohne Datenpakete
+ (Netze, Geräte, Positionen, Verwaltungsrahmen – keine Inhalte).
+ Kismet selbst bleibt unverändert.
+
+Package: uconsole-kismet
+Architecture: all
+Version: 2026.12.04.2301
+Priority: optional
+Section: net
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), kismet, iproute2, xdg-utils
+Filename: pool/main/uconsole-kismet_2026.12.04.2301_all.deb
+Size: 4000
+MD5sum: 9dafa366bf150700c516a04d7c927c81
+SHA1: f9a6ae33681716946724d7e3219e1b85447241a0
+SHA256: 9f0c69c10c0d8e330b2e76c1335fa22181c985719000c527f36200a6547bf552
+SHA512: 0e54f3007a34995e03f16813b00617fe0d10f90496c77477e6901cbdaa0e08ef9bc0a4648808e18650c122f1a0f1de47b26b34cca5915b1f19f3c7dbeeea2436
+Description: Kismet mit AC1200-WLAN und GPS (ClockworkPi uConsole)
+ Startet Kismet mit der AC1200 (MediaTek, internes USB) als WLAN-Quelle im
+ Monitor-Modus; das eingebaute WLAN des CM5 bleibt für das Internet frei.
+ Die AC1200 wird dafür eingeschaltet und danach wieder ausgeschaltet, die
+ Position kommt über gpsd (uconsole-gps), die Weboberfläche öffnet sich im
+ Browser und ist nur auf dem Gerät selbst erreichbar (127.0.0.1:2501).
+ .
+ Aufzeichnung in ~/kismet nur als Kismet-Datenbank ohne Datenpakete
+ (Netze, Geräte, Positionen, Verwaltungsrahmen – keine Inhalte).
+ Kismet selbst bleibt unverändert.
+
+Package: uconsole-kismet
+Architecture: all
+Version: 2026.12.05.2232
+Priority: optional
+Section: net
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), kismet, iproute2, xdg-utils
+Filename: pool/main/uconsole-kismet_2026.12.05.2232_all.deb
+Size: 4160
+MD5sum: 7211169dcaeb8f3e47f23b95a875231a
+SHA1: faa498159b4f538ae2602d403ab28cd7a6deb5ab
+SHA256: d4aafbf5bfe7f2716900c9b7998aad96e90f35060590419e20eb6b6470805b23
+SHA512: 5db9c06981794781985a01a52ab3f3a85e9d030fde796285ff446a0d094847436fd8f4164e68be0829a681eb1dff87234a476a128f83bcd88162c78dce14ab48
+Description: Kismet mit AC1200-WLAN und GPS (ClockworkPi uConsole)
+ Startet Kismet mit der AC1200 (MediaTek, internes USB) als WLAN-Quelle im
+ Monitor-Modus; das eingebaute WLAN des CM5 bleibt für das Internet frei.
+ Die AC1200 wird dafür eingeschaltet und danach wieder ausgeschaltet, die
+ Position kommt über gpsd (uconsole-gps), die Weboberfläche öffnet sich im
+ Browser und ist nur auf dem Gerät selbst erreichbar (127.0.0.1:2501).
+ .
+ Aufzeichnung in ~/kismet nur als Kismet-Datenbank ohne Datenpakete
+ (Netze, Geräte, Positionen, Verwaltungsrahmen – keine Inhalte).
+ Kismet selbst bleibt unverändert.
+
+Package: uconsole-kismet
+Architecture: all
+Version: 2026.12.06.1603
+Priority: optional
+Section: net
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), kismet, iproute2, xdg-utils
+Filename: pool/main/uconsole-kismet_2026.12.06.1603_all.deb
+Size: 4164
+MD5sum: 880547c30024bf9adb409e50613763a2
+SHA1: bb0fec62ac60016aa54233b7cb315c3996e9757f
+SHA256: 0a1602947d358aef43fceab9d3e0493f78ae7f64ed63af671203c13247d1dd15
+SHA512: aa3f5230726b00bbb5bfa3032854c3337c7ac32a89b3f062ecea4af07cb2c5866088a123bde9fb49456ace8dba2ad1eff0f1ad2f7c11350a16cb8cc317f67b7a
+Description: Kismet mit AC1200-WLAN und GPS (ClockworkPi uConsole)
+ Startet Kismet mit der AC1200 (MediaTek, internes USB) als WLAN-Quelle im
+ Monitor-Modus; das eingebaute WLAN des CM5 bleibt für das Internet frei.
+ Die AC1200 wird dafür eingeschaltet und danach wieder ausgeschaltet, die
+ Position kommt über gpsd (uconsole-gps), die Weboberfläche öffnet sich im
+ Browser und ist nur auf dem Gerät selbst erreichbar (127.0.0.1:2501).
+ .
+ Aufzeichnung in ~/kismet nur als Kismet-Datenbank ohne Datenpakete
+ (Netze, Geräte, Positionen, Verwaltungsrahmen – keine Inhalte).
+ Kismet selbst bleibt unverändert.
+
+Package: uconsole-kismet
+Architecture: all
+Version: 2026.12.06.1629
+Priority: optional
+Section: net
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), kismet, iproute2, xdg-utils
+Filename: pool/main/uconsole-kismet_2026.12.06.1629_all.deb
+Size: 4160
+MD5sum: f52414a18df731643efe50fbb06497cc
+SHA1: 82d32f6f26886ad094519f0e74d046a9ef11af88
+SHA256: 0b77e82e0f81b4484b8eba10a20764ff3768b928ac722bfc58d8d2bc00693a1b
+SHA512: 862a993759a995da791bf42e3226622f6fcfdbfc1f58f3a907aaa6401a9a82de3f77e2e8365864493ec1028246fc1a37c29a01e30a7a4dc71da9d15c28f890b0
+Description: Kismet mit AC1200-WLAN und GPS (ClockworkPi uConsole)
+ Startet Kismet mit der AC1200 (MediaTek, internes USB) als WLAN-Quelle im
+ Monitor-Modus; das eingebaute WLAN des CM5 bleibt für das Internet frei.
+ Die AC1200 wird dafür eingeschaltet und danach wieder ausgeschaltet, die
+ Position kommt über gpsd (uconsole-gps), die Weboberfläche öffnet sich im
+ Browser und ist nur auf dem Gerät selbst erreichbar (127.0.0.1:2501).
+ .
+ Aufzeichnung in ~/kismet nur als Kismet-Datenbank ohne Datenpakete
+ (Netze, Geräte, Positionen, Verwaltungsrahmen – keine Inhalte).
+ Kismet selbst bleibt unverändert.
+
+Package: uconsole-meshcore
+Architecture: all
+Version: 2026.12.05.2232
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.05.2232), uconsole-ctl, zephcore, meshy, nftables, network-manager, polkitd, iproute2, libglib2.0-bin, libnotify-bin
+Filename: pool/main/uconsole-meshcore_2026.12.05.2232_all.deb
+Size: 5472
+MD5sum: 4b179f4190dc02738d5e52aebcebfeb3
+SHA1: 872c9d12e0fe504843002f87de00524df2beeb44
+SHA256: c05f3e424673de48b39009cb4b898e510f82aba46c55560b86f4e18129ed0cd1
+SHA512: b27e8b6b002373673a4ad6ed4e6dfb49c647e4fd37d50a39039b918872b116a59387e8cb5f0ec7ef09a527a5e36d0f6d92c4cdfdaf6890771d60ee4ccd586fdf
+Description: MeshCore mit dem LoRa-Funkchip der AIO V2 (ClockworkPi uConsole)
+ Richtet ZephCore (MeshCore als Linux-Programm, Paket zephcore) als Dienst
+ zephcore.service ein: eigener Systembenutzer, Knotendaten unter
+ /var/lib/zephcore, LoRa-Strom wird mit dem Dienst ein- und ausgeschaltet.
+ Meshtastic und MeshCore schließen sich aus (ein Funkchip).
+ .
+ Der Startmenü-Eintrag „MeshCore“ startet den Knoten und öffnet Meshy;
+ beim ersten Mal in Meshy „TCP“ mit localhost, Port 5000 anlegen. Meshy zu =
+ Knoten aus, außer MeshCore ist dauerhaft eingeschaltet (uconsole-config unter
+ Software → LoRa-Mesh). Dann kann sich die MeshCore-App auf dem Handy per
+ WLAN (IP der uConsole, Port 5000) verbinden – nur ein Client gleichzeitig.
+ .
+ Zugang von außen ist gesperrt, außer im WLAN, das unter Software → LoRa-Mesh
+ als Handy-Hotspot gewählt ist. Kein GPS: die Position kommt von der
+ Handy-App oder wird in Meshy von Hand gesetzt.
+
+Package: uconsole-meshcore
+Architecture: all
+Version: 2026.12.06.1603
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.06.1603), uconsole-ctl, zephcore, meshy, nftables, network-manager, polkitd, iproute2, libglib2.0-bin, libnotify-bin
+Filename: pool/main/uconsole-meshcore_2026.12.06.1603_all.deb
+Size: 5476
+MD5sum: 14d0c01c50d6ec5e8cd1b04cf3fb6722
+SHA1: 7a03714b14e4346028d13acee007bd8b64033f6c
+SHA256: 406ef54904b8318f049c85ff125cf615f9a8a096cb217ac0fe522286a0d2b2ef
+SHA512: ff85547c6028289ec2c5c948d1642c4eb483d3f1a5acefe2c8478a1a240293d87c7fec37e10c0e6c23cae7ba49b98efc62f28703cd37377c7f64f454d18f52b7
+Description: MeshCore mit dem LoRa-Funkchip der AIO V2 (ClockworkPi uConsole)
+ Richtet ZephCore (MeshCore als Linux-Programm, Paket zephcore) als Dienst
+ zephcore.service ein: eigener Systembenutzer, Knotendaten unter
+ /var/lib/zephcore, LoRa-Strom wird mit dem Dienst ein- und ausgeschaltet.
+ Meshtastic und MeshCore schließen sich aus (ein Funkchip).
+ .
+ Der Startmenü-Eintrag „MeshCore“ startet den Knoten und öffnet Meshy;
+ beim ersten Mal in Meshy „TCP“ mit localhost, Port 5000 anlegen. Meshy zu =
+ Knoten aus, außer MeshCore ist dauerhaft eingeschaltet (uconsole-config unter
+ Software → LoRa-Mesh). Dann kann sich die MeshCore-App auf dem Handy per
+ WLAN (IP der uConsole, Port 5000) verbinden – nur ein Client gleichzeitig.
+ .
+ Zugang von außen ist gesperrt, außer im WLAN, das unter Software → LoRa-Mesh
+ als Handy-Hotspot gewählt ist. Kein GPS: die Position kommt von der
+ Handy-App oder wird in Meshy von Hand gesetzt.
+
+Package: uconsole-meshcore
+Architecture: all
+Version: 2026.12.06.1629
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.06.1629), uconsole-ctl, zephcore, meshy, nftables, network-manager, polkitd, iproute2, libglib2.0-bin, libnotify-bin
+Filename: pool/main/uconsole-meshcore_2026.12.06.1629_all.deb
+Size: 5472
+MD5sum: 7e40e64f6001d7d2cedc0151c3ba5bdf
+SHA1: d4ae0591e821c1a35c5d1626ae9e0e903c614dd6
+SHA256: f96cc66bba33cb5892e2171e77e1d4f3074cab9fbaea44c3f67285e9b4a5ddf1
+SHA512: 26cb5b872fb3f8ca7f7e8960cb55ec22ccfcbdfb89997f9a4198df7455153f5275775e4847237a66daec3965f17783771edfa363d2b0087ff6c608a5cf7a7467
+Description: MeshCore mit dem LoRa-Funkchip der AIO V2 (ClockworkPi uConsole)
+ Richtet ZephCore (MeshCore als Linux-Programm, Paket zephcore) als Dienst
+ zephcore.service ein: eigener Systembenutzer, Knotendaten unter
+ /var/lib/zephcore, LoRa-Strom wird mit dem Dienst ein- und ausgeschaltet.
+ Meshtastic und MeshCore schließen sich aus (ein Funkchip).
+ .
+ Der Startmenü-Eintrag „MeshCore“ startet den Knoten und öffnet Meshy;
+ beim ersten Mal in Meshy „TCP“ mit localhost, Port 5000 anlegen. Meshy zu =
+ Knoten aus, außer MeshCore ist dauerhaft eingeschaltet (uconsole-config unter
+ Software → LoRa-Mesh). Dann kann sich die MeshCore-App auf dem Handy per
+ WLAN (IP der uConsole, Port 5000) verbinden – nur ein Client gleichzeitig.
+ .
+ Zugang von außen ist gesperrt, außer im WLAN, das unter Software → LoRa-Mesh
+ als Handy-Hotspot gewählt ist. Kein GPS: die Position kommt von der
+ Handy-App oder wird in Meshy von Hand gesetzt.
+
+Package: uconsole-meshtastic
+Architecture: all
+Version: 2026.12.04.2225
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), meshtasticd, python3-meshtastic, nftables, network-manager, polkitd, x11-xserver-utils
+Filename: pool/main/uconsole-meshtastic_2026.12.04.2225_all.deb
+Size: 5092
+MD5sum: e45aeaf9a2552824c91a8d05b72335f3
+SHA1: 8ab668aefbe2db97ef42335c3b47cf60c4588204
+SHA256: 48a5062a65d3314108bad5fe3f90aec14ef9d49ca90626ef91dd64e55274213a
+SHA512: 639e00071557c186716ce859964499d12473dcc7b9038a5ba807d8c83260a02c2c3ca05482518225af1635a25d6ac690b59d371298bbda3f47fb50acbbd9889a
+Description: Meshtastic mit dem LoRa-Funkchip der AIO V2 (ClockworkPi uConsole)
+ Richtet meshtasticd (unverändert vom Meshtastic-Projekt) für den SX1262 der
+ HackerGadgets AIO V2 ein: Funkchip-Einstellungen in /etc/meshtasticd/config.d,
+ LoRa-Strom und GPS (/dev/ttyGPS über uconsole-gps) werden mit meshtasticd
+ ein- und ausgeschaltet.
+ .
+ Ein- und Ausschalten in uconsole-config unter Software → LoRa-Mesh; einmal
+ eingeschaltet läuft meshtasticd dauerhaft (auch nach Neustart).
+ .
+ Der Startmenü-Eintrag „Meshtastic“ öffnet die in meshtasticd eingebaute
+ Bedienoberfläche (Meshtastic UI) als Fenster; solange sie offen ist, kann
+ sich die Handy-App nicht verbinden.
+ .
+ Zugang von außen (Handy-App, Weboberfläche) ist gesperrt, außer im WLAN, das
+ unter Software → LoRa-Mesh als Handy-Hotspot gewählt ist.
+
+Package: uconsole-meshtastic
+Architecture: all
+Version: 2026.12.04.2256
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), meshtasticd, python3-meshtastic, nftables, network-manager, polkitd, x11-xserver-utils
+Filename: pool/main/uconsole-meshtastic_2026.12.04.2256_all.deb
+Size: 5096
+MD5sum: 2031c2510545cac8c306fae2f8f9b611
+SHA1: d8c95b66d81d273979427e7859f6129c4a643a70
+SHA256: 3756e989f5faf4f055a5edc7cd6523c129f82795a551c487dbed478928062fd8
+SHA512: 3b18d97eb7164caf617e390016de9bf1ffaf5695b51d5ed254b0c441430aabba97f621260390a5b0c677c8e1d674db61c869c292bf92309f8d0c75aed7dc55c9
+Description: Meshtastic mit dem LoRa-Funkchip der AIO V2 (ClockworkPi uConsole)
+ Richtet meshtasticd (unverändert vom Meshtastic-Projekt) für den SX1262 der
+ HackerGadgets AIO V2 ein: Funkchip-Einstellungen in /etc/meshtasticd/config.d,
+ LoRa-Strom und GPS (/dev/ttyGPS über uconsole-gps) werden mit meshtasticd
+ ein- und ausgeschaltet.
+ .
+ Ein- und Ausschalten in uconsole-config unter Software → LoRa-Mesh; einmal
+ eingeschaltet läuft meshtasticd dauerhaft (auch nach Neustart).
+ .
+ Der Startmenü-Eintrag „Meshtastic“ öffnet die in meshtasticd eingebaute
+ Bedienoberfläche (Meshtastic UI) als Fenster; solange sie offen ist, kann
+ sich die Handy-App nicht verbinden.
+ .
+ Zugang von außen (Handy-App, Weboberfläche) ist gesperrt, außer im WLAN, das
+ unter Software → LoRa-Mesh als Handy-Hotspot gewählt ist.
+
+Package: uconsole-meshtastic
+Architecture: all
+Version: 2026.12.04.2301
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), meshtasticd, python3-meshtastic, nftables, network-manager, polkitd, x11-xserver-utils
+Filename: pool/main/uconsole-meshtastic_2026.12.04.2301_all.deb
+Size: 5508
+MD5sum: 208116f2be1ea16c2fa3424a0328c739
+SHA1: fb059db5cbcb49246b581bfbde3b5f0988f26fc0
+SHA256: ca723d62a951927233c947ee4b664d3f865606f204ba645a2c6a808267a31dc5
+SHA512: 823d34c1bd1500912163c1d96f6ce4b0d5bb3eb6a28f36893e9f051ea13b72ab3a8b232fb8222de3daf85630681c4c82acd5031612722269c6cd1a9017c1fb03
+Description: Meshtastic mit dem LoRa-Funkchip der AIO V2 (ClockworkPi uConsole)
+ Richtet meshtasticd (unverändert vom Meshtastic-Projekt) für den SX1262 der
+ HackerGadgets AIO V2 ein: Funkchip-Einstellungen in /etc/meshtasticd/config.d,
+ LoRa-Strom wird mit meshtasticd ein- und ausgeschaltet. Im Dauerbetrieb
+ (Rucksack) bleibt das GPS-Modul aus, die Position kommt von der Handy-App
+ („Standort ans Mesh senden“); mit dem Fenster (MUI) liefert das GPS der
+ uConsole die Position.
+ .
+ Ein- und Ausschalten in uconsole-config unter Software → LoRa-Mesh; einmal
+ eingeschaltet läuft meshtasticd dauerhaft (auch nach Neustart).
+ .
+ Der Startmenü-Eintrag „Meshtastic“ öffnet die in meshtasticd eingebaute
+ Bedienoberfläche (Meshtastic UI) als Fenster; solange sie offen ist, kann
+ sich die Handy-App nicht verbinden.
+ .
+ Zugang von außen (Handy-App, Weboberfläche) ist gesperrt, außer im WLAN, das
+ unter Software → LoRa-Mesh als Handy-Hotspot gewählt ist.
+
+Package: uconsole-meshtastic
+Architecture: all
+Version: 2026.12.05.2232
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.05.2232), uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), meshtasticd, python3-meshtastic, nftables, network-manager, polkitd, x11-xserver-utils, libnotify-bin
+Filename: pool/main/uconsole-meshtastic_2026.12.05.2232_all.deb
+Size: 5788
+MD5sum: 07b4837619d96a97533e1faefad241a0
+SHA1: 10239e5f66457e40a9bc96c082d47bee4b612b45
+SHA256: fcea37fba009fb5e2b22f0fbe755e8faad1460b5c30c9b6436fb344a28292bc4
+SHA512: 6663c6b649befe7831037d403122292f8fa8a4325e61c95a5fdf095e5e84e4a4a90e825010b5c8244aa52b08a6c6fc4d4874fa7fb88873700a31e6c672afe2b9
+Description: Meshtastic mit dem LoRa-Funkchip der AIO V2 (ClockworkPi uConsole)
+ Richtet meshtasticd (unverändert vom Meshtastic-Projekt) für den SX1262 der
+ HackerGadgets AIO V2 ein: Funkchip-Einstellungen in /etc/meshtasticd/config.d,
+ LoRa-Strom wird mit meshtasticd ein- und ausgeschaltet. Im Dauerbetrieb
+ (Rucksack) bleibt das GPS-Modul aus, die Position kommt von der Handy-App
+ („Standort ans Mesh senden“); mit dem Fenster (MUI) liefert das GPS der
+ uConsole die Position.
+ .
+ Ein- und Ausschalten in uconsole-config unter Software → LoRa-Mesh; einmal
+ eingeschaltet läuft meshtasticd dauerhaft (auch nach Neustart).
+ .
+ Der Startmenü-Eintrag „Meshtastic“ öffnet die in meshtasticd eingebaute
+ Bedienoberfläche (Meshtastic UI) als Fenster; solange sie offen ist, kann
+ sich die Handy-App nicht verbinden.
+ .
+ Zugang von außen (Handy-App, Weboberfläche) ist gesperrt, außer im WLAN, das
+ unter Software → LoRa-Mesh als Handy-Hotspot gewählt ist.
+
+Package: uconsole-meshtastic
+Architecture: all
+Version: 2026.12.06.1603
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.06.1603), uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), meshtasticd, python3-meshtastic, nftables, network-manager, polkitd, x11-xserver-utils, libnotify-bin
+Filename: pool/main/uconsole-meshtastic_2026.12.06.1603_all.deb
+Size: 5792
+MD5sum: 4938247cbce7fa81bd84bfb7ac056284
+SHA1: 1b174e61a29de4e6488d1b4d17c2b512c4acbb2a
+SHA256: f55a134c93fc900ce8a50310f1f3cd04e129d3ef58c35456a7b4683ea4ddf3e5
+SHA512: 9715144265d8b5b8e7c5b0b74e8eb872554d9cf966d3c4cbd8ae0c57fe3018c07d3f23dec5544b1d6333e291248f18648712934687672a669c8a92ba7e44f7c5
+Description: Meshtastic mit dem LoRa-Funkchip der AIO V2 (ClockworkPi uConsole)
+ Richtet meshtasticd (unverändert vom Meshtastic-Projekt) für den SX1262 der
+ HackerGadgets AIO V2 ein: Funkchip-Einstellungen in /etc/meshtasticd/config.d,
+ LoRa-Strom wird mit meshtasticd ein- und ausgeschaltet. Im Dauerbetrieb
+ (Rucksack) bleibt das GPS-Modul aus, die Position kommt von der Handy-App
+ („Standort ans Mesh senden“); mit dem Fenster (MUI) liefert das GPS der
+ uConsole die Position.
+ .
+ Ein- und Ausschalten in uconsole-config unter Software → LoRa-Mesh; einmal
+ eingeschaltet läuft meshtasticd dauerhaft (auch nach Neustart).
+ .
+ Der Startmenü-Eintrag „Meshtastic“ öffnet die in meshtasticd eingebaute
+ Bedienoberfläche (Meshtastic UI) als Fenster; solange sie offen ist, kann
+ sich die Handy-App nicht verbinden.
+ .
+ Zugang von außen (Handy-App, Weboberfläche) ist gesperrt, außer im WLAN, das
+ unter Software → LoRa-Mesh als Handy-Hotspot gewählt ist.
+
+Package: uconsole-meshtastic
+Architecture: all
+Version: 2026.12.06.1629
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.06.1629), uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), meshtasticd, python3-meshtastic, nftables, network-manager, polkitd, x11-xserver-utils, libnotify-bin
+Filename: pool/main/uconsole-meshtastic_2026.12.06.1629_all.deb
+Size: 5784
+MD5sum: 240d975283f8fd8be3bdc25e5febe7b0
+SHA1: c128f244da7a30a873c058849cb6dba6cf5754db
+SHA256: fbd3580c4eefef6e99f79442ab6a8451b7d1740e5ef0095e383db3eb67683bb0
+SHA512: c9d9797c9bc166dcd34015bb3db1ab1e3d14470a7450df0cae84abb27951125d483c6b1a5a3a16289458bd0cd17c90deb00e5121e15aed0b328740e854dd7630
+Description: Meshtastic mit dem LoRa-Funkchip der AIO V2 (ClockworkPi uConsole)
+ Richtet meshtasticd (unverändert vom Meshtastic-Projekt) für den SX1262 der
+ HackerGadgets AIO V2 ein: Funkchip-Einstellungen in /etc/meshtasticd/config.d,
+ LoRa-Strom wird mit meshtasticd ein- und ausgeschaltet. Im Dauerbetrieb
+ (Rucksack) bleibt das GPS-Modul aus, die Position kommt von der Handy-App
+ („Standort ans Mesh senden“); mit dem Fenster (MUI) liefert das GPS der
+ uConsole die Position.
+ .
+ Ein- und Ausschalten in uconsole-config unter Software → LoRa-Mesh; einmal
+ eingeschaltet läuft meshtasticd dauerhaft (auch nach Neustart).
+ .
+ Der Startmenü-Eintrag „Meshtastic“ öffnet die in meshtasticd eingebaute
+ Bedienoberfläche (Meshtastic UI) als Fenster; solange sie offen ist, kann
+ sich die Handy-App nicht verbinden.
+ .
+ Zugang von außen (Handy-App, Weboberfläche) ist gesperrt, außer im WLAN, das
+ unter Software → LoRa-Mesh als Handy-Hotspot gewählt ist.
+
+Package: uconsole-pygpsclient
+Architecture: all
+Version: 2026.12.06.1603
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.06.1603), uconsole-gps (>= 2026.12.06.1603), pygpsclient, socat, libnotify-bin
+Filename: pool/main/uconsole-pygpsclient_2026.12.06.1603_all.deb
+Size: 2468
+MD5sum: f5c188a53fd0ede774de151b4734b84e
+SHA1: b7533b6149c301f4060b9f053a220066833b56c8
+SHA256: 90c2972181c97307610147d89abf5290421e7a8c02c8b00c589e59990dbf39e1
+SHA512: c84971d5d09f8da6b09370cda0ab8403891a3d81c848297c1a32abf0c493c21411ad6c7b47a13b406f4d5441ca9cf2e5bcd3c9516ec4ee6317e059de10096da3
+Description: PyGPSClient mit dem GPS des AIO-Boards (ClockworkPi uConsole)
+ Startmenü-Eintrag „PyGPSClient“: zeigt Satelliten, Signalstärken, Position
+ und Karte des GPS der HackerGadgets AIO V2. Die Daten kommen von gpsd
+ (uconsole-gps) über eine eigene virtuelle Schnittstelle – andere Programme
+ (Meshtastic, Flugradar, Kismet …) können das GPS gleichzeitig nutzen.
+ Fenster zu = Schnittstelle weg, gpsd und GPS-Modul gehen danach von selbst aus.
+ .
+ Nur Anzeige: Einstellungen am GPS-Modul selbst (UBX-Konfiguration) sind über
+ gpsd nicht möglich. Die Einstellungen von PyGPSClient liegen in
+ ~/.config/pygpsclient/pygpsclient.json (Menü File → Save Configuration).
+
+Package: uconsole-pygpsclient
+Architecture: all
+Version: 2026.12.06.1629
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.06.1629), uconsole-gps (>= 2026.12.06.1629), pygpsclient, socat, libnotify-bin
+Filename: pool/main/uconsole-pygpsclient_2026.12.06.1629_all.deb
+Size: 2468
+MD5sum: fa0dd848ef70e5b9eba5038f660d6722
+SHA1: 5819875945cbb82322c07336539c8896c426a338
+SHA256: 7331951d1cdee345ace0696c0ffb3d8189e4671054df3e4dbc81240ab4b411f3
+SHA512: 310981d47d7c576d268b382f3a08b62bd375acf204c83cd6c428904f9d5e22658395e1d6a8bd1e9ef4ad2c652e6e1ec04318126ee23a6c6732645dca7bf16719
+Description: PyGPSClient mit dem GPS des AIO-Boards (ClockworkPi uConsole)
+ Startmenü-Eintrag „PyGPSClient“: zeigt Satelliten, Signalstärken, Position
+ und Karte des GPS der HackerGadgets AIO V2. Die Daten kommen von gpsd
+ (uconsole-gps) über eine eigene virtuelle Schnittstelle – andere Programme
+ (Meshtastic, Flugradar, Kismet …) können das GPS gleichzeitig nutzen.
+ Fenster zu = Schnittstelle weg, gpsd und GPS-Modul gehen danach von selbst aus.
+ .
+ Nur Anzeige: Einstellungen am GPS-Modul selbst (UBX-Konfiguration) sind über
+ gpsd nicht möglich. Die Einstellungen von PyGPSClient liegen in
+ ~/.config/pygpsclient/pygpsclient.json (Menü File → Save Configuration).
+
+Package: uconsole-rtl433
+Architecture: all
+Version: 2026.12.06.1629
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.06.1629), uconsole-ctl, rtl-433, polkitd, libnotify-bin
+Filename: pool/main/uconsole-rtl433_2026.12.06.1629_all.deb
+Size: 3052
+MD5sum: d302845022cdd6181963bcd8a1921053
+SHA1: baaa8a5e800d29a58374d8b92e98c7fc8c321cbf
+SHA256: 1f8beea1be98b22df9553fa953ed45a34386ae3fbbdad22d0f4e13d65fcb453d
+SHA512: 16b337b72bbc985b5e90649f64be1fdb28c5ed88a8db6853369bdc907b146560c6c516bbe023fc8a56d0341a5a2437f84abe03121d7991deaefd24efef00c34c
+Description: Funksensoren (rtl_433) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ rtl_433 (unverändert aus Kali) liest Funksensoren auf 433 und 868 MHz:
+ Wetterstationen, Thermometer, Reifendruck, Funkklingeln, Stromzähler …
+ .
+ Startmenü-Einträge „Funksensoren 433 MHz“ und „Funksensoren 868 MHz“ öffnen
+ ein Terminal; der RTL-SDR geht dabei an und beim Schließen wieder aus.
+ Alles Empfangene wird zusätzlich in ~/rtl_433/ gespeichert (JSON, eine Datei
+ pro Tag). Auch rtl_433 in der Konsole schaltet den RTL-SDR selbst.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade ein
+ anderes (DAB+-Radio, SDR++, Flugradar, APRS …), startet rtl_433 nicht und meldet das.
+
+Package: uconsole-sdr-analysis
+Architecture: all
+Version: 2026.12.06.1629
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.06.1629), uconsole-ctl, gqrx-sdr, inspectrum, polkitd, libnotify-bin
+Recommends: urh, multimon-ng
+Filename: pool/main/uconsole-sdr-analysis_2026.12.06.1629_all.deb
+Size: 2436
+MD5sum: e0b045b3c37884c645b2f8b86ef08cda
+SHA1: 5407ec786107b830138fd81fb9b5842be8ce9a79
+SHA256: 0c2e37bcf95d2372c93f980e769d831a90d36e85d45d9306351b5c97206bba17
+SHA512: 8dd9d8e9789643021270ebdabe84f0581965430072aab25a7bfead614a885e87d474b6cf984fcc247452ad7dccf7c3300f5e3f900ae2106058ac70a0369fbdde
+Description: Funk-Analyse mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Werkzeuge zum Untersuchen von Funksignalen, alle unverändert aus Kali:
+  - GQRX: Empfänger mit Wasserfall, Aufnahme von Rohdaten (IQ)
+  - Universal Radio Hacker: Signale aufnehmen, dekodieren, Protokolle analysieren
+  - Inspectrum: aufgenommene Rohdaten (IQ-Dateien) genau ansehen
+  - multimon-ng: Dekoder für POCSAG, APRS, DTMF … (Konsole)
+ .
+ Die Startmenü-Einträge von GQRX und URH schalten den RTL-SDR beim Öffnen ein und
+ beim Schließen wieder aus. Der RTL-SDR kann immer nur von einem Programm benutzt
+ werden: Ist er belegt, startet GQRX nicht; URH startet dann ohne Empfänger
+ (zum Auswerten von Aufnahmen). Inspectrum braucht keinen Empfänger.
+
+Package: uconsole-sdrpp
+Architecture: all
+Version: 2026.12.05.2232
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.05.2232), uconsole-ctl, sdrpp, polkitd, libnotify-bin
+Filename: pool/main/uconsole-sdrpp_2026.12.05.2232_all.deb
+Size: 2016
+MD5sum: e3ab050b413166c61aa08c4b0532f372
+SHA1: e27037a8e8be960adfbbca07bc12eedbfedb92ef
+SHA256: ffd8f982d6b54bfbdccc61e1b9c544ea2525b5c0979f90aed83c0c1abb52c4f9
+SHA512: 363f85fa0014019e6c6d418e76eabd0890f7e436a5b4fef114fb925b331f1063435f944a97e6ef9bc631a5ccdd6aeaa85da6643e79a80fdcb7ca804c4b91a0c2
+Description: SDR++ mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ SDR++ (unverändert aus Kali) für den RTL-SDR der HackerGadgets AIO V2.
+ Der Startmenü-Eintrag von SDR++ schaltet den RTL-SDR beim Öffnen ein und
+ beim Schließen wieder aus.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade
+ APRS (Xastir) oder das DAB+-Radio, startet SDR++ nicht und meldet das.
+ Die eigenen Einstellungen von SDR++ (Quelle, Verstärkung, Module) bleiben
+ im Home-Ordner und werden nicht verändert.
+
+Package: uconsole-sdrpp
+Architecture: all
+Version: 2026.12.06.1603
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.06.1603), uconsole-ctl, sdrpp-brown, polkitd, libnotify-bin
+Filename: pool/main/uconsole-sdrpp_2026.12.06.1603_all.deb
+Size: 2068
+MD5sum: a14a1f42128944614a10372aa605d361
+SHA1: 0ffb26244a9221c0ba9eb6e83f480bf0780469a1
+SHA256: d1b2d98add97755fb5d31ae3afd6015eded5e2a5974e1f2fb4f4f5e3c0fefa62
+SHA512: 495b531607d900e687c282c2141fa680a97d83d7f2a6111233551ef76e2ef21974f46c7be2efb76dd30745c7ac2597a63e46f826ac3e4e57ed74a85e3111965f
+Description: SDR++Brown mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ SDR++Brown (Fork von SDR++ mit DAB+, FT8, Pager … – Paket sdrpp-brown, unverändert
+ aus dem Quellcode gebaut) für den RTL-SDR der HackerGadgets AIO V2.
+ Der Startmenü-Eintrag von SDR++ schaltet den RTL-SDR beim Öffnen ein und
+ beim Schließen wieder aus.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade
+ APRS (Xastir) oder das DAB+-Radio, startet SDR++ nicht und meldet das.
+ Die eigenen Einstellungen von SDR++ (Quelle, Verstärkung, Module) bleiben
+ im Home-Ordner und werden nicht verändert.
+
+Package: uconsole-sdrpp
+Architecture: all
+Version: 2026.12.06.1629
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.06.1629), uconsole-ctl, sdrpp-brown, polkitd, libnotify-bin
+Filename: pool/main/uconsole-sdrpp_2026.12.06.1629_all.deb
+Size: 2068
+MD5sum: c75fcdd2ec9612af63d3fe677324a450
+SHA1: b3212cf7895814cb309562fbc54df31020053ea8
+SHA256: ec99ada6a7801ec9fa66abf99f2ab5cc190e56c98b610fb1e562f7aafbc030f4
+SHA512: eb6d728dba331d3a6745608c8123540f6dd6e3b812895409a70bd666ab131a172ed7fef444f5e4d22cd8de09932620d00ba218e35065eeb0980884601c0cfad2
+Description: SDR++Brown mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ SDR++Brown (Fork von SDR++ mit DAB+, FT8, Pager … – Paket sdrpp-brown, unverändert
+ aus dem Quellcode gebaut) für den RTL-SDR der HackerGadgets AIO V2.
+ Der Startmenü-Eintrag von SDR++ schaltet den RTL-SDR beim Öffnen ein und
+ beim Schließen wieder aus.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade
+ APRS (Xastir) oder das DAB+-Radio, startet SDR++ nicht und meldet das.
+ Die eigenen Einstellungen von SDR++ (Quelle, Verstärkung, Module) bleiben
+ im Home-Ordner und werden nicht verändert.
+
+Package: uconsole-tools
+Architecture: all
+Version: 2026.11.30.2057
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.11.30.2000), btrfs-progs, snapper, apt, whiptail, util-linux, kmod, usbutils, python3
+Filename: pool/main/uconsole-tools_2026.11.30.2057_all.deb
+Size: 16908
+MD5sum: 9074f916def63703f92dd2bfdc7f0de1
+SHA1: 29763d031a56aea2831cdde77d06af9906391e21
+SHA256: ba50b679e408db631c5ddd379b244ad48d67920c97b8edd36f12c2c559141405
+SHA512: 96352411891172bf22d5f51c23a674d7369e36edaeb115c155450cc8ac4d4131cc5ed668d145a3c78f755ca8621bdbbdaae2b0046171ba8ebf5cf32168c8cc66
+Description: Einstellungen und Software für Kali auf dem ClockworkPi uConsole (CM5)
+ uconsole-config: Kali-Werkzeuge auswählen (installiert = angehakt),
+ Software und System (Schnappschüsse, Kernel, Systembericht, Sprache,
+ Zeitzone, Desktop). Deutsch und Englisch.
+
+Package: uconsole-tools
+Architecture: all
+Version: 2026.11.30.2110
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.11.30.2000), btrfs-progs, snapper, apt, whiptail, util-linux, kmod, usbutils, python3, man-db
+Filename: pool/main/uconsole-tools_2026.11.30.2110_all.deb
+Size: 19508
+MD5sum: 691b18d71fb38dc18c257cd8a32a94b1
+SHA1: dcb172cbdb1ec31a28fd8d21a53f40907da8bf33
+SHA256: 0327dd41fbe5ec21f16c222c880bc49df1ae1b4372b34119ba1d7028ecbc0c32
+SHA512: 7a6ad04f875a870e9720a5e1f505812cc9e60f959248c1be90fbb7ad50278ce3a786a78c501e5ff69caa1f8fc31b7db4597d326eece56c025ef65db537d11543
+Description: Einstellungen und Software für Kali auf dem ClockworkPi uConsole (CM5)
+ uconsole-config: Kali-Werkzeuge auswählen (installiert = angehakt),
+ Software und System (Schnappschüsse, Kernel, Systembericht, Sprache,
+ Zeitzone, Desktop). Deutsch und Englisch.
+
+Package: uconsole-tools
+Architecture: all
+Version: 2026.11.30.2124
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.11.30.2000), btrfs-progs, snapper, apt, whiptail, util-linux, kmod, usbutils, python3, man-db
+Filename: pool/main/uconsole-tools_2026.11.30.2124_all.deb
+Size: 19684
+MD5sum: b61a022183daf8e3f3789996c6ebbba5
+SHA1: 48e4784d8813ccc64732e980ed69d97a2a486bbb
+SHA256: c9abbc7f3172143c3f06c8b7edaf8a1f97f5942d5e75bba76d089269df45511f
+SHA512: 179ade8463045304d09d39fbb237c8c7661c654a0241cb8c5935dcf0fd10a1bb2a1555bf4bd3e78a843ee97dd96d398354fda51485afa6f4b916ab5b0815c229
+Description: Einstellungen und Software für Kali auf dem ClockworkPi uConsole (CM5)
+ uconsole-config: Kali-Werkzeuge auswählen (installiert = angehakt),
+ Software und System (Schnappschüsse, Kernel, Systembericht, Sprache,
+ Zeitzone, Desktop). Deutsch und Englisch.
+
+Package: uconsole-tools
+Architecture: all
+Version: 2026.12.03.2041
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.03.0000), btrfs-progs, snapper, apt, whiptail, util-linux, kmod, usbutils, python3, man-db
+Filename: pool/main/uconsole-tools_2026.12.03.2041_all.deb
+Size: 21508
+MD5sum: ae2895bf170e1157f1eaa123458cfff0
+SHA1: 9a32d295ae3258ce5feeee5f246fe582da3c481d
+SHA256: 0d416b9f032dd9792c8a96eb2bdbde904283bc40f312da223045b81c7fa14200
+SHA512: 3c398acc53e6fba8e112dc51942c9afd3865f31dea1022f0e37f91a3c694281a31561235ac592624ea50f44b8f3b44dc8972912184dfce315f641ba72c4682b4
+Description: Einstellungen und Software für Kali auf dem ClockworkPi uConsole (CM5)
+ uconsole-config: Kali-Werkzeuge auswählen (installiert = angehakt),
+ Software und System (Schnappschüsse, Kernel, Systembericht, Sprache,
+ Zeitzone, Desktop). Deutsch und Englisch.
+
+Package: uconsole-tools
+Architecture: all
+Version: 2026.12.03.2047
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.03.0000), btrfs-progs, snapper, apt, whiptail, util-linux, kmod, usbutils, python3, man-db
+Filename: pool/main/uconsole-tools_2026.12.03.2047_all.deb
+Size: 21504
+MD5sum: 4d281f173fb3f9705169e8d9c225da8c
+SHA1: 0013b5663649a2cf192652753b3afc643804d11a
+SHA256: e4d05999d969a85fde764cae9e9843705dd11cc8ff722175e4ba05c1542c30f7
+SHA512: 1dcd3a80cc659d371d5506748c1451b283dc8ac48193d891baecbc75d4684faef0f1b13377f00b65bb9395057055ae5d7f484a6719630de2553047716f0e2347
+Description: Einstellungen und Software für Kali auf dem ClockworkPi uConsole (CM5)
+ uconsole-config: Kali-Werkzeuge auswählen (installiert = angehakt),
+ Software und System (Schnappschüsse, Kernel, Systembericht, Sprache,
+ Zeitzone, Desktop). Deutsch und Englisch.
+
+Package: uconsole-tools
+Architecture: all
+Version: 2026.12.03.2105
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.03.0000), btrfs-progs, snapper, apt, whiptail, util-linux, kmod, usbutils, python3, man-db
+Filename: pool/main/uconsole-tools_2026.12.03.2105_all.deb
+Size: 21516
+MD5sum: 454c5e16be70677db79a475703f0044c
+SHA1: d55c0440384832b9ac67d5da50fd99850d569d0d
+SHA256: 9c405d314e7c1adb775bd65bbd270995c001343905fd6dca5e96d7fdb0b8f8f3
+SHA512: aab703180ce5a0239cbd65d9455bf6106a25c307d62a2cc3dc680ca15e4e6b38e518111a944d4d2dfa376ca5db0bb36032a112f89d39dbcad492ca1a51080126
+Description: Einstellungen und Software für Kali auf dem ClockworkPi uConsole (CM5)
+ uconsole-config: Kali-Werkzeuge auswählen (installiert = angehakt),
+ Software und System (Schnappschüsse, Kernel, Systembericht, Sprache,
+ Zeitzone, Desktop). Deutsch und Englisch.
+
+Package: uconsole-tools
+Architecture: all
+Version: 2026.12.04.1832
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.03.0000), btrfs-progs, snapper, apt, whiptail, util-linux, kmod, usbutils, python3, man-db
+Filename: pool/main/uconsole-tools_2026.12.04.1832_all.deb
+Size: 21596
+MD5sum: 9887b09b21ffa17bf40396ef8d1b5496
+SHA1: 12cffd8b6d34fb3ce205f99878dad901d5e5c5c5
+SHA256: 483227ca3257705ef752064fb800c7f4c0ae0883805a8deb250159d1adb851bc
+SHA512: a88f7f58ebffbfe56e70cfb746f58352cf888fa19a87e0544d9b7f89886310abdb094c6eba81019975fb6ddcc5d103b6551424a50e8075bf6442d0b2822a7139
+Description: Einstellungen und Software für Kali auf dem ClockworkPi uConsole (CM5)
+ uconsole-config: Kali-Werkzeuge auswählen (installiert = angehakt),
+ Software und System (Schnappschüsse, Kernel, Systembericht, Sprache,
+ Zeitzone, Desktop). Deutsch und Englisch.
+
+Package: uconsole-tools
+Architecture: all
+Version: 2026.12.04.1855
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.03.0000), btrfs-progs, snapper, apt, whiptail, util-linux, kmod, usbutils, python3, man-db
+Filename: pool/main/uconsole-tools_2026.12.04.1855_all.deb
+Size: 21584
+MD5sum: 4c0857934f341ce9cc7e35c1b9d54168
+SHA1: 28ef729e47c238f4869789a48db796175810c7c3
+SHA256: c5e5098bb7baa677689d78f5d56f3b90c41cc6310dfae339d10c2d7ac1318fa9
+SHA512: 66a897e61c15878890281142a415b6b4d7e4a72ffa2ffa1a98c89d171b2f362b16bdcccba04fe9d4f9d461c93c5f9c38613c6ff11c171d837ad8cc032b085a71
+Description: Einstellungen und Software für Kali auf dem ClockworkPi uConsole (CM5)
+ uconsole-config: Kali-Werkzeuge auswählen (installiert = angehakt),
+ Software und System (Schnappschüsse, Kernel, Systembericht, Sprache,
+ Zeitzone, Desktop). Deutsch und Englisch.
+
+Package: uconsole-tools
+Architecture: all
+Version: 2026.12.04.1902
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.03.0000), btrfs-progs, snapper, apt, whiptail, util-linux, kmod, usbutils, python3, man-db
+Filename: pool/main/uconsole-tools_2026.12.04.1902_all.deb
+Size: 21592
+MD5sum: 401216f16e2d85a8d3b60761f03afc07
+SHA1: 03b3798e458c4a3896f6eb91afc08d349ce9007f
+SHA256: 2b03e4c3ca7a9f84d92ebc85546c09aede390e24acbe3fd7c749bb68e002dc15
+SHA512: 9de1f4a036e87ae6a738582acd69e1a239d969d483ee0ea7fe44f51a7e1f32a2e5fbd7fdd7dd98810dce5bcffbb36debeb0eab1aed5ef3f3a69511640c4b963b
+Description: Einstellungen und Software für Kali auf dem ClockworkPi uConsole (CM5)
+ uconsole-config: Kali-Werkzeuge auswählen (installiert = angehakt),
+ Software und System (Schnappschüsse, Kernel, Systembericht, Sprache,
+ Zeitzone, Desktop). Deutsch und Englisch.
+
+Package: uconsole-tools
+Architecture: all
+Version: 2026.12.04.2225
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.03.0000), btrfs-progs, snapper, apt, whiptail, util-linux, kmod, usbutils, python3, man-db
+Filename: pool/main/uconsole-tools_2026.12.04.2225_all.deb
+Size: 23192
+MD5sum: b4d56ff8555589de423bf54058dbc8dc
+SHA1: f77fd79ed7b4d2f0a9f0bc8e4d49afa1e2646fbb
+SHA256: 2a8cbd18ca1ebfbf937da84ff8b8b979ca6f6c2bd2719616dcd6e02706c35c15
+SHA512: b71ade4f4cee0450f72715aa7e6e898e1222ce0bde3b8d13511096277240857dcf3ebe63f9b9a185918af01dc6bb72306aa9919431fa366fa885daca71fd1328
+Description: Einstellungen und Software für Kali auf dem ClockworkPi uConsole (CM5)
+ uconsole-config: Kali-Werkzeuge auswählen (installiert = angehakt),
+ Software und System (Schnappschüsse, Kernel, Systembericht, Sprache,
+ Zeitzone, Desktop). Deutsch und Englisch.
+
+Package: uconsole-tools
+Architecture: all
+Version: 2026.12.04.2256
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.03.0000), btrfs-progs, snapper, apt, whiptail, util-linux, kmod, usbutils, python3, man-db
+Filename: pool/main/uconsole-tools_2026.12.04.2256_all.deb
+Size: 23180
+MD5sum: ecbd5313cf5aa20ca8d2389406dedf9b
+SHA1: ea77cbbdf830a5efdb3966c6ee7d7096429f0f91
+SHA256: d88588560971f74f305c4377c0ecb611647c46f9c7b7eb1e62305d89859b6965
+SHA512: 87b9a2148be11413a3250e743a6668798b88938a752d821ed66ef60add2c7005c08a790a58bed542d88961079f677cab4f954cc10bbfdb327ca53728a6fa236e
+Description: Einstellungen und Software für Kali auf dem ClockworkPi uConsole (CM5)
+ uconsole-config: Kali-Werkzeuge auswählen (installiert = angehakt),
+ Software und System (Schnappschüsse, Kernel, Systembericht, Sprache,
+ Zeitzone, Desktop). Deutsch und Englisch.
+
+Package: uconsole-tools
+Architecture: all
+Version: 2026.12.04.2301
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.03.0000), btrfs-progs, snapper, apt, whiptail, util-linux, kmod, usbutils, python3, man-db
+Filename: pool/main/uconsole-tools_2026.12.04.2301_all.deb
+Size: 23188
+MD5sum: cb3f52b433a5ec83ee0783d82b817efb
+SHA1: e279fc28e22d252ed72070272e98851d66b4a943
+SHA256: 352d8e2abcc9f54fcb2f29d5f48dfeae26991193e0e1f3e6063bd0da7379d202
+SHA512: af630da98cf995ccd7b558cfe67818119a2f27b14b2d43ba49c86e66e8d595fc9cc77a6778738540d8f46e6974b5bc35de4243d474b35b88630b499b24a02a92
+Description: Einstellungen und Software für Kali auf dem ClockworkPi uConsole (CM5)
+ uconsole-config: Kali-Werkzeuge auswählen (installiert = angehakt),
+ Software und System (Schnappschüsse, Kernel, Systembericht, Sprache,
+ Zeitzone, Desktop). Deutsch und Englisch.
+
+Package: uconsole-tools
+Architecture: all
+Version: 2026.12.05.2232
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.03.0000), btrfs-progs, snapper, apt, whiptail, util-linux, kmod, usbutils, python3, man-db
+Filename: pool/main/uconsole-tools_2026.12.05.2232_all.deb
+Size: 24024
+MD5sum: 5768bc3ea491e86f5b39bdc400b4282c
+SHA1: 69e3e0e3ef3306fe67a64bd5485c864a474439b6
+SHA256: 27f4a2e2c3f97ae78b0825a27efd164ad2b43af8009e799ecebb2efd3dbfa421
+SHA512: 604e48a796e2320c8b59e1df5a06da5d9246dabc12968ccbb6835e29e91853e6e86d90d4a116d10553fadec8cd4fe3277244f63aa5c49ed414cd06c5c180100b
+Description: Einstellungen und Software für Kali auf dem ClockworkPi uConsole (CM5)
+ uconsole-config: Kali-Werkzeuge auswählen (installiert = angehakt),
+ Software und System (Schnappschüsse, Kernel, Systembericht, Sprache,
+ Zeitzone, Desktop). Deutsch und Englisch.
+
+Package: uconsole-tools
+Architecture: all
+Version: 2026.12.06.1603
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.03.0000), btrfs-progs, snapper, apt, whiptail, util-linux, kmod, usbutils, python3, man-db
+Filename: pool/main/uconsole-tools_2026.12.06.1603_all.deb
+Size: 24176
+MD5sum: c366142488c6c6bf86e1e4a33be5d6c5
+SHA1: 4612c9047628fa23600880193554ba287db82541
+SHA256: cc95f70ae4f1c37169c9d0518422722cd2938792c5b30c12260a21e3c664e6a0
+SHA512: b9e50c3f9fecf7e7b529ee79aa7ee01cf7d0af10641800719145266769d1a5d2662e65c5ccc56c450f281584fc93d137f947bb70d30ea005cc9af33c04a241e1
+Description: Einstellungen und Software für Kali auf dem ClockworkPi uConsole (CM5)
+ uconsole-config: Kali-Werkzeuge auswählen (installiert = angehakt),
+ Software und System (Schnappschüsse, Kernel, Systembericht, Sprache,
+ Zeitzone, Desktop). Deutsch und Englisch.
+
+Package: uconsole-tools
+Architecture: all
+Version: 2026.12.06.1629
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.03.0000), btrfs-progs, snapper, apt, whiptail, util-linux, kmod, usbutils, python3, man-db
+Filename: pool/main/uconsole-tools_2026.12.06.1629_all.deb
+Size: 24324
+MD5sum: ee4993b09de0b85ec62f5e9a3ef052dd
+SHA1: 86eef062738ec02958d40b6a9f81062ccc8ce247
+SHA256: 71795d5db249d72c32db2e20c10c3e42f39fd02a202133d77a72c84f0ef62b75
+SHA512: 79b5b85cf48ca636f816d4d0b5c0c3603f2aa2e6f7cca4d4904fe16315e92da738a586fbfd787c05c552a0838967e39a0083b7fa6cfae787e7d36b2e0ecaf6df
+Description: Einstellungen und Software für Kali auf dem ClockworkPi uConsole (CM5)
+ uconsole-config: Kali-Werkzeuge auswählen (installiert = angehakt),
+ Software und System (Schnappschüsse, Kernel, Systembericht, Sprache,
+ Zeitzone, Desktop). Deutsch und Englisch.
+
+Package: zephcore
+Architecture: arm64
+Version: 1.18.3-202612051945
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: libc6
+Filename: pool/main/zephcore_1.18.3-202612051945_arm64.deb
+Size: 230224
+MD5sum: 2e2976d2e282bc82bf4a09105a3e8098
+SHA1: dd86998820a821e6b409ba139ecfab82173e5c77
+SHA256: 27dcfbe158054420e2cf81caada4200272562225914145516226c963383251f4
+SHA512: 8125f8c45f2b846e95d05e275aae3221c3b4ea1dac3c058c4b33bbd1529185a28d0a999ad5e6548c278503f5982e4f3ab40d33ea2be730da6d6841157a534f20
+Homepage: https://github.com/liquidraver/ZephCore
+Description: MeshCore-Knoten (ZephCore) als Linux-Programm für die uConsole
+ ZephCore 1.18.3-zephcore (MeshCore auf Zephyr), unverändert aus dem Quellcode
+ gebaut, mit der Funkchip-Belegung der HackerGadgets AIO V2 (SX1262 an
+ spidev1.0) im ClockworkPi uConsole (CM5).
+ .
+ Companion-Rolle: Die MeshCore-App oder Meshy verbindet sich per TCP
+ (Port 5000), immer nur ein Client gleichzeitig. Kein Bluetooth, kein GPS.
+ .
+ Nur das Programm /usr/bin/zephcore; Dienst und Einrichtung liefert
+ uconsole-meshcore.
+
+Package: zephcore
+Architecture: arm64
+Version: 1.18.3-202612052020
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: libc6
+Filename: pool/main/zephcore_1.18.3-202612052020_arm64.deb
+Size: 230452
+MD5sum: 389306883b02552a592c282ae1c5c515
+SHA1: 845142cf32766213d0258e445ddbd868b9fca1b9
+SHA256: b26b9d5ca7d994e6fbad6a60f3fd04bc1b583f5a6de7818f73088c4833b654be
+SHA512: e61d6e9b4581daf8592ea5b951006a38c70d1155ddaddfda1a4b9c55395146419b11b52f5bbef9451523d596df8ec02aa47d36b6989aef358170015a4077a8a5
+Homepage: https://github.com/liquidraver/ZephCore
+Description: MeshCore-Knoten (ZephCore) als Linux-Programm für die uConsole
+ ZephCore 1.18.3-zephcore (MeshCore auf Zephyr), unverändert aus dem Quellcode
+ gebaut, mit der Funkchip-Belegung der HackerGadgets AIO V2 (SX1262 an
+ spidev1.0) im ClockworkPi uConsole (CM5).
+ .
+ Companion-Rolle: Die MeshCore-App oder Meshy verbindet sich per TCP
+ (Port 5000), immer nur ein Client gleichzeitig. Kein Bluetooth, kein GPS.
+ .
+ Nur das Programm /usr/bin/zephcore; Dienst und Einrichtung liefert
+ uconsole-meshcore.
+
+Package: zephcore
+Architecture: arm64
+Version: 1.18.3-202612052036
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: libc6
+Filename: pool/main/zephcore_1.18.3-202612052036_arm64.deb
+Size: 230524
+MD5sum: f6a9b3e5ddfea42cd7ef1ccbc2489b74
+SHA1: 060fe54cd6c809ab1304e88e816353ea5cec6abf
+SHA256: 9bd69ee7d3bf2bde74a40276cc50dd940ef8419914d45843c0b122e954d0cf5f
+SHA512: 1a823ed9af172ff929b979fad27d3e472247b52dd26dacff214600bbfef3523ae94f5436f7e3cbbe6b4de0f6fb07725393e348cc39b5fc911742964ba040e6cd
+Homepage: https://github.com/liquidraver/ZephCore
+Description: MeshCore-Knoten (ZephCore) als Linux-Programm für die uConsole
+ ZephCore 1.18.3-zephcore (MeshCore auf Zephyr), unverändert aus dem Quellcode
+ gebaut, mit der Funkchip-Belegung der HackerGadgets AIO V2 (SX1262 an
+ spidev1.0) im ClockworkPi uConsole (CM5).
+ .
+ Companion-Rolle: Die MeshCore-App oder Meshy verbindet sich per TCP
+ (Port 5000), immer nur ein Client gleichzeitig. Kein Bluetooth, kein GPS.
+ .
+ Nur das Programm /usr/bin/zephcore; Dienst und Einrichtung liefert
+ uconsole-meshcore.
+
