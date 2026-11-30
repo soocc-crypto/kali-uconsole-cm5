@@ -1,0 +1,7 @@
+# Paketquelle für Kali auf dem uConsole (uconsole-base, uconsole-ctl, Kernel)
+# Kanal: stable (getestet) oder testing (neueste Builds)
+Types: deb
+URIs: https://soocc-crypto.github.io/kali-uconsole-cm5/
+Suites: stable
+Components: main
+Signed-By: /usr/share/keyrings/uconsole-archive-keyring.gpg

@@ -15,3 +15,7 @@ Im Image steht die Version in `/etc/uconsole-release`.
 
 Eigene Pakete: `./build/packages.sh` baut `uconsole-base`, `uconsole-ctl` und die Kernel-Metapakete
 nach `out/packages/` (ruft `image.sh` automatisch auf).
+
+Paketquelle: `./build/repo.sh testing` veröffentlicht `out/packages` und den Kernel signiert auf
+GitHub Pages (Zweig `gh-pages`), `./build/repo.sh stable` übernimmt den getesteten Stand.
+Braucht `apt-utils` und den privaten GPG-Schlüssel (bleibt auf dem Build-Rechner).

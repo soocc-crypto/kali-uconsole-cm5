@@ -35,7 +35,17 @@ bauen() {
 }
 
 # --- uconsole-base ---------------------------------------------------------------
-bauen uconsole-base "$REPO_DIR/packages/uconsole-base/files" "$REPO_DIR/packages/uconsole-base/DEBIAN"
+# Öffentlicher Schlüssel der Paketquelle kommt beim Bauen aus gpg (nur der öffentliche!)
+GPG_KEY="${GPG_KEY:-soocc-crypto@users.noreply.github.com}"
+baum="$TMP/base-baum"
+cp -a "$REPO_DIR/packages/uconsole-base/files" "$baum"
+if gpg --list-keys "$GPG_KEY" >/dev/null 2>&1; then
+    mkdir -p "$baum/usr/share/keyrings"
+    gpg --export "$GPG_KEY" > "$baum/usr/share/keyrings/uconsole-archive-keyring.gpg"
+else
+    printf '\033[1;33mWARNUNG:\033[0m kein GPG-Schlüssel %s – Paketquelle ohne Schlüssel (apt lehnt sie ab)\n' "$GPG_KEY" >&2
+fi
+bauen uconsole-base "$baum" "$REPO_DIR/packages/uconsole-base/DEBIAN"
 
 # --- uconsole-ctl ------------------------------------------------------------------
 baum="$TMP/ctl-baum"

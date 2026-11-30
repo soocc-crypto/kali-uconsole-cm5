@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+# repo.sh – veröffentlicht die Pakete als signierte apt-Paketquelle (GitHub Pages, Zweig gh-pages)
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Aufruf:  ./build/repo.sh testing     neue Pakete aus out/ nach testing
+#          ./build/repo.sh stable      Stand von testing nach stable übernehmen (nach Test am Gerät)
+#
+# Voraussetzungen: apt-utils (apt-ftparchive), gpg mit dem privaten Schlüssel von $GPG_KEY.
+# Der private Schlüssel bleibt auf diesem Rechner, ins Repository kommt nur der öffentliche.
+#
+# Aufbau (https://soocc-crypto.github.io/kali-uconsole-cm5/):
+#   pool/main/*.deb                 alle Pakete (je Paket die letzten $BEHALTEN Versionen)
+#   dists/{testing,stable}/…        Paketlisten + signierte Release-Dateien
+#   uconsole-archive-keyring.gpg    öffentlicher Schlüssel
+
+set -euo pipefail
+
+BUILD_DIR="${BUILD_DIR:-/srv/uconsole-build}"
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+GPG_KEY="${GPG_KEY:-soocc-crypto@users.noreply.github.com}"
+PAGES="$BUILD_DIR/gh-pages"
+BEHALTEN=3
+
+info()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
+fehler(){ printf '\033[1;31mFEHLER:\033[0m %s\n' "$*" >&2; exit 1; }
+
+suite="${1:-}"
+[[ $suite == testing || $suite == stable ]] || fehler "Aufruf: ./build/repo.sh testing|stable"
+command -v apt-ftparchive >/dev/null || fehler "apt-ftparchive fehlt: sudo apt install apt-utils"
+gpg --list-secret-keys "$GPG_KEY" >/dev/null 2>&1 || fehler "Kein privater GPG-Schlüssel für $GPG_KEY"
+
+# --- Arbeitskopie des Zweigs gh-pages ------------------------------------------------
+if [[ ! -d $PAGES/.git && ! -f $PAGES/.git ]]; then
+    info "Lege Arbeitskopie für gh-pages an ($PAGES)"
+    if git -C "$REPO_DIR" ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+        git -C "$REPO_DIR" fetch -q origin gh-pages
+        git -C "$REPO_DIR" worktree add -f "$PAGES" gh-pages
+    else
+        git -C "$REPO_DIR" worktree add -f --detach "$PAGES"
+        git -C "$PAGES" checkout -q --orphan gh-pages
+        git -C "$PAGES" rm -rfq . 2>/dev/null || true
+        find "$PAGES" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+    fi
+else
+    git -C "$PAGES" pull -q --ff-only origin gh-pages 2>/dev/null || true
+fi
+cd "$PAGES"
+mkdir -p pool/main dists/testing/main/binary-arm64 dists/stable/main/binary-arm64
+touch .nojekyll
+
+# --- Pakete übernehmen ---------------------------------------------------------------------
+liste() {   # Paketliste für eine Suite neu schreiben
+    local s=$1
+    apt-ftparchive --arch arm64 packages pool > "dists/$s/main/binary-arm64/Packages.tmp"
+    mv "dists/$s/main/binary-arm64/Packages.tmp" "dists/$s/main/binary-arm64/Packages"
+}
+
+if [[ $suite == testing ]]; then
+    info "Übernehme Pakete nach pool/main"
+    shopt -s nullglob
+    for deb in "$BUILD_DIR"/out/packages/*.deb "$BUILD_DIR"/out/kernel/linux-image-*-uconsole_*.deb \
+               "$BUILD_DIR"/out/kernel/linux-headers-*-uconsole_*.deb; do
+        cp -n "$deb" pool/main/
+    done
+    # je Paket nur die letzten $BEHALTEN Versionen behalten
+    for name in $(for d in pool/main/*.deb; do dpkg-deb -f "$d" Package; done | sort -u); do
+        mapfile -t alte < <(for d in pool/main/"${name}"_*.deb; do
+            [[ $(dpkg-deb -f "$d" Package) == "$name" ]] && echo "$(dpkg-deb -f "$d" Version) $d"; done \
+            | sort -V | head -n -"$BEHALTEN" | cut -d' ' -f2)
+        for d in "${alte[@]}"; do
+            # Was stable noch braucht, bleibt liegen
+            grep -qx "Filename: $d" dists/stable/main/binary-arm64/Packages 2>/dev/null && continue
+            rm -f "$d"; info "entfernt: $(basename "$d")"
+        done
+    done
+    liste testing
+else
+    info "Übernehme testing nach stable"
+    cp dists/testing/main/binary-arm64/Packages dists/stable/main/binary-arm64/Packages
+fi
+
+# --- Release-Dateien für beide Suiten neu schreiben und signieren ----------------------------
+for s in testing stable; do
+    f="dists/$s/main/binary-arm64/Packages"
+    [[ -f $f ]] || : > "$f"
+    gzip -9kf "$f"
+    apt-ftparchive \
+        -o APT::FTPArchive::Release::Origin="soocc-crypto" \
+        -o APT::FTPArchive::Release::Label="Kali uConsole CM5" \
+        -o APT::FTPArchive::Release::Suite="$s" \
+        -o APT::FTPArchive::Release::Codename="$s" \
+        -o APT::FTPArchive::Release::Architectures="arm64 all" \
+        -o APT::FTPArchive::Release::Components="main" \
+        -o APT::FTPArchive::Release::Description="Pakete für Kali auf dem ClockworkPi uConsole (CM5)" \
+        release "dists/$s" > "dists/$s/Release.tmp"
+    mv "dists/$s/Release.tmp" "dists/$s/Release"
+    rm -f "dists/$s/InRelease" "dists/$s/Release.gpg"
+    gpg --batch --yes --local-user "$GPG_KEY" --clearsign -o "dists/$s/InRelease" "dists/$s/Release"
+    gpg --batch --yes --local-user "$GPG_KEY" -abs -o "dists/$s/Release.gpg" "dists/$s/Release"
+done
+gpg --export "$GPG_KEY" > uconsole-archive-keyring.gpg
+
+cat > index.html <<'EOF'
+<!doctype html><meta charset="utf-8"><title>Kali uConsole CM5 – Paketquelle</title>
+<h1>Kali uConsole CM5 – apt-Paketquelle</h1>
+<p>Wird von <code>uconsole-base</code> automatisch eingerichtet. Quellcode:
+<a href="https://github.com/soocc-crypto/kali-uconsole-cm5">github.com/soocc-crypto/kali-uconsole-cm5</a></p>
+<p>Kanäle: <code>testing</code>, <code>stable</code> · Schlüssel: <a href="uconsole-archive-keyring.gpg">uconsole-archive-keyring.gpg</a></p>
+EOF
+
+# --- hochladen ----------------------------------------------------------------------------------
+git add -A
+if git diff --cached --quiet; then
+    info "Keine Änderungen"
+else
+    # gh-pages behält nur einen einzigen Commit, sonst wächst das Repository mit jedem Kernel
+    amend=(); git rev-parse -q --verify HEAD >/dev/null && amend=(--amend)
+    git -c user.name=soocc-crypto -c user.email=soocc-crypto@users.noreply.github.com \
+        commit -q "${amend[@]}" -m "Paketquelle ($(date -u +%Y-%m-%dT%H:%MZ))"
+    git push -q --force origin gh-pages
+    info "Veröffentlicht: $suite"
+fi
