@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=uConsole Menu
+Name[de]=uConsole-Menü
+Comment=Kali tools, wireless, GPS, snapshots and settings
+Comment[de]=Kali-Werkzeuge, Funk, GPS, Schnappschüsse und Einstellungen
+Exec=uconsole-menu
+Icon=utilities-terminal
+Terminal=true
+Categories=System;Settings;
+Keywords=kali;uconsole;snapshot;snapper;

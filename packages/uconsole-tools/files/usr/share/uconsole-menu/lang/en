@@ -1,0 +1,65 @@
+# Texts for uconsole-menu – English (key=text, \n = line break, %s = placeholder)
+backtitle=Kali on the ClockworkPi uConsole – arrow keys, space, Enter, Esc = back
+enter_back=[Enter] back to menu
+empty_category=There are no entries in this category yet.
+checklist_help=Checked = installed. Space = select, Enter = apply.
+selected=Selected
+nothing_changed=Nothing changed.
+checking_space=Checking disk space …
+install=Install
+remove=Remove
+space=Disk space
+free=Free
+snapshot_auto=snapper takes a snapshot automatically before and after.\nProceed?
+working=Please wait …
+setup=Setup
+done=Done.
+errors_see=There were errors – see %s
+kali_tools=Kali tools
+cat_complete=Complete sets
+cat_topic=By topic
+cat_extra=Extras
+apply=>> Apply
+cat_wireless=Wireless & SDR
+cat_gps=GPS & Meshtastic
+system=System
+update=Update system
+channel=Package channel
+kernel_try_question=A new kernel is installed. Start it on trial now?\n\nIf it does not start: power off and on, the previous one runs again.
+not_installed=is not installed.
+usb_internal=Internal USB (AC1200)
+modules=Modules (GPS, LoRa, SDR, USB)
+modules_switch=Switch modules on/off
+snapshots=Snapshots
+snap_show=Show
+snap_create=Create now
+snap_restore=Restore
+snap_delete=Delete
+snap_clean=Clean up old system states
+snap_settings=Settings
+snap_number=Number (see Show):
+snap_keep=Number to keep
+snap_free=Keep at least free
+snap_timeline=Timed
+snap_timeline_question=Also take timed snapshots (7 daily, 4 weekly)?\n\nNo = only before and after installations.
+default=default
+description=Description
+manual=manual
+created=Created
+deleted=Deleted
+kernel_try=Start new kernel on trial
+kernel_rollback=Back to the reserve kernel
+report=Bug report
+collecting=Collecting information …
+report_check=please check (Esc = continue)
+report_save=Save the report in your home folder?
+saved=Saved
+settings=Settings
+language=Language
+language_done=Language changed. Applies system-wide after the next login.
+timezone=Time zone
+desktop_change=Change desktop
+coming_soon=Coming in the next version.
+channel_help=Channel for uConsole packages and kernel
+channel_stable=stable – tested (recommended)
+channel_testing=testing – latest builds
