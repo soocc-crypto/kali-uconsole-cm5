@@ -60,6 +60,11 @@ im systemctl disable ssh.service 2>/dev/null || true   # SSH an/aus entscheidet 
 mkdir -p "$T/etc/systemd/system-generators"
 ln -sf /dev/null "$T/etc/systemd/system-generators/systemd-gpt-auto-generator"
 
+# sudo soll auch /usr/local/sbin durchsuchen (uconsole-kernel, uconsole-firstboot …), wie bei Debian
+install -D -m440 /dev/stdin "$T/etc/sudoers.d/uconsole-path" <<'EOF'
+Defaults secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+EOF
+
 # Kein Ruhezustand: Der Pi-Kernel unterstützt ihn nicht, Desktops sollen ihn nicht anbieten
 install -D -m644 /dev/stdin "$T/etc/systemd/sleep.conf.d/uconsole.conf" <<'EOF'
 [Sleep]
