@@ -28,3 +28,13 @@ eatmydata
 openssh-server
 systemd-timesyncd
 polkitd
+
+# Empfehlungen, die wir ohne Recommends sonst verlieren (geprüft 30.11.)
+libpam-systemd
+dnsmasq-base
+network-manager-l10n
+gdisk
+sensible-utils
+ncurses-term
+xauth
+linux-sysctl-defaults
