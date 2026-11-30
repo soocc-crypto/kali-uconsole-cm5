@@ -1,0 +1,20 @@
+Architectures: arm64 all
+Codename: dev
+Components: main
+Date: Sat, 19 Dec 2026 12:12:30 +0000
+Description: Pakete für Kali auf dem ClockworkPi uConsole (CM5)
+Label: Kali uConsole CM5
+Origin: soocc-crypto
+Suite: dev
+MD5Sum:
+ 5a6f1ee9ea741ccbd1dee73b174c96cc           612173 main/binary-arm64/Packages
+ 1db10826d727cb86066ba42d84b194af           113165 main/binary-arm64/Packages.gz
+SHA1:
+ 7502d5e25af2520cc2f69e044172394029c33c1e           612173 main/binary-arm64/Packages
+ 95b049c577cb8871695da8c619320f0934b94e6c           113165 main/binary-arm64/Packages.gz
+SHA256:
+ 76c396f1b51ef65994a96c133e92c1039510f48dc26721ba5d64a1755f1556a8           612173 main/binary-arm64/Packages
+ 562ade36d99525e2cbab6d7045f92a080c5aca7bfa75ebcd0774efeadea0cfac           113165 main/binary-arm64/Packages.gz
+SHA512:
+ a923d5b5d26a914c891e2be934d5649f82125c677deec8d05f1f2b698ff83a7462f5dfe0383cbbe59e415faa50220a92328c995ecf4868eb4f1dfadcad2123ef           612173 main/binary-arm64/Packages
+ ebaabca1036e3adf21e522b327f82d051ba29c32d50237a37d2c5d2e2ced56434ef8efca36cff97db28f6cd2f49702632b02af7452058c3e27408c1f2a259668           113165 main/binary-arm64/Packages.gz
