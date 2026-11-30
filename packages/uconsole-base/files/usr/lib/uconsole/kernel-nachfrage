@@ -1,0 +1,36 @@
+#!/bin/sh
+# Nach apt: liegt ein neuer Kernel bereit, nachfragen, ob jetzt der Probestart laufen soll.
+# Aufruf über /etc/apt/apt.conf.d/80uconsole (DPkg::Post-Invoke).
+# Ohne Terminal (Skripte, automatische Updates, DEBIAN_FRONTEND=noninteractive) nur ein Hinweis.
+
+[ -d /boot/firmware/uconsole-neu ] || exit 0
+
+case "${LANG:-}" in
+    de_*) frage="Neuer Kernel installiert. Jetzt neu starten und auf Probe testen? [j/N] "
+          hinweis="uConsole: neuer Kernel wartet auf den Probestart -> sudo uconsole-kernel try"
+          los="Neustart mit dem neuen Kernel in 5 Sekunden. Startet er nicht: aus- und einschalten."
+          ja="jJyY" ;;
+    *)    frage="New kernel installed. Reboot now and test it on trial? [y/N] "
+          hinweis="uConsole: new kernel is waiting for its trial boot -> sudo uconsole-kernel try"
+          los="Rebooting into the new kernel in 5 seconds. If it does not start: power off and on."
+          ja="yYjJ" ;;
+esac
+
+echo
+if [ "${DEBIAN_FRONTEND:-}" = noninteractive ] || ! [ -t 1 ] || ! { : < /dev/tty; } 2>/dev/null; then
+    echo "$hinweis"
+    exit 0
+fi
+
+printf '%s' "$frage"
+read -r antwort < /dev/tty || antwort=""
+case "$antwort" in
+    [$ja]*)
+        echo "$los"
+        # erst nach dem Ende von apt neu starten (apt hält noch seine Sperre)
+        systemd-run --quiet --on-active=5 --unit=uconsole-kernel-try /usr/sbin/uconsole-kernel try \
+            || echo "$hinweis"
+        ;;
+    *)  echo "$hinweis" ;;
+esac
+exit 0
