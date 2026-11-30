@@ -1,0 +1,5 @@
+# GPIO, SPI und I2C für Mitglieder der Gruppen gpio, spi und i2c (wie bei Raspberry Pi OS).
+# Damit schaltet uconsole-ctl die Module ohne sudo, und LoRa/GPS-Programme brauchen kein root.
+SUBSYSTEM=="gpio", KERNEL=="gpiochip*", GROUP="gpio", MODE="0660"
+SUBSYSTEM=="spidev", GROUP="spi", MODE="0660"
+SUBSYSTEM=="i2c-dev", GROUP="i2c", MODE="0660"
