@@ -195,11 +195,11 @@ frage_wlan() {
             [ -n "$ssid" ] || continue
             liste+=("$ssid" "$sig%  ${sec:-$(t offen open)}")
         done < <(nmcli -t --escape no -f SIGNAL,SECURITY,SSID device wifi list 2>/dev/null | sort -t: -k1,1nr | awk -F: '!seen[$3]++')
-        liste+=("-" "$(t "Neu suchen" "Scan again")" "--" "$(t "Ohne Netzwerk weiter" "Continue without network")")
-        wahl=$(wt --menu "$(t "WLAN auswählen:" "Select Wi-Fi:")" 20 70 12 "${liste[@]}") || wahl="--"
+        liste+=("<neu>" "$(t "Neu suchen" "Scan again")" "<weiter>" "$(t "Ohne Netzwerk weiter" "Continue without network")")
+        wahl=$(wt --menu "$(t "WLAN auswählen:" "Select Wi-Fi:")" 20 70 12 "${liste[@]}") || wahl="<weiter>"
         case $wahl in
-            -)  continue ;;
-            --) log "WLAN übersprungen"; return ;;
+            "<neu>")    continue ;;
+            "<weiter>") log "WLAN übersprungen"; return ;;
         esac
         pw=$(wt --passwordbox "$(t "Passwort für $wahl (leer bei offenem Netz):" "Password for $wahl (empty for open network):")" 10 70) || continue
         whiptail --title "$TITEL" --infobox "$(t "Verbinde mit $wahl …" "Connecting to $wahl …")" 8 50
