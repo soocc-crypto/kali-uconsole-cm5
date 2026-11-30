@@ -7,5 +7,5 @@ Priority: optional
 Depends: uconsole-base (>= 2026.11.30.2000), btrfs-progs, snapper, apt, whiptail, util-linux, kmod, usbutils
 Description: Einstellungen und Software für Kali auf dem ClockworkPi uConsole (CM5)
  uconsole-config: Kali-Werkzeuge auswählen (installiert = angehakt),
- Software, System (Schnappschüsse mit Einstellungen, Kernel, Systembericht)
- und Einstellungen (Sprache, Zeitzone, Desktop). Deutsch und Englisch.
+ Software und System (Schnappschüsse, Kernel, Systembericht, Sprache,
+ Zeitzone, Desktop). Deutsch und Englisch.
