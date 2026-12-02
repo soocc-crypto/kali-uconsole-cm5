@@ -66,46 +66,59 @@ fi
 # Erster Kernel (kein aktiver vorhanden) → direkt aktiv, sonst als Probe-Kernel
 if [ -f "$aktiv/kernel_2712.img" ]; then ziel="$neu"; else ziel="$aktiv"; fi
 
-tmp="$boot/uconsole-tmp"
-rm -rf "$tmp"
-mkdir -p "$tmp/overlays"
+# Erst außerhalb der Boot-Partition zusammenstellen, dann Platz prüfen, dann kopieren –
+# so bleibt bei Platzmangel nichts Halbes auf der Boot-Partition liegen.
+rm -rf "$boot/uconsole-tmp"   # Rest eines abgebrochenen Laufs
+stage=$(mktemp -d /var/tmp/uconsole-kernel.XXXXXX)
+trap 'rm -rf "$stage"' EXIT
+mkdir -p "$stage/overlays"
 
 if gzip -t "/boot/vmlinuz-$version" 2>/dev/null; then
-    gzip -dc "/boot/vmlinuz-$version" > "$tmp/kernel_2712.img"
+    gzip -dc "/boot/vmlinuz-$version" > "$stage/kernel_2712.img"
 else
-    cp "/boot/vmlinuz-$version" "$tmp/kernel_2712.img"
+    cp "/boot/vmlinuz-$version" "$stage/kernel_2712.img"
 fi
-[ -f "/boot/initrd.img-$version" ] && cp "/boot/initrd.img-$version" "$tmp/initramfs_2712"
+[ -f "/boot/initrd.img-$version" ] && cp "/boot/initrd.img-$version" "$stage/initramfs_2712"
 
-find "$quelle" -name 'bcm2712*.dtb' -exec cp {} "$tmp/" \;
+find "$quelle" -name 'bcm2712*.dtb' -exec cp {} "$stage/" \;
 find "$quelle" \( -name '*.dtbo' -o -name 'overlay_map.dtb' -o -name 'README' \) -path '*overlays*' \
-    -exec cp {} "$tmp/overlays/" \;
-if ! ls "$tmp"/bcm2712*.dtb >/dev/null 2>&1; then
-    echo "zz-uconsole-firmware: keine bcm2712-Device-Trees gefunden" >&2; rm -rf "$tmp"; exit 1
+    -exec cp {} "$stage/overlays/" \;
+if ! ls "$stage"/bcm2712*.dtb >/dev/null 2>&1; then
+    echo "zz-uconsole-firmware: keine bcm2712-Device-Trees gefunden" >&2; exit 1
 fi
-[ -f "$tmp/overlays/clockworkpi-uconsole-cm5.dtbo" ] || echo "zz-uconsole-firmware: WARNUNG – uConsole-Overlay fehlt" >&2
+[ -f "$stage/overlays/clockworkpi-uconsole-cm5.dtbo" ] || echo "zz-uconsole-firmware: WARNUNG – uConsole-Overlay fehlt" >&2
 
 # Beim Probestart liest die Firmware cmdline.txt aus dem os_prefix-Ordner
-[ -f "$boot/cmdline.txt" ] && cp "$boot/cmdline.txt" "$tmp/"
+[ -f "$boot/cmdline.txt" ] && cp "$boot/cmdline.txt" "$stage/"
 paket=$(dpkg-query -W -f='${Version}' "linux-image-$version" 2>/dev/null || true)
-echo "$version${paket:+ (Paket $paket)}" > "$tmp/uconsole-kernel-version"
+echo "$version${paket:+ (Paket $paket)}" > "$stage/uconsole-kernel-version"
 
-# Platz prüfen: tmp liegt schon auf der Partition; danach müssen noch 20 MB frei sein
+# ---- Platzprüfung ------------------------------------------------------------------------
+# Bedarf = neuer Satz; frei wird, was er ersetzt (alter Inhalt von uconsole-neu/ bzw. beim
+# ersten Kernel die Overlays der Wurzel). Danach müssen noch 20 MB Reserve frei bleiben.
+bedarf_kb=$(du -sk "$stage" | cut -f1)
 frei_kb=$(df -Pk "$boot" | awk 'NR==2 { print $4 }')
-if [ "$frei_kb" -lt 20480 ]; then
-    rm -rf "$tmp"
-    echo "zz-uconsole-firmware: zu wenig Platz auf $boot – Kernel $version NICHT eingerichtet, der bisherige bleibt" >&2
+if [ "$ziel" = "$neu" ]; then
+    [ -d "$neu" ] && frei_kb=$((frei_kb + $(du -sk "$neu" | cut -f1)))
+else
+    [ -d "$boot/overlays" ] && frei_kb=$((frei_kb + $(du -sk "$boot/overlays" | cut -f1)))
+fi
+if [ $((frei_kb - bedarf_kb)) -lt 20480 ]; then
+    echo "zz-uconsole-firmware: zu wenig Platz auf $boot (nötig $((bedarf_kb / 1024)) MB + 20 MB Reserve," >&2
+    echo "  frei $((frei_kb / 1024)) MB) – Kernel $version NICHT eingerichtet, der bisherige bleibt." >&2
     exit 1
 fi
 
 if [ "$ziel" = "$aktiv" ]; then
     # Erster Kernel: Dateien in die Wurzel (cmdline.txt dort nicht überschreiben)
-    rm -f "$tmp/cmdline.txt"
+    rm -f "$stage/cmdline.txt"
     rm -rf "$boot/overlays"
-    cp -r "$tmp"/. "$boot"/
-    rm -rf "$tmp"
+    cp -r "$stage"/. "$boot"/
 else
+    # erst vollständig kopieren, dann austauschen
+    tmp="$boot/uconsole-tmp"
     rm -rf "$ziel"
+    cp -r "$stage" "$tmp" || { rm -rf "$tmp"; echo "zz-uconsole-firmware: Kopieren fehlgeschlagen" >&2; exit 1; }
     mv "$tmp" "$ziel"
 fi
 sync

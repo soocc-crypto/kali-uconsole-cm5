@@ -6,12 +6,18 @@
 # Läuft auf einem x86-64-Debian-Rechner. Der eigentliche Build passiert in einem
 # Kali-Container (podman), damit auf dem Rechner selbst nichts installiert wird.
 #
-# Ergebnis (in $BUILD_DIR/out/kernel/):
+# Zwei Kernel-Zweige:
+#   lts  Standard, rpi-6.18.y             → $BUILD_DIR/out/kernel/     (Kanal stable)
+#   7    neuer Kernel, z. B. rpi-7.0.y    → $BUILD_DIR/out/kernel-7/   (Kanal testing)
+# Der Zweig ergibt sich aus KERNEL_BRANCH (rpi-6.* = lts, sonst 7).
+#
+# Ergebnis (im Ausgabeordner des Zweigs):
 #   linux-image-<version>-uconsole_*.deb    Kernel, Module, Device Trees, Overlays
 #   linux-headers-<version>-uconsole_*.deb  Header (für DKMS, z. B. Nexmon)
 #
-# Einstellungen per Umgebungsvariable, z. B.:
-#   KERNEL_BRANCH=rpi-7.0.y ./build/kernel.sh
+# Aufruf:
+#   ./build/kernel.sh                           LTS-Kernel
+#   KERNEL_BRANCH=rpi-7.0.y ./build/kernel.sh   7.x-Kernel
 
 set -euo pipefail
 
@@ -20,6 +26,10 @@ set -euo pipefail
 # ---------------------------------------------------------------------------
 KERNEL_REPO="${KERNEL_REPO:-https://github.com/raspberrypi/linux}"
 KERNEL_BRANCH="${KERNEL_BRANCH:-rpi-6.18.y}"     # Standard-Zweig von Raspberry Pi (LTS)
+case "$KERNEL_BRANCH" in
+    rpi-6.*) KERNEL_ZWEIG=lts; KERNEL_OUT=kernel;   KERNEL_SRC=linux ;;
+    *)       KERNEL_ZWEIG=7;   KERNEL_OUT=kernel-7; KERNEL_SRC=linux-7 ;;
+esac
 LOCALVERSION="${LOCALVERSION:--uconsole}"
 PKG_REVISION="${PKG_REVISION:-$(date -u +%Y%m%d%H%M)}"   # jeder Build neuer → apt aktualisiert
 KALI_PATCHES="${KALI_PATCHES:-1}"                 # 1 = Kali-Patches (WLAN-Injection) anwenden
@@ -69,20 +79,20 @@ host_main() {
         podman build -t "$CONTAINER_IMAGE" -f "$REPO_DIR/build/Containerfile.kernel" "$REPO_DIR/build"
     fi
 
-    info "Starte Kernel-Build im Container (Zweig $KERNEL_BRANCH)"
+    info "Starte Kernel-Build im Container ($KERNEL_BRANCH, Zweig $KERNEL_ZWEIG)"
     # Rootless podman: root im Container = dein Benutzer auf dem Rechner,
     # alle erzeugten Dateien gehören also dir.
     local tty=(); [[ -t 0 ]] && tty=(-it)
     podman run --rm "${tty[@]}" \
         -v "$REPO_DIR:/repo:ro" \
         -v "$BUILD_DIR:/work" \
-        -e KERNEL_REPO -e KERNEL_BRANCH -e LOCALVERSION -e PKG_REVISION \
+        -e KERNEL_REPO -e KERNEL_BRANCH -e KERNEL_ZWEIG -e KERNEL_OUT -e KERNEL_SRC -e LOCALVERSION -e PKG_REVISION \
         -e KALI_PATCHES -e STRICT_KALI_PATCHES -e JOBS \
         "$CONTAINER_IMAGE" \
         bash /repo/build/kernel.sh --im-container
 
-    info "Fertig. Pakete liegen in: $BUILD_DIR/out/kernel/"
-    ls -1 "$BUILD_DIR/out/kernel/"*.deb 2>/dev/null || true
+    info "Fertig. Pakete liegen in: $BUILD_DIR/out/$KERNEL_OUT/"
+    ls -1 "$BUILD_DIR/out/$KERNEL_OUT/"*.deb 2>/dev/null || true
 }
 
 # ===========================================================================
@@ -94,9 +104,10 @@ container_main() {
     export KBUILD_BUILD_USER=uconsole KBUILD_BUILD_HOST=kali-uconsole-cm5
     export KDEB_CHANGELOG_DIST=kali-rolling
     export DEBFULLNAME="kali-uconsole-cm5" DEBEMAIL="soocc-crypto@users.noreply.github.com"
-    local src=/work/kernel/linux
-    local out=/work/out/kernel
-    local log=/work/out/kernel/build.log
+    # eigener Quell- und Ausgabeordner je Zweig (kein Neubau von Null beim Wechsel)
+    local src=/work/kernel/$KERNEL_SRC
+    local out=/work/out/$KERNEL_OUT
+    local log=$out/build.log
     mkdir -p /work/kernel "$out" "$CCACHE_DIR"
     : > "$log"
     LOGDATEI="$log"
@@ -157,6 +168,7 @@ container_main() {
     {
         echo "kernel=$kver$LOCALVERSION"
         echo "branch=$KERNEL_BRANCH"
+        echo "zweig=$KERNEL_ZWEIG"
         echo "commit=$(git rev-parse HEAD)"
         echo "built=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
         echo "kali_patches=$KALI_ERGEBNIS"

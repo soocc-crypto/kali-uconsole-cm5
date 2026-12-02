@@ -67,3 +67,12 @@ snap_delete_which=Delete which snapshot?
 kernel_no_reserve=No reserve kernel yet.\n\nIt is created with the next kernel update: the current kernel then becomes the reserve.
 help=Help
 help_missing=Help not found. In a terminal: man uconsole
+kernel_branch=Kernel branch
+kernel_branch_lts=LTS (channel stable)
+kernel_branch_7=7.x (channel testing)
+kernel_branch_dev=Development (channel dev)
+kernel_branch_which=Which kernel branch?\n\nLTS = long-term version, well tested (recommended).\n7.x = newer kernel, more new features.
+kernel_branch_question=Switch kernel branch: %s → %s\n\nThe package source is switched and the kernel of the new branch is installed. It first boots on trial only; if it does not start, power off and on – the previous kernel starts again.\n\nUpdates afterwards with apt as usual. Continue?
+kernel_branch_try=The new kernel is installed.\n\nReboot now and test it on trial?\nIf it does not start: power off and on.
+kernel_branch_later=The new kernel is waiting for its trial boot.\n\nLater in a terminal: sudo uconsole-kernel try
+kernel_branch_nosource=Package source /etc/apt/sources.list.d/uconsole.sources is missing.

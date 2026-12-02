@@ -9,8 +9,8 @@
 # RTC des AIO-Boards statt der eingebauten RTC des CM5
 dtoverlay=i2c-rtc,pcf85063a,i2c_csi_dsi0
 dtparam=rtc=off
-# uConsole-Hardware (Display, Akku usw.)
-dtoverlay=clockworkpi-uconsole-cm5
+# uConsole-Hardware (Display, Akku usw.); Akku: 2 Zellen à 3600 mAh parallel = 7200 mAh
+dtoverlay=clockworkpi-uconsole-cm5,batt_uah=7200000
 dtoverlay=vc4-kms-v3d-pi5,cma-384
 # UART0 für das GPS (/dev/ttyAMA0)
 dtparam=uart0

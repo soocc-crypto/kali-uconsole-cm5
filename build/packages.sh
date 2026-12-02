@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# packages.sh – baut die eigenen Pakete (uconsole-base, uconsole-ctl, uconsole-tools, Kernel-Metapakete)
+# packages.sh – baut die eigenen Pakete (uconsole-base, uconsole-ctl, uconsole-tools, Kernel-Metapakete lts/7)
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
@@ -59,33 +59,46 @@ bauen uconsole-ctl "$baum" "$REPO_DIR/packages/uconsole-ctl/DEBIAN"
 # --- uconsole-tools ----------------------------------------------------------------
 bauen uconsole-tools "$REPO_DIR/packages/uconsole-tools/files" "$REPO_DIR/packages/uconsole-tools/DEBIAN"
 
-# --- Kernel-Metapakete: zeigen immer auf den neuesten gebauten Kernel ----------------
-kdeb=$(ls "$BUILD_DIR"/out/kernel/linux-image-*-uconsole_*_arm64.deb 2>/dev/null | sort -V | tail -1 || true)
-if [[ -n $kdeb ]]; then
+# --- Kernel-Metapakete: zeigen immer auf den neuesten gebauten Kernel ihres Zweigs ----
+#   linux-image-uconsole-lts  (+ headers)  ← out/kernel/    Kanal stable
+#   linux-image-uconsole-7    (+ headers)  ← out/kernel-7/  Kanal testing
+# Die beiden schließen sich aus (Conflicts): apt install des einen entfernt den anderen.
+# Das alte Metapaket linux-image-uconsole (bis 02.12.2026) wird dabei ebenfalls entfernt.
+metapakete() {   # $1 = Zweig (lts|7), $2 = Ausgabeordner des Kernel-Builds
+    local zweig=$1 ordner=$2 anderer kdeb kpaket kversion art paket d
+    [[ $zweig == lts ]] && anderer=7 || anderer=lts
+    kdeb=$(ls "$ordner"/linux-image-*-uconsole_*_arm64.deb 2>/dev/null | sort -V | tail -1 || true)
+    if [[ -z $kdeb ]]; then
+        info "Kein Kernel in $ordner – Metapakete für Zweig $zweig übersprungen"
+        return 0
+    fi
     kpaket=$(dpkg-deb -f "$kdeb" Package)
     kversion=$(dpkg-deb -f "$kdeb" Version)
     for art in image headers; do
         paket=${kpaket/linux-image-/linux-$art-}
-        [[ $art == headers ]] && ! ls "$BUILD_DIR"/out/kernel/"${paket}"_*.deb >/dev/null 2>&1 && continue
-        d="$TMP/meta-$art/DEBIAN"; mkdir -p "$d"
-        cat > "$d/control" <<EOF
-Package: linux-$art-uconsole
+        [[ $art == headers ]] && ! ls "$ordner"/"${paket}"_*.deb >/dev/null 2>&1 && continue
+        d="$TMP/meta-$zweig-$art/DEBIAN"; mkdir -p "$d"
+        cat > "$d/control" <<EOF2
+Package: linux-$art-uconsole-$zweig
 Version: $kversion
 Architecture: arm64
 Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
 Section: kernel
 Priority: optional
 Depends: $paket (= $kversion)
-Description: uConsole-Kernel ($art), immer die neueste Version
- Metapaket: zieht den aktuellen Kernel für den ClockworkPi uConsole (CM5) nach.
-EOF
-        chmod -R u=rwX,go=rX "$TMP/meta-$art"
-        dpkg-deb --root-owner-group --build "$TMP/meta-$art" "$OUT/linux-${art}-uconsole_${kversion}_arm64.deb" >/dev/null
-        info "linux-$art-uconsole $kversion → $paket"
+Conflicts: linux-$art-uconsole-$anderer, linux-$art-uconsole
+Description: uConsole-Kernel ($art, Zweig $zweig), immer die neueste Version
+ Metapaket: zieht den aktuellen Kernel des Zweigs $zweig für den
+ ClockworkPi uConsole (CM5) nach. lts = Kanal stable, 7 = Kanal testing.
+EOF2
+        chmod -R u=rwX,go=rX "$TMP/meta-$zweig-$art"
+        dpkg-deb --root-owner-group --build "$TMP/meta-$zweig-$art" \
+            "$OUT/linux-${art}-uconsole-${zweig}_${kversion}_arm64.deb" >/dev/null
+        info "linux-$art-uconsole-$zweig $kversion → $paket"
     done
-else
-    info "Kein Kernel-Paket gefunden – Metapakete übersprungen"
-fi
+}
+metapakete lts "$BUILD_DIR/out/kernel"
+metapakete 7   "$BUILD_DIR/out/kernel-7"
 
 chown -R "$(stat -c %u:%g "$BUILD_DIR")" "$OUT" 2>/dev/null || true
 ls -1 "$OUT"
