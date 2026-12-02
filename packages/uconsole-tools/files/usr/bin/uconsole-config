@@ -267,12 +267,35 @@ schnapp_einstellungen() {
     done
 }
 
-kernel() {   # Anzeige aktiv/Reserve, Zurück auf den Reserve-Kernel
-    local aktiv reserve
-    aktiv=$(cat /boot/firmware/uconsole-kernel-version 2>/dev/null || echo "–")
-    reserve=$(cat /boot/firmware/uconsole-alt/uconsole-kernel-version 2>/dev/null || echo "–")
-    local text="$(t kernel_active):   $aktiv\n$(t kernel_reserve):  $reserve"
-    wt --menu "$text" 13 $M 1 rollback "$(t kernel_rollback)" >/dev/null || return
+QUELLE=/etc/apt/sources.list.d/uconsole.sources
+kanal() { sed -n 's/^Suites:[[:space:]]*//p' "$QUELLE" 2>/dev/null | head -1; }
+zweig_name() {   # Kanal → Anzeige
+    case "$1" in
+        stable)  t kernel_branch_lts ;;
+        testing) t kernel_branch_7 ;;
+        dev)     t kernel_branch_dev ;;
+        *)       printf '%s' "${1:-–}" ;;
+    esac
+}
+
+kernel() {   # Anzeige aktiv/Reserve, Kernel-Zweig wechseln, Zurück auf den Reserve-Kernel
+    local aktiv reserve w
+    while true; do
+        aktiv=$(cat /boot/firmware/uconsole-kernel-version 2>/dev/null || echo "–")
+        reserve=$(cat /boot/firmware/uconsole-alt/uconsole-kernel-version 2>/dev/null || echo "–")
+        local text="$(t kernel_active):   $aktiv\n$(t kernel_reserve):  $reserve"
+        w=$(wt --menu "$text" 14 $M 2 \
+            zweig    "$(t kernel_branch): $(zweig_name "$(kanal)")" \
+            rollback "$(t kernel_rollback)") || return
+        case "$w" in
+            zweig)    zweig_wechseln ;;
+            rollback) reserve_zurueck "$reserve" ;;
+        esac
+    done
+}
+
+reserve_zurueck() {   # $1 = Reserve-Kernel (Anzeige)
+    local reserve=$1
     if [ "$reserve" = "–" ]; then
         nachricht "$(t kernel_no_reserve)" 9
         return
@@ -281,6 +304,49 @@ kernel() {   # Anzeige aktiv/Reserve, Zurück auf den Reserve-Kernel
     kopf Kernel
     uconsole-kernel rollback || { weiter; return; }
     frage "$(t kernel_reboot)" 8 && systemctl reboot
+}
+
+# Kernel-Zweig = Kanal der Paketquelle: stable = LTS, testing = 7.x.
+# Quelle umstellen, apt update, Metapaket des Zweigs installieren (Conflicts entfernt das andere),
+# danach wartet der neue Kernel in uconsole-neu/ auf den Probestart.
+zweig_wechseln() {
+    local jetzt neu z_alt z_neu
+    jetzt=$(kanal)
+    [ -f "$QUELLE" ] || { nachricht "$(t kernel_branch_nosource)" 8; return; }
+    neu=$(wt --default-item "$jetzt" --menu "$(t kernel_branch_which)" 13 $M 2 \
+        stable  "$(t kernel_branch_lts)" \
+        testing "$(t kernel_branch_7)") || return
+    [ "$neu" = "$jetzt" ] && return
+    frage "$(tf kernel_branch_question "$(zweig_name "$jetzt")" "$(zweig_name "$neu")")" 14 || return
+
+    [ "$neu" = stable ] && z_neu=lts || z_neu=7
+    protokoll_start
+    kopf "$(t kernel_branch)"
+    cp "$QUELLE" "$QUELLE.uconsole-alt"
+    sed -i "s/^Suites:.*/Suites: $neu/" "$QUELLE"
+    local ok=1 pakete=("linux-image-uconsole-$z_neu")
+    if paket_da linux-headers-uconsole-lts || paket_da linux-headers-uconsole-7 || paket_da linux-headers-uconsole; then
+        pakete+=("linux-headers-uconsole-$z_neu")
+    fi
+    apt-get update || ok=0
+    [ $ok = 1 ] && { apt-get -y "${APT_OPT[@]}" install "${pakete[@]}" || ok=0; }
+    if [ $ok = 0 ]; then
+        mv "$QUELLE.uconsole-alt" "$QUELLE"
+        apt-get update -qq || true
+        echo; tf errors_see "$LOG"; echo
+        protokoll_ende
+        weiter
+        return
+    fi
+    rm -f "$QUELLE.uconsole-alt"
+    echo; t done; echo
+    protokoll_ende
+    if [ -d /boot/firmware/uconsole-neu ]; then
+        frage "$(t kernel_branch_try)" 12 && { uconsole-kernel try; return; }
+        nachricht "$(t kernel_branch_later)" 10
+    else
+        weiter
+    fi
 }
 
 bericht() {   # erst anzeigen, dann speichern
