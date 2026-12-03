@@ -1,0 +1,14 @@
+Package: uconsole-gps
+Version: @VERSION@
+Architecture: all
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Section: misc
+Priority: optional
+Depends: uconsole-base, uconsole-ctl, gpsd, gpsd-clients, socat, chrony
+Description: GPS des AIO-Boards für mehrere Programme gleichzeitig (ClockworkPi uConsole)
+ gpsd liest als einziges Programm das GPS-Modul (/dev/ttyAMA0, 9600 Baud).
+ Alle anderen holen die Daten von gpsd: Programme mit gpsd-Unterstützung direkt,
+ Programme, die nur eine serielle Schnittstelle können, über /dev/ttyGPS
+ (Dienst uconsole-gps-tty). gpsd startet erst, wenn ein Programm GPS anfordert;
+ das GPS-Modul wird dabei automatisch ein- und danach wieder ausgeschaltet.
+ chrony nutzt die GPS-Zeit, solange gpsd läuft.

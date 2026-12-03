@@ -1,0 +1,11 @@
+# Strom des GPS-Moduls (GPIO 27) – läuft genau so lange, wie gpsd ihn braucht
+[Unit]
+Description=uConsole: GPS-Modul einschalten
+StopWhenUnneeded=yes
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/uconsole-ctl gps on
+ExecStartPost=/bin/sleep 1
+ExecStop=/usr/bin/uconsole-ctl gps off

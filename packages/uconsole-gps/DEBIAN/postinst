@@ -1,0 +1,12 @@
+#!/bin/sh
+# uconsole-gps: gpsd nur bei Bedarf starten (über gpsd.socket), nicht beim Systemstart –
+# so bleibt das GPS-Modul aus, solange kein Programm GPS nutzt.
+set -e
+if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
+    systemctl daemon-reload
+    systemctl disable gpsd.service >/dev/null 2>&1 || true
+    systemctl enable --now gpsd.socket >/dev/null 2>&1 || true
+    systemctl try-restart gpsd.service >/dev/null 2>&1 || true
+    systemctl try-restart chrony.service >/dev/null 2>&1 || true
+fi
+exit 0
