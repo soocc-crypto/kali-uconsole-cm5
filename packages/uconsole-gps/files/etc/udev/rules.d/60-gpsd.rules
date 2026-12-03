@@ -1,0 +1,4 @@
+# uconsole-gps: ersetzt die gleichnamige Regel von gpsd und schaltet dessen automatische
+# Übernahme von USB-Seriell-Geräten ab. Sonst würde gpsd z. B. ein angestecktes ESP32- oder
+# Meshtastic-Board (CP210x, CH340, FTDI …) belegen. Das GPS des AIO-Boards hängt an
+# /dev/ttyAMA0 und wird über /usr/lib/uconsole-gps/gpsd.env fest eingestellt.

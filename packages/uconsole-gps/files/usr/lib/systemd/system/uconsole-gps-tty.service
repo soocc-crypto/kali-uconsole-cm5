@@ -1,0 +1,15 @@
+# Virtuelle serielle Schnittstelle /dev/ttyGPS mit den NMEA-Daten von gpsd – für Programme,
+# die nur eine serielle Schnittstelle können (z. B. meshtasticd). Einschalten:
+#   sudo systemctl enable --now uconsole-gps-tty
+[Unit]
+Description=uConsole: GPS-Daten als serielle Schnittstelle /dev/ttyGPS
+Requires=gpsd.socket
+After=gpsd.socket
+
+[Service]
+ExecStart=/usr/bin/socat -u EXEC:"/usr/bin/gpspipe -r" PTY,link=/dev/ttyGPS,raw,echo=0,group-late=dialout,perm-late=0660
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
