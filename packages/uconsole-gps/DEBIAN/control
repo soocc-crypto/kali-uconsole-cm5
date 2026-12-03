@@ -4,7 +4,8 @@ Architecture: all
 Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
 Section: misc
 Priority: optional
-Depends: uconsole-base, uconsole-ctl, gpsd, gpsd-clients, socat, chrony
+Depends: uconsole-base, uconsole-ctl, gpsd, gpsd-tools, socat, chrony
+Suggests: gpsd-clients
 Description: GPS des AIO-Boards für mehrere Programme gleichzeitig (ClockworkPi uConsole)
  gpsd liest als einziges Programm das GPS-Modul (/dev/ttyAMA0, 9600 Baud).
  Alle anderen holen die Daten von gpsd: Programme mit gpsd-Unterstützung direkt,
