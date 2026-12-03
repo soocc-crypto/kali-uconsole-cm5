@@ -1,0 +1,7 @@
+# Umgebung für build/thirdparty.sh (Pakete des Herstellers holen)
+# Wird von thirdparty.sh automatisch gebaut und benutzt.
+FROM docker.io/kalilinux/kali-rolling
+
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends curl gnupg ca-certificates \
+ && rm -rf /var/lib/apt/lists/*

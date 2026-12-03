@@ -7,7 +7,9 @@
 # vcgencmd). Wir bauen sie nicht nach, sondern übernehmen die fertigen Pakete von
 # Raspberry Pi OS (Debian 13 „trixie“) unverändert – signaturgeprüft durch apt.
 #
-# Ablauf: arm64-Kali-Container (qemu) + Raspberry-Pi-Quelle mit Priorität 1.
+# Ablauf: Kali-Container (nativ, ohne Emulation) mit einer eigenen apt-Konfiguration für arm64
+# (eigene Paketlisten, leerer Paketstatus) + Raspberry-Pi-Quelle mit Priorität 1.
+# Die Paketlisten bleiben in $BUILD_DIR/cache/thirdparty, der nächste Lauf lädt nur Änderungen.
 # apt löst die Abhängigkeiten auf: Was Kali selbst hat, kommt von Kali (wird nicht übernommen),
 # nur was es ausschließlich bei Raspberry Pi gibt, landet in $BUILD_DIR/out/thirdparty/.
 # repo.sh dev nimmt diese Pakete mit in die Paketquelle.
@@ -30,23 +32,26 @@ fehler(){ printf '\033[1;31mFEHLER:\033[0m %s\n' "$*" >&2; exit 1; }
 
 if [[ ${1:-} != --im-container ]]; then
     command -v podman >/dev/null || fehler "podman fehlt: sudo apt install podman"
-    [[ -f /proc/sys/fs/binfmt_misc/qemu-aarch64 ]] || fehler "arm64-Emulation fehlt: sudo apt install qemu-user-binfmt"
     mountpoint -q "$BUILD_DIR" || fehler "Build-Platte nicht eingehängt: $BUILD_DIR"
-    mkdir -p "$OUT"
+    mkdir -p "$OUT" "$BUILD_DIR/cache/thirdparty"
+    dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    image="kali-uconsole-thirdparty:$(sha256sum "$dir/Containerfile.thirdparty" | cut -c1-12)"
+    if ! podman image exists "$image"; then
+        info "Baue Container (einmalig)"
+        podman build -q -t "$image" -f "$dir/Containerfile.thirdparty" "$dir" >/dev/null
+    fi
     info "Hole Raspberry-Pi-Pakete: $PAKETE"
-    podman run --rm --arch arm64 \
+    podman run --rm \
         -v "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/thirdparty.sh:/thirdparty.sh:ro" \
-        -v "$OUT:/out" \
+        -v "$OUT:/out" -v "$BUILD_DIR/cache/thirdparty:/cache" \
         -e PAKETE -e RPI_URL -e RPI_KEY_URL -e RPI_KEY_FPR \
-        docker.io/kalilinux/kali-rolling bash /thirdparty.sh --im-container
+        "$image" bash /thirdparty.sh --im-container
     info "Fertig:"; ls -1 "$OUT"/*.deb
     exit 0
 fi
 
-# ---------------- im Container (arm64) ----------------
+# ---------------- im Container ----------------
 export DEBIAN_FRONTEND=noninteractive
-apt-get update -qq
-apt-get install -y -qq --no-install-recommends curl gnupg ca-certificates >/dev/null
 # Der Archivschlüssel von Raspberry Pi ist noch mit SHA-1 an seine Kennung gebunden. Kalis
 # Prüfprogramm sqv lehnt das seit 01.02.2026 ab („SHA1 is not considered secure“).
 # Nur hier im Wegwerf-Container wird die SHA-1-Frist in apts Sequoia-Richtlinie verlängert –
@@ -65,13 +70,34 @@ curl -fsSL "$RPI_KEY_URL" | gpg --dearmor > /usr/share/keyrings/raspberrypi.gpg
 fpr=$(gpg --show-keys --with-colons /usr/share/keyrings/raspberrypi.gpg | awk -F: '$1 == "fpr" { print $10; exit }')
 [[ $fpr == "$RPI_KEY_FPR" ]] || fehler "Unerwarteter Schlüssel ($fpr) – Fingerabdruck auf raspberrypi.com prüfen, ggf. RPI_KEY_FPR setzen"
 
-echo "deb [signed-by=/usr/share/keyrings/raspberrypi.gpg] $RPI_URL trixie main" > /etc/apt/sources.list.d/raspberrypi.list
+# Eigene apt-Umgebung für arm64: nichts gilt als installiert, Listen im Zwischenspeicher
+A=/cache/apt; mkdir -p "$A/lists/partial" "$A/archives/partial" "$A/etc/preferences.d"
+: > "$A/status"
+cat > "$A/etc/sources.list" <<EOF
+deb http://http.kali.org/kali kali-rolling main
+deb [signed-by=/usr/share/keyrings/raspberrypi.gpg] $RPI_URL trixie main
+EOF
 # Raspberry Pi nur, wenn Kali das Paket nicht hat
-cat > /etc/apt/preferences.d/raspberrypi <<'EOF'
+cat > "$A/etc/preferences.d/raspberrypi" <<'EOF'
 Package: *
 Pin: origin archive.raspberrypi.com
 Pin-Priority: 1
 EOF
+cat > "$A/apt.conf" <<EOF
+APT::Architecture "arm64";
+APT::Architectures { "arm64"; };
+Dir::State::status "$A/status";
+Dir::State::Lists "$A/lists";
+Dir::Cache "$A";
+Dir::Cache::archives "$A/archives";
+Dir::Etc::SourceList "$A/etc/sources.list";
+Dir::Etc::SourceParts "/nonexistent";
+Dir::Etc::Preferences "/nonexistent";
+Dir::Etc::PreferencesParts "$A/etc/preferences.d";
+Debug::NoLocking "true";
+EOF
+export APT_CONFIG="$A/apt.conf"
+info "Paketlisten aktualisieren"
 apt-get update -qq
 
 # Welche Pakete würde apt von Raspberry Pi holen?
