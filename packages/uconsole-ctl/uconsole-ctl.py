@@ -200,7 +200,11 @@ def treiber():
         wunsch = os.environ.get("UCONSOLE_CTL_BACKEND", "").lower()
         pinctrl = shutil.which("pinctrl")
         gpiod = [shutil.which(n) for n in ("gpioset", "gpioget", "gpiodetect")]
-        if wunsch in ("", "pinctrl") and pinctrl:
+        # Automatisch: pinctrl nur, wenn es ohne sudo läuft (Gruppe gpio + /dev/gpiomem*)
+        # oder kein gpiod da ist – sonst gpiod (Gruppe gpio + /dev/gpiochip*).
+        if wunsch == "pinctrl" and pinctrl:
+            _treiber = PinctrlTreiber(pinctrl)
+        elif wunsch == "" and pinctrl and (_pinctrl_ohne_sudo(pinctrl) or not all(gpiod)):
             _treiber = PinctrlTreiber(pinctrl)
         elif wunsch in ("", "gpiod") and all(gpiod):
             _treiber = GpiodTreiber(*gpiod)
@@ -208,6 +212,16 @@ def treiber():
             raise Fehler("Kein GPIO-Werkzeug gefunden.\n"
                          "Installieren mit: sudo apt install gpiod")
     return _treiber
+
+
+def _pinctrl_ohne_sudo(pfad):
+    if os.geteuid() == 0:
+        return True
+    try:
+        r = subprocess.run([pfad, "get", str(MODULE["sdr"])], capture_output=True, text=True, timeout=5)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return r.returncode == 0 and "|" in r.stdout
 
 
 def gpio_werkzeuge():

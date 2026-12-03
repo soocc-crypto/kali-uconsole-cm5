@@ -3,3 +3,5 @@
 SUBSYSTEM=="gpio", KERNEL=="gpiochip*", GROUP="gpio", MODE="0660"
 SUBSYSTEM=="spidev", GROUP="spi", MODE="0660"
 SUBSYSTEM=="i2c-dev", GROUP="i2c", MODE="0660"
+# pinctrl (raspi-utils) greift über /dev/gpiomem* direkt auf die GPIO-Register zu
+SUBSYSTEM=="*gpiomem*", GROUP="gpio", MODE="0660"
