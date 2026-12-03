@@ -4,7 +4,7 @@ Architecture: all
 Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
 Section: admin
 Priority: optional
-Depends: systemd, btrfs-progs, cloud-guest-utils, parted, whiptail, network-manager, iw, locales, dpkg, util-linux
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, dosfstools, whiptail, network-manager, iw, locales, dpkg, util-linux
 Recommends: snapper, eatmydata, uconsole-ctl, uconsole-tools, linux-image-uconsole-lts | linux-image-uconsole-7
 Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
  Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart

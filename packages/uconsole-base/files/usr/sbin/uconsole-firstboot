@@ -4,7 +4,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Läuft einmal auf tty1 vor der Anmeldung. Fragt nacheinander:
-#   Sprache, Zeitzone, Benutzer, Root-Passwort, SSH, WLAN, Desktop
+#   Sprache, Installationsziel (nur mit NVMe), Zeitzone, Benutzer, Root-Passwort, SSH,
+#   Akku, WLAN, Desktop
+# Bei „NVMe“ wird das frische System sofort auf die NVMe kopiert und neu gestartet;
+# die Einrichtung läuft dann dort weiter (Sprache wird übernommen).
 # und richtet danach alles ein. Tastatur bleibt fest US (uConsole-Tastatur).
 # Test der Dialoge ohne Änderungen: sudo uconsole-firstboot --test
 # Schlägt die Desktop-Installation fehl, bleibt das System auf „nur Konsole“
@@ -17,6 +20,9 @@ FERTIG=$STATUS/firstboot-done
 NACHHOLEN=$STATUS/desktop-retry
 DATEN=/usr/share/uconsole
 . /usr/lib/uconsole/desktop.sh
+. /usr/lib/uconsole/battery.sh
+. /usr/lib/uconsole/install-target.sh
+SPRACHE_UEBERNEHMEN=$STATUS/firstboot-language   # von der SD-Karte mitgebracht
 LOGDIR=/var/log/uconsole
 LOG=$LOGDIR/firstboot-$(date +%Y%m%d-%H%M%S).log
 GRUPPEN="sudo adm dialout plugdev netdev video audio input bluetooth i2c spi gpio render"
@@ -94,6 +100,69 @@ waehle_locale() {
     LOCALE=$(wt --cancel-button "Back / Zurück" --menu "Language / Locale" 22 60 14 "${liste[@]}") || return 1
     case $LOCALE in de_*) SPRACHE=de ;; esac
     return 0
+}
+
+# --- Installationsziel (nur wenn von SD-Karte gestartet und eine NVMe da ist) -------------
+
+frage_ziel() {
+    local nvme sd wahl inhalt warnung
+    nvme=$(ziel_nvme)
+    case $(ziel_root_disk) in mmcblk*) ;; *) return 2 ;; esac
+    [ -n "$nvme" ] || return 2
+    sd=$(ziel_root_disk)
+    wahl=$(wt --cancel-button "$(ZURUECK)" --notags --default-item "${ZIEL:-nvme}" --menu \
+        "$(t "Wohin soll Kali installiert werden?\n\nBei NVMe bleibt die SD-Karte unverändert und kann als Notfall- oder Installationskarte dienen." \
+             "Where should Kali be installed?\n\nWith NVMe the SD card stays unchanged and can serve as rescue or install card.")" 16 70 2 \
+        nvme "NVMe ($(ziel_info "$nvme"))" \
+        sd   "$(t "SD-Karte" "SD card") ($(ziel_info "$sd"))") || return 1
+    ZIEL=$wahl
+    [ "$ZIEL" = sd ] && return 0
+
+    whiptail --title "$TITEL" --infobox "$(t "Prüfe die NVMe …" "Checking the NVMe …")" 8 50
+    inhalt=$(ziel_inhalt "$nvme")
+    if [ -n "$inhalt" ]; then
+        warnung=$(t "Auf der NVMe gefunden: $inhalt\n\nALLE DATEN AUF DER NVMe WERDEN GELÖSCHT." \
+                    "Found on the NVMe: $inhalt\n\nALL DATA ON THE NVMe WILL BE ERASED.")
+    else
+        warnung=$(t "Die NVMe ist leer." "The NVMe is empty.")
+    fi
+    frage "$warnung\n\n$(t "Jetzt auf die NVMe installieren? Danach startet die uConsole neu und die Einrichtung geht dort weiter." \
+                             "Install to the NVMe now? The uConsole then restarts and setup continues there.")" \
+        --defaultno --yes-button "$(t Installieren Install)" --no-button "$(ZURUECK)" || return 1
+
+    if [ "$TEST" = ja ]; then
+        meldung "Test: $(t "würde jetzt auf /dev/$nvme installieren (nichts geändert)." "would now install to /dev/$nvme (nothing changed).")"
+        return 0
+    fi
+    clear
+    echo "$(t "Installiere auf die NVMe – bitte nicht ausschalten." "Installing to the NVMe – please do not power off.")"
+    echo
+    log "Installation auf /dev/$nvme"
+    if ! ziel_auf_nvme_installieren "$nvme" "$SPRACHE $LOCALE" 2>&1 | tee -a "$LOG"; then
+        log "Installation auf NVMe fehlgeschlagen"
+        meldung "$(t "Die Installation auf die NVMe ist fehlgeschlagen. Die Einrichtung geht auf der SD-Karte weiter.\n\nProtokoll: $LOG" \
+                     "Installing to the NVMe failed. Setup continues on the SD card.\n\nLog: $LOG")"
+        ZIEL=sd; return 0
+    fi
+
+    local eeprom text
+    eeprom_nvme_zuerst; eeprom=$?
+    log "EEPROM NVMe zuerst: $eeprom"
+    case $eeprom in
+        0) text=$(t "Die uConsole startet ab jetzt von der NVMe. Die SD-Karte kann stecken bleiben – sie wird nur genutzt, wenn die NVMe nicht startet." \
+                    "From now on the uConsole starts from the NVMe. The SD card can stay inserted – it is only used if the NVMe does not start.") ;;
+        *) text=$(t "Die Startreihenfolge konnte nicht umgestellt werden.\n\nBitte nach dem Ausschalten die SD-Karte herausnehmen, dann startet die uConsole von der NVMe." \
+                    "The boot order could not be changed.\n\nPlease remove the SD card after powering off, then the uConsole starts from the NVMe.") ;;
+    esac
+    sync
+    if [ "$eeprom" = 0 ]; then
+        meldung "$(t "Installation auf die NVMe fertig." "Installation to the NVMe done.")\n\n$text\n\n$(t "Neustart …" "Restarting …")"
+        systemctl reboot
+    else
+        meldung "$(t "Installation auf die NVMe fertig." "Installation to the NVMe done.")\n\n$text\n\n$(t "Die uConsole schaltet sich jetzt aus." "The uConsole will now power off.")"
+        systemctl poweroff
+    fi
+    exit 0
 }
 
 # --- 2. Zeitzone -------------------------------------------------------------------
@@ -181,6 +250,26 @@ frage_ssh() {
         an  "$(t "an" "on")") || return 1
 }
 
+# --- Akku ------------------------------------------------------------------------------------
+
+frage_akku() {
+    local wahl wert vorwahl
+    while true; do
+        vorwahl=standard; [ -n "${AKKU_MAH:-}" ] && vorwahl=eingeben
+        wahl=$(wt --cancel-button "$(ZURUECK)" --notags --default-item "$vorwahl" --menu \
+            "$(t "Akkukapazität\n\nDie Angabe steht meist auf der Zelle (z. B. 3500mAh). Sie wird für die Restlaufzeit gebraucht. Später änderbar: uconsole-config → System → Akku." \
+                 "Battery capacity\n\nThe value is usually printed on the cell (e.g. 3500mAh). It is used for the remaining time. Can be changed later: uconsole-config → System → Battery.")" 17 70 2 \
+            eingeben  "$(t "Kapazität einer Zelle eingeben" "Enter the capacity of one cell")${AKKU_MAH:+ ($AKKU_MAH mAh)}" \
+            standard  "$(t "Weiß ich nicht – überspringen (Standard $AKKU_STANDARD_MAH mAh)" "Don't know – skip (default $AKKU_STANDARD_MAH mAh)")") || return 1
+        if [ "$wahl" = standard ]; then AKKU_MAH=""; return 0; fi
+        wert=$(wt --cancel-button "$(ZURUECK)" --inputbox \
+            "$(t "Kapazität EINER Zelle in mAh ($AKKU_MIN_MAH–$AKKU_MAX_MAH).\nDie uConsole hat $AKKU_ZELLEN Zellen, beide sollten gleich sein." \
+                 "Capacity of ONE cell in mAh ($AKKU_MIN_MAH–$AKKU_MAX_MAH).\nThe uConsole has $AKKU_ZELLEN cells, both should be the same.")" 11 70 "${AKKU_MAH:-}") || continue
+        if akku_gueltig "$wert"; then AKKU_MAH=$wert; return 0; fi
+        meldung "$(t "Bitte eine Zahl zwischen $AKKU_MIN_MAH und $AKKU_MAX_MAH eingeben." "Please enter a number between $AKKU_MIN_MAH and $AKKU_MAX_MAH.")"
+    done
+}
+
 # --- 6. Netzwerk -------------------------------------------------------------------------
 
 frage_wlan() {
@@ -244,9 +333,10 @@ frage_desktop() {
 # --- Zusammenfassung ---------------------------------------------------------------------------
 
 zusammenfassung() {
-    local root ssh
+    local root ssh akku
     root=$(t "gesperrt (sudo)" "locked (sudo)"); [ -n "$ROOT_PW" ] && root=$(t "Passwort gesetzt" "password set")
     ssh=$(t aus off); [ "$SSH" = an ] && ssh=$(t an on)
+    akku="${AKKU_MAH:-$AKKU_STANDARD_MAH} mAh × $AKKU_ZELLEN"; [ -z "${AKKU_MAH:-}" ] && akku+=" ($(t Standard default))"
     frage "$(t "Bitte prüfen:" "Please check:")
 
 $(t Sprache Language):  $LOCALE
@@ -254,6 +344,7 @@ $(t Zeitzone "Time zone"):  $ZEITZONE
 $(t Benutzer User):  $BENUTZER
 Root:  $root
 SSH:  $ssh
+$(t Akku Battery):  $akku
 Desktop:  $DESKTOP
 
 $(t "Jetzt einrichten?" "Set up now?")" --yes-button "$(t Einrichten "Set up")" --no-button "$(ZURUECK)"
@@ -286,6 +377,12 @@ einrichten_system() {
         printf 'root:%s\n' "$ROOT_PW" | chpasswd; log "Root-Passwort gesetzt"
     else
         passwd -l root >&3 2>&1; log "Root gesperrt"
+    fi
+
+    if [ -n "${AKKU_MAH:-}" ]; then
+        akku_setzen "$AKKU_MAH" && log "Akku: $AKKU_ZELLEN × $AKKU_MAH mAh"
+    else
+        log "Akku: Standard"
     fi
 
     if [ "$SSH" = an ]; then systemctl enable --now ssh >&3 2>&1; else systemctl disable --now ssh >&3 2>&1; fi
@@ -352,6 +449,7 @@ uconsole_ctl_einrichten() {   # Tray-Programm beim Anmelden starten
 
 abschluss() {
     touch "$FERTIG"
+    rm -f "$SPRACHE_UEBERNEHMEN"
     schnappschuss "frisch eingerichtet"
     systemctl disable uconsole-firstboot.service >&3 2>&1
     sync
@@ -392,7 +490,13 @@ fi
 
 log "Ersteinrichtung startet"
 setterm --blank 0 2>/dev/null
-SCHRITTE=(frage_sprache frage_zeitzone frage_benutzer frage_root frage_ssh frage_wlan frage_desktop zusammenfassung)
+SCHRITTE=(frage_sprache frage_ziel frage_zeitzone frage_benutzer frage_root frage_ssh frage_akku frage_wlan frage_desktop zusammenfassung)
+if [ -f "$SPRACHE_UEBERNEHMEN" ]; then
+    # nach dem Umzug von der SD-Karte: Sprache steht schon fest, Ziel ist erledigt
+    read -r SPRACHE LOCALE < "$SPRACHE_UEBERNEHMEN"
+    log "Sprache übernommen: $SPRACHE $LOCALE"
+    SCHRITTE=(frage_zeitzone frage_benutzer frage_root frage_ssh frage_akku frage_wlan frage_desktop zusammenfassung)
+fi
 i=0; richtung=1
 while [ "$i" -lt "${#SCHRITTE[@]}" ]; do
     "${SCHRITTE[$i]}"; rc=$?
@@ -404,7 +508,7 @@ while [ "$i" -lt "${#SCHRITTE[@]}" ]; do
 done
 
 if [ "$TEST" = ja ]; then
-    meldung "Test: $LOCALE / $ZEITZONE / $BENUTZER / SSH $SSH / $DESKTOP"
+    meldung "Test: $LOCALE / $ZEITZONE / $BENUTZER / SSH $SSH / Akku ${AKKU_MAH:-standard} / $DESKTOP"
     clear; exit 0
 fi
 

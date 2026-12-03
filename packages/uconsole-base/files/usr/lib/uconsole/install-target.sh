@@ -1,0 +1,142 @@
+# install-target.sh – System von der SD-Karte auf die NVMe übertragen (zum Einbinden mit „.“)
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Genutzt von uconsole-firstboot: Gleich nach der Sprachwahl, bevor etwas eingerichtet ist,
+# wird das noch frische System auf die NVMe kopiert. Danach startet die uConsole von der NVMe
+# und die Ersteinrichtung läuft dort weiter. Die SD-Karte bleibt unverändert (Notfall-/Installkarte).
+#
+# Aufbau auf der NVMe wie im Image: MBR, 1 GiB FAT32 „BOOT“ ab 8 MiB, Rest Btrfs „kali-root“
+# mit @, @home, @log, @snapshots. Neue Kennungen (PARTUUID/UUID), damit SD-Karte und NVMe
+# sich nicht in die Quere kommen.
+
+ZIEL_BOOT_MB=1024
+ZIEL_MNT=/run/uconsole-ziel
+
+# Laufwerk, von dem das System gerade läuft (z. B. mmcblk0, nvme0n1)
+ziel_root_disk() {
+    local quelle
+    quelle=$(findmnt -n -o SOURCE /); quelle=${quelle%%\[*}
+    lsblk -no PKNAME "$quelle" 2>/dev/null | head -1
+}
+
+# Erste NVMe (leer = keine)
+ziel_nvme() {
+    lsblk -dn -o NAME,TYPE 2>/dev/null | awk '$1 ~ /^nvme/ && $2 == "disk" { print $1; exit }'
+}
+
+# „238,5G Samsung …“
+ziel_info() {
+    local groesse modell
+    groesse=$(lsblk -dn -o SIZE "/dev/$1" 2>/dev/null | tr -d ' ')
+    modell=$(lsblk -dn -o MODEL "/dev/$1" 2>/dev/null | sed 's/[[:space:]]*$//')
+    echo "$groesse${modell:+ $modell}"
+}
+
+# Was liegt auf dem Laufwerk? Gefundene Systeme (os-release), sonst Dateisysteme, sonst leer.
+ziel_inhalt() {
+    local disk=$1 teil fs m name liste="" systeme=""
+    m=$(mktemp -d)
+    while read -r teil fs; do
+        [ -n "$fs" ] || continue
+        liste+="${liste:+, }$teil ($fs)"
+        if mount -o ro "/dev/$teil" "$m" 2>/dev/null; then
+            for f in "$m/etc/os-release" "$m/@/etc/os-release" "$m/@rootfs/etc/os-release"; do
+                if [ -f "$f" ]; then
+                    name=$(sed -n 's/^PRETTY_NAME="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' "$f")
+                    [ -n "$name" ] && systeme+="${systeme:+, }$name"
+                    break
+                fi
+            done
+            umount "$m"
+        fi
+    done < <(lsblk -ln -o NAME,FSTYPE "/dev/$disk" | tail -n +2)
+    rmdir "$m"
+    if [ -n "$systeme" ]; then echo "$systeme"
+    elif [ -n "$liste" ]; then echo "$liste"
+    fi
+}
+
+# Kopiert das laufende (frische) System auf /dev/$1. $2 = Inhalt für
+# /var/lib/uconsole/firstboot-language auf dem Ziel (optional). Ausgaben = Fortschritt.
+ziel_auf_nvme_installieren() {
+    local disk=$1 sprache=${2:-} dev="/dev/$1" p1 p2 quelle t partuuid uuid_root uuid_boot alt_root alt_boot sv
+    p1="${dev}p1"; p2="${dev}p2"
+    quelle=$(findmnt -n -o SOURCE /); quelle=${quelle%%\[*}
+
+    echo "==> Bereite $dev vor"
+    # alles von der NVMe aushängen
+    for t in $(lsblk -ln -o NAME "$dev" | tail -n +2); do
+        findmnt -rn -S "/dev/$t" -o TARGET | while read -r m; do umount "$m"; done
+    done
+    wipefs -a -f "$dev" >/dev/null || return 1
+    parted -s "$dev" mklabel msdos \
+        mkpart primary fat32 8MiB $(( 8 + ZIEL_BOOT_MB ))MiB \
+        mkpart primary btrfs $(( 8 + ZIEL_BOOT_MB ))MiB 100% \
+        set 1 boot on || return 1
+    partprobe "$dev" 2>/dev/null; udevadm settle
+    for t in 1 2 3 4 5; do [ -b "$p2" ] && break; sleep 1; done
+    [ -b "$p1" ] && [ -b "$p2" ] || return 1
+
+    echo "==> Lege Dateisysteme an"
+    mkfs.vfat -F 32 -n BOOT "$p1" >/dev/null || return 1
+    mkfs.btrfs -q -f -L kali-root "$p2" || return 1
+
+    mkdir -p "$ZIEL_MNT/neu" "$ZIEL_MNT/alt" "$ZIEL_MNT/boot"
+    mount "$p2" "$ZIEL_MNT/neu" || return 1
+    for sv in @ @home @log @snapshots; do
+        btrfs subvolume create "$ZIEL_MNT/neu/$sv" >/dev/null || { ziel_aushaengen; return 1; }
+    done
+    # Quelle: oberste Ebene der SD-Karte, dort liegen @, @home, @log ohne eingehängte Pseudo-Dateisysteme
+    mount -o subvolid=5 "$quelle" "$ZIEL_MNT/alt" || { ziel_aushaengen; return 1; }
+
+    echo "==> Kopiere System (dauert ein bis zwei Minuten)"
+    for sv in @ @home @log; do
+        cp -a "$ZIEL_MNT/alt/$sv/." "$ZIEL_MNT/neu/$sv/" || { ziel_aushaengen; return 1; }
+    done
+
+    echo "==> Kopiere Boot-Partition"
+    mount "$p1" "$ZIEL_MNT/boot" || { ziel_aushaengen; return 1; }
+    cp -r /boot/firmware/. "$ZIEL_MNT/boot/" || { ziel_aushaengen; return 1; }
+
+    echo "==> Trage neue Kennungen ein"
+    partuuid=$(blkid -s PARTUUID -o value "$p2")
+    uuid_root=$(blkid -s UUID -o value "$p2"); uuid_boot=$(blkid -s UUID -o value "$p1")
+    alt_root=$(blkid -s UUID -o value "$quelle")
+    alt_boot=$(blkid -s UUID -o value "$(findmnt -n -o SOURCE /boot/firmware)")
+    [ -n "$partuuid" ] && [ -n "$uuid_root" ] && [ -n "$uuid_boot" ] || { ziel_aushaengen; return 1; }
+    sed -i -E "s/root=PARTUUID=[^ ]*/root=PARTUUID=$partuuid/" "$ZIEL_MNT/boot/cmdline.txt"
+    sed -i -e "s/$alt_root/$uuid_root/g" -e "s/$alt_boot/$uuid_boot/g" "$ZIEL_MNT/neu/@/etc/fstab"
+    # eigene Maschinenkennung für das neue System
+    : > "$ZIEL_MNT/neu/@/etc/machine-id"
+    if [ -n "$sprache" ]; then
+        mkdir -p "$ZIEL_MNT/neu/@/var/lib/uconsole"
+        echo "$sprache" > "$ZIEL_MNT/neu/@/var/lib/uconsole/firstboot-language"
+    fi
+    grep -q "root=PARTUUID=$partuuid" "$ZIEL_MNT/boot/cmdline.txt" || { ziel_aushaengen; return 1; }
+    sync
+    ziel_aushaengen
+    echo "==> Fertig"
+}
+
+ziel_aushaengen() {
+    local m
+    for m in boot alt neu; do mountpoint -q "$ZIEL_MNT/$m" && umount "$ZIEL_MNT/$m"; done
+    return 0
+}
+
+# Startreihenfolge im EEPROM: NVMe zuerst, dann SD-Karte, dann USB (0xf416).
+# Rückgabe: 0 = gesetzt (wirkt beim nächsten Start), 1 = Werkzeug fehlt, 2 = fehlgeschlagen
+eeprom_nvme_zuerst() {
+    command -v rpi-eeprom-config >/dev/null || return 1
+    local tmp; tmp=$(mktemp)
+    rpi-eeprom-config > "$tmp" 2>/dev/null || { rm -f "$tmp"; return 2; }
+    if grep -q '^BOOT_ORDER=' "$tmp"; then
+        sed -i 's/^BOOT_ORDER=.*/BOOT_ORDER=0xf416/' "$tmp"
+    else
+        echo "BOOT_ORDER=0xf416" >> "$tmp"
+    fi
+    rpi-eeprom-config --apply "$tmp" >/dev/null 2>&1 || { rm -f "$tmp"; return 2; }
+    rm -f "$tmp"
+    return 0
+}
