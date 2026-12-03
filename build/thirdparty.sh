@@ -84,8 +84,14 @@ done
 rm -f /out/*.deb
 cd /out
 for u in "${uris[@]}"; do
-    info "  $(basename "$u")"
+    d=$(basename "$u"); d=${d//%/\\x}; printf -v d '%b' "$d"; info "  $d"
 done
 # apt-get download prüft gegen die signierte Paketliste
 # shellcheck disable=SC2046
-apt-get download -qq $(for u in "${uris[@]}"; do basename "$u" | sed -E 's/^([^_]+)_([^_]+)_.*/\1=\2/; s/%3a/:/g'; done)
+# Dateinamen sind URL-kodiert (%2b = +, %7e = ~, %3a = :) → Paket=Version
+ziele=()
+for u in "${uris[@]}"; do
+    d=$(basename "$u"); d=${d//%/\\x}; printf -v d '%b' "$d"
+    ziele+=("$(sed -E 's/^([^_]+)_([^_]+)_.*/\1=\2/' <<< "$d")")
+done
+apt-get download -qq "${ziele[@]}"
