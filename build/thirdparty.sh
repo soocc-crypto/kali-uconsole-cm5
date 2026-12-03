@@ -46,15 +46,19 @@ fi
 # ---------------- im Container (arm64) ----------------
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq --no-install-recommends curl gnupg gpgv ca-certificates >/dev/null
+apt-get install -y -qq --no-install-recommends curl gnupg ca-certificates >/dev/null
 # Der Archivschlüssel von Raspberry Pi ist noch mit SHA-1 an seine Kennung gebunden. Kalis
-# Prüfprogramm sqv lehnt das seit 01.02.2026 ab („SHA1 is not considered secure“). Nur hier im
-# Container prüft apt deshalb mit gpgv – die Signatur wird weiterhin geprüft, nur mit dem
-# älteren Werkzeug. Auf der uConsole kommt nichts direkt von Raspberry Pi, sondern alles über
-# unsere eigene, mit ed25519 signierte Paketquelle.
-if [[ -x /usr/bin/sqv ]]; then
-    apt-get remove -y -qq sqv >/dev/null 2>&1 || dpkg --remove --force-depends sqv >/dev/null
-fi
+# Prüfprogramm sqv lehnt das seit 01.02.2026 ab („SHA1 is not considered secure“).
+# Nur hier im Wegwerf-Container wird die SHA-1-Frist in apts Sequoia-Richtlinie verlängert –
+# die Signaturen werden weiterhin geprüft. Auf der uConsole kommt nichts direkt von
+# Raspberry Pi, sondern alles über unsere eigene, mit ed25519 signierte Paketquelle.
+richtlinie=/usr/share/apt/default-sequoia.config
+[[ -f $richtlinie ]] || fehler "$richtlinie fehlt – apt-Version prüfen"
+mkdir -p /etc/crypto-policies/back-ends
+sed -E '/^[[:space:]]*sha1\.second_preimage_resistance/ s/[0-9]{4}-[0-9]{2}-[0-9]{2}/2030-01-01/' \
+    "$richtlinie" > /etc/crypto-policies/back-ends/apt-sequoia.config
+grep -q '^[[:space:]]*sha1\.second_preimage_resistance.*2030-01-01' /etc/crypto-policies/back-ends/apt-sequoia.config \
+    || { grep -n sha1 "$richtlinie" >&2; fehler "SHA-1-Eintrag in $richtlinie nicht gefunden"; }
 
 info "Raspberry-Pi-Schlüssel prüfen"
 curl -fsSL "$RPI_KEY_URL" | gpg --dearmor > /usr/share/keyrings/raspberrypi.gpg
