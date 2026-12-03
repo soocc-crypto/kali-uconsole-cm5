@@ -104,8 +104,9 @@ if [[ $suite == dev ]]; then
         done
     done
     f=dists/dev/main/binary-arm64/Packages
-    apt-ftparchive --arch arm64 packages pool > "$f.tmp"
-    ohne "$f.tmp" "$f" "$KERNEL_ALT"; rm -f "$f.tmp"
+    apt-ftparchive --arch arm64 packages pool > "$f.alle"
+    ohne "$f.alle" "$f" "$KERNEL_ALT"; rm -f "$f.alle"   # nicht $f.tmp: das benutzt ohne() selbst
+    grep -q '^Package: uconsole-base$' "$f" || fehler "Paketliste von dev ist leer oder unvollständig"
 else
     dev=dists/dev/main/binary-arm64/Packages
     [[ -s $dev ]] || fehler "dev ist leer – zuerst ./build/repo.sh dev"
