@@ -1,0 +1,10 @@
+[Unit]
+Description=uConsole: alle 30 s prüfen, ob gpsd noch gebraucht wird
+
+[Timer]
+OnBootSec=60
+OnUnitActiveSec=30
+AccuracySec=5
+
+[Install]
+WantedBy=timers.target

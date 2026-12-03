@@ -6,6 +6,7 @@ if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
     systemctl daemon-reload
     systemctl disable gpsd.service >/dev/null 2>&1 || true
     systemctl enable --now gpsd.socket >/dev/null 2>&1 || true
+    systemctl enable --now uconsole-gps-idle.timer >/dev/null 2>&1 || true
     systemctl try-restart gpsd.service >/dev/null 2>&1 || true
     # chrony ersetzt systemd-timesyncd – Kali schaltet neue Netzdienste nicht von selbst ein
     systemctl enable chrony.service >/dev/null 2>&1 || true

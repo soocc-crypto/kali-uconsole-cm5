@@ -1,0 +1,6 @@
+[Unit]
+Description=uConsole: gpsd ohne Clients beenden (GPS-Modul aus)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/uconsole-gps/idle-stop
