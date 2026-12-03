@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# thirdparty.sh – holt Pakete des Herstellers (Raspberry Pi) unverändert für unsere Paketquelle
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Kali hat einige Raspberry-Pi-Werkzeuge nicht (z. B. rpi-eeprom für die Startreihenfolge,
+# vcgencmd). Wir bauen sie nicht nach, sondern übernehmen die fertigen Pakete von
+# Raspberry Pi OS (Debian 13 „trixie“) unverändert – signaturgeprüft durch apt.
+#
+# Ablauf: arm64-Kali-Container (qemu) + Raspberry-Pi-Quelle mit Priorität 1.
+# apt löst die Abhängigkeiten auf: Was Kali selbst hat, kommt von Kali (wird nicht übernommen),
+# nur was es ausschließlich bei Raspberry Pi gibt, landet in $BUILD_DIR/out/thirdparty/.
+# repo.sh dev nimmt diese Pakete mit in die Paketquelle.
+#
+# Aufruf: ./build/thirdparty.sh
+
+set -euo pipefail
+
+BUILD_DIR="${BUILD_DIR:-/srv/uconsole-build}"
+OUT="$BUILD_DIR/out/thirdparty"
+# Gewünschte Pakete (Abhängigkeiten ergeben sich automatisch)
+PAKETE="${THIRDPARTY_PAKETE:-rpi-eeprom raspi-utils-core}"
+RPI_URL="http://archive.raspberrypi.com/debian"
+RPI_KEY_URL="https://archive.raspberrypi.com/debian/raspberrypi.gpg.key"
+# Fingerabdruck des Raspberry-Pi-Archivschlüssels (Raspberry Pi Archive Signing Key)
+RPI_KEY_FPR="${RPI_KEY_FPR:-CF8A1AF502A2AA2D763BAE7E82B129927FA3303E}"
+
+info()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
+fehler(){ printf '\033[1;31mFEHLER:\033[0m %s\n' "$*" >&2; exit 1; }
+
+if [[ ${1:-} != --im-container ]]; then
+    command -v podman >/dev/null || fehler "podman fehlt: sudo apt install podman"
+    [[ -f /proc/sys/fs/binfmt_misc/qemu-aarch64 ]] || fehler "arm64-Emulation fehlt: sudo apt install qemu-user-binfmt"
+    mountpoint -q "$BUILD_DIR" || fehler "Build-Platte nicht eingehängt: $BUILD_DIR"
+    mkdir -p "$OUT"
+    info "Hole Raspberry-Pi-Pakete: $PAKETE"
+    podman run --rm --arch arm64 \
+        -v "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/thirdparty.sh:/thirdparty.sh:ro" \
+        -v "$OUT:/out" \
+        -e PAKETE -e RPI_URL -e RPI_KEY_URL -e RPI_KEY_FPR \
+        docker.io/kalilinux/kali-rolling bash /thirdparty.sh --im-container
+    info "Fertig:"; ls -1 "$OUT"/*.deb
+    exit 0
+fi
+
+# ---------------- im Container (arm64) ----------------
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -qq
+apt-get install -y -qq --no-install-recommends curl gnupg ca-certificates >/dev/null
+
+info "Raspberry-Pi-Schlüssel prüfen"
+curl -fsSL "$RPI_KEY_URL" | gpg --dearmor > /usr/share/keyrings/raspberrypi.gpg
+fpr=$(gpg --show-keys --with-colons /usr/share/keyrings/raspberrypi.gpg | awk -F: '$1 == "fpr" { print $10; exit }')
+[[ $fpr == "$RPI_KEY_FPR" ]] || fehler "Unerwarteter Schlüssel ($fpr) – Fingerabdruck auf raspberrypi.com prüfen, ggf. RPI_KEY_FPR setzen"
+
+echo "deb [signed-by=/usr/share/keyrings/raspberrypi.gpg] $RPI_URL trixie main" > /etc/apt/sources.list.d/raspberrypi.list
+# Raspberry Pi nur, wenn Kali das Paket nicht hat
+cat > /etc/apt/preferences.d/raspberrypi <<'EOF'
+Package: *
+Pin: origin archive.raspberrypi.com
+Pin-Priority: 1
+EOF
+apt-get update -qq
+
+# Welche Pakete würde apt von Raspberry Pi holen?
+# shellcheck disable=SC2086
+mapfile -t uris < <(apt-get install -y --no-install-recommends --print-uris $PAKETE \
+    | grep -o "'[^']*archive\.raspberrypi\.com[^']*\.deb'" | tr -d "'")
+for p in $PAKETE; do
+    printf '%s\n' "${uris[@]}" | grep -q "/${p}_" || fehler "$p kommt nicht von Raspberry Pi (oder fehlt) – Liste prüfen"
+done
+rm -f /out/*.deb
+cd /out
+for u in "${uris[@]}"; do
+    info "  $(basename "$u")"
+done
+# apt-get download prüft gegen die signierte Paketliste
+# shellcheck disable=SC2046
+apt-get download -qq $(for u in "${uris[@]}"; do basename "$u" | sed -E 's/^([^_]+)_([^_]+)_.*/\1=\2/; s/%3a/:/g'; done)

@@ -21,6 +21,8 @@ info "Installiere eigene Pakete"
 mkdir -p "$T/tmp/uconsole-pakete"
 cp /work/out/packages/uconsole-base_*.deb /work/out/packages/uconsole-ctl_*.deb /work/out/packages/uconsole-tools_*.deb "$T/tmp/uconsole-pakete/"
 cp /work/out/packages/linux-image-uconsole-lts_*.deb "$T/tmp/uconsole-pakete/" 2>/dev/null || true
+# Pakete des Herstellers (build/thirdparty.sh), z. B. rpi-eeprom für die Startreihenfolge
+cp /work/out/thirdparty/*.deb "$T/tmp/uconsole-pakete/" 2>/dev/null || true
 im sh -c 'apt-get install -y /tmp/uconsole-pakete/*.deb'
 rm -rf "$T/tmp/uconsole-pakete"
 
@@ -52,6 +54,8 @@ echo Etc/UTC > "$T/etc/timezone"
 # Kein kali/kali: Benutzer, Passwörter, Sprache, WLAN und Desktop fragt
 # uconsole-firstboot beim ersten Start ab. Root bleibt bis dahin gesperrt.
 im passwd -l root
+# SSH-Schlüssel nicht im Image (sonst hätte jede uConsole dieselben) – die Ersteinrichtung erzeugt neue
+rm -f "$T"/etc/ssh/ssh_host_*
 
 # --- Dienste ---------------------------------------------------------------------
 im systemctl enable NetworkManager.service uconsole-resize.service uconsole-firstboot.service || true

@@ -17,6 +17,10 @@ Im Image steht die Version in `/etc/uconsole-release`.
 Eigene Pakete: `./build/packages.sh` baut `uconsole-base`, `uconsole-ctl`, `uconsole-tools` und die Kernel-Metapakete
 `linux-image-uconsole-lts` / `linux-image-uconsole-7` (+ headers) nach `out/packages/` (ruft `image.sh` automatisch auf).
 
+Pakete des Herstellers: `./build/thirdparty.sh` holt `rpi-eeprom` und `raspi-utils-core` (vcgencmd) samt
+nur bei Raspberry Pi vorhandener Abhängigkeiten unverändert aus Raspberry Pi OS (trixie, signaturgeprüft)
+nach `out/thirdparty/`. `image.sh` und `repo.sh dev` nehmen sie mit.
+
 Paketquelle (GitHub Pages, Zweig `gh-pages`), drei Kanäle:
 - `./build/repo.sh dev` – baut die Pakete und lädt alles (beide Kernel + Software) nach `dev` (nur zum Testen)
 - `./build/repo.sh stable` – gibt den Stand von `dev` frei, mit LTS-Kernel

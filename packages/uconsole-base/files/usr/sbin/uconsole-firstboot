@@ -385,6 +385,10 @@ einrichten_system() {
         log "Akku: Standard"
     fi
 
+    # eigene SSH-Schlüssel für dieses Gerät (nie die aus dem Image)
+    rm -f /etc/ssh/ssh_host_*
+    ssh-keygen -A >&3 2>&1 && log "SSH-Schlüssel neu erzeugt"
+
     if [ "$SSH" = an ]; then systemctl enable --now ssh >&3 2>&1; else systemctl disable --now ssh >&3 2>&1; fi
     log "SSH $SSH"
 }
