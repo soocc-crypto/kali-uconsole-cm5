@@ -46,7 +46,15 @@ fi
 # ---------------- im Container (arm64) ----------------
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq --no-install-recommends curl gnupg ca-certificates >/dev/null
+apt-get install -y -qq --no-install-recommends curl gnupg gpgv ca-certificates >/dev/null
+# Der Archivschlüssel von Raspberry Pi ist noch mit SHA-1 an seine Kennung gebunden. Kalis
+# Prüfprogramm sqv lehnt das seit 01.02.2026 ab („SHA1 is not considered secure“). Nur hier im
+# Container prüft apt deshalb mit gpgv – die Signatur wird weiterhin geprüft, nur mit dem
+# älteren Werkzeug. Auf der uConsole kommt nichts direkt von Raspberry Pi, sondern alles über
+# unsere eigene, mit ed25519 signierte Paketquelle.
+if [[ -x /usr/bin/sqv ]]; then
+    apt-get remove -y -qq sqv >/dev/null 2>&1 || dpkg --remove --force-depends sqv >/dev/null
+fi
 
 info "Raspberry-Pi-Schlüssel prüfen"
 curl -fsSL "$RPI_KEY_URL" | gpg --dearmor > /usr/share/keyrings/raspberrypi.gpg
