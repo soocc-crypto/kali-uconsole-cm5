@@ -41,6 +41,7 @@ t()  { printf '%s' "${T[$1]:-$1}"; }
 tf() { local f=${T[$1]:-$1}; shift; printf "$f" "$@"; }   # mit Platzhaltern %s
 sprache_laden
 . /usr/lib/uconsole/desktop.sh
+. /usr/lib/uconsole/battery.sh
 
 TITEL="uConsole"
 
@@ -349,6 +350,31 @@ zweig_wechseln() {
     fi
 }
 
+akku_anzeige() {
+    local mah; mah=$(akku_lesen)
+    if [ -n "$mah" ]; then printf '%s × %s mAh' "$AKKU_ZELLEN" "$mah"
+    else printf '%s × %s mAh (%s)' "$AKKU_ZELLEN" "$AKKU_STANDARD_MAH" "$(t default)"; fi
+}
+
+akku() {   # Kapazität je Zelle eingeben oder Standard; wirkt nach dem Neustart
+    local w wert jetzt
+    jetzt=$(akku_lesen)
+    w=$(wt --menu "$(t battery): $(akku_anzeige)\n\n$(t battery_info)" 15 $M 2 \
+        eingeben "$(t battery_enter)" \
+        standard "$(tf battery_default "$AKKU_STANDARD_MAH")") || return
+    if [ "$w" = eingeben ]; then
+        while true; do
+            wert=$(wt --inputbox "$(tf battery_question "$AKKU_MIN_MAH" "$AKKU_MAX_MAH" "$AKKU_ZELLEN")" 11 $M "${jetzt:-}") || return
+            akku_gueltig "$wert" && break
+            nachricht "$(tf battery_invalid "$AKKU_MIN_MAH" "$AKKU_MAX_MAH")" 8
+        done
+    else
+        wert=standard
+    fi
+    akku_setzen "$wert" || { nachricht "$(t battery_failed)" 8; return; }
+    frage "$(t battery_done)\n\n$(t kernel_reboot)" 10 && systemctl reboot
+}
+
 bericht() {   # erst anzeigen, dann speichern
     local tmp; tmp=$(mktemp)
     kopf "$(t report)"; echo "$(t collecting)"
@@ -445,9 +471,10 @@ desktop_wechseln() {
 menue_system() {
     local w
     while true; do
-        w=$(wt --menu "$(t system)" 17 $M 6 \
+        w=$(wt --menu "$(t system)" 18 $M 7 \
             snapshots "$(t snapshots)" \
             kernel    "Kernel" \
+            akku      "$(t battery): $(akku_anzeige)" \
             report    "$(t report)" \
             sprache   "$(t language): $([ "$SPRACHE" = de ] && echo Deutsch || echo English)" \
             zeit      "$(t timezone): $(timedatectl show -p Timezone --value)" \
@@ -455,6 +482,7 @@ menue_system() {
         case "$w" in
             snapshots) schnappschuesse ;;
             kernel)    kernel ;;
+            akku)      akku ;;
             report)    bericht ;;
             sprache)   sprache_setzen ;;
             zeit)      zeitzone_setzen ;;

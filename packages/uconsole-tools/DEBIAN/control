@@ -4,7 +4,7 @@ Architecture: all
 Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
 Section: admin
 Priority: optional
-Depends: uconsole-base (>= 2026.11.30.2000), btrfs-progs, snapper, apt, whiptail, util-linux, kmod, usbutils, python3, man-db
+Depends: uconsole-base (>= 2026.12.03.0000), btrfs-progs, snapper, apt, whiptail, util-linux, kmod, usbutils, python3, man-db
 Description: Einstellungen und Software für Kali auf dem ClockworkPi uConsole (CM5)
  uconsole-config: Kali-Werkzeuge auswählen (installiert = angehakt),
  Software und System (Schnappschüsse, Kernel, Systembericht, Sprache,
