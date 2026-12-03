@@ -494,6 +494,7 @@ fi
 
 log "Ersteinrichtung startet"
 setterm --blank 0 2>/dev/null
+sleep 2; clear   # letzte Startmeldungen abwarten, dann sauberer Bildschirm
 SCHRITTE=(frage_sprache frage_ziel frage_zeitzone frage_benutzer frage_root frage_ssh frage_akku frage_wlan frage_desktop zusammenfassung)
 if [ -f "$SPRACHE_UEBERNEHMEN" ]; then
     # nach dem Umzug von der SD-Karte: Sprache steht schon fest, Ziel ist erledigt

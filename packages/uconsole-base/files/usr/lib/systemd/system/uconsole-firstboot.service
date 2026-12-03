@@ -6,6 +6,10 @@ Before=getty@tty1.service display-manager.service
 
 [Service]
 Type=oneshot
+# Keine Start-/Kernelmeldungen mehr auf tty1, solange die Dialoge laufen
+# (SIGRTMIN+21 schaltet die Statusausgabe von systemd ab, gilt bis zum nächsten Start)
+ExecStartPre=-/bin/kill -SIGRTMIN+21 1
+ExecStartPre=-/usr/bin/dmesg --console-level 1
 ExecStart=/usr/sbin/uconsole-firstboot
 Environment=TERM=linux
 StandardInput=tty
