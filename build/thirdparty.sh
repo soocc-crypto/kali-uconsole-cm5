@@ -95,6 +95,7 @@ Dir::Etc::SourceParts "/nonexistent";
 Dir::Etc::Preferences "/nonexistent";
 Dir::Etc::PreferencesParts "$A/etc/preferences.d";
 Debug::NoLocking "true";
+APT::Sandbox::User "root";   # Ziel /out gehört dem Build-Benutzer, nicht _apt
 EOF
 export APT_CONFIG="$A/apt.conf"
 info "Paketlisten aktualisieren"
