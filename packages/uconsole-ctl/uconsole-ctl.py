@@ -25,6 +25,14 @@ MODULE = {            # Modulname -> GPIO-Nummer
     "usb": 23,
 }
 
+# Module, deren Strom ein Systemdienst verwaltet (uconsole-gps, uconsole-aprs).
+# Solange der Dienst läuft, fasst der Startpuls sie nicht an – sonst wäre z. B. das
+# GPS aus, während gpsd läuft.
+DIENSTE = {
+    "gps": "uconsole-gps-power.service",
+    "sdr": "uconsole-sdr-power.service",
+}
+
 LORA_RESET = 25       # SX1262 NRESET: low = Reset. Erst nach dem Strom loslassen, vor dem Abschalten setzen.
 
 PULS_DAUER = 0.5      # Sekunden: alle Module beim GUI-Start kurz an
@@ -249,12 +257,25 @@ def zustand():
     return {m: stand.get(pin, False) for m, pin in MODULE.items()}
 
 
+def von_dienst_belegt(modul):
+    """True, wenn ein Systemdienst das Modul gerade eingeschaltet hält."""
+    dienst = DIENSTE.get(modul)
+    if not dienst or not shutil.which("systemctl"):
+        return False
+    try:
+        return subprocess.run(["systemctl", "is-active", "-q", dienst], timeout=5).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 def startpuls():
-    """Alle Module kurz ein- und wieder ausschalten (definierter Ausgangszustand)."""
-    for m in MODULE:
+    """Alle freien Module kurz ein- und wieder ausschalten (definierter Ausgangszustand).
+    Module, die gerade ein Dienst braucht (GPS für gpsd, SDR für APRS), bleiben unberührt."""
+    module = [m for m in MODULE if not von_dienst_belegt(m)]
+    for m in module:
         schalten(m, True)
     time.sleep(PULS_DAUER)
-    for m in MODULE:
+    for m in module:
         schalten(m, False)
 
 
