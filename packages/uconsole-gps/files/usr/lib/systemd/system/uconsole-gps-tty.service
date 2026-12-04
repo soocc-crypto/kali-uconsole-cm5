@@ -7,7 +7,7 @@ Requires=gpsd.socket
 After=gpsd.socket
 
 [Service]
-ExecStart=/usr/bin/socat -u EXEC:"/usr/bin/gpspipe -r" PTY,link=/dev/ttyGPS,raw,echo=0,group-late=dialout,perm-late=0660
+ExecStart=/usr/bin/socat -u EXEC:"/usr/lib/uconsole-gps/gpsd-client nmea" PTY,link=/dev/ttyGPS,raw,echo=0,group-late=dialout,perm-late=0660
 Restart=on-failure
 RestartSec=3
 
