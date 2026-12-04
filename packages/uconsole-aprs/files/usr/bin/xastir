@@ -26,6 +26,17 @@ rm -f "$KONF/map_index.sys"
 # OpenStreetMap-Karte auswählen.
 [[ -s $KONF/selected_maps.sys ]] || cp "$VORLAGE/selected_maps.sys" "$KONF/selected_maps.sys"
 
+# Mit dem Empfangskennzeichen N0CALL darf nie gesendet werden – Senden ganz abschalten.
+# Sonst versucht Xastir regelmäßig, die eigene Position zu senden, und meldet ohne GPS-Fix
+# immer wieder „Keine GPS Daten!“. Wer ein eigenes Rufzeichen einträgt, entscheidet selbst.
+if grep -qx 'STATION_CALLSIGN:N0CALL' "$KONF/xastir.cnf"; then
+    if grep -q '^DISABLE_TRANSMIT:' "$KONF/xastir.cnf"; then
+        sed -i 's/^DISABLE_TRANSMIT:.*/DISABLE_TRANSMIT:1/' "$KONF/xastir.cnf"
+    else
+        echo 'DISABLE_TRANSMIT:1' >> "$KONF/xastir.cnf"
+    fi
+fi
+
 # APRS-IS-Filter auf die aktuelle GPS-Position setzen (Umkreis 300 km).
 # „m/300“ (Umkreis um die eigene Station) geht nicht: Wir senden nie eine Position,
 # also kennt der Server keine. Geändert wird der Filter nur, solange er noch der von
