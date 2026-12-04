@@ -65,7 +65,10 @@ if ! systemctl -q is-active uconsole-aprs.service; then
     fi
 fi
 
-"$ORIGINAL" "$@"
+# Unter dem Namen „xastir“ starten: Die Desktop-Sitzung (KDE usw.) merkt sich diesen Befehl
+# und stellt Xastir nach dem Anmelden über diesen Starter wieder her – nicht direkt über
+# xastir.real, das den Empfang nicht einschaltet.
+( exec -a xastir "$ORIGINAL" "$@" )
 rc=$?
 filter_setzen 5
 
