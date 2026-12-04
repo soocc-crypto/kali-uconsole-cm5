@@ -1,7 +1,9 @@
 #!/bin/bash
 # gpredict – Starter von uconsole-gpredict (das Original liegt unverändert als /usr/bin/gpredict.real)
 # Beim allerersten Start (noch keine gpredict-Einstellungen) wird angelegt:
-#   - Standort „uConsole (GPS)“ vom Typ GPSD (localhost:2947) als Standard
+#   - Standort „uConsole (GPS)“ als Standard. Kalis gpredict ist ohne libgps gebaut (kein
+#     Standorttyp GPSD), deshalb trägt dieser Starter die GPS-Position bei jedem Start und
+#     nach dem Beenden selbst ein (über gpsd, uconsole-gps)
 #   - TLE beim Öffnen prüfen, älter als 1 Tag → automatisch aktualisieren (neue Satelliten aufnehmen)
 #   - Module Amateur (Amateurfunk + ISS) und Wetter (Meteor-M 2-3, 2-4)
 # Vorhandene Einstellungen werden nie verändert.
@@ -18,13 +20,24 @@ if [[ ! -e $KONF/gpredict.cfg ]]; then
     for m in "$VORLAGE"/modules/*.mod; do
         [[ -e $KONF/modules/${m##*/} ]] || cp "$m" "$KONF/modules/"
     done
-    # Startposition für den Standort: aktueller GPS-Fix, sonst Mitte Deutschlands.
-    # Danach hält gpredict sie selbst über gpsd aktuell.
-    lat=51.0 lon=10.0
-    if pos=$(/usr/lib/uconsole-gps/gpsd-client position 3 2>/dev/null); then
-        lat=${pos% *} lon=${pos#* }
-    fi
-    sed -e "s/@LAT@/$lat/" -e "s/@LON@/$lon/" "$VORLAGE/uconsole-gps.qth" > "$KONF/uconsole-gps.qth"
+    sed -e "s/@LAT@/51.0/" -e "s/@LON@/10.0/" "$VORLAGE/uconsole-gps.qth" > "$KONF/uconsole-gps.qth"
 fi
 
-exec -a gpredict "$ORIGINAL" "$@"
+# Standort „uConsole (GPS)“ auf die aktuelle GPS-Position setzen ($1 = Sekunden Wartezeit auf
+# einen Fix). Ohne Fix bleibt die letzte Position stehen.
+standort_setzen() {
+    local qth=$KONF/uconsole-gps.qth pos
+    [[ -e $qth ]] || return 0
+    # erste Fassung dieses Pakets trug noch Typ GPSD ein – den kann Kalis gpredict nicht
+    sed -i 's/^QTH_TYPE=1$/QTH_TYPE=0/' "$qth"
+    pos=$(/usr/lib/uconsole-gps/gpsd-client position "$1" 2>/dev/null) || return 0
+    sed -i -e "s/^LAT=.*/LAT=${pos% *}/" -e "s/^LON=.*/LON=${pos#* }/" "$qth"
+}
+
+standort_setzen 4
+( exec -a gpredict "$ORIGINAL" "$@" )
+rc=$?
+# Nach dem Beenden läuft das GPS meist schon lange – dann ist die Position für den nächsten
+# Start aktuell.
+standort_setzen 5
+exit $rc

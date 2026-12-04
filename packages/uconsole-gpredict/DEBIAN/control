@@ -6,8 +6,8 @@ Section: hamradio
 Priority: optional
 Depends: uconsole-base, uconsole-gps (>= 2026.12.04.1850), gpredict
 Description: Satellitenverfolgung mit gpredict und GPS-Standort (ClockworkPi uConsole)
- Richtet gpredict beim ersten Start ein: Standort „uConsole (GPS)“ kommt
- laufend von gpsd (uconsole-gps), Bahndaten (TLE) werden beim Öffnen
+ Richtet gpredict beim ersten Start ein: Standort „uConsole (GPS)“ wird bei
+ jedem Start und Beenden von gpsd (uconsole-gps) übernommen, Bahndaten (TLE) werden beim Öffnen
  automatisch aktualisiert, wenn sie älter als einen Tag sind. Module:
  Amateur (Amateurfunk-Satelliten + ISS) und Wetter (Meteor-M).
  .
