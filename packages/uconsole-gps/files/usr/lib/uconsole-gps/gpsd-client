@@ -1,0 +1,67 @@
+#!/usr/bin/python3
+# gpsd-client – kleiner Ersatz für gpspipe (steckt in gpsd-clients, das matplotlib & Co. zieht)
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+#   gpsd-client position [SEKUNDEN]   Breite und Länge ausgeben, sobald ein Fix da ist
+#                                     (Exit 1, wenn in der Zeit keiner kommt; Standard 5 s)
+#   gpsd-client nmea                  NMEA-Sätze fortlaufend ausgeben (für /dev/ttyGPS)
+import json
+import socket
+import sys
+import time
+
+HOST, PORT = "localhost", 2947
+
+
+def verbinden(watch, timeout):
+    s = socket.create_connection((HOST, PORT), timeout=timeout)
+    s.sendall(("?WATCH=" + json.dumps(watch) + "\n").encode())
+    return s
+
+
+def position(sekunden):
+    ende = time.monotonic() + sekunden
+    try:
+        s = verbinden({"enable": True, "json": True}, sekunden)
+        datei = s.makefile("r", encoding="utf-8", errors="replace")
+        while time.monotonic() < ende:
+            s.settimeout(max(0.1, ende - time.monotonic()))
+            zeile = datei.readline()
+            if not zeile:
+                break
+            try:
+                d = json.loads(zeile)
+            except ValueError:
+                continue
+            if d.get("class") == "TPV" and d.get("mode", 0) >= 2 and "lat" in d and "lon" in d:
+                print(f"{d['lat']:.6f} {d['lon']:.6f}")
+                return 0
+    except OSError:
+        pass
+    return 1
+
+
+def nmea():
+    s = verbinden({"enable": True, "nmea": True}, 10)
+    s.settimeout(None)
+    datei = s.makefile("rb")
+    aus = sys.stdout.buffer
+    for zeile in datei:
+        if zeile.startswith(b"$"):
+            aus.write(zeile)
+            aus.flush()
+    return 1
+
+
+if __name__ == "__main__":
+    art = sys.argv[1] if len(sys.argv) > 1 else ""
+    if art == "position":
+        sys.exit(position(float(sys.argv[2]) if len(sys.argv) > 2 else 5))
+    if art == "nmea":
+        try:
+            sys.exit(nmea())
+        except (OSError, BrokenPipeError, KeyboardInterrupt):
+            sys.exit(1)
+    print(__doc__ or "gpsd-client position [s] | nmea", file=sys.stderr)
+    sys.exit(2)

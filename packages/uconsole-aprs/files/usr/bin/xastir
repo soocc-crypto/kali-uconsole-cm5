@@ -48,14 +48,8 @@ filter_setzen() {   # $1 = Sekunden, die auf einen GPS-Fix gewartet wird
     alt=$(sed -n 's/^DEVICE2_FILTER_PARAMS://p' "$cnf")
     [[ -e $merk ]] || printf '%s\n' "$alt" > "$merk"
     [[ $alt == "$(cat "$merk")" ]] || return 0
-    command -v gpspipe >/dev/null || return 0
-    pos=$(timeout "$1" gpspipe -w 2>/dev/null | python3 -c '
-import json, sys
-for z in sys.stdin:
-    try: d = json.loads(z)
-    except ValueError: continue
-    if d.get("class") == "TPV" and d.get("mode", 0) >= 2 and "lat" in d:
-        print("%.1f/%.1f" % (d["lat"], d["lon"])); break')
+    pos=$(/usr/lib/uconsole-gps/gpsd-client position "$1" 2>/dev/null) || return 0
+    pos=$(LC_ALL=C printf '%.1f/%.1f' ${pos% *} ${pos#* })
     [[ -n $pos ]] || return 0
     neu="r/$pos/300"
     [[ $neu == "$alt" ]] && return 0
