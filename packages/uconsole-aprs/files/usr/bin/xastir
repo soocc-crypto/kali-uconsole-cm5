@@ -1,0 +1,39 @@
+#!/bin/bash
+# xastir – Starter von uconsole-aprs (das Original liegt unverändert als /usr/bin/xastir.real)
+# Startet vor Xastir den APRS-Empfang (RTL-SDR → Direwolf) und beendet ihn danach wieder.
+# Beim ersten Start bekommt Xastir eine Voreinstellung: Direwolf, GPS über gpsd,
+# APRS-IS (aus), OpenStreetMap-Karte, Empfangskennzeichen N0CALL.
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+ORIGINAL=/usr/bin/xastir.real
+VORLAGE=/usr/lib/uconsole-aprs
+KONF="$HOME/.xastir/config"
+
+if [[ ! -e $KONF/xastir.cnf ]]; then
+    mkdir -p "$KONF"
+    cp "$VORLAGE/xastir.cnf" "$KONF/xastir.cnf"
+    [[ -e $KONF/selected_maps.sys ]] || cp "$VORLAGE/selected_maps.sys" "$KONF/selected_maps.sys"
+fi
+
+# Sprache wie das System, außer sie wird beim Aufruf angegeben
+if [[ " $* " != *" -l "* && ${LC_ALL:-${LC_MESSAGES:-$LANG}} == de* ]]; then
+    set -- -l German "$@"
+fi
+
+gestartet=0
+if ! systemctl -q is-active uconsole-aprs.service; then
+    if systemctl start uconsole-aprs.service; then
+        gestartet=1
+    else
+        meldung="APRS-Empfang (Direwolf) konnte nicht starten – Xastir läuft ohne Funk. Mehr: journalctl -u uconsole-aprs"
+        echo "$meldung" >&2
+        command -v notify-send >/dev/null && notify-send -i dialog-warning "Xastir" "$meldung"
+    fi
+fi
+
+"$ORIGINAL" "$@"
+rc=$?
+
+(( gestartet )) && systemctl stop uconsole-aprs.service
+exit $rc

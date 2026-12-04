@@ -1,0 +1,11 @@
+# Einstellungen für den APRS-Empfang (uconsole-aprs)
+# Nach Änderungen Xastir neu starten.
+
+# Frequenz: 144.800M = APRS in Europa (Nordamerika 144.390M)
+FREQ=144.800M
+
+# Frequenzkorrektur des RTL-SDR in ppm (Quarzabweichung, meist zwischen -60 und 60)
+PPM=0
+
+# Verstärkung in dB (z. B. 40); leer = automatisch
+GAIN=

@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
+    systemctl daemon-reload
+    # Direwolfs eigener Dienst (falls vorhanden) würde die Soundkarte belegen – wir nutzen ihn nicht
+    systemctl disable --now direwolf.service >/dev/null 2>&1 || true
+fi
+exit 0
