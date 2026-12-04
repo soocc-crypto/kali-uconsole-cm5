@@ -10,6 +10,12 @@
 set -euo pipefail
 
 BUILD_DIR="${BUILD_DIR:-/srv/uconsole-build}"
+# Build-Platte wird beim ersten Zugriff eingehängt (Automount): anstoßen und kurz warten,
+# bis sie beschreibbar ist – sonst scheitert das erste mkdir mit „Keine Berechtigung“
+if [ -d "$BUILD_DIR" ]; then
+    ls "$BUILD_DIR/" >/dev/null 2>&1 || true
+    for _ in $(seq 20); do [ -w "$BUILD_DIR" ] && break; sleep 0.5; done
+fi
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="$BUILD_DIR/out/packages"
 VERSION="${PAKET_VERSION:-$(date -u +%Y.%m.%d.%H%M)}"

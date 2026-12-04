@@ -37,6 +37,12 @@ STRICT_KALI_PATCHES="${STRICT_KALI_PATCHES:-0}"   # 1 = Abbruch, wenn ein Kali-P
 JOBS="${JOBS:-$(nproc)}"
 
 BUILD_DIR="${BUILD_DIR:-/srv/uconsole-build}"
+# Build-Platte wird beim ersten Zugriff eingehängt (Automount): anstoßen und kurz warten,
+# bis sie beschreibbar ist – sonst scheitert das erste mkdir mit „Keine Berechtigung“
+if [ -d "$BUILD_DIR" ]; then
+    ls "$BUILD_DIR/" >/dev/null 2>&1 || true
+    for _ in $(seq 20); do [ -w "$BUILD_DIR" ] && break; sleep 0.5; done
+fi
 MIN_FREE_GB="${MIN_FREE_GB:-30}"
 # Container-Name enthält eine Prüfsumme des Containerfiles → bei Änderungen automatisch neu bauen
 CONTAINER_IMAGE="kali-uconsole-kernel:$(sha256sum "$(dirname "${BASH_SOURCE[0]}")/Containerfile.kernel" | cut -c1-12)"
