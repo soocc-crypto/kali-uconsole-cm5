@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Meshtastic
+Comment=LoRa mesh messenger (Meshtastic UI) with the AIO V2
+Comment[de]=LoRa-Mesh-Messenger (Meshtastic UI) mit der AIO V2
+Exec=uconsole-meshtastic-mui
+Icon=network-wireless-hotspot
+Terminal=false
+Categories=Network;HamRadio;
+Keywords=meshtastic;lora;mesh;mui;

@@ -1,0 +1,30 @@
+#!/bin/sh
+# uconsole-meshtastic: Meshtastic UI (MUI) als Fenster öffnen.
+# MUI ist in meshtasticd eingebaut – der Dienst läuft mit Fenster, solange es offen ist,
+# danach (wenn im Menü eingeschaltet) wieder ohne Fenster. Solange MUI offen ist,
+# kann sich die Handy-App nicht verbinden (meshtasticd erlaubt nur einen Client).
+set -u
+
+fehler() {
+    echo "uconsole-meshtastic-mui: $1" >&2
+    command -v notify-send >/dev/null && notify-send -i dialog-error Meshtastic "$1"
+    exit 1
+}
+
+nr=${DISPLAY:-}
+nr=${nr#*:}
+nr=${nr%%.*}
+case $nr in
+    ''|*[!0-9]*) fehler "Kein X11-Bildschirm gefunden (DISPLAY=${DISPLAY:-leer})." ;;
+esac
+dienst="uconsole-meshtastic-mui@$nr.service"
+
+# meshtasticd läuft als eigener Benutzer – nur ihm das Fenster auf diesem Bildschirm erlauben
+xhost +si:localuser:meshtasticd >/dev/null || fehler "Zugriff auf den Bildschirm konnte nicht freigegeben werden."
+
+systemctl start "$dienst" || { xhost -si:localuser:meshtasticd >/dev/null; fehler "Meshtastic konnte nicht gestartet werden (journalctl -u $dienst)."; }
+
+# Freigabe wieder entziehen, sobald das Fenster zu ist
+while systemctl -q is-active "$dienst"; do sleep 3; done
+xhost -si:localuser:meshtasticd >/dev/null 2>&1
+exit 0

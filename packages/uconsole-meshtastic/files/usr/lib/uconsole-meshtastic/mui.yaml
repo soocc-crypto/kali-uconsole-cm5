@@ -1,0 +1,11 @@
+# uconsole-meshtastic: meshtasticd mit Bedienoberfläche (MUI) im X11-Fenster.
+# Wird nur vom Startmenü-Eintrag „Meshtastic“ benutzt (uconsole-meshtastic-mui@.service).
+# Funkchip, GPS usw. kommen wie beim normalen Dienst aus /etc/meshtasticd/config.d.
+Display:
+  Panel: X11
+  Width: 800
+  Height: 480
+
+General:
+  ConfigDirectory: /etc/meshtasticd/config.d/
+  AvailableDirectory: /etc/meshtasticd/available.d/
