@@ -16,6 +16,22 @@ if [[ ! -e $KONF/xastir.cnf ]]; then
     [[ -e $KONF/selected_maps.sys ]] || cp "$VORLAGE/selected_maps.sys" "$KONF/selected_maps.sys"
 fi
 
+# Kartenliste prüfen: Fehlt eine ausgewählte Karte in Xastirs Index (map_index.sys), bleibt
+# die Karte leer und lässt sich auch nicht mehr auswählen (passiert z. B. beim Umbau des
+# Index nach dem Wiederherstellen der Sitzung). Dann Index löschen – Xastir baut ihn neu auf.
+index_pruefen() {
+    local idx=$KONF/map_index.sys sel=$KONF/selected_maps.sys karte
+    [[ -s $idx && -s $sel ]] || return 0
+    while IFS= read -r karte; do
+        [[ -z $karte || $karte == \#* ]] && continue
+        if ! grep -qF -- "$karte" "$idx"; then
+            rm -f "$idx"
+            return 0
+        fi
+    done < "$sel"
+}
+index_pruefen
+
 # APRS-IS-Filter auf die aktuelle GPS-Position setzen (Umkreis 300 km).
 # „m/300“ (Umkreis um die eigene Station) geht nicht: Wir senden nie eine Position,
 # also kennt der Server keine. Geändert wird der Filter nur, solange er noch der von
