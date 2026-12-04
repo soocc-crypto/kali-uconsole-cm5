@@ -184,6 +184,87 @@ menue_kategorie() {   # Software: direkt Checkliste, danach ausführen
 }
 
 # =============================================================================================
+# Software → LoRa-Mesh: Meshtastic an/aus (dauerhaft), Handy-Zugang nur im gewählten WLAN
+# =============================================================================================
+HANDY_DATEI=/etc/uconsole/meshtastic-phone
+
+mesh_status() {
+    paket_da uconsole-meshtastic || { t lora_not_installed; return; }
+    if systemctl -q is-enabled meshtasticd.service 2>/dev/null; then t lora_on; else t lora_off; fi
+}
+
+# Gespeicherte WLAN-Verbindungen: Zeilen „UUID|Name“ (nmcli maskiert „:“ im Namen als „\:“)
+wlan_liste() {
+    local z typ rest uuid name
+    nmcli -t -f NAME,UUID,TYPE connection show 2>/dev/null | while IFS= read -r z; do
+        typ=${z##*:}; rest=${z%:*}; uuid=${rest##*:}; name=${rest%:*}
+        [ "$typ" = 802-11-wireless ] || continue
+        printf '%s|%s\n' "$uuid" "${name//\\:/:}"
+    done
+}
+
+handy_name() {
+    local uuid; uuid=$(cat "$HANDY_DATEI" 2>/dev/null) || true
+    [ -n "$uuid" ] || { t lora_phone_none; return; }
+    nmcli -g connection.id connection show "$uuid" 2>/dev/null || t lora_phone_none
+}
+
+meshtastic_schalten() {
+    if systemctl -q is-enabled meshtasticd.service 2>/dev/null; then
+        systemctl disable --now meshtasticd.service >/dev/null 2>&1
+        nachricht "$(t lora_stopped)" 8
+        return
+    fi
+    kopf "$(t lora_starting)"
+    systemctl enable --now meshtasticd.service >/dev/null 2>&1
+    sleep 5
+    if systemctl -q is-active meshtasticd.service; then
+        nachricht "$(t lora_started)" 12
+    else
+        nachricht "$(t lora_failed)" 12
+    fi
+}
+
+handy_waehlen() {
+    local zeilen=() liste=() uuid name w
+    mapfile -t zeilen < <(wlan_liste)
+    for z in "${zeilen[@]}"; do IFS='|' read -r uuid name <<< "$z"; liste+=("$uuid" "$name"); done
+    liste+=(aus "$(t lora_phone_none)")
+    w=$(wt --menu "$(t lora_phone_pick)" 20 $M 10 "${liste[@]}") || return
+    mkdir -p "${HANDY_DATEI%/*}"
+    if [ "$w" = aus ]; then rm -f "$HANDY_DATEI"; else echo "$w" > "$HANDY_DATEI"; fi
+    /usr/lib/uconsole-meshtastic/firewall update 2>/dev/null || true
+    nachricht "$(tf lora_phone_set "$(handy_name)")" 10
+}
+
+lora_mesh() {
+    local w
+    while true; do
+        if ! paket_da uconsole-meshtastic; then nachricht "$(t lora_install_first)" 10; return; fi
+        w=$(wt --menu "$(t lora_mesh)" 14 $M 2 \
+            meshtastic "Meshtastic: $(mesh_status)" \
+            handy      "$(t lora_phone): $(handy_name)") || return
+        case "$w" in
+            meshtastic) meshtastic_schalten ;;
+            handy)      handy_waehlen ;;
+        esac
+    done
+}
+
+menue_software() {
+    local w
+    while true; do
+        w=$(wt --menu "$(t cat_software)" 13 $M 2 \
+            programme "$(t software_select)" \
+            lora      "$(t lora_mesh): Meshtastic $(mesh_status)") || return
+        case "$w" in
+            programme) menue_kategorie software "$(t cat_software)" ;;
+            lora)      lora_mesh ;;
+        esac
+    done
+}
+
+# =============================================================================================
 # System
 # =============================================================================================
 # Lesbare Schnappschuss-Liste als Menü; $1 = Überschrift, $2 = Knopf-Text (leer = Auswahl)
@@ -510,7 +591,7 @@ hauptmenue() {
             hilfe    "$(t help)") || break
         case "$w" in
             kali)     menue_kali ;;
-            software) menue_kategorie software "$(t cat_software)" ;;
+            software) menue_software ;;
             system)   menue_system ;;
             hilfe)    hilfe ;;
         esac

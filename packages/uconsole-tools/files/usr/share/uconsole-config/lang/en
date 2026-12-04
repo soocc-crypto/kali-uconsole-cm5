@@ -84,3 +84,19 @@ battery_question=Capacity of ONE cell in mAh (%s–%s).\nThe uConsole has %s cel
 battery_invalid=Please enter a number between %s and %s.
 battery_failed=Could not change config.txt.
 battery_done=Saved. Takes effect after the next restart.
+
+# Software → LoRa mesh
+software_select=Select programs (install/remove)
+lora_mesh=LoRa mesh
+lora_on=on
+lora_off=off
+lora_not_installed=not installed
+lora_install_first=Meshtastic is not installed yet.\n\nInstall “Meshtastic” under Software → Select programs first.
+lora_starting=Starting Meshtastic …
+lora_started=Meshtastic is running – permanently, also after a reboot.\n\nUse “Meshtastic Client” from the start menu, connect via TCP to localhost.\nOn first use, set the region in the client.
+lora_failed=Meshtastic is enabled but not running.\n\nMessages: journalctl -u meshtasticd
+lora_stopped=Meshtastic is off (also after a reboot).
+lora_phone=Phone access
+lora_phone_none=off
+lora_phone_pick=On which Wi-Fi may the phone app access Meshtastic?\nBest: your phone's hotspot. Access stays blocked on all other networks.
+lora_phone_set=Phone access: %s
