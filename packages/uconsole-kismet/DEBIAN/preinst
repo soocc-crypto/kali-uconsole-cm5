@@ -2,12 +2,21 @@
 # uconsole-kismet: /usr/bin/kismet wird durch einen Starter ersetzt (AC1200 an/aus, Quelle,
 # Browser). Das Original bleibt unverändert als /usr/bin/kismet.real.
 set -e
+MENU_ALT=/usr/share/applications/kali-kismet.desktop
+MENU_QUELLE=/usr/share/kali-menu/applications/kali-kismet.desktop
 if [ "$1" = install ] || [ "$1" = upgrade ]; then
     dpkg-divert --package uconsole-kismet --add --rename \
         --divert /usr/bin/kismet.real /usr/bin/kismet >/dev/null
-    # Kalis Menüeintrag (zeigt nur „kismet -h“) ausblenden – unser Eintrag ersetzt ihn
+    # Frühere Fassung leitete die erzeugte Kopie in /usr/share/applications um – das hilft nicht,
+    # weil kali-menu sie bei jeder Paketinstallation neu anlegt. Umleitung zurücknehmen.
+    if dpkg-divert --list "$MENU_ALT" | grep -q uconsole-kismet; then
+        dpkg-divert --package uconsole-kismet --remove --no-rename \
+            --divert "$MENU_ALT.uconsole-aus" "$MENU_ALT" >/dev/null
+        rm -f "$MENU_ALT.uconsole-aus"
+    fi
+    # Kalis Menüeintrag (zeigt nur „kismet -h“) an der Quelle ausblenden: update-kali-menu legt
+    # ihn dann nicht mehr an. Unser Eintrag „Kismet“ ersetzt ihn.
     dpkg-divert --package uconsole-kismet --add --rename \
-        --divert /usr/share/applications/kali-kismet.desktop.uconsole-aus \
-        /usr/share/applications/kali-kismet.desktop >/dev/null
+        --divert "$MENU_QUELLE.uconsole-aus" "$MENU_QUELLE" >/dev/null
 fi
 exit 0
