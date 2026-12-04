@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# thirdparty.sh – holt Pakete des Herstellers (Raspberry Pi) unverändert für unsere Paketquelle
+# thirdparty.sh – holt fremde Pakete unverändert für unsere Paketquelle
+#                 (Raspberry Pi; Meshtastic über den openSUSE Build Service)
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
@@ -11,7 +12,12 @@
 # (eigene Paketlisten, leerer Paketstatus) + Raspberry-Pi-Quelle mit Priorität 1.
 # Die Paketlisten bleiben in $BUILD_DIR/cache/thirdparty, der nächste Lauf lädt nur Änderungen.
 # apt löst die Abhängigkeiten auf: Was Kali selbst hat, kommt von Kali (wird nicht übernommen),
-# nur was es ausschließlich bei Raspberry Pi gibt, landet in $BUILD_DIR/out/thirdparty/.
+# nur was es ausschließlich bei Raspberry Pi bzw. Meshtastic gibt, landet in $BUILD_DIR/out/thirdparty/.
+#
+# Meshtastic (meshtasticd): Paketquelle des Projekts auf download.opensuse.org, Kanal „beta“
+# (= Releases). Zuerst Debian_13; passen die Abhängigkeiten nicht zu Kali, Debian_Testing.
+# Der Schlüssel wird beim ersten Lauf gemerkt ($BUILD_DIR/cache/thirdparty/meshtastic.fpr) und
+# danach bei jedem Lauf verglichen; ändert er sich, bricht das Skript ab.
 # repo.sh dev nimmt diese Pakete mit in die Paketquelle.
 #
 # Aufruf: ./build/thirdparty.sh
@@ -26,6 +32,9 @@ RPI_URL="http://archive.raspberrypi.com/debian"
 RPI_KEY_URL="https://archive.raspberrypi.com/debian/raspberrypi.gpg.key"
 # Fingerabdruck des Raspberry-Pi-Archivschlüssels (Raspberry Pi Archive Signing Key)
 RPI_KEY_FPR="${RPI_KEY_FPR:-CF8A1AF502A2AA2D763BAE7E82B129927FA3303E}"
+MESH_PAKETE="${MESH_PAKETE:-meshtasticd}"
+MESH_URL="https://download.opensuse.org/repositories/network:/Meshtastic:/beta"
+MESH_DISTS="${MESH_DISTS:-Debian_13 Debian_Testing}"
 
 info()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 fehler(){ printf '\033[1;31mFEHLER:\033[0m %s\n' "$*" >&2; exit 1; }
@@ -40,11 +49,12 @@ if [[ ${1:-} != --im-container ]]; then
         info "Baue Container (einmalig)"
         podman build -q -t "$image" -f "$dir/Containerfile.thirdparty" "$dir" >/dev/null
     fi
-    info "Hole Raspberry-Pi-Pakete: $PAKETE"
+    info "Hole fremde Pakete: $PAKETE $MESH_PAKETE"
     podman run --rm \
         -v "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/thirdparty.sh:/thirdparty.sh:ro" \
         -v "$OUT:/out" -v "$BUILD_DIR/cache/thirdparty:/cache" \
         -e PAKETE -e RPI_URL -e RPI_KEY_URL -e RPI_KEY_FPR \
+        -e MESH_PAKETE -e MESH_URL -e MESH_DISTS \
         "$image" bash /thirdparty.sh --im-container
     info "Fertig:"; ls -1 "$OUT"/*.deb
     exit 0
@@ -70,17 +80,36 @@ curl -fsSL "$RPI_KEY_URL" | gpg --dearmor > /usr/share/keyrings/raspberrypi.gpg
 fpr=$(gpg --show-keys --with-colons /usr/share/keyrings/raspberrypi.gpg | awk -F: '$1 == "fpr" { print $10; exit }')
 [[ $fpr == "$RPI_KEY_FPR" ]] || fehler "Unerwarteter Schlüssel ($fpr) – Fingerabdruck auf raspberrypi.com prüfen, ggf. RPI_KEY_FPR setzen"
 
+info "Meshtastic-Schlüssel prüfen"
+mesh_dist=${MESH_DISTS%% *}
+curl -fsSL "$MESH_URL/$mesh_dist/Release.key" | gpg --dearmor > /usr/share/keyrings/meshtastic.gpg
+mfpr=$(gpg --show-keys --with-colons /usr/share/keyrings/meshtastic.gpg | awk -F: '$1 == "fpr" { print $10; exit }')
+[[ -n $mfpr ]] || fehler "Meshtastic-Schlüssel nicht lesbar"
+if [[ -s /cache/meshtastic.fpr ]]; then
+    [[ $mfpr == "$(cat /cache/meshtastic.fpr)" ]] \
+        || fehler "Meshtastic-Schlüssel hat sich geändert ($mfpr statt $(cat /cache/meshtastic.fpr)) – prüfen, dann meshtastic.fpr im Cache löschen"
+else
+    echo "$mfpr" > /cache/meshtastic.fpr
+    info "Meshtastic-Schlüssel zum ersten Mal gesehen und gemerkt: $mfpr"
+fi
+
 # Eigene apt-Umgebung für arm64: nichts gilt als installiert, Listen im Zwischenspeicher
 A=/cache/apt; mkdir -p "$A/lists/partial" "$A/archives/partial" "$A/etc/preferences.d"
 : > "$A/status"
 cat > "$A/etc/sources.list" <<EOF
 deb http://http.kali.org/kali kali-rolling main
 deb [signed-by=/usr/share/keyrings/raspberrypi.gpg] $RPI_URL trixie main
+deb [signed-by=/usr/share/keyrings/meshtastic.gpg] $MESH_URL/@MESH_DIST@/ /
 EOF
+cp "$A/etc/sources.list" "$A/etc/sources.list.vorlage"
 # Raspberry Pi nur, wenn Kali das Paket nicht hat
 cat > "$A/etc/preferences.d/raspberrypi" <<'EOF'
 Package: *
 Pin: origin archive.raspberrypi.com
+Pin-Priority: 1
+
+Package: *
+Pin: origin download.opensuse.org
 Pin-Priority: 1
 EOF
 cat > "$A/apt.conf" <<EOF
@@ -98,16 +127,28 @@ Debug::NoLocking "true";
 APT::Sandbox::User "root";   # Ziel /out gehört dem Build-Benutzer, nicht _apt
 EOF
 export APT_CONFIG="$A/apt.conf"
-info "Paketlisten aktualisieren"
-apt-get update -qq
-
-# Welche Pakete würde apt von Raspberry Pi holen?
-# shellcheck disable=SC2086
-mapfile -t uris < <(apt-get install -y --no-install-recommends --print-uris $PAKETE \
-    | grep -o "'[^']*archive\.raspberrypi\.com[^']*\.deb'" | tr -d "'")
-for p in $PAKETE; do
-    printf '%s\n' "${uris[@]}" | grep -q "/${p}_" || fehler "$p kommt nicht von Raspberry Pi (oder fehlt) – Liste prüfen"
+# Welche Pakete würde apt von Raspberry Pi bzw. Meshtastic holen?
+FREMD='(archive\.raspberrypi\.com|download\.opensuse\.org)'
+uris=()
+for mesh_dist in $MESH_DISTS; do
+    sed "s|@MESH_DIST@|$mesh_dist|" "$A/etc/sources.list.vorlage" > "$A/etc/sources.list"
+    info "Paketlisten aktualisieren (Meshtastic: $mesh_dist)"
+    apt-get update -qq
+    # shellcheck disable=SC2086
+    if ausgabe=$(apt-get install -y --no-install-recommends --print-uris $PAKETE $MESH_PAKETE 2>&1); then
+        mapfile -t uris < <(grep -oE "'[^']*$FREMD[^']*\.deb'" <<< "$ausgabe" | tr -d "'")
+        break
+    fi
+    info "Meshtastic $mesh_dist passt nicht zu Kali:"; grep -E '^ |E:' <<< "$ausgabe" | head -8 >&2
 done
+[[ ${#uris[@]} -gt 0 ]] || fehler "Keine passende Meshtastic-Quelle (versucht: $MESH_DISTS)"
+for p in $PAKETE; do
+    printf '%s\n' "${uris[@]}" | grep -q "raspberrypi.*/${p}_" || fehler "$p kommt nicht von Raspberry Pi (oder fehlt) – Liste prüfen"
+done
+for p in $MESH_PAKETE; do
+    printf '%s\n' "${uris[@]}" | grep -q "opensuse.*/${p}_" || fehler "$p kommt nicht von Meshtastic (oder fehlt) – Liste prüfen"
+done
+info "Quelle Meshtastic: $mesh_dist"
 rm -f /out/*.deb
 cd /out
 for u in "${uris[@]}"; do
