@@ -16,8 +16,8 @@
 #
 # Meshtastic (meshtasticd): Paketquelle des Projekts auf download.opensuse.org, Kanal „beta“
 # (= Releases). Zuerst Debian_13; passen die Abhängigkeiten nicht zu Kali, Debian_Testing.
-# Der Schlüssel wird beim ersten Lauf gemerkt ($BUILD_DIR/cache/thirdparty/meshtastic.fpr) und
-# danach bei jedem Lauf verglichen; ändert er sich, bricht das Skript ab.
+# Der Schlüssel des OBS-Projekts network:Meshtastic wird gegen MESH_KEY_FPR geprüft
+# (zuerst gesehen am 04.12.2026).
 # repo.sh dev nimmt diese Pakete mit in die Paketquelle.
 #
 # Aufruf: ./build/thirdparty.sh
@@ -41,6 +41,7 @@ RPI_KEY_FPR="${RPI_KEY_FPR:-CF8A1AF502A2AA2D763BAE7E82B129927FA3303E}"
 MESH_PAKETE="${MESH_PAKETE:-meshtasticd}"
 MESH_URL="https://download.opensuse.org/repositories/network:/Meshtastic:/beta"
 MESH_DISTS="${MESH_DISTS:-Debian_13 Debian_Testing}"
+MESH_KEY_FPR="${MESH_KEY_FPR:-426AA6B0285C2096B70D9FC2528423A469A77D9A}"
 
 info()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 fehler(){ printf '\033[1;31mFEHLER:\033[0m %s\n' "$*" >&2; exit 1; }
@@ -50,17 +51,19 @@ if [[ ${1:-} != --im-container ]]; then
     mountpoint -q "$BUILD_DIR" || fehler "Build-Platte nicht eingehängt: $BUILD_DIR"
     mkdir -p "$OUT" "$BUILD_DIR/cache/thirdparty"
     dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-    image="kali-uconsole-thirdparty:$(sha256sum "$dir/Containerfile.thirdparty" | cut -c1-12)"
+    # Container immer in der Architektur des Rechners (nativ, ohne Emulation)
+    arch=$(podman info --format '{{.Host.Arch}}')
+    image="kali-uconsole-thirdparty-$arch:$(sha256sum "$dir/Containerfile.thirdparty" | cut -c1-12)"
     if ! podman image exists "$image"; then
         info "Baue Container (einmalig)"
-        podman build -q -t "$image" -f "$dir/Containerfile.thirdparty" "$dir" >/dev/null
+        podman build -q --platform "linux/$arch" -t "$image" -f "$dir/Containerfile.thirdparty" "$dir" >/dev/null
     fi
     info "Hole fremde Pakete: $PAKETE $MESH_PAKETE"
-    podman run --rm \
+    podman run --rm --platform "linux/$arch" \
         -v "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/thirdparty.sh:/thirdparty.sh:ro" \
         -v "$OUT:/out" -v "$BUILD_DIR/cache/thirdparty:/cache" \
         -e PAKETE -e RPI_URL -e RPI_KEY_URL -e RPI_KEY_FPR \
-        -e MESH_PAKETE -e MESH_URL -e MESH_DISTS \
+        -e MESH_PAKETE -e MESH_URL -e MESH_DISTS -e MESH_KEY_FPR \
         "$image" bash /thirdparty.sh --im-container
     info "Fertig:"; ls -1 "$OUT"/*.deb
     exit 0
@@ -91,13 +94,7 @@ mesh_dist=${MESH_DISTS%% *}
 curl -fsSL "$MESH_URL/$mesh_dist/Release.key" | gpg --dearmor > /usr/share/keyrings/meshtastic.gpg
 mfpr=$(gpg --show-keys --with-colons /usr/share/keyrings/meshtastic.gpg | awk -F: '$1 == "fpr" { print $10; exit }')
 [[ -n $mfpr ]] || fehler "Meshtastic-Schlüssel nicht lesbar"
-if [[ -s /cache/meshtastic.fpr ]]; then
-    [[ $mfpr == "$(cat /cache/meshtastic.fpr)" ]] \
-        || fehler "Meshtastic-Schlüssel hat sich geändert ($mfpr statt $(cat /cache/meshtastic.fpr)) – prüfen, dann meshtastic.fpr im Cache löschen"
-else
-    echo "$mfpr" > /cache/meshtastic.fpr
-    info "Meshtastic-Schlüssel zum ersten Mal gesehen und gemerkt: $mfpr"
-fi
+[[ $mfpr == "$MESH_KEY_FPR" ]] || fehler "Unerwarteter Meshtastic-Schlüssel ($mfpr) – prüfen, ggf. MESH_KEY_FPR setzen"
 
 # Eigene apt-Umgebung für arm64: nichts gilt als installiert, Listen im Zwischenspeicher
 A=/cache/apt; mkdir -p "$A/lists/partial" "$A/archives/partial" "$A/etc/preferences.d"
