@@ -25,6 +25,12 @@
 set -euo pipefail
 
 BUILD_DIR="${BUILD_DIR:-/srv/uconsole-build}"
+# Build-Platte wird beim ersten Zugriff eingehängt (Automount): anstoßen und kurz warten,
+# bis sie beschreibbar ist – sonst scheitert das erste mkdir mit „Keine Berechtigung“
+if [ -d "$BUILD_DIR" ]; then
+    ls "$BUILD_DIR/" >/dev/null 2>&1 || true
+    for _ in $(seq 20); do [ -w "$BUILD_DIR" ] && break; sleep 0.5; done
+fi
 OUT="$BUILD_DIR/out/thirdparty"
 # Gewünschte Pakete (Abhängigkeiten ergeben sich automatisch)
 PAKETE="${THIRDPARTY_PAKETE:-rpi-eeprom raspi-utils-core}"

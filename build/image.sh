@@ -19,6 +19,12 @@
 set -euo pipefail
 
 BUILD_DIR="${BUILD_DIR:-/srv/uconsole-build}"
+# Build-Platte wird beim ersten Zugriff eingehängt (Automount): anstoßen und kurz warten,
+# bis sie beschreibbar ist – sonst scheitert das erste mkdir mit „Keine Berechtigung“
+if [ -d "$BUILD_DIR" ]; then
+    ls "$BUILD_DIR/" >/dev/null 2>&1 || true
+    for _ in $(seq 20); do [ -w "$BUILD_DIR" ] && break; sleep 0.5; done
+fi
 MIRROR="${MIRROR:-http://kali.download/kali}"
 BOOT_MB=1024
 CONTAINER_IMAGE="kali-uconsole-image:$(sha256sum "$(dirname "${BASH_SOURCE[0]}")/Containerfile.image" | cut -c1-12)"
