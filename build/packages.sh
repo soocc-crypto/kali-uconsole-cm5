@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# packages.sh – baut die eigenen Pakete (uconsole-base, uconsole-ctl, uconsole-tools, uconsole-gps, uconsole-aprs, uconsole-gpredict, uconsole-kismet, Kernel-Metapakete lts/7)
+# packages.sh – baut die eigenen Pakete (uconsole-base, uconsole-ctl, uconsole-tools, uconsole-gps, uconsole-aprs, uconsole-gpredict, uconsole-kismet, uconsole-meshtastic, Kernel-Metapakete lts/7)
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
@@ -70,6 +70,9 @@ bauen uconsole-gpredict "$REPO_DIR/packages/uconsole-gpredict/files" "$REPO_DIR/
 
 # --- uconsole-kismet (nur über die Paketquelle) ---------------------------------------
 bauen uconsole-kismet "$REPO_DIR/packages/uconsole-kismet/files" "$REPO_DIR/packages/uconsole-kismet/DEBIAN"
+
+# --- uconsole-meshtastic (nur über die Paketquelle) -----------------------------------
+bauen uconsole-meshtastic "$REPO_DIR/packages/uconsole-meshtastic/files" "$REPO_DIR/packages/uconsole-meshtastic/DEBIAN"
 
 # --- Kernel-Metapakete: zeigen immer auf den neuesten gebauten Kernel ihres Zweigs ----
 #   linux-image-uconsole-lts  (+ headers)  ← out/kernel/    Kanal stable

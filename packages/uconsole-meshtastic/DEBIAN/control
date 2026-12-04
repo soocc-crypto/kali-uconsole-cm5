@@ -1,0 +1,19 @@
+Package: uconsole-meshtastic
+Version: @VERSION@
+Architecture: all
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Section: hamradio
+Priority: optional
+Depends: uconsole-base, uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), meshtasticd, nftables, network-manager
+Recommends: gtk-meshtastic-client
+Description: Meshtastic mit dem LoRa-Funkchip der AIO V2 (ClockworkPi uConsole)
+ Richtet meshtasticd (unverändert vom Meshtastic-Projekt) für den SX1262 der
+ HackerGadgets AIO V2 ein: Funkchip-Einstellungen in /etc/meshtasticd/config.d,
+ LoRa-Strom und GPS (/dev/ttyGPS über uconsole-gps) werden mit meshtasticd
+ ein- und ausgeschaltet.
+ .
+ Ein- und Ausschalten in uconsole-config unter Software → LoRa-Mesh; einmal
+ eingeschaltet läuft meshtasticd dauerhaft (auch nach Neustart).
+ .
+ Zugang von außen (Handy-App, Weboberfläche) ist gesperrt, außer im WLAN, das
+ unter Software → LoRa-Mesh als Handy-Hotspot gewählt ist.
