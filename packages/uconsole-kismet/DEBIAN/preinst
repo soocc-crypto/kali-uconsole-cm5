@@ -1,0 +1,9 @@
+#!/bin/sh
+# uconsole-kismet: /usr/bin/kismet wird durch einen Starter ersetzt (AC1200 an/aus, Quelle,
+# Browser). Das Original bleibt unverändert als /usr/bin/kismet.real.
+set -e
+if [ "$1" = install ] || [ "$1" = upgrade ]; then
+    dpkg-divert --package uconsole-kismet --add --rename \
+        --divert /usr/bin/kismet.real /usr/bin/kismet >/dev/null
+fi
+exit 0

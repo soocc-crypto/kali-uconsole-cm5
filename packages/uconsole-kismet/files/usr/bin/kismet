@@ -1,0 +1,64 @@
+#!/bin/bash
+# kismet – Starter von uconsole-kismet (das Original liegt unverändert als /usr/bin/kismet.real)
+#   - schaltet die AC1200 ein (und am Ende wieder aus, falls sie vorher aus war)
+#   - nimmt die AC1200 als WLAN-Quelle, wenn beim Aufruf keine Quelle (-c) angegeben ist
+#   - speichert Aufzeichnungen in ~/kismet
+#   - öffnet die Weboberfläche im Browser, sobald Kismet bereit ist
+# Beenden mit Strg+C oder durch Schließen des Terminals.
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+ORIGINAL=/usr/bin/kismet.real
+PORT=2501
+
+usb_an() { [[ $(uconsole-ctl status 2>/dev/null) =~ (^|$'\n')USB[[:space:]]+[0-9]+[[:space:]]+an ]]; }
+
+# WLAN-Schnittstelle der AC1200 finden (MediaTek MT7921 über USB, Treiber mt7921u)
+ac1200() {
+    local d
+    for d in /sys/class/net/*; do
+        [[ $(readlink -f "$d/device/driver" 2>/dev/null) == */mt7921u ]] && { echo "${d##*/}"; return 0; }
+    done
+    return 1
+}
+
+eingeschaltet=0
+if ! usb_an; then
+    echo "AC1200 wird eingeschaltet …"
+    uconsole-ctl usb on >/dev/null && eingeschaltet=1
+fi
+aufraeumen() { (( eingeschaltet )) && uconsole-ctl usb off >/dev/null 2>&1; }
+trap aufraeumen EXIT
+
+# Quelle nur ergänzen, wenn keine angegeben ist
+if [[ " $* " != *" -c "* && " $* " != *" --capture-source"* ]]; then
+    iface=
+    for _ in $(seq 30); do iface=$(ac1200) && break; sleep 0.5; done
+    if [[ -n $iface ]]; then
+        echo "WLAN-Quelle: $iface (AC1200)"
+        set -- -c "$iface" "$@"
+    else
+        echo "AC1200 nicht gefunden – Kismet startet ohne WLAN-Quelle (in der Weboberfläche wählbar)." >&2
+    fi
+fi
+
+mkdir -p "$HOME/kismet" && cd "$HOME/kismet" || exit 1
+
+# Browser öffnen, sobald die Weboberfläche lauscht
+if [[ -n ${DISPLAY:-}${WAYLAND_DISPLAY:-} ]]; then
+    (
+        for _ in $(seq 60); do
+            [[ -n $(ss -Hltn "sport = :$PORT") ]] && { xdg-open "http://localhost:$PORT" >/dev/null 2>&1; exit 0; }
+            sleep 0.5
+        done
+    ) &
+fi
+
+# Gruppe kismet ist erst nach dem nächsten Anmelden aktiv – bis dahin über sg
+if id -nG | tr ' ' '\n' | grep -qx kismet || [[ $EUID -eq 0 ]]; then
+    "$ORIGINAL" "$@"
+elif getent group kismet | cut -d: -f4 | tr ',' '\n' | grep -qx "$(id -un)"; then
+    sg kismet -c "$(printf '%q ' "$ORIGINAL" "$@")"
+else
+    "$ORIGINAL" "$@"
+fi

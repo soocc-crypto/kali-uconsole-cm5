@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Kismet
+Comment=Wi-Fi survey with the AC1200 and GPS (web interface)
+Comment[de]=WLAN-Erkundung mit der AC1200 und GPS (Weboberfläche)
+Exec=kismet
+Icon=network-wireless
+Terminal=true
+Categories=Network;
+Keywords=kismet;wifi;wlan;wardriving;
