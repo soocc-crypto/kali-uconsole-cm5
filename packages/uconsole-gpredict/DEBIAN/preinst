@@ -1,0 +1,9 @@
+#!/bin/sh
+# uconsole-gpredict: /usr/bin/gpredict wird durch einen Starter ersetzt, der beim ersten
+# Start die Einstellungen anlegt. Das Original bleibt unverändert als /usr/bin/gpredict.real.
+set -e
+if [ "$1" = install ] || [ "$1" = upgrade ]; then
+    dpkg-divert --package uconsole-gpredict --add --rename \
+        --divert /usr/bin/gpredict.real /usr/bin/gpredict >/dev/null
+fi
+exit 0
