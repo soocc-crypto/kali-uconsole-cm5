@@ -218,6 +218,16 @@ meshtastic_schalten() {
     kopf "$(t lora_starting)"
     systemctl enable --now meshtasticd.service >/dev/null 2>&1
     sleep 5
+    # Beim allerersten Einschalten das GPS im Knoten einschalten: meshtasticd erkennt das GPS an
+    # /dev/ttyGPS beim ersten Start nicht und merkt sich sonst „NOT_PRESENT“.
+    local merker=/var/lib/uconsole-meshtastic/gps-eingeschaltet
+    if [ ! -e "$merker" ] && command -v meshtastic >/dev/null && systemctl -q is-active meshtasticd.service; then
+        if timeout 60 meshtastic --host localhost --set position.gps_mode ENABLED >/dev/null 2>&1; then
+            mkdir -p "${merker%/*}" && touch "$merker"
+            systemctl restart meshtasticd.service
+            sleep 5
+        fi
+    fi
     if systemctl -q is-active meshtasticd.service; then
         nachricht "$(t lora_started)" 12
     else
