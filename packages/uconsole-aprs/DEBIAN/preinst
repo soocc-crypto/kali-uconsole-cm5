@@ -5,5 +5,10 @@ set -e
 if [ "$1" = install ] || [ "$1" = upgrade ]; then
     dpkg-divert --package uconsole-aprs --add --rename \
         --divert /usr/bin/xastir.real /usr/bin/xastir >/dev/null
+    # Menüeintrag „Dire Wolf“ des direwolf-Pakets ausblenden: er startet Direwolf mit der
+    # Soundkarte (nicht mit dem SDR). APRS läuft hier komplett über Xastir.
+    dpkg-divert --package uconsole-aprs --add --rename \
+        --divert /usr/share/applications/direwolf.desktop.uconsole-aus \
+        /usr/share/applications/direwolf.desktop >/dev/null
 fi
 exit 0
