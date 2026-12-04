@@ -52,6 +52,12 @@ gestartet=0
 if ! systemctl -q is-active uconsole-aprs.service; then
     if systemctl start uconsole-aprs.service; then
         gestartet=1
+        # Direwolf öffnet Port 8000 erst, wenn der RTL-SDR am USB erschienen ist (einige Sekunden).
+        # Ohne Warten meldet Xastir für Gerät 0 sofort „FEHLER“ und verbindet sich nicht neu.
+        for _ in $(seq 40); do
+            [[ -n $(ss -Hltn 'sport = :8000') ]] && break
+            sleep 0.5
+        done
     else
         meldung="APRS-Empfang (Direwolf) konnte nicht starten – Xastir läuft ohne Funk. Mehr: journalctl -u uconsole-aprs"
         echo "$meldung" >&2
