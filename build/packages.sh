@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# packages.sh – baut die eigenen Pakete (uconsole-base, uconsole-ctl, uconsole-tools, uconsole-gps, uconsole-aprs, uconsole-gpredict, uconsole-kismet, uconsole-meshtastic, Kernel-Metapakete lts/7)
+# packages.sh – holt den neuesten Stand (git pull) und baut die eigenen Pakete (uconsole-base, uconsole-ctl, uconsole-tools, uconsole-gps, uconsole-aprs, uconsole-gpredict, uconsole-kismet, uconsole-meshtastic, Kernel-Metapakete lts/7)
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
@@ -21,7 +21,28 @@ OUT="$BUILD_DIR/out/packages"
 VERSION="${PAKET_VERSION:-$(date -u +%Y.%m.%d.%H%M)}"
 
 info()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
+warn()  { printf '\033[1;33mHINWEIS:\033[0m %s\n' "$*" >&2; }
 fehler(){ printf '\033[1;31mFEHLER:\033[0m %s\n' "$*" >&2; exit 1; }
+
+# Vor dem Bauen den neuesten Stand von GitHub holen (nur wenn lokal nichts geändert ist).
+# Hat sich etwas geändert, startet das Skript mit dem neuen Stand neu.
+# Abschalten: UCONSOLE_NO_PULL=1 ./build/packages.sh
+if [[ -z ${UCONSOLE_NO_PULL:-} && -e $REPO_DIR/.git ]] && git -C "$REPO_DIR" rev-parse -q --verify '@{u}' >/dev/null 2>&1; then
+    if [[ -n $(git -C "$REPO_DIR" status --porcelain --untracked-files=no) ]]; then
+        warn "Lokale Änderungen im Repo – baue ohne git pull mit dem lokalen Stand."
+    else
+        vorher=$(git -C "$REPO_DIR" rev-parse HEAD)
+        if git -C "$REPO_DIR" pull -q --ff-only; then
+            if [[ $(git -C "$REPO_DIR" rev-parse HEAD) != "$vorher" ]]; then
+                info "Neuer Stand von GitHub geholt ($(git -C "$REPO_DIR" log -1 --format=%h)) – starte neu"
+                UCONSOLE_NO_PULL=1 exec "$REPO_DIR/build/packages.sh" "$@"
+            fi
+        else
+            warn "git pull fehlgeschlagen (offline?) – baue mit dem lokalen Stand."
+        fi
+    fi
+fi
+info "Baue Stand $(git -C "$REPO_DIR" log -1 --format='%h %s' 2>/dev/null | cut -c1-70)"
 
 command -v dpkg-deb >/dev/null || fehler "dpkg-deb fehlt"
 mkdir -p "$OUT"
