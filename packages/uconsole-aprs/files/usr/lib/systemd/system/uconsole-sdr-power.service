@@ -1,0 +1,10 @@
+# Strom des RTL-SDR (GPIO 7) – läuft genau so lange, wie ein Dienst ihn braucht
+[Unit]
+Description=uConsole: RTL-SDR einschalten
+StopWhenUnneeded=yes
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/uconsole-ctl sdr on
+ExecStop=/usr/bin/uconsole-ctl sdr off

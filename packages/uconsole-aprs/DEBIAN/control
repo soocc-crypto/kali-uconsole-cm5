@@ -1,0 +1,17 @@
+Package: uconsole-aprs
+Version: @VERSION@
+Architecture: all
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Section: hamradio
+Priority: optional
+Depends: uconsole-base, uconsole-ctl, uconsole-gps, direwolf, xastir, rtl-sdr, polkitd
+Description: APRS-Empfang mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Empfängt APRS auf 144,800 MHz (Europa) über den RTL-SDR: rtl_fm → Direwolf.
+ Xastir zeigt die Stationen auf einer OpenStreetMap-Karte, die eigene Position
+ kommt von gpsd (uconsole-gps). Optional zusätzlich Stationen aus dem Internet
+ (APRS-IS, im Fenster Interface Control einschalten).
+ .
+ Nur Empfang, kein Senden. Der Empfang (Dienst uconsole-aprs) läuft nur,
+ solange Xastir geöffnet ist; RTL-SDR und GPS werden dabei automatisch
+ ein- und ausgeschaltet. Solange er läuft, ist der RTL-SDR für andere
+ SDR-Programme belegt.

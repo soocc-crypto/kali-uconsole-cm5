@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# packages.sh – baut die eigenen Pakete (uconsole-base, uconsole-ctl, uconsole-tools, uconsole-gps, Kernel-Metapakete lts/7)
+# packages.sh – baut die eigenen Pakete (uconsole-base, uconsole-ctl, uconsole-tools, uconsole-gps, uconsole-aprs, Kernel-Metapakete lts/7)
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
@@ -61,6 +61,9 @@ bauen uconsole-tools "$REPO_DIR/packages/uconsole-tools/files" "$REPO_DIR/packag
 
 # --- uconsole-gps (nur über die Paketquelle, nicht im Image) -----------------------
 bauen uconsole-gps "$REPO_DIR/packages/uconsole-gps/files" "$REPO_DIR/packages/uconsole-gps/DEBIAN"
+
+# --- uconsole-aprs (nur über die Paketquelle) ----------------------------------------
+bauen uconsole-aprs "$REPO_DIR/packages/uconsole-aprs/files" "$REPO_DIR/packages/uconsole-aprs/DEBIAN"
 
 # --- Kernel-Metapakete: zeigen immer auf den neuesten gebauten Kernel ihres Zweigs ----
 #   linux-image-uconsole-lts  (+ headers)  ← out/kernel/    Kanal stable

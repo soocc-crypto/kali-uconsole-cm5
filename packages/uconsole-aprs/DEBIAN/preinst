@@ -1,0 +1,9 @@
+#!/bin/sh
+# uconsole-aprs: /usr/bin/xastir wird durch einen Starter ersetzt, der vorher den
+# APRS-Empfang startet. Das Original bleibt unverändert als /usr/bin/xastir.real.
+set -e
+if [ "$1" = install ] || [ "$1" = upgrade ]; then
+    dpkg-divert --package uconsole-aprs --add --rename \
+        --divert /usr/bin/xastir.real /usr/bin/xastir >/dev/null
+fi
+exit 0

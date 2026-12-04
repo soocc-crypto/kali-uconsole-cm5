@@ -1,0 +1,15 @@
+# APRS-Empfang: RTL-SDR (144,800 MHz) → rtl_fm → Direwolf. Startet und endet mit Xastir.
+[Unit]
+Description=uConsole: APRS-Empfang (RTL-SDR → Direwolf)
+Requires=uconsole-sdr-power.service
+After=uconsole-sdr-power.service
+
+[Service]
+ExecStart=/usr/lib/uconsole-aprs/receive
+DynamicUser=yes
+SupplementaryGroups=plugdev
+# AGW (8000) und KISS (8001) nur auf dem Gerät erreichbar
+IPAddressDeny=any
+IPAddressAllow=localhost
+Restart=on-failure
+RestartSec=3

@@ -1,0 +1,21 @@
+#!/bin/bash
+# receive – Empfangskette für uconsole-aprs.service: RTL-SDR → rtl_fm → Direwolf
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -o pipefail
+
+FREQ=144.800M
+PPM=0
+GAIN=
+[[ -r /etc/default/uconsole-aprs ]] && . /etc/default/uconsole-aprs
+
+# Nach dem Einschalten braucht der RTL-SDR einen Moment, bis er am USB erscheint (max. 15 s)
+for _ in $(seq 30); do
+    grep -qsxE '283[28]' /sys/bus/usb/devices/*/idProduct && break
+    sleep 0.5
+done
+
+args=(-f "$FREQ" -s 24000 -p "$PPM")
+[[ -n $GAIN ]] && args+=(-g "$GAIN")
+
+rtl_fm "${args[@]}" - | direwolf -c /usr/lib/uconsole-aprs/direwolf.conf -r 24000 -t 0 -
