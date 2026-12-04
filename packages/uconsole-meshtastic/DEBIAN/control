@@ -8,8 +8,10 @@ Depends: uconsole-base, uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), meshtas
 Description: Meshtastic mit dem LoRa-Funkchip der AIO V2 (ClockworkPi uConsole)
  Richtet meshtasticd (unverändert vom Meshtastic-Projekt) für den SX1262 der
  HackerGadgets AIO V2 ein: Funkchip-Einstellungen in /etc/meshtasticd/config.d,
- LoRa-Strom und GPS (/dev/ttyGPS über uconsole-gps) werden mit meshtasticd
- ein- und ausgeschaltet.
+ LoRa-Strom wird mit meshtasticd ein- und ausgeschaltet. Im Dauerbetrieb
+ (Rucksack) bleibt das GPS-Modul aus, die Position kommt von der Handy-App
+ („Standort ans Mesh senden“); mit dem Fenster (MUI) liefert das GPS der
+ uConsole die Position.
  .
  Ein- und Ausschalten in uconsole-config unter Software → LoRa-Mesh; einmal
  eingeschaltet läuft meshtasticd dauerhaft (auch nach Neustart).

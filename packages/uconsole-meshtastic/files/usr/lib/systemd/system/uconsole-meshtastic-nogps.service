@@ -1,0 +1,14 @@
+# uconsole-meshtastic: /dev/ttyGPS ohne Daten für meshtasticd im Dauerbetrieb (ohne Fenster).
+# Das GPS-Modul bleibt aus (Akku); die Position liefert die Handy-App („Standort ans Mesh senden“).
+# meshtasticd findet trotzdem eine Schnittstelle und merkt sich deshalb nicht „GPS nicht
+# vorhanden“ – mit MUI (uconsole-gps-tty, echte GPS-Daten) läuft GPS sofort wieder.
+[Unit]
+Description=uConsole: /dev/ttyGPS ohne GPS-Daten (Meshtastic im Rucksack-Betrieb)
+Conflicts=uconsole-gps-tty.service
+After=uconsole-gps-tty.service
+StopWhenUnneeded=yes
+
+[Service]
+ExecStart=/usr/bin/socat -u EXEC:"sleep infinity" PTY,link=/dev/ttyGPS,raw,echo=0,group-late=dialout,perm-late=0660
+Restart=on-failure
+RestartSec=3
