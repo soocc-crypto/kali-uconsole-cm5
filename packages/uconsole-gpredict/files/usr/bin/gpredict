@@ -35,9 +35,15 @@ standort_setzen() {
 }
 
 standort_setzen 4
+# GPS eingeschaltet lassen, solange gpredict offen ist (gpredict selbst spricht nicht mit gpsd):
+# eine stille gpsd-Verbindung hält gpsd und das GPS-Modul an. So hat das GPS beim Beenden
+# einen Fix, und die Position stimmt beim nächsten Start.
+/usr/lib/uconsole-gps/gpsd-client nmea >/dev/null 2>&1 &
+gps_halten=$!
 ( exec -a gpredict "$ORIGINAL" "$@" )
 rc=$?
 # Nach dem Beenden läuft das GPS meist schon lange – dann ist die Position für den nächsten
 # Start aktuell.
 standort_setzen 5
+kill "$gps_halten" 2>/dev/null
 exit $rc
