@@ -84,3 +84,19 @@ battery_question=Kapazität EINER Zelle in mAh (%s–%s).\nDie uConsole hat %s Z
 battery_invalid=Bitte eine Zahl zwischen %s und %s eingeben.
 battery_failed=Konnte die config.txt nicht ändern.
 battery_done=Gespeichert. Wirksam nach dem nächsten Neustart.
+
+# Software → LoRa-Mesh
+software_select=Programme auswählen (installieren/entfernen)
+lora_mesh=LoRa-Mesh
+lora_on=an
+lora_off=aus
+lora_not_installed=nicht installiert
+lora_install_first=Meshtastic ist noch nicht installiert.\n\nErst unter Software → Programme auswählen „Meshtastic“ installieren.
+lora_starting=Meshtastic wird eingeschaltet …
+lora_started=Meshtastic läuft – dauerhaft, auch nach dem Neustart.\n\nBedienen: „Meshtastic Client“ im Startmenü, Verbindung über TCP zu localhost.\nBeim ersten Mal im Client die Funkregion EU_868 einstellen.
+lora_failed=Meshtastic ist eingeschaltet, läuft aber nicht.\n\nMeldungen: journalctl -u meshtasticd
+lora_stopped=Meshtastic ist aus (auch nach dem Neustart).
+lora_phone=Handy-Zugang
+lora_phone_none=aus
+lora_phone_pick=In welchem WLAN darf die Handy-App auf Meshtastic zugreifen?\nAm besten der Hotspot deines Handys. In allen anderen Netzen bleibt der Zugang gesperrt.
+lora_phone_set=Handy-Zugang: %s
