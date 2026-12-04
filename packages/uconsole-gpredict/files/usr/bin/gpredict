@@ -15,7 +15,9 @@ KONF="${XDG_CONFIG_HOME:-$HOME/.config}/Gpredict"
 if [[ ! -e $KONF/gpredict.cfg ]]; then
     mkdir -p "$KONF/modules"
     cp "$VORLAGE/gpredict.cfg" "$KONF/gpredict.cfg"
-    cp -n "$VORLAGE"/modules/*.mod "$KONF/modules/"
+    for m in "$VORLAGE"/modules/*.mod; do
+        [[ -e $KONF/modules/${m##*/} ]] || cp "$m" "$KONF/modules/"
+    done
     # Startposition für den Standort: aktueller GPS-Fix, sonst Mitte Deutschlands.
     # Danach hält gpredict sie selbst über gpsd aktuell.
     lat=51.0 lon=10.0
