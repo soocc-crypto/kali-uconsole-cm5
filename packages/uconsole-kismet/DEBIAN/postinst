@@ -1,0 +1,13 @@
+#!/bin/sh
+# Normale Benutzer (UID 1000–59999) in die Gruppe kismet aufnehmen – sie dürfen dann die
+# Kismet-Aufnahmewerkzeuge ohne root benutzen. Wirkt nach dem nächsten Anmelden; bis dahin
+# nutzt der Starter „sg kismet“.
+set -e
+if [ "$1" = configure ] && getent group kismet >/dev/null; then
+    getent passwd | while IFS=: read -r name _ uid _ _ _ shell; do
+        [ "$uid" -ge 1000 ] && [ "$uid" -lt 60000 ] || continue
+        case "$shell" in */nologin|*/false) continue ;; esac
+        id -nG "$name" | tr ' ' '\n' | grep -qx kismet || adduser --quiet "$name" kismet
+    done
+fi
+exit 0

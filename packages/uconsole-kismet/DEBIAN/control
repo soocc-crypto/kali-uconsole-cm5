@@ -1,0 +1,17 @@
+Package: uconsole-kismet
+Version: @VERSION@
+Architecture: all
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Section: net
+Priority: optional
+Depends: uconsole-base, uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), kismet, iproute2, xdg-utils
+Description: Kismet mit AC1200-WLAN und GPS (ClockworkPi uConsole)
+ Startet Kismet mit der AC1200 (MediaTek, internes USB) als WLAN-Quelle im
+ Monitor-Modus; das eingebaute WLAN des CM5 bleibt für das Internet frei.
+ Die AC1200 wird dafür eingeschaltet und danach wieder ausgeschaltet, die
+ Position kommt über gpsd (uconsole-gps), die Weboberfläche öffnet sich im
+ Browser und ist nur auf dem Gerät selbst erreichbar (127.0.0.1:2501).
+ .
+ Aufzeichnung in ~/kismet nur als Kismet-Datenbank ohne Datenpakete
+ (Netze, Geräte, Positionen, Verwaltungsrahmen – keine Inhalte).
+ Kismet selbst bleibt unverändert.
