@@ -3,5 +3,8 @@ set -e
 if [ "$1" = remove ] || [ "$1" = abort-install ] || [ "$1" = disappear ]; then
     dpkg-divert --package uconsole-kismet --remove --rename \
         --divert /usr/bin/kismet.real /usr/bin/kismet >/dev/null
+    dpkg-divert --package uconsole-kismet --remove --rename \
+        --divert /usr/share/applications/kali-kismet.desktop.uconsole-aus \
+        /usr/share/applications/kali-kismet.desktop >/dev/null
 fi
 exit 0
