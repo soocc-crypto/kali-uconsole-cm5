@@ -11,6 +11,11 @@
 ORIGINAL=/usr/bin/kismet.real
 PORT=2501
 
+# Nur Hilfe oder Version → direkt an Kismet, ohne AC1200 und Browser
+case " $* " in
+    *" -h "*|*" --help "*|*" -v "*|*" --version "*) exec "$ORIGINAL" "$@" ;;
+esac
+
 usb_an() { [[ $(uconsole-ctl status 2>/dev/null) =~ (^|$'\n')USB[[:space:]]+[0-9]+[[:space:]]+an ]]; }
 
 # WLAN-Schnittstelle der AC1200 finden (MediaTek MT7921 über USB, Treiber mt7921u)
