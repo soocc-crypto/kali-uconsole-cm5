@@ -1,0 +1,12 @@
+// uconsole-meshtastic: Wer an der uConsole angemeldet ist, darf Meshtastic mit
+// Bedienoberfläche (MUI) ohne Passwort starten und beenden (macht der Starter „Meshtastic“).
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.freedesktop.systemd1.manage-units" &&
+        String(action.lookup("unit")).indexOf("uconsole-meshtastic-mui@") == 0 &&
+        subject.local && subject.active) {
+        var verb = action.lookup("verb");
+        if (verb == "start" || verb == "stop" || verb == "restart") {
+            return polkit.Result.YES;
+        }
+    }
+});

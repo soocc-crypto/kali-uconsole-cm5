@@ -2,6 +2,7 @@
 set -e
 if [ "$1" = remove ] && [ -d /run/systemd/system ]; then
     # Ohne unsere Einstellungen findet meshtasticd den Funkchip nicht – ausschalten
+    systemctl stop 'uconsole-meshtastic-mui@*.service' >/dev/null 2>&1 || true
     systemctl disable --now meshtasticd.service >/dev/null 2>&1 || true
     /usr/lib/uconsole-meshtastic/firewall stop || true
 fi
