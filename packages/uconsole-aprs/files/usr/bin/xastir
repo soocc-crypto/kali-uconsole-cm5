@@ -16,6 +16,33 @@ if [[ ! -e $KONF/xastir.cnf ]]; then
     [[ -e $KONF/selected_maps.sys ]] || cp "$VORLAGE/selected_maps.sys" "$KONF/selected_maps.sys"
 fi
 
+# APRS-IS-Filter auf die aktuelle GPS-Position setzen (Umkreis 300 km).
+# „m/300“ (Umkreis um die eigene Station) geht nicht: Wir senden nie eine Position,
+# also kennt der Server keine. Geändert wird der Filter nur, solange er noch der von
+# uns gesetzte ist – einen selbst eingetragenen Filter fasst der Starter nicht an.
+# Vor dem Start hat das GPS oft noch keinen Fix (Modul war aus); deshalb wird der Filter
+# auch nach dem Beenden noch einmal gesetzt – dann gilt er spätestens beim nächsten Start.
+filter_setzen() {   # $1 = Sekunden, die auf einen GPS-Fix gewartet wird
+    local cnf=$KONF/xastir.cnf merk=$KONF/.uconsole-aprs-filter alt neu pos
+    alt=$(sed -n 's/^DEVICE2_FILTER_PARAMS://p' "$cnf")
+    [[ -e $merk ]] || printf '%s\n' "$alt" > "$merk"
+    [[ $alt == "$(cat "$merk")" ]] || return 0
+    command -v gpspipe >/dev/null || return 0
+    pos=$(timeout "$1" gpspipe -w 2>/dev/null | python3 -c '
+import json, sys
+for z in sys.stdin:
+    try: d = json.loads(z)
+    except ValueError: continue
+    if d.get("class") == "TPV" and d.get("mode", 0) >= 2 and "lat" in d:
+        print("%.1f/%.1f" % (d["lat"], d["lon"])); break')
+    [[ -n $pos ]] || return 0
+    neu="r/$pos/300"
+    [[ $neu == "$alt" ]] && return 0
+    sed -i "s|^DEVICE2_FILTER_PARAMS:.*|DEVICE2_FILTER_PARAMS:$neu|" "$cnf"
+    printf '%s\n' "$neu" > "$merk"
+}
+filter_setzen 4
+
 # Sprache wie das System, außer sie wird beim Aufruf angegeben
 if [[ " $* " != *" -l "* && ${LC_ALL:-${LC_MESSAGES:-$LANG}} == de* ]]; then
     set -- -l German "$@"
@@ -34,6 +61,7 @@ fi
 
 "$ORIGINAL" "$@"
 rc=$?
+filter_setzen 5
 
 (( gestartet )) && systemctl stop uconsole-aprs.service
 exit $rc
