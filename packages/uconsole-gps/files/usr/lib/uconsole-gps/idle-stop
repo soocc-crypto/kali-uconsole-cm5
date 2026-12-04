@@ -2,10 +2,17 @@
 # uconsole-gps: gpsd beendet sich nie von selbst. Hat er länger keinen Client mehr, stoppt
 # dieses Skript ihn – das GPS-Modul geht dann mit aus (uconsole-gps-power.service).
 # Der nächste Client startet gpsd über gpsd.socket wieder. Aufruf alle 30 s per Timer.
+# Außerdem: Läuft gpsd, muss das GPS-Modul an sein (wird sonst wieder eingeschaltet).
 WARTEN=${UCONSOLE_GPS_IDLE:-120}          # Sekunden ohne Client bis zum Abschalten
 MARKE=/run/uconsole-gps-idle
 
 systemctl is-active -q gpsd.service || { rm -f "$MARKE"; exit 0; }
+
+# Selbstheilung: gpsd läuft, aber das GPS-Modul ist aus (z. B. von Hand oder durch ein
+# anderes Programm abgeschaltet) → wieder einschalten. GPIO 27 = GPS-Strom.
+if command -v pinctrl >/dev/null && pinctrl get 27 2>/dev/null | grep -q '| lo'; then
+    /usr/bin/uconsole-ctl gps on >/dev/null 2>&1 || true
+fi
 clients=$(ss -Htn state established '( sport = :2947 )' 2>/dev/null | wc -l)
 if [ "$clients" -gt 0 ]; then
     rm -f "$MARKE"
