@@ -35,15 +35,8 @@ standort_setzen() {
 }
 
 standort_setzen 4
-# Solange gpredict offen ist, jede Minute nachtragen: Der Fix kommt oft erst nach einigen
-# Minuten. gpredict liest den Standort nur beim Start – die Position gilt also ab dem
-# nächsten Öffnen. Die Schleife endet von selbst, wenn dieser Starter nicht mehr läuft.
-starter=$$
-( while sleep 60 && kill -0 "$starter" 2>/dev/null; do standort_setzen 5; done ) &
-schleife=$!
 ( exec -a gpredict "$ORIGINAL" "$@" )
 rc=$?
-kill "$schleife" 2>/dev/null
 # Nach dem Beenden läuft das GPS meist schon lange – dann ist die Position für den nächsten
 # Start aktuell.
 standort_setzen 5
