@@ -25,12 +25,13 @@ MODULE = {            # Modulname -> GPIO-Nummer
     "usb": 23,
 }
 
-# Module, deren Strom ein Systemdienst verwaltet (uconsole-gps, uconsole-aprs).
+# Module, deren Strom ein Systemdienst verwaltet (uconsole-gps, uconsole-aprs, uconsole-meshtastic).
 # Solange der Dienst läuft, fasst der Startpuls sie nicht an – sonst wäre z. B. das
 # GPS aus, während gpsd läuft.
 DIENSTE = {
     "gps": "uconsole-gps-power.service",
     "sdr": "uconsole-sdr-power.service",
+    "lora": "uconsole-lora-power.service",
 }
 
 LORA_RESET = 25       # SX1262 NRESET: low = Reset. Erst nach dem Strom loslassen, vor dem Abschalten setzen.

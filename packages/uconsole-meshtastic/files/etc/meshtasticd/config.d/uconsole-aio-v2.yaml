@@ -1,0 +1,14 @@
+# uconsole-meshtastic: SX1262 der HackerGadgets AIO V2 im ClockworkPi uConsole (CM5)
+# Ergänzt /etc/meshtasticd/config.yaml. Die Funkregion (EU_868) stellt man im Client ein.
+Lora:
+  Module: sx1262
+  DIO2_AS_RF_SWITCH: true
+  DIO3_TCXO_VOLTAGE: true
+  IRQ: 26
+  Busy: 24
+  Reset: 25
+  spidev: spidev1.0
+
+# Position über gpsd (uconsole-gps stellt sie als /dev/ttyGPS bereit)
+GPS:
+  SerialPath: /dev/ttyGPS

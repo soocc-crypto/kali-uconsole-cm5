@@ -1,0 +1,45 @@
+#!/bin/sh
+# firewall – Zugang zu meshtasticd von außen (Handy-App: TCP 4403, Weboberfläche 443/9443,
+# UDP 4403) nur im gewählten Handy-Hotspot. Auf dem Gerät selbst (lo) immer erlaubt.
+#   firewall start    Regeln anlegen (meshtasticd startet)
+#   firewall update   Schnittstelle des Handy-Hotspots eintragen (NetworkManager-Ereignis)
+#   firewall stop     Regeln entfernen (meshtasticd beendet)
+# Gewählter Hotspot: UUID der NetworkManager-Verbindung in /etc/uconsole/meshtastic-phone
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -e
+T=uconsole_meshtastic
+HANDY=/etc/uconsole/meshtastic-phone
+
+case "${1:-}" in
+    start)
+        nft delete table inet $T 2>/dev/null || true
+        nft -f - <<EOF
+table inet $T {
+    set handy { type ifname; }
+    chain eingang {
+        type filter hook input priority filter - 10; policy accept;
+        iifname "lo" accept
+        meta l4proto { tcp, udp } th dport { 443, 4403, 9443 } iifname @handy accept
+        meta l4proto { tcp, udp } th dport { 443, 4403, 9443 } drop
+    }
+}
+EOF
+        "$0" update
+        ;;
+    update)
+        nft list table inet $T >/dev/null 2>&1 || exit 0
+        nft flush set inet $T handy
+        uuid=$(cat "$HANDY" 2>/dev/null || true)
+        [ -n "$uuid" ] || exit 0
+        geraete=$(nmcli -g GENERAL.DEVICES connection show --active "$uuid" 2>/dev/null || true)
+        for g in $(echo "$geraete" | tr ',' ' '); do
+            nft add element inet $T handy "{ \"$g\" }"
+        done
+        ;;
+    stop)
+        nft delete table inet $T 2>/dev/null || true
+        ;;
+    *)
+        echo "Benutzung: $0 start|update|stop" >&2; exit 2 ;;
+esac

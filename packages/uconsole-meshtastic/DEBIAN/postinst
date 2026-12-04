@@ -1,0 +1,13 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
+    systemctl daemon-reload
+    if [ -z "$2" ]; then
+        # Neuinstallation: Meshtastic ist aus, bis es im Menü eingeschaltet wird
+        systemctl disable --now meshtasticd.service >/dev/null 2>&1 || true
+    else
+        # Update: laufenden Dienst mit den neuen Einstellungen neu starten
+        systemctl try-restart meshtasticd.service >/dev/null 2>&1 || true
+    fi
+fi
+exit 0
