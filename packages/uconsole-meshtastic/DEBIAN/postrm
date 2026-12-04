@@ -1,5 +1,5 @@
 #!/bin/sh
 set -e
-if [ "$1" = purge ]; then rm -f /etc/uconsole/meshtastic-phone; fi
+if [ "$1" = purge ]; then rm -f /etc/uconsole/meshtastic-phone; rm -rf /var/lib/uconsole-meshtastic; fi
 if [ -d /run/systemd/system ]; then systemctl daemon-reload || true; fi
 exit 0
