@@ -1,0 +1,15 @@
+Package: uconsole-gpredict
+Version: @VERSION@
+Architecture: all
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Section: hamradio
+Priority: optional
+Depends: uconsole-base, uconsole-gps (>= 2026.12.04.1850), gpredict
+Description: Satellitenverfolgung mit gpredict und GPS-Standort (ClockworkPi uConsole)
+ Richtet gpredict beim ersten Start ein: Standort „uConsole (GPS)“ kommt
+ laufend von gpsd (uconsole-gps), Bahndaten (TLE) werden beim Öffnen
+ automatisch aktualisiert, wenn sie älter als einen Tag sind. Module:
+ Amateur (Amateurfunk-Satelliten + ISS) und Wetter (Meteor-M).
+ .
+ gpredict selbst bleibt unverändert; bestehende gpredict-Einstellungen
+ werden nicht angefasst.

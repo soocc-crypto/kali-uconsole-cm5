@@ -1,0 +1,28 @@
+#!/bin/bash
+# gpredict – Starter von uconsole-gpredict (das Original liegt unverändert als /usr/bin/gpredict.real)
+# Beim allerersten Start (noch keine gpredict-Einstellungen) wird angelegt:
+#   - Standort „uConsole (GPS)“ vom Typ GPSD (localhost:2947) als Standard
+#   - TLE beim Öffnen prüfen, älter als 1 Tag → automatisch aktualisieren (neue Satelliten aufnehmen)
+#   - Module Amateur (Amateurfunk + ISS) und Wetter (Meteor-M 2-3, 2-4)
+# Vorhandene Einstellungen werden nie verändert.
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+ORIGINAL=/usr/bin/gpredict.real
+VORLAGE=/usr/lib/uconsole-gpredict
+KONF="${XDG_CONFIG_HOME:-$HOME/.config}/Gpredict"
+
+if [[ ! -e $KONF/gpredict.cfg ]]; then
+    mkdir -p "$KONF/modules"
+    cp "$VORLAGE/gpredict.cfg" "$KONF/gpredict.cfg"
+    cp -n "$VORLAGE"/modules/*.mod "$KONF/modules/"
+    # Startposition für den Standort: aktueller GPS-Fix, sonst Mitte Deutschlands.
+    # Danach hält gpredict sie selbst über gpsd aktuell.
+    lat=51.0 lon=10.0
+    if pos=$(/usr/lib/uconsole-gps/gpsd-client position 3 2>/dev/null); then
+        lat=${pos% *} lon=${pos#* }
+    fi
+    sed -e "s/@LAT@/$lat/" -e "s/@LON@/$lon/" "$VORLAGE/uconsole-gps.qth" > "$KONF/uconsole-gps.qth"
+fi
+
+exec -a gpredict "$ORIGINAL" "$@"

@@ -1,0 +1,10 @@
+[QTH]
+LOCATION=uConsole (GPS)
+DESCRIPTION=Position vom GPS der uConsole über gpsd (uconsole-gps)
+LAT=@LAT@
+LON=@LON@
+ALT=0
+WX=
+QTH_TYPE=1
+GPSDSERVER=localhost
+GPSDPORT=2947
