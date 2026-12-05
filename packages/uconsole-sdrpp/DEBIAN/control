@@ -4,9 +4,10 @@ Architecture: all
 Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
 Section: hamradio
 Priority: optional
-Depends: uconsole-base (>= @VERSION@), uconsole-ctl, sdrpp, polkitd, libnotify-bin
-Description: SDR++ mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
- SDR++ (unverändert aus Kali) für den RTL-SDR der HackerGadgets AIO V2.
+Depends: uconsole-base (>= @VERSION@), uconsole-ctl, sdrpp-brown, polkitd, libnotify-bin
+Description: SDR++Brown mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ SDR++Brown (Fork von SDR++ mit DAB+, FT8, Pager … – Paket sdrpp-brown, unverändert
+ aus dem Quellcode gebaut) für den RTL-SDR der HackerGadgets AIO V2.
  Der Startmenü-Eintrag von SDR++ schaltet den RTL-SDR beim Öffnen ein und
  beim Schließen wieder aus.
  .
