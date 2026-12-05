@@ -92,16 +92,18 @@ fi
 export PATH="/cache/venv/bin:$PATH"
 
 info "ZephCore-Quellen: $ZEPHCORE_TAG"
-if [[ ! -d $WS/zephcore/.git ]]; then
-    rm -rf "$WS/zephcore"
-    git clone -q --depth 1 --branch "$ZEPHCORE_TAG" "$ZEPHCORE_REPO" "$WS/zephcore"
+# Das ZephCore-Repo IST der west-Arbeitsbereich: west.yml liegt in zephcore/, Zephyr und
+# die Module landen daneben (zephyr/, modules/ – von ZephCore per .gitignore ausgenommen).
+if [[ ! -d $WS/.git ]]; then
+    rm -rf "$WS"
+    git -c advice.detachedHead=false clone -q --depth 1 --branch "$ZEPHCORE_TAG" "$ZEPHCORE_REPO" "$WS"
 else
-    git -C "$WS/zephcore" fetch -q -f --depth 1 origin "refs/tags/$ZEPHCORE_TAG:refs/tags/$ZEPHCORE_TAG"
-    git -C "$WS/zephcore" checkout -q --force "refs/tags/$ZEPHCORE_TAG"
-    git -C "$WS/zephcore" clean -qfdx
+    git -C "$WS" fetch -q -f --depth 1 origin "refs/tags/$ZEPHCORE_TAG:refs/tags/$ZEPHCORE_TAG"
+    git -C "$WS" -c advice.detachedHead=false checkout -q --force "refs/tags/$ZEPHCORE_TAG"
+    git -C "$WS" clean -qfd     # ohne -x: zephyr/, modules/, .west/ bleiben
 fi
-ZC_COMMIT=$(git -C "$WS/zephcore" rev-parse --short=12 HEAD)
-ZC_VERSION=$(sed -n 's/^set(ZEPHCORE_FIRMWARE_VERSION "\(.*\)")/\1/p' "$WS/zephcore/zephcore/CMakeLists.txt")
+ZC_COMMIT=$(git -C "$WS" rev-parse --short=12 HEAD)
+ZC_VERSION=$(sed -n 's/^set(ZEPHCORE_FIRMWARE_VERSION "\(.*\)")/\1/p' "$WS/zephcore/CMakeLists.txt")
 [[ -n $ZC_VERSION ]] || fehler "Version nicht gefunden (zephcore/CMakeLists.txt)"
 DEB_VERSION="${ZC_VERSION%-zephcore}-$PKG_REVISION"
 [[ $DEB_VERSION =~ ^[0-9] ]] || fehler "Unerwartete Version: $ZC_VERSION"
@@ -115,11 +117,11 @@ else
     west config -d manifest.project-filter 2>/dev/null || true
 fi
 # ZephCore wendet seine Zephyr-Patches beim Konfigurieren selbst an. Vor west update
-# alles auf den sauberen Stand zurücksetzen – die Patches kommen beim Bauen wieder dazu.
+# Zephyr und Module auf den sauberen Stand zurücksetzen – die Patches kommen beim Bauen wieder.
 if [[ -d zephyr/.git ]]; then
     west forall -c 'git reset -q --hard && git clean -qfdx' >/dev/null 2>&1 || true
 fi
-info "Zephyr und Module holen (west update)"
+info "Zephyr und Module holen (west update, beim ersten Mal einige GB)"
 west update --narrow -o=--depth=1 >/dev/null
 
 # Python-Pakete von Zephyr nur neu installieren, wenn sich die Liste geändert hat
@@ -133,18 +135,18 @@ fi
 export ZEPHYR_BASE="$WS/zephyr"
 
 info "Baue (native_sim/native/64, aarch64)"
-rm -rf "$WS/build"
-west build -b native_sim/native/64 zephcore -d "$WS/build" -- \
+rm -rf /cache/build
+west build -b native_sim/native/64 zephcore -d /cache/build -- \
     -DZEPHYR_TOOLCHAIN_VARIANT=cross-compile \
     -DNATIVE_TARGET_HOST=aarch64 \
     -DCROSS_COMPILE=/usr/bin/aarch64-linux-gnu- \
     -DEXTRA_CONF_FILE="/preset/$PRESET_NAME.conf"
-BIN="$WS/build/zephyr/zephcore_native_linux.exe"
+BIN="/cache/build/zephyr/zephcore_native_linux.exe"
 [[ -f $BIN ]] || fehler "Programm wurde nicht gebaut: $BIN"
 file -b "$BIN" | grep -q 'ARM aarch64' || fehler "Programm ist nicht arm64: $(file -b "$BIN")"
-grep -q 'CONFIG_ZEPHCORE_BOARD_NAME="uConsole' "$WS/build/zephyr/.config" \
+grep -q 'CONFIG_ZEPHCORE_BOARD_NAME="uConsole' /cache/build/zephyr/.config \
     || fehler "Voreinstellung $PRESET_NAME wurde nicht übernommen"
-grep -q '"/dev/spidev1.0"' "$WS/build/zephyr/zephyr.dts" \
+grep -q '"/dev/spidev1.0"' /cache/build/zephyr/zephyr.dts \
     || fehler "spidev1.0 fehlt im Device Tree – Overlay prüfen"
 
 # Abhängigkeiten aus den gelinkten Bibliotheken ableiten
@@ -165,8 +167,8 @@ P=$(mktemp -d)
 install -Dm755 "$BIN" "$P/usr/bin/zephcore"
 aarch64-linux-gnu-strip --strip-unneeded "$P/usr/bin/zephcore"
 doc="$P/usr/share/doc/zephcore"
-install -Dm644 "$WS/zephcore/LICENSE" "$doc/copyright"
-install -Dm644 "$WS/zephcore/docs/LINUX_NATIVE.md" "$doc/LINUX_NATIVE.md"
+install -Dm644 "$WS/LICENSE" "$doc/copyright"
+install -Dm644 "$WS/docs/LINUX_NATIVE.md" "$doc/LINUX_NATIVE.md"
 install -Dm644 "/preset/$PRESET_NAME.conf" "$doc/preset/$PRESET_NAME.conf"
 install -Dm644 "/preset/$PRESET_NAME.overlay" "$doc/preset/$PRESET_NAME.overlay"
 cat > "$doc/README.uconsole" <<EOF
