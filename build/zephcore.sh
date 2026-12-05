@@ -23,6 +23,8 @@
 #   ./build/zephcore.sh
 #   ZEPHCORE_TAG=1.18.4-zephcore ./build/zephcore.sh      andere Version
 #   ZEPHYR_PROJECT_FILTER= ./build/zephcore.sh            alle Zephyr-Module holen
+#   ZEPHCORE_DEBUG=1 ./build/zephcore.sh                  Fehlersuche: ausführliches Funk-Protokoll,
+#        nur das Programm nach out/zephcore/debug/zephcore (kein Paket, nicht in der Paketquelle)
 
 set -euo pipefail
 
@@ -32,6 +34,7 @@ PRESET_NAME="${PRESET_NAME:-uconsole-aio-v2}"
 # Für native_sim unnötige, große Zephyr-Module weglassen (west manifest.project-filter)
 ZEPHYR_PROJECT_FILTER="${ZEPHYR_PROJECT_FILTER--hal_.*,-nrf_hw_models,-nrf_wifi,-babblesim_.*,-trusted-firmware-.*,-tflite-micro,-openthread}"
 PKG_REVISION="${PKG_REVISION:-$(date -u +%Y%m%d%H%M)}"   # jeder Build neuer → apt aktualisiert
+ZEPHCORE_DEBUG="${ZEPHCORE_DEBUG:-0}"
 
 BUILD_DIR="${BUILD_DIR:-/srv/uconsole-build}"
 # Build-Platte wird beim ersten Zugriff eingehängt (Automount): anstoßen und kurz warten,
@@ -69,9 +72,10 @@ if [[ ${1:-} != --im-container ]]; then
         -v "$dir/zephcore.sh:/zephcore.sh:ro" \
         -v "$PRESET_DIR:/preset:ro" \
         -v "$OUT:/out" -v "$CACHE:/cache" \
-        -e ZEPHCORE_REPO -e ZEPHCORE_TAG -e PRESET_NAME -e ZEPHYR_PROJECT_FILTER -e PKG_REVISION \
+        -e ZEPHCORE_REPO -e ZEPHCORE_TAG -e PRESET_NAME -e ZEPHYR_PROJECT_FILTER -e PKG_REVISION -e ZEPHCORE_DEBUG \
         "$image" bash /zephcore.sh --im-container
-    info "Fertig:"; ls -1 "$OUT"/*.deb
+    if [[ $ZEPHCORE_DEBUG == 1 ]]; then info "Fertig (Debug):"; ls -1 "$OUT/debug/zephcore"
+    else info "Fertig:"; ls -1 "$OUT"/*.deb; fi
     exit 0
 fi
 
@@ -134,13 +138,19 @@ if [[ $(cat /cache/venv/.zephyr-req 2>/dev/null) != "$stempel" ]]; then
 fi
 export ZEPHYR_BASE="$WS/zephyr"
 
+confs="/preset/$PRESET_NAME.conf"
+if [[ $ZEPHCORE_DEBUG == 1 ]]; then
+    printf 'CONFIG_LORA_LOG_LEVEL_DBG=y\n' > /cache/lora-dbg.conf
+    confs+=";/cache/lora-dbg.conf"
+    info "Debug-Build: ausführliches Funk-Protokoll"
+fi
 info "Baue (native_sim/native/64, aarch64)"
 rm -rf /cache/build
 west build -b native_sim/native/64 zephcore -d /cache/build -- \
     -DZEPHYR_TOOLCHAIN_VARIANT=cross-compile \
     -DNATIVE_TARGET_HOST=aarch64 \
     -DCROSS_COMPILE=/usr/bin/aarch64-linux-gnu- \
-    -DEXTRA_CONF_FILE="/preset/$PRESET_NAME.conf"
+    -DEXTRA_CONF_FILE="$confs"
 BIN="/cache/build/zephyr/zephcore_native_linux.exe"
 [[ -f $BIN ]] || fehler "Programm wurde nicht gebaut: $BIN"
 file -b "$BIN" | grep -q 'ARM aarch64' || fehler "Programm ist nicht arm64: $(file -b "$BIN")"
@@ -148,6 +158,12 @@ grep -q 'CONFIG_ZEPHCORE_BOARD_NAME="uConsole' /cache/build/zephyr/.config \
     || fehler "Voreinstellung $PRESET_NAME wurde nicht übernommen"
 grep -q '"/dev/spidev1.0"' /cache/build/zephyr/zephyr.dts \
     || fehler "spidev1.0 fehlt im Device Tree – Overlay prüfen"
+
+if [[ $ZEPHCORE_DEBUG == 1 ]]; then
+    install -Dm755 "$BIN" /out/debug/zephcore
+    info "  Debug-Programm: out/zephcore/debug/zephcore"
+    exit 0
+fi
 
 # Abhängigkeiten aus den gelinkten Bibliotheken ableiten
 mapfile -t libs < <(aarch64-linux-gnu-objdump -p "$BIN" | awk '/NEEDED/ { print $2 }')
