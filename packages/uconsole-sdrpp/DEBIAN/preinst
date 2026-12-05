@@ -1,0 +1,9 @@
+#!/bin/sh
+# uconsole-sdrpp: /usr/bin/sdrpp wird durch einen Starter ersetzt, der vorher den
+# RTL-SDR einschaltet. Das Original bleibt unverändert als /usr/bin/sdrpp.real.
+set -e
+if [ "$1" = install ] || [ "$1" = upgrade ]; then
+    dpkg-divert --package uconsole-sdrpp --add --rename \
+        --divert /usr/bin/sdrpp.real /usr/bin/sdrpp >/dev/null
+fi
+exit 0

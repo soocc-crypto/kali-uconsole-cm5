@@ -1,0 +1,25 @@
+#!/bin/bash
+# sdrpp – Starter von uconsole-sdrpp (das Original liegt unverändert als /usr/bin/sdrpp.real)
+# Schaltet vor SDR++ den RTL-SDR des AIO-Boards ein und danach wieder aus.
+# Der RTL-SDR kann immer nur von einem Programm benutzt werden: Ist er belegt (APRS,
+# DAB+-Radio …), startet SDR++ nicht und meldet, wer ihn gerade hat (/usr/lib/uconsole/sdr.sh).
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+ORIGINAL=/usr/bin/sdrpp.real
+
+# Nur Hilfe/Version: ohne SDR
+case " $* " in
+    *" -h "*|*" --help "*|*" -v "*|*" --version "*) exec -a sdrpp "$ORIGINAL" "$@" ;;
+esac
+
+. /usr/lib/uconsole/sdr.sh
+sdr_starten sdrpp "SDR++" || exit 1
+
+# Unter dem Namen „sdrpp“ starten, damit die Desktop-Sitzung beim Wiederherstellen
+# diesen Starter nimmt und nicht das Original ohne SDR-Strom.
+( exec -a sdrpp "$ORIGINAL" "$@" )
+rc=$?
+
+sdr_stoppen sdrpp
+exit $rc

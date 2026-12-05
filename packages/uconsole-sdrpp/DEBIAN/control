@@ -1,0 +1,16 @@
+Package: uconsole-sdrpp
+Version: @VERSION@
+Architecture: all
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Section: hamradio
+Priority: optional
+Depends: uconsole-base (>= @VERSION@), uconsole-ctl, sdrpp, polkitd, libnotify-bin
+Description: SDR++ mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ SDR++ (unverändert aus Kali) für den RTL-SDR der HackerGadgets AIO V2.
+ Der Startmenü-Eintrag von SDR++ schaltet den RTL-SDR beim Öffnen ein und
+ beim Schließen wieder aus.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade
+ APRS (Xastir) oder das DAB+-Radio, startet SDR++ nicht und meldet das.
+ Die eigenen Einstellungen von SDR++ (Quelle, Verstärkung, Module) bleiben
+ im Home-Ordner und werden nicht verändert.
