@@ -1,0 +1,13 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
+    systemctl daemon-reload
+    if [ -z "$2" ]; then
+        # Neuinstallation: MeshCore ist aus, bis es im Menü eingeschaltet wird
+        systemctl disable --now zephcore.service >/dev/null 2>&1 || true
+    else
+        # Update: laufenden Dienst mit dem neuen Stand neu starten
+        systemctl try-restart zephcore.service >/dev/null 2>&1 || true
+    fi
+fi
+exit 0

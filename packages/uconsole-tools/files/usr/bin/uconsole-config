@@ -184,15 +184,31 @@ menue_kategorie() {   # Software: direkt Checkliste, danach ausführen
 }
 
 # =============================================================================================
-# Software → LoRa-Mesh: Meshtastic an/aus (dauerhaft), Handy-Zugang nur im gewählten WLAN
+# Software → LoRa-Mesh: Meshtastic ODER MeshCore dauerhaft (ein Funkchip) oder aus,
+# Handy-Zugang nur im gewählten WLAN (gilt für beide)
 # =============================================================================================
 # Gewählter Handy-Hotspot gilt gemeinsam für Meshtastic und MeshCore (es läuft immer nur eins)
 HANDY_DATEI=/etc/uconsole/lora-phone
 HANDY_ALT=/etc/uconsole/meshtastic-phone      # alter Name bis 05.12.2026
 
+# Welcher LoRa-Dienst ist dauerhaft eingeschaltet? meshtastic | meshcore | aus
+lora_betrieb() {
+    if paket_da uconsole-meshtastic && systemctl -q is-enabled meshtasticd.service 2>/dev/null; then
+        echo meshtastic
+    elif paket_da uconsole-meshcore && systemctl -q is-enabled zephcore.service 2>/dev/null; then
+        echo meshcore
+    else
+        echo aus
+    fi
+}
+
 mesh_status() {
-    paket_da uconsole-meshtastic || { t lora_not_installed; return; }
-    if systemctl -q is-enabled meshtasticd.service 2>/dev/null; then t lora_on; else t lora_off; fi
+    paket_da uconsole-meshtastic || paket_da uconsole-meshcore || { t lora_not_installed; return; }
+    case $(lora_betrieb) in
+        meshtastic) printf 'Meshtastic' ;;
+        meshcore)   printf 'MeshCore' ;;
+        *)          t lora_off ;;
+    esac
 }
 
 # Gespeicherte WLAN-Verbindungen: Zeilen „UUID|Name“ (nmcli maskiert „:“ im Namen als „\:“)
@@ -211,13 +227,16 @@ handy_name() {
     nmcli -g connection.id connection show "$uuid" 2>/dev/null || t lora_phone_none
 }
 
-meshtastic_schalten() {
-    if systemctl -q is-enabled meshtasticd.service 2>/dev/null; then
-        systemctl disable --now meshtasticd.service >/dev/null 2>&1
-        nachricht "$(t lora_stopped)" 8
-        return
-    fi
+lora_alles_aus() {
+    paket_da uconsole-meshtastic && systemctl disable --now meshtasticd.service >/dev/null 2>&1
+    paket_da uconsole-meshcore && systemctl disable --now zephcore.service >/dev/null 2>&1
+    return 0
+}
+
+meshtastic_einschalten() {
     kopf "$(t lora_starting)"
+    # erst MeshCore abschalten – sonst startet zephcore beim Beenden Meshtastic nicht neu
+    paket_da uconsole-meshcore && systemctl disable --now zephcore.service >/dev/null 2>&1
     systemctl enable --now meshtasticd.service >/dev/null 2>&1
     sleep 5
     # Beim allerersten Einschalten das GPS im Knoten einschalten: meshtasticd erkennt das GPS an
@@ -237,6 +256,33 @@ meshtastic_schalten() {
     fi
 }
 
+meshcore_einschalten() {
+    kopf "$(t lora_mc_starting)"
+    paket_da uconsole-meshtastic && systemctl disable --now meshtasticd.service >/dev/null 2>&1
+    systemctl enable --now zephcore.service >/dev/null 2>&1
+    sleep 3
+    if systemctl -q is-active zephcore.service; then
+        nachricht "$(t lora_mc_started)" 14
+    else
+        nachricht "$(t lora_mc_failed)" 12
+    fi
+}
+
+lora_betrieb_waehlen() {
+    local liste=() w jetzt
+    jetzt=$(lora_betrieb)
+    paket_da uconsole-meshtastic && liste+=(meshtastic "Meshtastic")
+    paket_da uconsole-meshcore   && liste+=(meshcore   "MeshCore")
+    liste+=(aus "$(t lora_off)")
+    w=$(wt --default-item "$jetzt" --menu "$(t lora_mode_pick)" 15 $M 3 "${liste[@]}") || return
+    [ "$w" = "$jetzt" ] && return
+    case "$w" in
+        meshtastic) meshtastic_einschalten ;;
+        meshcore)   meshcore_einschalten ;;
+        aus)        lora_alles_aus; nachricht "$(t lora_stopped)" 8 ;;
+    esac
+}
+
 handy_waehlen() {
     local zeilen=() liste=() uuid name w
     mapfile -t zeilen < <(wlan_liste)
@@ -246,20 +292,25 @@ handy_waehlen() {
     mkdir -p "${HANDY_DATEI%/*}"
     if [ "$w" = aus ]; then rm -f "$HANDY_DATEI"; else echo "$w" > "$HANDY_DATEI"; fi
     rm -f "$HANDY_ALT"
-    /usr/lib/uconsole-meshtastic/firewall update 2>/dev/null || true
+    local fw
+    for fw in /usr/lib/uconsole-meshtastic/firewall /usr/lib/uconsole-meshcore/firewall; do
+        [ -x "$fw" ] && "$fw" update 2>/dev/null
+    done
     nachricht "$(tf lora_phone_set "$(handy_name)")" 10
 }
 
 lora_mesh() {
     local w
     while true; do
-        if ! paket_da uconsole-meshtastic; then nachricht "$(t lora_install_first)" 10; return; fi
+        if ! paket_da uconsole-meshtastic && ! paket_da uconsole-meshcore; then
+            nachricht "$(t lora_install_first)" 10; return
+        fi
         w=$(wt --menu "$(t lora_mesh)" 14 $M 2 \
-            meshtastic "Meshtastic: $(mesh_status)" \
-            handy      "$(t lora_phone): $(handy_name)") || return
+            betrieb "$(t lora_mode): $(mesh_status)" \
+            handy   "$(t lora_phone): $(handy_name)") || return
         case "$w" in
-            meshtastic) meshtastic_schalten ;;
-            handy)      handy_waehlen ;;
+            betrieb) lora_betrieb_waehlen ;;
+            handy)   handy_waehlen ;;
         esac
     done
 }
@@ -269,7 +320,7 @@ menue_software() {
     while true; do
         w=$(wt --menu "$(t cat_software)" 13 $M 2 \
             programme "$(t software_select)" \
-            lora      "$(t lora_mesh): Meshtastic $(mesh_status)") || return
+            lora      "$(t lora_mesh): $(mesh_status)") || return
         case "$w" in
             programme) menue_kategorie software "$(t cat_software)" ;;
             lora)      lora_mesh ;;
