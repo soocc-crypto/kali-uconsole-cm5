@@ -1,0 +1,11 @@
+# Hält den RTL-SDR eingeschaltet, solange das Programm %i ihn benutzt
+# (gestartet und beendet von dessen Starter, siehe /usr/lib/uconsole/sdr.sh).
+[Unit]
+Description=uConsole: RTL-SDR für %i
+Requires=uconsole-sdr-power.service
+After=uconsole-sdr-power.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/true
