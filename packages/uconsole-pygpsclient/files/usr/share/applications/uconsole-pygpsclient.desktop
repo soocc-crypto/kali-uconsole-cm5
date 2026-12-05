@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=PyGPSClient
+Comment=GPS: satellites, signal levels, position and map (AIO GPS via gpsd)
+Comment[de]=GPS: Satelliten, Signalstärken, Position und Karte (GPS des AIO über gpsd)
+Exec=uconsole-pygpsclient
+Icon=pygpsclient
+Terminal=false
+Categories=Utility;HamRadio;
+Keywords=gps;gnss;nmea;ubx;satellite;satellit;pygpsclient;

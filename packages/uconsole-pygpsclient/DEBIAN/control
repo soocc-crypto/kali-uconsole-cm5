@@ -1,0 +1,17 @@
+Package: uconsole-pygpsclient
+Version: @VERSION@
+Architecture: all
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Section: hamradio
+Priority: optional
+Depends: uconsole-base (>= @VERSION@), uconsole-gps (>= @VERSION@), pygpsclient, socat, libnotify-bin
+Description: PyGPSClient mit dem GPS des AIO-Boards (ClockworkPi uConsole)
+ Startmenü-Eintrag „PyGPSClient“: zeigt Satelliten, Signalstärken, Position
+ und Karte des GPS der HackerGadgets AIO V2. Die Daten kommen von gpsd
+ (uconsole-gps) über eine eigene virtuelle Schnittstelle – andere Programme
+ (Meshtastic, Flugradar, Kismet …) können das GPS gleichzeitig nutzen.
+ Fenster zu = Schnittstelle weg, gpsd und GPS-Modul gehen danach von selbst aus.
+ .
+ Nur Anzeige: Einstellungen am GPS-Modul selbst (UBX-Konfiguration) sind über
+ gpsd nicht möglich. Die Einstellungen von PyGPSClient liegen in
+ ~/.config/pygpsclient/pygpsclient.json (Menü File → Save Configuration).
