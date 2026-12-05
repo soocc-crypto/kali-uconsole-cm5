@@ -1,0 +1,60 @@
+#!/bin/bash
+# welle-io – Starter von uconsole-dab (das Original liegt unverändert als /usr/bin/welle-io.real)
+# Schaltet vor dem DAB+-Radio den RTL-SDR des AIO-Boards ein und danach wieder aus.
+# Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade der
+# APRS-Empfang (Xastir) oder ein anderes SDR-Programm, startet das Radio nicht.
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+ORIGINAL=/usr/bin/welle-io.real
+DIENST=uconsole-dab.service
+
+meldung() {   # $1 = Text, $2 = Symbol
+    echo "welle.io: $1" >&2
+    command -v notify-send >/dev/null && notify-send -i "${2:-dialog-information}" "DAB+-Radio" "$1"
+}
+
+# RTL2832U am USB? (Realtek 0bda:2832 bzw. 0bda:2838)
+sdr_da() {
+    local d
+    for d in /sys/bus/usb/devices/*; do
+        [[ -r $d/idVendor && $(<"$d/idVendor") == 0bda ]] || continue
+        [[ $(<"$d/idProduct") == 283[28] ]] && return 0
+    done
+    return 1
+}
+
+# Nur ein Programm am RTL-SDR
+if systemctl -q is-active uconsole-aprs.service; then
+    meldung "Der RTL-SDR wird gerade vom APRS-Empfang (Xastir) benutzt. Erst Xastir schließen." dialog-warning
+    exit 1
+fi
+if ! systemctl -q is-active "$DIENST" && systemctl -q is-active uconsole-sdr-power.service; then
+    meldung "Der RTL-SDR wird gerade von einem anderen Programm benutzt. Erst das andere SDR-Programm schließen." dialog-warning
+    exit 1
+fi
+
+gestartet=0
+if ! systemctl -q is-active "$DIENST"; then
+    if systemctl start "$DIENST"; then
+        gestartet=1
+    else
+        meldung "Der RTL-SDR konnte nicht eingeschaltet werden (journalctl -u $DIENST)." dialog-error
+        exit 1
+    fi
+fi
+# Der Stick braucht nach dem Einschalten einige Sekunden, bis er am USB erscheint.
+# welle.io sucht nur beim Start nach einem Gerät – deshalb warten (max. 15 s).
+for _ in $(seq 30); do
+    sdr_da && break
+    sleep 0.5
+done
+sdr_da || meldung "Der RTL-SDR ist nicht am USB erschienen – welle.io startet ohne Empfänger." dialog-warning
+
+# Unter dem Namen „welle-io“ starten, damit die Desktop-Sitzung beim Wiederherstellen
+# diesen Starter nimmt und nicht das Original ohne SDR-Strom.
+( exec -a welle-io "$ORIGINAL" "$@" )
+rc=$?
+
+(( gestartet )) && systemctl stop "$DIENST"
+exit $rc

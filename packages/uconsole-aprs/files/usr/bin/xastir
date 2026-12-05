@@ -64,7 +64,12 @@ if [[ " $* " != *" -l "* && ${LC_ALL:-${LC_MESSAGES:-$LANG}} == de* ]]; then
 fi
 
 gestartet=0
-if ! systemctl -q is-active uconsole-aprs.service; then
+if systemctl -q is-active uconsole-dab.service; then
+    # Nur ein Programm am RTL-SDR: das DAB+-Radio (welle.io) hat ihn gerade
+    meldung="Der RTL-SDR wird gerade vom DAB+-Radio (welle.io) benutzt – Xastir läuft ohne Funk. Erst welle.io schließen."
+    echo "$meldung" >&2
+    command -v notify-send >/dev/null && notify-send -i dialog-warning "Xastir" "$meldung"
+elif ! systemctl -q is-active uconsole-aprs.service; then
     if systemctl start uconsole-aprs.service; then
         gestartet=1
         # Direwolf öffnet Port 8000 erst, wenn der RTL-SDR am USB erschienen ist (einige Sekunden).

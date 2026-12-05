@@ -1,4 +1,5 @@
 # Strom des RTL-SDR (GPIO 7) – läuft genau so lange, wie ein Dienst ihn braucht
+# (uconsole-aprs.service, uconsole-dab.service, …). Bis 05.12.2026 in uconsole-aprs.
 [Unit]
 Description=uConsole: RTL-SDR einschalten
 StopWhenUnneeded=yes

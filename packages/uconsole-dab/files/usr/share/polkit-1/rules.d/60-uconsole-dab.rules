@@ -1,0 +1,12 @@
+// uconsole-dab: Wer an der uConsole angemeldet ist, darf den RTL-SDR für das
+// DAB+-Radio ohne Passwort ein- und ausschalten (macht der welle.io-Starter).
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.freedesktop.systemd1.manage-units" &&
+        action.lookup("unit") == "uconsole-dab.service" &&
+        subject.local && subject.active) {
+        var verb = action.lookup("verb");
+        if (verb == "start" || verb == "stop" || verb == "restart") {
+            return polkit.Result.YES;
+        }
+    }
+});
