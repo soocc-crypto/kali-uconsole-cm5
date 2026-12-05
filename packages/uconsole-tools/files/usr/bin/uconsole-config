@@ -186,7 +186,9 @@ menue_kategorie() {   # Software: direkt Checkliste, danach ausführen
 # =============================================================================================
 # Software → LoRa-Mesh: Meshtastic an/aus (dauerhaft), Handy-Zugang nur im gewählten WLAN
 # =============================================================================================
-HANDY_DATEI=/etc/uconsole/meshtastic-phone
+# Gewählter Handy-Hotspot gilt gemeinsam für Meshtastic und MeshCore (es läuft immer nur eins)
+HANDY_DATEI=/etc/uconsole/lora-phone
+HANDY_ALT=/etc/uconsole/meshtastic-phone      # alter Name bis 05.12.2026
 
 mesh_status() {
     paket_da uconsole-meshtastic || { t lora_not_installed; return; }
@@ -204,7 +206,7 @@ wlan_liste() {
 }
 
 handy_name() {
-    local uuid; uuid=$(cat "$HANDY_DATEI" 2>/dev/null) || true
+    local uuid; uuid=$(cat "$HANDY_DATEI" 2>/dev/null || cat "$HANDY_ALT" 2>/dev/null) || true
     [ -n "$uuid" ] || { t lora_phone_none; return; }
     nmcli -g connection.id connection show "$uuid" 2>/dev/null || t lora_phone_none
 }
@@ -243,6 +245,7 @@ handy_waehlen() {
     w=$(wt --menu "$(t lora_phone_pick)" 20 $M 10 "${liste[@]}") || return
     mkdir -p "${HANDY_DATEI%/*}"
     if [ "$w" = aus ]; then rm -f "$HANDY_DATEI"; else echo "$w" > "$HANDY_DATEI"; fi
+    rm -f "$HANDY_ALT"
     /usr/lib/uconsole-meshtastic/firewall update 2>/dev/null || true
     nachricht "$(tf lora_phone_set "$(handy_name)")" 10
 }
