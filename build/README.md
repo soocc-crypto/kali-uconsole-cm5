@@ -26,6 +26,10 @@ Release-Tag für arm64, mit unserer Funkchip-Voreinstellung `config/zephcore/uco
 (SX1262 der AIO V2) → `out/zephcore/zephcore_*_arm64.deb`. Der erste Lauf lädt Zephyr (einige GB) nach
 `cache/zephcore/`. `repo.sh dev` nimmt das Paket mit.
 
+SDR++Brown: `./build/sdrpp-brown.sh` baut den SDR++-Fork mit DAB+/FT8/Pager-Decodern unverändert aus einem festen
+Commit in einem arm64-Kali-Container (über qemu, erster Build 1–2 h) → `out/sdrpp-brown/sdrpp-brown_*_arm64.deb`
+(ersetzt Kalis `sdrpp`). Discord-Anzeige, TETRA und SDRplay sind abgeschaltet. `repo.sh dev` nimmt das Paket mit.
+
 Paketquelle (GitHub Pages, Zweig `gh-pages`), drei Kanäle:
 - `./build/repo.sh dev` – baut die Pakete und lädt alles (beide Kernel + Software) nach `dev` (nur zum Testen)
 - `./build/repo.sh stable` – gibt den Stand von `dev` frei, mit LTS-Kernel

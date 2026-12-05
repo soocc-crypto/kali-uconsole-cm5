@@ -1,0 +1,13 @@
+# Build-Umgebung für build/sdrpp-brown.sh: Kali arm64 (läuft auf dem Laptop über qemu),
+# damit SDR++Brown genau gegen die Kali-Bibliotheken der uConsole gebaut wird.
+# Wird von sdrpp-brown.sh automatisch gebaut und benutzt.
+FROM docker.io/kalilinux/kali-rolling
+
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      build-essential cmake git ccache pkg-config xxd unzip wget ca-certificates file dpkg-dev \
+      libfftw3-dev libglfw3-dev libvolk-dev libzstd-dev libusb-1.0-0-dev \
+      librtlsdr-dev libairspy-dev libairspyhf-dev libhackrf-dev libiio-dev libad9361-dev \
+      librtaudio-dev portaudio19-dev libpulse-dev libmp3lame-dev libcodec2-dev \
+      libspdlog-dev liborc-0.4-dev libboost-dev libopenblas-dev libgl-dev \
+ && rm -rf /var/lib/apt/lists/*

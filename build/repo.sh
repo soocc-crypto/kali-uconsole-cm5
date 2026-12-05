@@ -95,7 +95,8 @@ if [[ $suite == dev ]]; then
                "$BUILD_DIR"/out/kernel/linux-{image,headers}-*-uconsole_*.deb \
                "$BUILD_DIR"/out/kernel-7/linux-{image,headers}-*-uconsole_*.deb \
                "$BUILD_DIR"/out/thirdparty/*.deb \
-               "$BUILD_DIR"/out/zephcore/*.deb; do
+               "$BUILD_DIR"/out/zephcore/*.deb \
+               "$BUILD_DIR"/out/sdrpp-brown/*.deb; do
         cp -n "$deb" pool/main/
     done
     # je Paket nur die letzten $BEHALTEN Versionen behalten
