@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=MeshCore
+Comment=LoRa mesh messenger (Meshy) with the AIO V2
+Comment[de]=LoRa-Mesh-Messenger (Meshy) mit der AIO V2
+Exec=uconsole-meshcore
+Icon=page.codeberg.sesivany.Meshy
+Terminal=false
+Categories=Network;HamRadio;
+Keywords=meshcore;lora;mesh;meshy;zephcore;

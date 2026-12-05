@@ -1,0 +1,37 @@
+#!/bin/sh
+# uconsole-meshcore: MeshCore auf der uConsole bedienen (Startmenü-Eintrag „MeshCore“).
+# Startet den Knoten (zephcore.service, LoRa an) und öffnet Meshy. Beim ersten Mal in Meshy
+# die Verbindung „TCP“ mit localhost, Port 5000 anlegen – Meshy merkt sie sich.
+# Meshy zu → Knoten wieder aus (LoRa aus), außer MeshCore ist in uconsole-config dauerhaft
+# eingeschaltet. War Meshtastic dauerhaft eingeschaltet, läuft es danach wieder.
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -u
+DIENST=zephcore.service
+
+fehler() {
+    echo "uconsole-meshcore: $1" >&2
+    command -v notify-send >/dev/null && notify-send -i dialog-error MeshCore "$1"
+    exit 1
+}
+
+command -v meshy >/dev/null || fehler "Meshy ist nicht installiert (sudo apt install meshy)."
+
+if ! systemctl -q is-active "$DIENST"; then
+    systemctl start "$DIENST" || fehler "MeshCore konnte nicht gestartet werden (journalctl -u $DIENST)."
+fi
+
+# warten, bis der Knoten auf Port 5000 lauscht (max. 10 s)
+for _ in $(seq 20); do
+    ss -Hltn 'sport = :5000' 2>/dev/null | grep -q . && break
+    sleep 0.5
+done
+
+meshy "$@"
+
+# Aufräumen: nur abschalten, wenn MeshCore nicht dauerhaft läuft
+# (Meshtastic startet der Dienst danach selbst wieder, falls es dauerhaft eingeschaltet ist)
+if ! systemctl -q is-enabled "$DIENST" 2>/dev/null; then
+    systemctl stop "$DIENST" 2>/dev/null
+fi
+exit 0

@@ -1,0 +1,38 @@
+# uconsole-meshcore: MeshCore-Knoten (ZephCore, Rolle Companion) mit dem SX1262 der AIO V2.
+# Die MeshCore-App bzw. Meshy verbindet sich per TCP auf Port 5000 (nur ein Client gleichzeitig).
+# Zugang von außen nur im gewählten Handy-Hotspot (/etc/uconsole/lora-phone, Firewall).
+# Läuft entweder dauerhaft (im Menü eingeschaltet = enabled) oder nur, solange der
+# Startmenü-Eintrag „MeshCore“ offen ist. Meshtastic und MeshCore schließen sich aus.
+[Unit]
+Description=MeshCore-Knoten (ZephCore) mit dem LoRa-Funkchip der AIO V2
+Documentation=file:///usr/share/doc/zephcore/README.uconsole
+Conflicts=meshtasticd.service
+Requires=uconsole-lora-power.service
+After=uconsole-lora-power.service meshtasticd.service network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+SupplementaryGroups=spi gpio
+StateDirectory=zephcore
+WorkingDirectory=/var/lib/zephcore
+ExecStartPre=+/usr/lib/uconsole-meshcore/firewall start
+ExecStart=/usr/bin/zephcore --flash=/var/lib/zephcore/node.bin
+ExecStopPost=+/usr/lib/uconsole-meshcore/firewall stop
+# War Meshtastic dauerhaft eingeschaltet (MeshCore nur kurz über den Starter), läuft es danach weiter
+ExecStopPost=+/bin/sh -c 'systemctl -q is-enabled meshtasticd.service && systemctl --no-block start meshtasticd.service; exit 0'
+Restart=on-failure
+RestartSec=3
+# Absicherung: braucht nur SPI/GPIO, Port 5000 und seinen Zustandsordner
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

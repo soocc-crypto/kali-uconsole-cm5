@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+if [ "$1" = purge ]; then
+    # Knotendaten (Identität, Kontakte, Kanäle) nur beim Purge löschen.
+    # /etc/uconsole/lora-phone bleibt: der Handy-Hotspot gilt auch für Meshtastic.
+    rm -rf /var/lib/zephcore /var/lib/private/zephcore
+fi
+if [ -d /run/systemd/system ]; then systemctl daemon-reload || true; fi
+exit 0

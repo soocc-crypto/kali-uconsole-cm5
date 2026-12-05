@@ -4,7 +4,7 @@ Architecture: all
 Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
 Section: hamradio
 Priority: optional
-Depends: uconsole-base, uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), meshtasticd, python3-meshtastic, nftables, network-manager, polkitd, x11-xserver-utils
+Depends: uconsole-base (>= @VERSION@), uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), meshtasticd, python3-meshtastic, nftables, network-manager, polkitd, x11-xserver-utils
 Description: Meshtastic mit dem LoRa-Funkchip der AIO V2 (ClockworkPi uConsole)
  Richtet meshtasticd (unverändert vom Meshtastic-Projekt) für den SX1262 der
  HackerGadgets AIO V2 ein: Funkchip-Einstellungen in /etc/meshtasticd/config.d,

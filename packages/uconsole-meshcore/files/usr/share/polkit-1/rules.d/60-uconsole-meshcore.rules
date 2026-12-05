@@ -1,0 +1,13 @@
+// uconsole-meshcore: Wer an der uConsole angemeldet ist, darf den MeshCore-Knoten
+// (zephcore.service) ohne Passwort starten und beenden (macht der Starter „MeshCore“).
+// Ein- und Ausschalten für den Dauerbetrieb bleibt uconsole-config (mit sudo) vorbehalten.
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.freedesktop.systemd1.manage-units" &&
+        action.lookup("unit") == "zephcore.service" &&
+        subject.local && subject.active) {
+        var verb = action.lookup("verb");
+        if (verb == "start" || verb == "stop" || verb == "restart") {
+            return polkit.Result.YES;
+        }
+    }
+});

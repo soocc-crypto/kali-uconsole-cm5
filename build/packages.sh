@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# packages.sh – holt den neuesten Stand (git pull) und baut die eigenen Pakete (uconsole-base, uconsole-ctl, uconsole-tools, uconsole-gps, uconsole-aprs, uconsole-gpredict, uconsole-kismet, uconsole-meshtastic, Kernel-Metapakete lts/7)
+# packages.sh – holt den neuesten Stand (git pull) und baut die eigenen Pakete (uconsole-base, uconsole-ctl, uconsole-tools, uconsole-gps, uconsole-aprs, uconsole-gpredict, uconsole-kismet, uconsole-meshtastic, uconsole-meshcore, Kernel-Metapakete lts/7)
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
@@ -100,6 +100,9 @@ bauen uconsole-kismet "$REPO_DIR/packages/uconsole-kismet/files" "$REPO_DIR/pack
 
 # --- uconsole-meshtastic (nur über die Paketquelle) -----------------------------------
 bauen uconsole-meshtastic "$REPO_DIR/packages/uconsole-meshtastic/files" "$REPO_DIR/packages/uconsole-meshtastic/DEBIAN"
+
+# --- uconsole-meshcore (nur über die Paketquelle; zephcore selbst baut build/zephcore.sh) ---
+bauen uconsole-meshcore "$REPO_DIR/packages/uconsole-meshcore/files" "$REPO_DIR/packages/uconsole-meshcore/DEBIAN"
 
 # --- Kernel-Metapakete: zeigen immer auf den neuesten gebauten Kernel ihres Zweigs ----
 #   linux-image-uconsole-lts  (+ headers)  ← out/kernel/    Kanal stable
