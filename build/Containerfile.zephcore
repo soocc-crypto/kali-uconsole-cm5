@@ -1,0 +1,12 @@
+# Build-Umgebung für build/zephcore.sh (ZephCore als Linux-Programm für arm64)
+# Wird von zephcore.sh automatisch gebaut und benutzt.
+# west und die Python-Pakete von Zephyr kommen in ein venv im Zwischenspeicher.
+FROM docker.io/kalilinux/kali-rolling
+
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      build-essential crossbuild-essential-arm64 \
+      cmake ninja-build gperf device-tree-compiler ccache \
+      python3 python3-venv python3-dev \
+      git ca-certificates file xz-utils binutils-aarch64-linux-gnu dpkg-dev \
+ && rm -rf /var/lib/apt/lists/*

@@ -21,6 +21,11 @@ Pakete des Herstellers: `./build/thirdparty.sh` holt `rpi-eeprom` und `raspi-uti
 nur bei Raspberry Pi vorhandener Abhängigkeiten unverändert aus Raspberry Pi OS (trixie, signaturgeprüft)
 nach `out/thirdparty/`. `image.sh` und `repo.sh dev` nehmen sie mit.
 
+MeshCore: `./build/zephcore.sh` baut ZephCore (MeshCore als Linux-Programm, MIT) unverändert aus einem festen
+Release-Tag für arm64, mit unserer Funkchip-Voreinstellung `config/zephcore/uconsole-aio-v2.{conf,overlay}`
+(SX1262 der AIO V2) → `out/zephcore/zephcore_*_arm64.deb`. Der erste Lauf lädt Zephyr (einige GB) nach
+`cache/zephcore/`. `repo.sh dev` nimmt das Paket mit.
+
 Paketquelle (GitHub Pages, Zweig `gh-pages`), drei Kanäle:
 - `./build/repo.sh dev` – baut die Pakete und lädt alles (beide Kernel + Software) nach `dev` (nur zum Testen)
 - `./build/repo.sh stable` – gibt den Stand von `dev` frei, mit LTS-Kernel
