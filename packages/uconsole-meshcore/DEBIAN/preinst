@@ -1,0 +1,10 @@
+#!/bin/sh
+# uconsole-meshcore: Menüeintrag „Meshy“ des meshy-Pakets ausblenden – Meshy startet hier
+# immer über „MeshCore“ (startet den Knoten mit und schaltet ihn danach wieder ab).
+set -e
+if [ "$1" = install ] || [ "$1" = upgrade ]; then
+    dpkg-divert --package uconsole-meshcore --add --rename \
+        --divert /usr/share/applications/page.codeberg.sesivany.Meshy.desktop.uconsole-aus \
+        /usr/share/applications/page.codeberg.sesivany.Meshy.desktop >/dev/null
+fi
+exit 0

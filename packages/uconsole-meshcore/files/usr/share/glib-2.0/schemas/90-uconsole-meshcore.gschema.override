@@ -1,0 +1,6 @@
+# uconsole-meshcore: Meshy läuft über den Startmenü-Eintrag „MeshCore“, der den Knoten
+# (zephcore.service) mit Meshy startet und beim Schließen wieder abschaltet (LoRa aus).
+# Hintergrundbetrieb und Autostart von Meshy würden den Knoten an- bzw. LoRa anlassen.
+[page.codeberg.sesivany.Meshy]
+run-in-background=false
+autostart=false
