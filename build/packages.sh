@@ -55,7 +55,7 @@ bauen() {
     rm -rf "$ziel"; mkdir -p "$ziel"
     [[ -n $baum ]] && cp -a "$baum"/. "$ziel"/
     cp -a "$debian" "$ziel/DEBIAN"
-    sed -i "s/@VERSION@/$VERSION/" "$ziel/DEBIAN/control"
+    sed -i "s/@VERSION@/$VERSION/g" "$ziel/DEBIAN/control"
     find "$ziel" -name '__pycache__' -prune -exec rm -rf {} +
     # Rechte vereinheitlichen (umask des Build-Rechners darf nicht durchschlagen):
     # Ordner und Programme 755, alles andere 644
