@@ -1,0 +1,41 @@
+#!/usr/bin/python3
+# web – liefert die tar1090-Karte nur auf dem Gerät aus (http://127.0.0.1:8504/)
+# Ersetzt den lighttpd-Aufbau von tar1090 durch einen kleinen Server (gleiche Regeln):
+#   /data/  → /run/readsb            (Live-Daten von readsb, teils gzip-komprimiert)
+#   /db/    → /var/lib/uconsole-adsb/db  (Flugzeug-Datenbank, auf dem Gerät nachgeladen)
+#   /       → /usr/share/tar1090/html
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+import os, re
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+HTML = "/usr/share/tar1090/html"
+ORDNER = {"/data/": "/run/readsb", "/db/": "/var/lib/uconsole-adsb/db"}
+GZIP = re.compile(r"^/data/(.*\.binCraft|globe.*json|traces/.*)$")
+PORT = int(os.environ.get("PORT", "8504"))
+
+
+class Karte(SimpleHTTPRequestHandler):
+    def translate_path(self, path):
+        pfad = path.split("?", 1)[0].split("#", 1)[0]
+        for prefix, ziel in ORDNER.items():
+            if pfad.startswith(prefix):
+                rest = os.path.normpath("/" + pfad[len(prefix):]).lstrip("/")
+                return os.path.join(ziel, rest)
+        return super().translate_path(path)
+
+    def end_headers(self):
+        pfad = self.path.split("?", 1)[0]
+        if pfad.startswith("/data/"):
+            self.send_header("Cache-Control", "no-cache")
+            if GZIP.match(pfad):
+                self.send_header("Content-Encoding", "gzip")
+        super().end_headers()
+
+    def log_message(self, *args):
+        pass
+
+
+ThreadingHTTPServer.daemon_threads = True
+ThreadingHTTPServer(("127.0.0.1", PORT), partial(Karte, directory=HTML)).serve_forever()

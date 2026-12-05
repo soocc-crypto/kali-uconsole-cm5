@@ -1,0 +1,20 @@
+#!/bin/sh
+# receive – startet readsb mit dem RTL-SDR (aufgerufen von uconsole-adsb.service)
+# Standort: aus /etc/default/uconsole-adsb, sonst kurz vom GPS (gpsd), sonst ohne.
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -u
+GAIN=${GAIN:-auto}; PPM=${PPM:-0}; MAX_RANGE=${MAX_RANGE:-300}; LAT=${LAT:-}; LON=${LON:-}
+if [ -z "$LAT" ] && [ -x /usr/lib/uconsole-gps/gpsd-client ]; then
+    pos=$(/usr/lib/uconsole-gps/gpsd-client position 8 2>/dev/null) || pos=""
+    if [ -n "$pos" ]; then LAT=${pos% *}; LON=${pos#* }; fi
+fi
+set -- --device-type rtlsdr --gain "$GAIN" --ppm "$PPM" \
+       --write-json /run/readsb --write-json-every 1 --max-range "$MAX_RANGE" --quiet
+if [ -n "$LAT" ] && [ -n "$LON" ]; then
+    set -- "$@" --lat "$LAT" --lon "$LON"
+    echo "uconsole-adsb: Standort $LAT $LON"
+else
+    echo "uconsole-adsb: ohne Standort (kein GPS-Fix, LAT/LON in /etc/default/uconsole-adsb leer)"
+fi
+exec /usr/bin/readsb "$@"

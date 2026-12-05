@@ -1,0 +1,10 @@
+# uconsole-adsb: Einstellungen für den ADS-B-Empfang (readsb) mit dem RTL-SDR des AIO-Boards
+# Verstärkung: auto (readsb regelt selbst) oder fester Wert in dB, z. B. 40
+GAIN=auto
+# Frequenzkorrektur des Sticks in ppm
+PPM=0
+# Maximale Reichweite in Kilometern (Plausibilitätsprüfung, Reichweitenringe)
+MAX_RANGE=300
+# Eigener Standort für die Karte (leer = vom GPS, falls uconsole-gps installiert)
+LAT=
+LON=

@@ -1,0 +1,51 @@
+#!/bin/bash
+# uconsole-flightradar – Flugradar: ADS-B-Empfang (readsb) + Karte (tar1090) in einem eigenen
+# Browserfenster. Fenster zu → readsb und RTL-SDR aus.
+# Der RTL-SDR kann immer nur von einem Programm benutzt werden (/usr/lib/uconsole/sdr.sh).
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+URL=http://127.0.0.1:8504/
+. /usr/lib/uconsole/sdr.sh
+TITEL=$(sdr_t "Flugradar" "Flight radar")
+
+# Browser für ein eigenes Fenster (eigenes Profil → der Starter merkt, wann es zu ist)
+browser=""
+for b in firefox firefox-esr chromium; do command -v "$b" >/dev/null && { browser=$b; break; }; done
+[[ -n $browser ]] || { sdr_meldung "$TITEL" "$(sdr_t "Kein Browser gefunden (firefox-esr oder chromium installieren)." "No browser found (install firefox-esr or chromium).")" dialog-error; exit 1; }
+
+sdr_starten adsb "$TITEL" || exit 1
+if ! systemctl start uconsole-adsb.service; then
+    sdr_meldung "$TITEL" "$(sdr_t "ADS-B-Empfang konnte nicht starten (journalctl -u uconsole-adsb)." "ADS-B reception could not start (journalctl -u uconsole-adsb).")" dialog-error
+    sdr_stoppen adsb; exit 1
+fi
+aufraeumen() { systemctl stop uconsole-adsb.service 2>/dev/null; sdr_stoppen adsb; }
+trap aufraeumen EXIT
+
+# warten, bis die Karte erreichbar ist (beim ersten Mal lädt sie die Flugzeug-Datenbank, max. 90 s)
+for _ in $(seq 180); do
+    [[ -n $(ss -Hltn 'sport = :8504' 2>/dev/null) ]] && break
+    sleep 0.5
+done
+
+profil="${XDG_CACHE_HOME:-$HOME/.cache}/uconsole-flightradar"
+mkdir -p "$profil"
+case $browser in
+    firefox*)
+        # ruhiges Profil: keine Begrüßungsseiten, keine Telemetrie, nicht als Standardbrowser fragen
+        cat > "$profil/user.js" <<'JS'
+user_pref("browser.shell.checkDefaultBrowser", false);
+user_pref("browser.aboutwelcome.enabled", false);
+user_pref("browser.startup.homepage_override.mstone", "ignore");
+user_pref("startup.homepage_welcome_url", "");
+user_pref("trailhead.firstrun.didSeeAboutWelcome", true);
+user_pref("datareporting.policy.dataSubmissionEnabled", false);
+user_pref("datareporting.healthreport.uploadEnabled", false);
+user_pref("toolkit.telemetry.enabled", false);
+user_pref("browser.sessionstore.resume_from_crash", false);
+JS
+        "$browser" --new-instance --profile "$profil" --class uconsole-flightradar "$URL" >/dev/null 2>&1 ;;
+    chromium)
+        "$browser" --user-data-dir="$profil" --class=uconsole-flightradar --app="$URL" >/dev/null 2>&1 ;;
+esac
+exit 0

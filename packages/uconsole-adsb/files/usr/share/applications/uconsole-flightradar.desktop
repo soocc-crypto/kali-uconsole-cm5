@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Flight radar
+Name[de]=Flugradar
+Comment=Aircraft via ADS-B with the RTL-SDR (readsb + tar1090 map)
+Comment[de]=Flugzeuge per ADS-B mit dem RTL-SDR (readsb + tar1090-Karte)
+Exec=uconsole-flightradar
+Icon=airplane-mode
+Terminal=false
+Categories=Network;HamRadio;
+Keywords=adsb;ads-b;readsb;tar1090;aircraft;flugzeug;flugradar;
+StartupWMClass=uconsole-flightradar

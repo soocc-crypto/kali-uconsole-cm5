@@ -30,6 +30,10 @@ SDR++Brown: `./build/sdrpp-brown.sh` baut den SDR++-Fork mit DAB+/FT8/Pager-Deco
 Commit in einem arm64-Kali-Container (über qemu, erster Build 1–2 h) → `out/sdrpp-brown/sdrpp-brown_*_arm64.deb`
 (ersetzt Kalis `sdrpp`). Discord-Anzeige, TETRA und SDRplay sind abgeschaltet. `repo.sh dev` nimmt das Paket mit.
 
+Flugradar-Karte: `./build/tar1090.sh` übernimmt die Webseite tar1090 unverändert aus einem festen Commit (nur
+Version + Cachebust wie ihr install.sh, ohne Container) → `out/tar1090/tar1090_*_all.deb`. Die Flugzeug-Datenbank
+lädt uconsole-adsb auf dem Gerät nach.
+
 Paketquelle (GitHub Pages, Zweig `gh-pages`), drei Kanäle:
 - `./build/repo.sh dev` – baut die Pakete und lädt alles (beide Kernel + Software) nach `dev` (nur zum Testen)
 - `./build/repo.sh stable` – gibt den Stand von `dev` frei, mit LTS-Kernel

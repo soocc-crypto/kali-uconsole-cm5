@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
+    systemctl daemon-reload
+    # readsb aus Kali hat einen eigenen Dienst, der beim Start den RTL-SDR belegen würde –
+    # hier läuft readsb nur über uconsole-adsb.service (mit dem Flugradar)
+    systemctl disable --now readsb.service >/dev/null 2>&1 || true
+fi
+exit 0

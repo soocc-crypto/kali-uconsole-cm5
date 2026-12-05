@@ -1,0 +1,17 @@
+# uconsole-adsb: ADS-B-Empfang (readsb) mit dem RTL-SDR des AIO-Boards.
+# Läuft nur, solange die Karte „Flugradar“ offen ist (Starter uconsole-flightradar).
+[Unit]
+Description=uConsole: ADS-B-Empfang (readsb) mit dem RTL-SDR
+Requires=uconsole-sdr@adsb.service
+After=uconsole-sdr@adsb.service
+Wants=uconsole-adsb-web.service
+
+[Service]
+ExecStart=/usr/lib/uconsole-adsb/receive
+EnvironmentFile=-/etc/default/uconsole-adsb
+DynamicUser=yes
+SupplementaryGroups=plugdev
+RuntimeDirectory=readsb
+RuntimeDirectoryMode=0755
+Restart=on-failure
+RestartSec=3

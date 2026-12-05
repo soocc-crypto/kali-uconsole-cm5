@@ -18,6 +18,7 @@ declare -gA SDR_NAMEN=(
     [aprs]="APRS (Xastir)"
     [dab]="DAB+-Radio (welle.io)"
     [sdrpp]="SDR++"
+    [adsb]="Flugradar (readsb)"
 )
 SDR_GESTARTET=0
 
