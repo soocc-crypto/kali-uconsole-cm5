@@ -156,6 +156,8 @@ BIN="/cache/build/zephyr/zephcore_native_linux.exe"
 file -b "$BIN" | grep -q 'ARM aarch64' || fehler "Programm ist nicht arm64: $(file -b "$BIN")"
 grep -q 'CONFIG_ZEPHCORE_BOARD_NAME="uConsole' /cache/build/zephyr/.config \
     || fehler "Voreinstellung $PRESET_NAME wurde nicht übernommen"
+grep -q '^# CONFIG_LORA_SX126X_NATIVE_SLEEP is not set' /cache/build/zephyr/.config \
+    || fehler "Schlafmodus des Funkchips ist noch an – Voreinstellung prüfen"
 grep -q '"/dev/spidev1.0"' /cache/build/zephyr/zephyr.dts \
     || fehler "spidev1.0 fehlt im Device Tree – Overlay prüfen"
 
