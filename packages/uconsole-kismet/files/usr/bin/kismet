@@ -9,6 +9,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 ORIGINAL=/usr/bin/kismet.real
+# Meldungen auf Deutsch oder Englisch – je nach Sprache der Sitzung
+t() { case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in de*) printf '%s' "$1" ;; *) printf '%s' "$2" ;; esac; }
+
 PORT=2501
 
 # Nur Hilfe oder Version → direkt an Kismet, ohne AC1200 und Browser
@@ -29,7 +32,7 @@ ac1200() {
 
 eingeschaltet=0
 if ! usb_an; then
-    echo "AC1200 wird eingeschaltet …"
+    echo "$(t "AC1200 wird eingeschaltet …" "Switching on the AC1200 …")"
     uconsole-ctl usb on >/dev/null && eingeschaltet=1
 fi
 aufraeumen() { (( eingeschaltet )) && uconsole-ctl usb off >/dev/null 2>&1; }
@@ -40,10 +43,10 @@ if [[ " $* " != *" -c "* && " $* " != *" --capture-source"* ]]; then
     iface=
     for _ in $(seq 30); do iface=$(ac1200) && break; sleep 0.5; done
     if [[ -n $iface ]]; then
-        echo "WLAN-Quelle: $iface (AC1200)"
+        echo "$(t "WLAN-Quelle" "Wi-Fi source"): $iface (AC1200)"
         set -- -c "$iface" "$@"
     else
-        echo "AC1200 nicht gefunden – Kismet startet ohne WLAN-Quelle (in der Weboberfläche wählbar)." >&2
+        echo "$(t "AC1200 nicht gefunden – Kismet startet ohne WLAN-Quelle (in der Weboberfläche wählbar)." "AC1200 not found – Kismet starts without a Wi-Fi source (selectable in the web interface).")" >&2
     fi
 fi
 
