@@ -4,7 +4,7 @@ Architecture: all
 Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
 Section: hamradio
 Priority: optional
-Depends: uconsole-base (>= @VERSION@), uconsole-ctl, zephcore, meshy, nftables, network-manager, polkitd, iproute2
+Depends: uconsole-base (>= @VERSION@), uconsole-ctl, zephcore, meshy, nftables, network-manager, polkitd, iproute2, libglib2.0-bin
 Description: MeshCore mit dem LoRa-Funkchip der AIO V2 (ClockworkPi uConsole)
  Richtet ZephCore (MeshCore als Linux-Programm, Paket zephcore) als Dienst
  zephcore.service ein: eigener Systembenutzer, Knotendaten unter

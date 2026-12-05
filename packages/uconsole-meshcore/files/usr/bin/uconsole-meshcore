@@ -17,6 +17,15 @@ fehler() {
 
 command -v meshy >/dev/null || fehler "Meshy ist nicht installiert (sudo apt install meshy)."
 
+# Meshy darf nach dem Schließen nicht im Hintergrund weiterlaufen und nicht selbst
+# beim Anmelden starten – sonst bliebe der Knoten (und LoRa) an bzw. Meshy liefe ohne Knoten.
+# (Vorgabe für neue Benutzer: /usr/share/glib-2.0/schemas/90-uconsole-meshcore.gschema.override)
+if command -v gsettings >/dev/null; then
+    gsettings set page.codeberg.sesivany.Meshy run-in-background false 2>/dev/null
+    gsettings set page.codeberg.sesivany.Meshy autostart false 2>/dev/null
+fi
+rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/page.codeberg.sesivany.Meshy.desktop"
+
 if ! systemctl -q is-active "$DIENST"; then
     systemctl start "$DIENST" || fehler "MeshCore konnte nicht gestartet werden (journalctl -u $DIENST)."
 fi
