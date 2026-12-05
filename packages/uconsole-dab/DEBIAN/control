@@ -4,7 +4,7 @@ Architecture: all
 Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
 Section: hamradio
 Priority: optional
-Depends: uconsole-base (>= @VERSION@), uconsole-ctl, welle.io, polkitd
+Depends: uconsole-base (>= @VERSION@), uconsole-ctl, welle.io, polkitd, libnotify-bin
 Description: DAB+-Radio (welle.io) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
  Digitalradio (DAB/DAB+, Band III) über den RTL-SDR der HackerGadgets AIO V2
  mit welle.io (unverändert aus Kali). Der Startmenü-Eintrag von welle.io

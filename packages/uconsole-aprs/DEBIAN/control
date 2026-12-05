@@ -4,7 +4,7 @@ Architecture: all
 Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
 Section: hamradio
 Priority: optional
-Depends: uconsole-base (>= @VERSION@), uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), direwolf, xastir, rtl-sdr, polkitd, iproute2
+Depends: uconsole-base (>= @VERSION@), uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), direwolf, xastir, rtl-sdr, polkitd, iproute2, libnotify-bin
 Description: APRS-Empfang mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
  Empfängt APRS auf 144,800 MHz (Europa) über den RTL-SDR: rtl_fm → Direwolf.
  Xastir zeigt die Stationen auf einer OpenStreetMap-Karte, die eigene Position
