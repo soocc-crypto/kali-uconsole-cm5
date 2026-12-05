@@ -97,7 +97,8 @@ if [[ $suite == dev ]]; then
                "$BUILD_DIR"/out/thirdparty/*.deb \
                "$BUILD_DIR"/out/zephcore/*.deb \
                "$BUILD_DIR"/out/sdrpp-brown/*.deb \
-               "$BUILD_DIR"/out/tar1090/*.deb; do
+               "$BUILD_DIR"/out/tar1090/*.deb \
+               "$BUILD_DIR"/out/pygpsclient/*.deb; do
         cp -n "$deb" pool/main/
     done
     # je Paket nur die letzten $BEHALTEN Versionen behalten

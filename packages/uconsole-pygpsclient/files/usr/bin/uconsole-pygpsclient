@@ -1,0 +1,41 @@
+#!/bin/bash
+# uconsole-pygpsclient – PyGPSClient mit den GPS-Daten von gpsd (uconsole-gps)
+# PyGPSClient kann nur serielle Schnittstellen bzw. rohe TCP-Ströme, gpsd liefert NMEA aber
+# erst auf Anfrage. Darum legt der Starter eine eigene virtuelle Schnittstelle an
+# ($XDG_RUNTIME_DIR/ttyGPS-pygpsclient, nur für diesen Nutzer), gibt sie PyGPSClient als
+# „User-defined port“ mit und räumt sie beim Beenden wieder weg. gpsd startet dabei von selbst
+# (gpsd.socket) und geht nach dem letzten Client wieder aus (uconsole-gps-idle).
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+. /usr/lib/uconsole/sdr.sh          # sdr_t (de/en) und sdr_meldung
+TITEL=PyGPSClient
+
+# Nur Hilfe/Version: ohne GPS
+case " $* " in
+    *" -h "*|*" --help "*|*" -V "*|*" --version "*) exec pygpsclient "$@" ;;
+esac
+
+laufzeit=${XDG_RUNTIME_DIR:-}
+[[ -n $laufzeit && -w $laufzeit ]] || laufzeit=$(mktemp -d)
+port=$laufzeit/ttyGPS-pygpsclient
+konfig=${XDG_CONFIG_HOME:-$HOME/.config}/pygpsclient
+mkdir -p "$konfig"
+
+rm -f "$port"
+socat -u EXEC:"/usr/lib/uconsole-gps/gpsd-client nmea" "PTY,link=$port,raw,echo=0,perm=0600" 2>/dev/null &
+socat_pid=$!
+trap 'kill $socat_pid 2>/dev/null; wait $socat_pid 2>/dev/null; rm -f "$port"' EXIT
+
+for _ in $(seq 50); do
+    [[ -e $port ]] && break
+    kill -0 $socat_pid 2>/dev/null || break
+    sleep 0.1
+done
+if [[ ! -e $port ]]; then
+    sdr_meldung "$TITEL" "$(sdr_t "GPS-Daten von gpsd nicht erreichbar (systemctl status gpsd.socket)." "GPS data from gpsd not reachable (systemctl status gpsd.socket).")" dialog-error
+    exit 1
+fi
+
+# Startet ohne Fix sofort; Satelliten und Position erscheinen, sobald das Modul Empfang hat.
+pygpsclient --config "$konfig/pygpsclient.json" --userport "$port" "$@"
