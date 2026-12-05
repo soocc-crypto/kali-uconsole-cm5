@@ -1,0 +1,27 @@
+#!/bin/sh
+# db-update – lädt die Flugzeug-Datenbank von tar1090 (tar1090-db) nach /var/lib/uconsole-adsb/db
+# Höchstens einmal pro Woche; ohne Internet bleibt die vorhandene (oder die Karte zeigt
+# nur Kennungen ohne Typ/Kennzeichen). Läuft beim Start der Karte (uconsole-adsb-web.service).
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -u
+ZIEL=/var/lib/uconsole-adsb
+URL=https://github.com/wiedehopf/tar1090-db/archive/refs/heads/master.tar.gz
+mkdir -p "$ZIEL"
+if [ -d "$ZIEL/db" ] && [ -z "$(find "$ZIEL/db" -maxdepth 0 -mtime +7 2>/dev/null)" ]; then
+    exit 0   # jünger als eine Woche
+fi
+tmp=$(mktemp -d) || exit 0
+if curl -fsSL --max-time 60 "$URL" | tar -xz -C "$tmp" --wildcards '*/db/*' 2>/dev/null; then
+    neu=$(find "$tmp" -maxdepth 2 -type d -name db | head -1)
+    if [ -n "$neu" ] && [ -n "$(ls -A "$neu")" ]; then
+        rm -rf "$ZIEL/db.alt"; [ -d "$ZIEL/db" ] && mv "$ZIEL/db" "$ZIEL/db.alt"
+        mv "$neu" "$ZIEL/db" && rm -rf "$ZIEL/db.alt"
+        chmod -R a+rX "$ZIEL/db"
+        echo "uconsole-adsb: Flugzeug-Datenbank aktualisiert"
+    fi
+else
+    echo "uconsole-adsb: Flugzeug-Datenbank nicht geladen (kein Internet?) – Karte ohne Typen/Kennzeichen"
+fi
+rm -rf "$tmp"
+exit 0

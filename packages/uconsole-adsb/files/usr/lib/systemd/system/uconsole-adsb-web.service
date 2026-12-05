@@ -1,0 +1,13 @@
+# uconsole-adsb: tar1090-Karte nur auf dem Gerät (http://127.0.0.1:8504/), läuft mit readsb.
+[Unit]
+Description=uConsole: Flugradar-Karte (tar1090) auf 127.0.0.1:8504
+PartOf=uconsole-adsb.service
+After=uconsole-adsb.service
+
+[Service]
+ExecStartPre=+/usr/lib/uconsole-adsb/db-update
+ExecStart=/usr/lib/uconsole-adsb/web
+DynamicUser=yes
+TimeoutStartSec=90
+Restart=on-failure
+RestartSec=3

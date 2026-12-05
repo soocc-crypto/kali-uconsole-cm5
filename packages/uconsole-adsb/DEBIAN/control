@@ -1,0 +1,20 @@
+Package: uconsole-adsb
+Version: @VERSION@
+Architecture: all
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Section: hamradio
+Priority: optional
+Depends: uconsole-base (>= @VERSION@), uconsole-ctl, readsb, tar1090, python3, curl, iproute2, polkitd, libnotify-bin, firefox-esr | firefox | chromium
+Recommends: uconsole-gps
+Description: Flugradar (ADS-B) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Empfängt Flugzeuge per ADS-B (1090 MHz) mit readsb (aus Kali) über den RTL-SDR
+ der HackerGadgets AIO V2 und zeigt sie auf der Karte tar1090 – nur auf dem
+ Gerät (http://127.0.0.1:8504/), in einem eigenen Browserfenster.
+ .
+ Der Startmenü-Eintrag „Flugradar“ schaltet RTL-SDR und Empfang ein; Fenster
+ zu = alles aus. Eigener Standort für die Karte vom GPS (uconsole-gps) oder
+ aus /etc/default/uconsole-adsb. Die Flugzeug-Datenbank (Typen, Kennzeichen)
+ wird beim Start höchstens einmal pro Woche aus dem Internet nachgeladen.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade
+ APRS, DAB+-Radio oder SDR++, startet das Flugradar nicht und meldet das.
