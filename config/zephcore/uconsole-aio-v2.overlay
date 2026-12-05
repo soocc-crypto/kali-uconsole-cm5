@@ -1,0 +1,60 @@
+/*
+ * Copyright (C) 2026 soocc-crypto
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * ZephCore (native Linux): SX1262 der HackerGadgets AIO V2 im ClockworkPi uConsole (CM5).
+ * Gehört zu uconsole-aio-v2.conf (wird von ZephCore automatisch dazugenommen).
+ *
+ * Verdrahtung (BCM-Nummern, wie meshtasticd: Busy 24, Reset 25, IRQ 26, spidev1.0):
+ *   SPI     /dev/spidev1.0, Chip-Select = Hardware-CE0 von SPI1 (der Kernel steuert es,
+ *           deshalb KEIN cs-gpios – sonst „Failed to request line“)
+ *   DIO1    GPIO 26 (Interrupt)
+ *   BUSY    GPIO 24
+ *   RESET   GPIO 25 (low-aktiv)
+ *   DIO2    schaltet den HF-Schalter (Senden/Empfangen)
+ *   DIO3    versorgt den TCXO mit 1,8 V
+ *   Strom   GPIO 16 – macht uconsole-lora-power.service, nicht ZephCore
+ *
+ * gpiochip0 = pinctrl-rp1 (40-Pin-Leiste des CM5 mit unserem Kernel). Falls ein anderer
+ * Kernel die Nummer ändert: zur Laufzeit --lora-gpio-chip=/dev/gpiochipN.
+ */
+
+#include <zephyr/dt-bindings/gpio/gpio.h>
+#include <zephyr/dt-bindings/lora/sx126x.h>
+
+/ {
+	aliases {
+		lora0 = &lora_sx1262;
+	};
+
+	zephcore_gpio0: zephcore_gpio0 {
+		status = "okay";
+		compatible = "zephcore,gpio-native-linux";
+		gpio-controller;
+		gpio-chip = "/dev/gpiochip0";
+		ngpios = <54>;
+		#gpio-cells = <2>;
+	};
+
+	zephcore_spi0: zephcore_spi0 {
+		status = "okay";
+		compatible = "zephcore,spi-native-linux";
+		spi-dev = "/dev/spidev1.0";
+		clock-frequency = <2000000>;
+		spi-mode = <0>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		lora_sx1262: lora@0 {
+			compatible = "semtech,sx1262";
+			reg = <0>;
+			spi-max-frequency = <2000000>;
+			reset-gpios = <&zephcore_gpio0 25 GPIO_ACTIVE_LOW>;
+			busy-gpios  = <&zephcore_gpio0 24 GPIO_ACTIVE_HIGH>;
+			dio1-gpios  = <&zephcore_gpio0 26 GPIO_ACTIVE_HIGH>;
+			dio2-tx-enable;
+			dio3-tcxo-voltage = <SX126X_DIO3_TCXO_1V8>;
+			tcxo-power-startup-delay-ms = <5>;
+		};
+	};
+};
