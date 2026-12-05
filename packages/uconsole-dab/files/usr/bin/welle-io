@@ -9,9 +9,12 @@
 ORIGINAL=/usr/bin/welle-io.real
 DIENST=uconsole-dab.service
 
+# Meldungen auf Deutsch oder Englisch – je nach Sprache der Sitzung
+t() { case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in de*) printf '%s' "$1" ;; *) printf '%s' "$2" ;; esac; }
+
 meldung() {   # $1 = Text, $2 = Symbol
     echo "welle.io: $1" >&2
-    command -v notify-send >/dev/null && notify-send -i "${2:-dialog-information}" "DAB+-Radio" "$1"
+    command -v notify-send >/dev/null && notify-send -i "${2:-dialog-information}" "$(t "DAB+-Radio" "DAB+ radio")" "$1"
 }
 
 # RTL2832U am USB? (Realtek 0bda:2832 bzw. 0bda:2838)
@@ -26,11 +29,11 @@ sdr_da() {
 
 # Nur ein Programm am RTL-SDR
 if systemctl -q is-active uconsole-aprs.service; then
-    meldung "Der RTL-SDR wird gerade vom APRS-Empfang (Xastir) benutzt. Erst Xastir schließen." dialog-warning
+    meldung "$(t "Der RTL-SDR wird gerade vom APRS-Empfang (Xastir) benutzt. Erst Xastir schließen." "The RTL-SDR is in use by APRS reception (Xastir). Close Xastir first.")" dialog-warning
     exit 1
 fi
 if ! systemctl -q is-active "$DIENST" && systemctl -q is-active uconsole-sdr-power.service; then
-    meldung "Der RTL-SDR wird gerade von einem anderen Programm benutzt. Erst das andere SDR-Programm schließen." dialog-warning
+    meldung "$(t "Der RTL-SDR wird gerade von einem anderen Programm benutzt. Erst das andere SDR-Programm schließen." "The RTL-SDR is in use by another program. Close the other SDR program first.")" dialog-warning
     exit 1
 fi
 
@@ -39,7 +42,7 @@ if ! systemctl -q is-active "$DIENST"; then
     if systemctl start "$DIENST"; then
         gestartet=1
     else
-        meldung "Der RTL-SDR konnte nicht eingeschaltet werden (journalctl -u $DIENST)." dialog-error
+        meldung "$(t "Der RTL-SDR konnte nicht eingeschaltet werden (journalctl -u $DIENST)." "The RTL-SDR could not be switched on (journalctl -u $DIENST).")" dialog-error
         exit 1
     fi
 fi
@@ -54,7 +57,7 @@ if sdr_da; then
     # sonst findet welle.io beim Start zwar ein Gerät, kann aber nicht abstimmen.
     (( gestartet )) && sleep 2
 else
-    meldung "Der RTL-SDR ist nicht am USB erschienen – welle.io startet ohne Empfänger." dialog-warning
+    meldung "$(t "Der RTL-SDR ist nicht am USB erschienen – welle.io startet ohne Empfänger." "The RTL-SDR did not appear on USB – welle.io starts without a receiver.")" dialog-warning
 fi
 
 # Unter dem Namen „welle-io“ starten, damit die Desktop-Sitzung beim Wiederherstellen

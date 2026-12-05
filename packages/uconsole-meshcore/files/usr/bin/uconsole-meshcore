@@ -9,13 +9,16 @@
 set -u
 DIENST=zephcore.service
 
+# Meldungen auf Deutsch oder Englisch – je nach Sprache der Sitzung
+t() { case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in de*) printf '%s' "$1" ;; *) printf '%s' "$2" ;; esac; }
+
 fehler() {
     echo "uconsole-meshcore: $1" >&2
     command -v notify-send >/dev/null && notify-send -i dialog-error MeshCore "$1"
     exit 1
 }
 
-command -v meshy >/dev/null || fehler "Meshy ist nicht installiert (sudo apt install meshy)."
+command -v meshy >/dev/null || fehler "$(t "Meshy ist nicht installiert (sudo apt install meshy)." "Meshy is not installed (sudo apt install meshy).")"
 
 # Meshy darf nach dem Schließen nicht im Hintergrund weiterlaufen und nicht selbst
 # beim Anmelden starten – sonst bliebe der Knoten (und LoRa) an bzw. Meshy liefe ohne Knoten.
@@ -27,7 +30,7 @@ fi
 rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/page.codeberg.sesivany.Meshy.desktop"
 
 if ! systemctl -q is-active "$DIENST"; then
-    systemctl start "$DIENST" || fehler "MeshCore konnte nicht gestartet werden (journalctl -u $DIENST)."
+    systemctl start "$DIENST" || fehler "$(t "MeshCore konnte nicht gestartet werden (journalctl -u $DIENST)." "MeshCore could not be started (journalctl -u $DIENST).")"
 fi
 
 # warten, bis der Knoten auf Port 5000 lauscht (max. 10 s)

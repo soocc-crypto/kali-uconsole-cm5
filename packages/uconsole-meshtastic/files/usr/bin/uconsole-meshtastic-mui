@@ -5,6 +5,9 @@
 # kann sich die Handy-App nicht verbinden (meshtasticd erlaubt nur einen Client).
 set -u
 
+# Meldungen auf Deutsch oder Englisch – je nach Sprache der Sitzung
+t() { case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in de*) printf '%s' "$1" ;; *) printf '%s' "$2" ;; esac; }
+
 fehler() {
     echo "uconsole-meshtastic-mui: $1" >&2
     command -v notify-send >/dev/null && notify-send -i dialog-error Meshtastic "$1"
@@ -15,14 +18,14 @@ nr=${DISPLAY:-}
 nr=${nr#*:}
 nr=${nr%%.*}
 case $nr in
-    ''|*[!0-9]*) fehler "Kein X11-Bildschirm gefunden (DISPLAY=${DISPLAY:-leer})." ;;
+    ''|*[!0-9]*) fehler "$(t "Kein X11-Bildschirm gefunden (DISPLAY=${DISPLAY:-leer})." "No X11 display found (DISPLAY=${DISPLAY:-empty}).")" ;;
 esac
 dienst="uconsole-meshtastic-mui@$nr.service"
 
 # meshtasticd läuft als eigener Benutzer – nur ihm das Fenster auf diesem Bildschirm erlauben
-xhost +si:localuser:meshtasticd >/dev/null || fehler "Zugriff auf den Bildschirm konnte nicht freigegeben werden."
+xhost +si:localuser:meshtasticd >/dev/null || fehler "$(t "Zugriff auf den Bildschirm konnte nicht freigegeben werden." "Could not grant access to the display.")"
 
-systemctl start "$dienst" || { xhost -si:localuser:meshtasticd >/dev/null; fehler "Meshtastic konnte nicht gestartet werden (journalctl -u $dienst)."; }
+systemctl start "$dienst" || { xhost -si:localuser:meshtasticd >/dev/null; fehler "$(t "Meshtastic konnte nicht gestartet werden (journalctl -u $dienst)." "Meshtastic could not be started (journalctl -u $dienst).")"; }
 
 # Freigabe wieder entziehen, sobald das Fenster zu ist
 while systemctl -q is-active "$dienst"; do sleep 3; done
