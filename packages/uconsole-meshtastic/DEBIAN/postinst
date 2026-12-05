@@ -1,5 +1,10 @@
 #!/bin/sh
 set -e
+# Handy-Hotspot gilt jetzt gemeinsam für Meshtastic und MeshCore: alte Datei übernehmen
+if [ "$1" = configure ] && [ -f /etc/uconsole/meshtastic-phone ]; then
+    [ -f /etc/uconsole/lora-phone ] || mv /etc/uconsole/meshtastic-phone /etc/uconsole/lora-phone
+    rm -f /etc/uconsole/meshtastic-phone
+fi
 if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
     systemctl daemon-reload
     if [ -z "$2" ]; then

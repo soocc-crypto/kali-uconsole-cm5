@@ -4,12 +4,14 @@
 #   firewall start    Regeln anlegen (meshtasticd startet)
 #   firewall update   Schnittstelle des Handy-Hotspots eintragen (NetworkManager-Ereignis)
 #   firewall stop     Regeln entfernen (meshtasticd beendet)
-# Gewählter Hotspot: UUID der NetworkManager-Verbindung in /etc/uconsole/meshtastic-phone
+# Gewählter Hotspot: UUID der NetworkManager-Verbindung in /etc/uconsole/lora-phone
+# (gemeinsam für Meshtastic und MeshCore; bis 05.12.2026 /etc/uconsole/meshtastic-phone)
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -e
 T=uconsole_meshtastic
-HANDY=/etc/uconsole/meshtastic-phone
+HANDY=/etc/uconsole/lora-phone
+HANDY_ALT=/etc/uconsole/meshtastic-phone
 
 case "${1:-}" in
     start)
@@ -30,7 +32,7 @@ EOF
     update)
         nft list table inet $T >/dev/null 2>&1 || exit 0
         nft flush set inet $T handy
-        uuid=$(cat "$HANDY" 2>/dev/null || true)
+        uuid=$(cat "$HANDY" 2>/dev/null || cat "$HANDY_ALT" 2>/dev/null || true)
         [ -n "$uuid" ] || exit 0
         geraete=$(nmcli -g GENERAL.DEVICES connection show --active "$uuid" 2>/dev/null || true)
         for g in $(echo "$geraete" | tr ',' ' '); do
