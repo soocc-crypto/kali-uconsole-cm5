@@ -39,3 +39,7 @@ Paketquelle (GitHub Pages, Zweig `gh-pages`), drei Kanäle:
 - `./build/repo.sh stable` – gibt den Stand von `dev` frei, mit LTS-Kernel
 - `./build/repo.sh testing` – gibt den Stand von `dev` frei, mit 7.x-Kernel
 Braucht `apt-utils` und den privaten GPG-Schlüssel (bleibt auf dem Build-Rechner).
+
+OnAir: `./build/onair.sh` übernimmt das fertige arm64-Paket von OnAir (on-air.dev, GPL-3.0-or-later)
+in einer festen Version unverändert (Prüfung gegen SHA256SUMS des Releases) → `out/onair/onair_*_arm64.deb`.
+Starter und SDR-Verriegelung liefert `uconsole-onair`.

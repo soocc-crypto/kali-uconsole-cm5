@@ -22,6 +22,7 @@ declare -gA SDR_NAMEN=(
     [rtl433]="Funksensoren (rtl_433)"
     [gqrx]="GQRX"
     [urh]="Universal Radio Hacker"
+    [onair]="OnAir"
 )
 SDR_GESTARTET=0
 

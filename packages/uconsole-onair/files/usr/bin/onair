@@ -1,0 +1,26 @@
+#!/bin/bash
+# onair – Starter von uconsole-onair (das Original liegt unverändert als /usr/bin/onair.real)
+# Schaltet vor OnAir den RTL-SDR des AIO-Boards ein und danach wieder aus.
+# Ist der RTL-SDR belegt, startet OnAir trotzdem – ohne Empfänger (Aufnahmen, Netzwerk-Radios).
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+ORIGINAL=/usr/bin/onair.real
+. /usr/lib/uconsole/sdr.sh
+TITEL=OnAir
+
+case " $* " in *" -h "*|*" --help "*|*" -v "*|*" --version "*) exec "$ORIGINAL" "$@" ;; esac
+
+mit_sdr=1
+if wer=$(sdr_belegt_durch onair); then
+    sdr_meldung "$TITEL" "$(sdr_t "Der RTL-SDR wird gerade von $(sdr_name "$wer") benutzt – OnAir startet ohne Empfänger." \
+                                 "The RTL-SDR is in use by $(sdr_name "$wer") – OnAir starts without a receiver.")"
+    mit_sdr=0
+else
+    sdr_starten onair "$TITEL" || mit_sdr=0
+fi
+
+( exec -a onair "$ORIGINAL" "$@" )
+rc=$?
+(( mit_sdr )) && sdr_stoppen onair
+exit $rc
