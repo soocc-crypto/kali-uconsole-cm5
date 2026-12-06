@@ -53,7 +53,9 @@ info "  Prüfsumme in Ordnung"
 
 [[ $(dpkg-deb -f "$CACHE/$DEB" Package) == onair ]] || fehler "Paketname ist nicht onair"
 [[ $(dpkg-deb -f "$CACHE/$DEB" Architecture) == arm64 ]] || fehler "Paket ist nicht arm64"
-dpkg-deb -c "$CACHE/$DEB" | grep -q ' \./usr/bin/onair$' || fehler "/usr/bin/onair fehlt im Paket (anderer Aufbau?)"
+# Inhalt erst ganz lesen (grep -q bricht die Pipe sonst ab – mit pipefail ein falscher Fehler)
+inhalt=$(dpkg-deb -c "$CACHE/$DEB")
+grep -qE ' \./usr/bin/onair( ->.*)?$' <<< "$inhalt" || fehler "/usr/bin/onair fehlt im Paket (anderer Aufbau?)"
 info "  $(dpkg-deb -f "$CACHE/$DEB" Version) · Depends: $(dpkg-deb -f "$CACHE/$DEB" Depends | cut -c1-120)…"
 
 rm -f "$OUT"/onair_*.deb
