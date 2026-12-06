@@ -107,7 +107,8 @@ gross_veroeffentlichen() {   # $1 = Kanal: Paketliste schreiben, signieren, Rele
     gh auth status >/dev/null 2>&1 || fehler "gh ist nicht angemeldet: gh auth login"
     mkdir -p "$d"
     ( cd "$GROSS"
-      # flache Paketquelle: Suite „<kanal>/“, Filename relativ zu …/releases/download/
+      # flache Paketquelle: Suite „large-<kanal>/“, Filename relativ zu …/releases/download/
+      # (kein Suite-/Codename-Feld im Release: apt würde es mit „large-<kanal>/“ vergleichen und warnen)
       apt-ftparchive packages "$k" > "$k/Packages"
       # GitHub nimmt keine leeren Dateien an (HTTP 400) – eine Leerzeile ist für apt dasselbe
       [[ -s $k/Packages ]] || echo > "$k/Packages"
@@ -117,7 +118,6 @@ gross_veroeffentlichen() {   # $1 = Kanal: Paketliste schreiben, signieren, Rele
       apt-ftparchive \
           -o APT::FTPArchive::Release::Origin="soocc-crypto" \
           -o APT::FTPArchive::Release::Label="Kali uConsole CM5 (große Pakete)" \
-          -o APT::FTPArchive::Release::Suite="$k" \
           -o APT::FTPArchive::Release::Architectures="arm64 all" \
           release "$k" > "$BUILD_DIR/Release-gross.tmp"
       mv "$BUILD_DIR/Release-gross.tmp" "$k/Release"
