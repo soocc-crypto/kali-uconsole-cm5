@@ -1,0 +1,11 @@
+#!/bin/sh
+# uconsole-sdr-analysis: /usr/bin/gqrx und /usr/bin/urh werden durch Starter ersetzt, die
+# vorher den RTL-SDR einschalten. Die Originale bleiben unverändert als *.real.
+set -e
+if [ "$1" = install ] || [ "$1" = upgrade ]; then
+    for b in gqrx urh; do
+        dpkg-divert --package uconsole-sdr-analysis --add --rename \
+            --divert /usr/bin/$b.real /usr/bin/$b >/dev/null
+    done
+fi
+exit 0

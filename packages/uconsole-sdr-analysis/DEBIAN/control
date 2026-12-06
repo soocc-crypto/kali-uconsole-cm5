@@ -1,0 +1,19 @@
+Package: uconsole-sdr-analysis
+Version: @VERSION@
+Architecture: all
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Section: hamradio
+Priority: optional
+Depends: uconsole-base (>= @VERSION@), uconsole-ctl, gqrx-sdr, inspectrum, polkitd, libnotify-bin
+Recommends: urh, multimon-ng
+Description: Funk-Analyse mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Werkzeuge zum Untersuchen von Funksignalen, alle unverändert aus Kali:
+  - GQRX: Empfänger mit Wasserfall, Aufnahme von Rohdaten (IQ)
+  - Universal Radio Hacker: Signale aufnehmen, dekodieren, Protokolle analysieren
+  - Inspectrum: aufgenommene Rohdaten (IQ-Dateien) genau ansehen
+  - multimon-ng: Dekoder für POCSAG, APRS, DTMF … (Konsole)
+ .
+ Die Startmenü-Einträge von GQRX und URH schalten den RTL-SDR beim Öffnen ein und
+ beim Schließen wieder aus. Der RTL-SDR kann immer nur von einem Programm benutzt
+ werden: Ist er belegt, startet GQRX nicht; URH startet dann ohne Empfänger
+ (zum Auswerten von Aufnahmen). Inspectrum braucht keinen Empfänger.

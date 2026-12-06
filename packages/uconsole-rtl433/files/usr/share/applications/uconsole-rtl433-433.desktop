@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Radio sensors 433 MHz
+Name[de]=Funksensoren 433 MHz
+Comment=Weather stations, thermometers, tyre pressure … with rtl_433 and the RTL-SDR
+Comment[de]=Wetterstationen, Thermometer, Reifendruck … mit rtl_433 und dem RTL-SDR
+Exec=uconsole-rtl433 433
+Icon=weather-few-clouds
+Terminal=true
+Categories=HamRadio;Network;
+Keywords=rtl_433;rtl433;sensor;weather;wetter;433;ism;srd;

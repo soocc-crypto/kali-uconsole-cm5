@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+if [ "$1" = remove ] || [ "$1" = abort-install ] || [ "$1" = disappear ]; then
+    for b in gqrx urh; do
+        dpkg-divert --package uconsole-sdr-analysis --remove --rename \
+            --divert /usr/bin/$b.real /usr/bin/$b >/dev/null
+    done
+fi
+exit 0

@@ -1,0 +1,18 @@
+Package: uconsole-rtl433
+Version: @VERSION@
+Architecture: all
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Section: hamradio
+Priority: optional
+Depends: uconsole-base (>= @VERSION@), uconsole-ctl, rtl-433, polkitd, libnotify-bin
+Description: Funksensoren (rtl_433) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ rtl_433 (unverändert aus Kali) liest Funksensoren auf 433 und 868 MHz:
+ Wetterstationen, Thermometer, Reifendruck, Funkklingeln, Stromzähler …
+ .
+ Startmenü-Einträge „Funksensoren 433 MHz“ und „Funksensoren 868 MHz“ öffnen
+ ein Terminal; der RTL-SDR geht dabei an und beim Schließen wieder aus.
+ Alles Empfangene wird zusätzlich in ~/rtl_433/ gespeichert (JSON, eine Datei
+ pro Tag). Auch rtl_433 in der Konsole schaltet den RTL-SDR selbst.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade ein
+ anderes (DAB+-Radio, SDR++, Flugradar, APRS …), startet rtl_433 nicht und meldet das.

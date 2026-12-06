@@ -1,0 +1,35 @@
+#!/bin/bash
+# uconsole-rtl433 – Funksensoren mit rtl_433 empfangen (Startmenü-Einträge 433/868 MHz)
+# Aufruf: uconsole-rtl433 433|868 [weitere rtl_433-Optionen]
+# Zeigt alles im Terminal und speichert es zusätzlich als JSON in ~/rtl_433/JJJJ-MM-TT.json.
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+. /usr/lib/uconsole/sdr.sh     # sdr_t
+
+band=${1:-433}; shift || true
+case $band in
+    433) frequenz=433.92M ;;
+    868) frequenz=868.3M ;;
+    *)   echo "$(sdr_t "Aufruf: uconsole-rtl433 433|868 [rtl_433-Optionen]" "Usage: uconsole-rtl433 433|868 [rtl_433 options]")" >&2; exit 2 ;;
+esac
+
+ordner=$HOME/rtl_433
+mkdir -p "$ordner"
+protokoll=$ordner/$(date +%F).json
+
+echo "rtl_433 · $frequenz · $(sdr_t "Protokoll" "log"): $protokoll"
+echo "$(sdr_t "Beenden mit Strg+C." "Quit with Ctrl+C.")"
+echo
+
+# 868 MHz: höhere Abtastrate, wie von rtl_433 für dieses Band empfohlen
+extra=()
+[[ $band == 868 ]] && extra=(-s 1024k)
+
+trap ':' INT     # Strg+C beendet nur rtl_433, das Fenster bleibt für die Meldung offen
+rtl_433 -f "$frequenz" "${extra[@]}" -M time:iso -M level -F kv -F "json:$protokoll" "$@"
+rc=$?
+
+echo
+read -rp "$(sdr_t "Fertig – Enter schließt das Fenster." "Done – press Enter to close the window.")" _
+exit $rc

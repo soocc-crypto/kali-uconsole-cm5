@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# packages.sh – holt den neuesten Stand (git pull) und baut die eigenen Pakete (uconsole-base, uconsole-ctl, uconsole-tools, uconsole-gps, uconsole-aprs, uconsole-gpredict, uconsole-kismet, uconsole-meshtastic, uconsole-meshcore, uconsole-dab, uconsole-sdrpp, uconsole-adsb, Kernel-Metapakete lts/7)
+# packages.sh – holt den neuesten Stand (git pull) und baut die eigenen Pakete (uconsole-base, uconsole-ctl, uconsole-tools, uconsole-gps, uconsole-aprs, uconsole-gpredict, uconsole-kismet, uconsole-meshtastic, uconsole-meshcore, uconsole-dab, uconsole-sdrpp, uconsole-rtl433, uconsole-sdr-analysis, uconsole-adsb, Kernel-Metapakete lts/7)
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
@@ -109,6 +109,12 @@ bauen uconsole-dab "$REPO_DIR/packages/uconsole-dab/files" "$REPO_DIR/packages/u
 
 # --- uconsole-sdrpp (nur über die Paketquelle) ----------------------------------------
 bauen uconsole-sdrpp "$REPO_DIR/packages/uconsole-sdrpp/files" "$REPO_DIR/packages/uconsole-sdrpp/DEBIAN"
+
+# --- uconsole-rtl433 (nur über die Paketquelle) ----------------------------------------
+bauen uconsole-rtl433 "$REPO_DIR/packages/uconsole-rtl433/files" "$REPO_DIR/packages/uconsole-rtl433/DEBIAN"
+
+# --- uconsole-sdr-analysis (nur über die Paketquelle) ----------------------------------
+bauen uconsole-sdr-analysis "$REPO_DIR/packages/uconsole-sdr-analysis/files" "$REPO_DIR/packages/uconsole-sdr-analysis/DEBIAN"
 
 # --- uconsole-adsb (nur über die Paketquelle; tar1090 selbst baut build/tar1090.sh) ----
 bauen uconsole-adsb "$REPO_DIR/packages/uconsole-adsb/files" "$REPO_DIR/packages/uconsole-adsb/DEBIAN"
