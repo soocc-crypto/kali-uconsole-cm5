@@ -4,17 +4,15 @@ Architecture: all
 Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
 Section: hamradio
 Priority: optional
-Depends: uconsole-base (>= @VERSION@), uconsole-ctl, curl, ca-certificates, polkitd, libnotify-bin
+Depends: uconsole-base (>= @VERSION@), uconsole-ctl, onair, polkitd, libnotify-bin
 Description: OnAir mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
  OnAir (on-air.dev, unverändertes arm64-Paket des Herstellers) dekodiert sehr viele
  Funkdienste: DAB+, UKW, ADS-B, ACARS, AIS, Pager, Sensoren, LoRa/Meshtastic,
  Amateurfunk (FT8 …), Satelliten. Mit dem RTL-SDR gehen DAB, UKW und schmalbandige
  Betriebsarten, aber kein Digital-TV (zu breit).
  .
- OnAir selbst (Paket „onair“, ca. 180 MB) ist zu groß für unsere Paketquelle: uconsole-config
- lädt beim Installieren von „OnAir“ das unveränderte arm64-Paket des Herstellers in einer
- festen Version, prüft es gegen die Prüfsummen des Releases und installiert es
- (/usr/lib/uconsole-onair/install-onair, auch von Hand aufrufbar).
+ OnAir selbst (Paket „onair“, ca. 180 MB) kommt aus der Paketquelle für große Pakete
+ (GitHub Releases, von uconsole-base eingetragen) und wird mit apt aktualisiert.
  .
  Der Startmenü-Eintrag von OnAir schaltet den RTL-SDR beim Öffnen ein und beim
  Schließen wieder aus. Der RTL-SDR kann immer nur von einem Programm benutzt werden:

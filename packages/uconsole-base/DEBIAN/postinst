@@ -24,6 +24,9 @@ if [ "$1" = configure ]; then
     done
     find /etc/systemd/system -xtype l -name 'uconsole-*.service' -delete 2>/dev/null || true
 
+    # Paketquelle für große Pakete (GitHub Releases) passend zum Kanal eintragen
+    /usr/lib/uconsole/large-source || true
+
     # Übernahme neuer Kernel nach dem Probestart immer aktiv
     systemctl enable uconsole-kernel-commit.service >/dev/null 2>&1 || true
 

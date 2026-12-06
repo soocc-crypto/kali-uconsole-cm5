@@ -22,6 +22,13 @@
 #   pool/main/*.deb                 alle Pakete (je Paket die letzten $BEHALTEN Versionen)
 #   dists/{dev,testing,stable}/…    Paketlisten + signierte Release-Dateien
 #   uconsole-archive-keyring.gpg    öffentlicher Schlüssel
+#
+# Große Pakete (über 95 MB, z. B. OnAir): GitHub Pages nimmt keine Dateien über 100 MB an.
+# Sie liegen deshalb in einer zweiten, flachen Paketquelle auf GitHub Releases – je Kanal ein
+# Release „large-<kanal>“ mit den .deb, Packages und signierten Release-Dateien:
+#   https://github.com/soocc-crypto/kali-uconsole-cm5/releases/download/large-<kanal>/
+# uconsole-base trägt sie passend zum Kanal ein (/usr/lib/uconsole/large-source).
+# Arbeitskopie: $BUILD_DIR/large/<kanal>/. Braucht gh (angemeldet: gh auth login).
 
 set -euo pipefail
 
@@ -36,6 +43,9 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 GPG_KEY="${GPG_KEY:-soocc-crypto@users.noreply.github.com}"
 PAGES="$BUILD_DIR/gh-pages"
 BEHALTEN=3
+GH_REPO="${GH_REPO:-soocc-crypto/kali-uconsole-cm5}"
+GROSS="$BUILD_DIR/large"          # Arbeitskopie der Paketquelle für große Pakete
+GROSS_MB=95
 SUITEN=(dev testing stable)
 # Kernel-Pakete des LTS-Zweigs erkennt repo.sh an dieser Versionsreihe (rpi-6.18.y in kernel.sh)
 LTS_SERIE="${LTS_SERIE:-6.18}"
@@ -74,6 +84,61 @@ for s in "${SUITEN[@]}"; do mkdir -p "dists/$s/main/binary-arm64"; done
 mkdir -p pool/main
 touch .nojekyll
 
+# --- Paketquelle für große Pakete (GitHub Releases) ---------------------------------------
+mkdir -p "$GROSS/dev"
+# Asset-Namen bei GitHub: nur diese Zeichen kommen unverändert an
+gross_name_ok() { [[ $(basename "$1") =~ ^[A-Za-z0-9._-]+$ ]]; }
+
+gross_aufnehmen() {   # $1 = .deb → $GROSS/dev (je Paket nur die neueste Version, jede kostet ~100+ MB)
+    local deb=$1 name alt
+    gross_name_ok "$deb" || fehler "Dateiname für GitHub Releases ungeeignet: $(basename "$deb")"
+    name=$(dpkg-deb -f "$deb" Package)
+    [[ -e $GROSS/dev/$(basename "$deb") ]] && return 0
+    for alt in "$GROSS"/dev/*.deb; do
+        [[ -e $alt && $(dpkg-deb -f "$alt" Package) == "$name" ]] && rm -f "$alt"
+    done
+    cp "$deb" "$GROSS/dev/"
+    info "große Paketquelle (dev): $(basename "$deb") ($(du -h "$deb" | cut -f1))"
+}
+
+gross_veroeffentlichen() {   # $1 = Kanal: Paketliste schreiben, signieren, Release-Assets abgleichen
+    local k=$1 tag="large-$1" d="$GROSS/$1" f datei
+    command -v gh >/dev/null || fehler "gh fehlt (sudo apt install gh) – nötig für die große Paketquelle"
+    gh auth status >/dev/null 2>&1 || fehler "gh ist nicht angemeldet: gh auth login"
+    mkdir -p "$d"
+    ( cd "$GROSS"
+      # flache Paketquelle: Suite „<kanal>/“, Filename relativ zu …/releases/download/
+      apt-ftparchive packages "$k" > "$k/Packages"
+      sed -i "s|^Filename: $k/|Filename: $tag/|" "$k/Packages"
+      gzip -9kf "$k/Packages"
+      rm -f "$k/Release" "$k/InRelease" "$k/Release.gpg"
+      apt-ftparchive \
+          -o APT::FTPArchive::Release::Origin="soocc-crypto" \
+          -o APT::FTPArchive::Release::Label="Kali uConsole CM5 (große Pakete)" \
+          -o APT::FTPArchive::Release::Suite="$k" \
+          -o APT::FTPArchive::Release::Architectures="arm64 all" \
+          release "$k" > "$BUILD_DIR/Release-gross.tmp"
+      mv "$BUILD_DIR/Release-gross.tmp" "$k/Release"
+      gpg --batch --yes --local-user "$GPG_KEY" --clearsign -o "$k/InRelease" "$k/Release"
+      gpg --batch --yes --local-user "$GPG_KEY" -abs -o "$k/Release.gpg" "$k/Release" )
+    if ! gh release view "$tag" -R "$GH_REPO" >/dev/null 2>&1; then
+        gh release create "$tag" -R "$GH_REPO" --prerelease --title "apt: große Pakete ($k)" \
+            --notes "Paketquelle für Pakete über 100 MB (Kanal $k), wird von build/repo.sh gepflegt – nicht von Hand ändern." >/dev/null
+    fi
+    # erst die Pakete, zuletzt die Listen hochladen; danach Assets löschen, die es lokal nicht mehr gibt
+    for f in "$d"/*.deb; do
+        [[ -e $f ]] || continue
+        gh release view "$tag" -R "$GH_REPO" --json assets -q '.assets[].name' | grep -qx "$(basename "$f")" \
+            || { info "  lade hoch: $(basename "$f")"; gh release upload "$tag" -R "$GH_REPO" "$f"; }
+    done
+    gh release upload "$tag" -R "$GH_REPO" --clobber "$d/Packages" "$d/Packages.gz" "$d/Release" "$d/InRelease" "$d/Release.gpg"
+    while read -r datei; do
+        [[ -z $datei || -e $d/$datei ]] && continue
+        gh release delete-asset "$tag" "$datei" -R "$GH_REPO" -y >/dev/null; info "  entfernt: $datei"
+    done < <(gh release view "$tag" -R "$GH_REPO" --json assets -q '.assets[].name')
+    info "Große Paketquelle veröffentlicht: $tag ($(ls "$d"/*.deb 2>/dev/null | wc -l) Pakete)"
+}
+
 # --- Pakete übernehmen ---------------------------------------------------------------------
 # Paketliste filtern: Pakete (Absätze), deren Name auf $3 passt, fallen weg –
 # außer der Name passt auch auf $4 (Ausnahme, optional)
@@ -99,10 +164,11 @@ if [[ $suite == dev ]]; then
                "$BUILD_DIR"/out/zephcore/*.deb \
                "$BUILD_DIR"/out/sdrpp-brown/*.deb \
                "$BUILD_DIR"/out/tar1090/*.deb \
-               "$BUILD_DIR"/out/pygpsclient/*.deb; do
-        # GitHub Pages nimmt keine Dateien über 100 MB an (der Upload würde komplett abgelehnt)
-        if (( $(stat -c %s "$deb") > 95*1024*1024 )); then
-            warnung "zu groß für GitHub Pages, nicht übernommen: $(basename "$deb")"; continue
+               "$BUILD_DIR"/out/pygpsclient/*.deb \
+               "$BUILD_DIR"/out/onair/*.deb; do
+        # GitHub Pages nimmt keine Dateien über 100 MB an → Paketquelle für große Pakete
+        if (( $(stat -c %s "$deb") > GROSS_MB*1024*1024 )); then
+            gross_aufnehmen "$deb"; continue
         fi
         cp -n "$deb" pool/main/
     done
@@ -169,6 +235,20 @@ EOF
 # --- Größenprüfung (GitHub Pages: höchstens 100 MB pro Datei) ---------------------------------
 gross=$(find . -path ./.git -prune -o -type f -size +95M -print)
 [[ -z $gross ]] || fehler "Dateien über 95 MB – GitHub lehnt den Upload ab, bitte entfernen: $gross"
+
+# --- große Pakete: Kanal abgleichen und veröffentlichen ------------------------------------------
+if [[ $suite != dev ]]; then
+    mkdir -p "$GROSS/$suite"
+    rm -f "$GROSS/$suite"/*.deb
+    for f in "$GROSS"/dev/*.deb; do [[ -e $f ]] && cp "$f" "$GROSS/$suite/"; done
+fi
+for s in "${SUITEN[@]}"; do
+    # der aktuelle Kanal immer; die anderen nur, wenn es ihr Release noch nicht gibt (sonst 404 bei apt update)
+    if [[ $s == "$suite" ]]; then gross_veroeffentlichen "$s"
+    elif command -v gh >/dev/null && ! gh release view "large-$s" -R "$GH_REPO" >/dev/null 2>&1; then
+        gross_veroeffentlichen "$s"
+    fi
+done
 
 # --- hochladen ----------------------------------------------------------------------------------
 git add -A
