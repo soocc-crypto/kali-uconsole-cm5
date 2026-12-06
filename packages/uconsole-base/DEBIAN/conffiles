@@ -1,2 +1,3 @@
 /etc/apt/sources.list.d/uconsole.sources
 /etc/apt/apt.conf.d/80uconsole
+/etc/apt/apt.conf.d/79uconsole-large

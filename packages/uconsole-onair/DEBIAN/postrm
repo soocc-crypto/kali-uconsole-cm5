@@ -4,7 +4,4 @@ if [ "$1" = remove ] || [ "$1" = abort-install ] || [ "$1" = disappear ]; then
     dpkg-divert --package uconsole-onair --remove --rename \
         --divert /usr/bin/onair.real /usr/bin/onair >/dev/null
 fi
-if [ "$1" = purge ]; then
-    rm -rf /var/cache/uconsole-onair
-fi
 exit 0

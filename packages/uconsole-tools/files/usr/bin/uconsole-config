@@ -470,6 +470,7 @@ zweig_wechseln() {
     kopf "$(t kernel_branch)"
     cp "$QUELLE" "$QUELLE.uconsole-alt"
     sed -i "s/^Suites:.*/Suites: $neu/" "$QUELLE"
+    [ -x /usr/lib/uconsole/large-source ] && /usr/lib/uconsole/large-source
     local ok=1 pakete=("linux-image-uconsole-$z_neu")
     if paket_da linux-headers-uconsole-lts || paket_da linux-headers-uconsole-7 || paket_da linux-headers-uconsole; then
         pakete+=("linux-headers-uconsole-$z_neu")
@@ -478,6 +479,7 @@ zweig_wechseln() {
     [ $ok = 1 ] && { apt-get -y "${APT_OPT[@]}" install "${pakete[@]}" || ok=0; }
     if [ $ok = 0 ]; then
         mv "$QUELLE.uconsole-alt" "$QUELLE"
+        [ -x /usr/lib/uconsole/large-source ] && /usr/lib/uconsole/large-source
         apt-get update -qq || true
         echo; tf errors_see "$LOG"; echo
         protokoll_ende

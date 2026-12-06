@@ -1,0 +1,2 @@
+// uconsole-base: Paketquelle für große Pakete (GitHub Releases) dem Kanal von uconsole.sources nachführen
+APT::Update::Pre-Invoke { "if [ -x /usr/lib/uconsole/large-source ]; then /usr/lib/uconsole/large-source; fi; true"; };

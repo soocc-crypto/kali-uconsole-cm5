@@ -1,0 +1,30 @@
+#!/bin/sh
+# large-source – trägt die Paketquelle für große Pakete passend zum Kanal ein
+# Große Pakete (über 100 MB, z. B. OnAir) passen nicht auf GitHub Pages; sie liegen in einer
+# flachen Paketquelle auf GitHub Releases (je Kanal ein Release „large-<kanal>“, gleicher Schlüssel).
+# Der Kanal steht in /etc/apt/sources.list.d/uconsole.sources (Suites: stable|testing|dev).
+# Aufruf: uconsole-base (postinst), uconsole-config (Kanalwechsel) und vor jedem apt update.
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+QUELLE=/etc/apt/sources.list.d/uconsole.sources
+ZIEL=/etc/apt/sources.list.d/uconsole-large.sources
+
+[ "$(id -u)" = 0 ] || exit 0
+[ -r "$QUELLE" ] || { rm -f "$ZIEL"; exit 0; }
+kanal=$(sed -n 's/^Suites:[[:space:]]*//p' "$QUELLE" | head -1)
+case "$kanal" in
+    stable|testing|dev) ;;
+    *) exit 0 ;;
+esac
+
+neu="# Paketquelle für große Pakete (über 100 MB) – automatisch von uconsole-base, Kanal wie uconsole.sources
+Types: deb
+URIs: https://github.com/soocc-crypto/kali-uconsole-cm5/releases/download/
+Suites: large-$kanal/
+Signed-By: /usr/share/keyrings/uconsole-archive-keyring.gpg"
+
+if [ ! -f "$ZIEL" ] || [ "$(cat "$ZIEL")" != "$neu" ]; then
+    printf '%s\n' "$neu" > "$ZIEL.tmp" && mv "$ZIEL.tmp" "$ZIEL"
+fi
+exit 0
