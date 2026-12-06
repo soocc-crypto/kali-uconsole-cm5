@@ -1,9 +1,15 @@
 #!/bin/sh
-# OnAir bringt einen Netzwerk-Server mit (onair-server.service, Weboberfläche für andere
-# Geräte). Auf der uConsole bleibt er aus – sonst hielte er den RTL-SDR und wäre im Netz offen.
+# OnAir selbst installiert uconsole-config (bzw. /usr/lib/uconsole-onair/install-onair) – apt kann
+# das hier nicht (dpkg ist gerade beschäftigt). Hinweis, wenn eine neuere feste Version vorliegt.
+# Der Netzwerk-Server von OnAir bleibt aus.
 set -e
-if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
-    if systemctl is-enabled -q onair-server.service 2>/dev/null; then
+if [ "$1" = configure ]; then
+    soll=$(sed -n 's/^ONAIR_VERSION=\([0-9.]*\).*/\1/p' /usr/lib/uconsole-onair/install-onair)
+    ist=$(dpkg-query -W -f '${Version}' onair 2>/dev/null || true)
+    if [ -n "$ist" ] && dpkg --compare-versions "$ist" lt "$soll"; then
+        echo "uconsole-onair: OnAir $soll ist verfügbar (installiert: $ist) – sudo /usr/lib/uconsole-onair/install-onair"
+    fi
+    if [ -d /run/systemd/system ] && systemctl is-enabled -q onair-server.service 2>/dev/null; then
         systemctl disable --now onair-server.service >/dev/null 2>&1 || true
     fi
 fi

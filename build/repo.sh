@@ -42,6 +42,7 @@ LTS_SERIE="${LTS_SERIE:-6.18}"
 
 info()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 fehler(){ printf '\033[1;31mFEHLER:\033[0m %s\n' "$*" >&2; exit 1; }
+warnung(){ printf '\033[1;33mWARNUNG:\033[0m %s\n' "$*" >&2; }
 
 suite="${1:-}"
 [[ $suite == dev || $suite == testing || $suite == stable ]] || fehler "Aufruf: ./build/repo.sh dev|stable|testing"
@@ -98,8 +99,11 @@ if [[ $suite == dev ]]; then
                "$BUILD_DIR"/out/zephcore/*.deb \
                "$BUILD_DIR"/out/sdrpp-brown/*.deb \
                "$BUILD_DIR"/out/tar1090/*.deb \
-               "$BUILD_DIR"/out/pygpsclient/*.deb \
-               "$BUILD_DIR"/out/onair/*.deb; do
+               "$BUILD_DIR"/out/pygpsclient/*.deb; do
+        # GitHub Pages nimmt keine Dateien über 100 MB an (der Upload würde komplett abgelehnt)
+        if (( $(stat -c %s "$deb") > 95*1024*1024 )); then
+            warnung "zu groß für GitHub Pages, nicht übernommen: $(basename "$deb")"; continue
+        fi
         cp -n "$deb" pool/main/
     done
     # je Paket nur die letzten $BEHALTEN Versionen behalten
@@ -161,6 +165,10 @@ cat > index.html <<'EOF'
 <a href="https://github.com/soocc-crypto/kali-uconsole-cm5">github.com/soocc-crypto/kali-uconsole-cm5</a></p>
 <p>Kanäle: <code>stable</code> (LTS-Kernel), <code>testing</code> (7.x-Kernel), <code>dev</code> (ungetestet, nur zum Testen) · Schlüssel: <a href="uconsole-archive-keyring.gpg">uconsole-archive-keyring.gpg</a></p>
 EOF
+
+# --- Größenprüfung (GitHub Pages: höchstens 100 MB pro Datei) ---------------------------------
+gross=$(find . -path ./.git -prune -o -type f -size +95M -print)
+[[ -z $gross ]] || fehler "Dateien über 95 MB – GitHub lehnt den Upload ab, bitte entfernen: $gross"
 
 # --- hochladen ----------------------------------------------------------------------------------
 git add -A

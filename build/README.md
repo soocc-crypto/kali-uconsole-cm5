@@ -40,6 +40,7 @@ Paketquelle (GitHub Pages, Zweig `gh-pages`), drei Kanäle:
 - `./build/repo.sh testing` – gibt den Stand von `dev` frei, mit 7.x-Kernel
 Braucht `apt-utils` und den privaten GPG-Schlüssel (bleibt auf dem Build-Rechner).
 
-OnAir: `./build/onair.sh` übernimmt das fertige arm64-Paket von OnAir (on-air.dev, GPL-3.0-or-later)
-in einer festen Version unverändert (Prüfung gegen SHA256SUMS des Releases) → `out/onair/onair_*_arm64.deb`.
-Starter und SDR-Verriegelung liefert `uconsole-onair`.
+OnAir: Das arm64-Paket des Herstellers ist 180 MB groß – zu groß für GitHub Pages (max. 100 MB pro Datei).
+Es kommt deshalb nicht in unsere Paketquelle: `uconsole-onair` bringt den Installer
+`/usr/lib/uconsole-onair/install-onair` mit (feste Version, Prüfung gegen SHA256SUMS des Releases),
+den uconsole-config beim Installieren von „OnAir“ aufruft.
