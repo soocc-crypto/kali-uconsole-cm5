@@ -109,6 +109,8 @@ gross_veroeffentlichen() {   # $1 = Kanal: Paketliste schreiben, signieren, Rele
     ( cd "$GROSS"
       # flache Paketquelle: Suite „<kanal>/“, Filename relativ zu …/releases/download/
       apt-ftparchive packages "$k" > "$k/Packages"
+      # GitHub nimmt keine leeren Dateien an (HTTP 400) – eine Leerzeile ist für apt dasselbe
+      [[ -s $k/Packages ]] || echo > "$k/Packages"
       sed -i "s|^Filename: $k/|Filename: $tag/|" "$k/Packages"
       gzip -9kf "$k/Packages"
       rm -f "$k/Release" "$k/InRelease" "$k/Release.gpg"
@@ -243,9 +245,9 @@ if [[ $suite != dev ]]; then
     for f in "$GROSS"/dev/*.deb; do [[ -e $f ]] && cp "$f" "$GROSS/$suite/"; done
 fi
 for s in "${SUITEN[@]}"; do
-    # der aktuelle Kanal immer; die anderen nur, wenn es ihr Release noch nicht gibt (sonst 404 bei apt update)
+    # der aktuelle Kanal immer; die anderen nur, wenn ihrem Release die Paketliste fehlt (sonst 404 bei apt update)
     if [[ $s == "$suite" ]]; then gross_veroeffentlichen "$s"
-    elif command -v gh >/dev/null && ! gh release view "large-$s" -R "$GH_REPO" >/dev/null 2>&1; then
+    elif command -v gh >/dev/null && ! gh release view "large-$s" -R "$GH_REPO" --json assets -q '.assets[].name' 2>/dev/null | grep -qx InRelease; then
         gross_veroeffentlichen "$s"
     fi
 done
