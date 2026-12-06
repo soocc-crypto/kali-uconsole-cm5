@@ -19,6 +19,9 @@ declare -gA SDR_NAMEN=(
     [dab]="DAB+-Radio (welle.io)"
     [sdrpp]="SDR++"
     [adsb]="Flugradar (readsb)"
+    [rtl433]="Funksensoren (rtl_433)"
+    [gqrx]="GQRX"
+    [urh]="Universal Radio Hacker"
 )
 SDR_GESTARTET=0
 

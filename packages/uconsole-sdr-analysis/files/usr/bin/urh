@@ -1,0 +1,30 @@
+#!/bin/bash
+# urh – Starter von uconsole-sdr-analysis (das Original liegt unverändert als /usr/bin/urh.real)
+# Schaltet vor Universal Radio Hacker den RTL-SDR des AIO-Boards ein und danach wieder aus.
+# Ist der RTL-SDR belegt, startet URH trotzdem – ohne Empfänger, zum Auswerten von Aufnahmen.
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+ORIGINAL=/usr/bin/urh.real
+. /usr/lib/uconsole/sdr.sh
+TITEL="Universal Radio Hacker"
+
+if [[ ! -x $ORIGINAL ]]; then
+    sdr_meldung "$TITEL" "$(sdr_t "URH ist nicht installiert (sudo apt install urh)." "URH is not installed (sudo apt install urh).")" dialog-error
+    exit 1
+fi
+case " $* " in *" -h "*|*" --help "*|*" --version "*) exec "$ORIGINAL" "$@" ;; esac
+
+mit_sdr=1
+if wer=$(sdr_belegt_durch urh); then
+    sdr_meldung "$TITEL" "$(sdr_t "Der RTL-SDR wird gerade von $(sdr_name "$wer") benutzt – URH startet ohne Empfänger (Aufnahmen auswerten geht)." \
+                                 "The RTL-SDR is in use by $(sdr_name "$wer") – URH starts without a receiver (analysing recordings works).")"
+    mit_sdr=0
+else
+    sdr_starten urh "$TITEL" || mit_sdr=0
+fi
+
+( exec -a urh "$ORIGINAL" "$@" )
+rc=$?
+(( mit_sdr )) && sdr_stoppen urh
+exit $rc

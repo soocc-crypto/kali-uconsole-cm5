@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+if [ "$1" = remove ] || [ "$1" = abort-install ] || [ "$1" = disappear ]; then
+    dpkg-divert --package uconsole-rtl433 --remove --rename \
+        --divert /usr/bin/rtl_433.real /usr/bin/rtl_433 >/dev/null
+fi
+exit 0
