@@ -9,6 +9,11 @@ ORIGINAL=/usr/bin/onair.real
 . /usr/lib/uconsole/sdr.sh
 TITEL=OnAir
 
+if [[ ! -x $ORIGINAL ]]; then
+    sdr_meldung "$TITEL" "$(sdr_t "OnAir ist noch nicht installiert: sudo /usr/lib/uconsole-onair/install-onair" \
+                                 "OnAir is not installed yet: sudo /usr/lib/uconsole-onair/install-onair")" dialog-error
+    exit 1
+fi
 case " $* " in *" -h "*|*" --help "*|*" -v "*|*" --version "*) exec "$ORIGINAL" "$@" ;; esac
 
 mit_sdr=1
