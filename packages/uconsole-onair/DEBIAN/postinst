@@ -1,0 +1,10 @@
+#!/bin/sh
+# OnAir bringt einen Netzwerk-Server mit (onair-server.service, Weboberfläche für andere
+# Geräte). Auf der uConsole bleibt er aus – sonst hielte er den RTL-SDR und wäre im Netz offen.
+set -e
+if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
+    if systemctl is-enabled -q onair-server.service 2>/dev/null; then
+        systemctl disable --now onair-server.service >/dev/null 2>&1 || true
+    fi
+fi
+exit 0

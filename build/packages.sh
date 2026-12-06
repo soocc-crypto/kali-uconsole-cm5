@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# packages.sh – holt den neuesten Stand (git pull) und baut die eigenen Pakete (uconsole-base, uconsole-ctl, uconsole-tools, uconsole-gps, uconsole-aprs, uconsole-gpredict, uconsole-kismet, uconsole-meshtastic, uconsole-meshcore, uconsole-dab, uconsole-sdrpp, uconsole-rtl433, uconsole-sdr-analysis, uconsole-adsb, Kernel-Metapakete lts/7)
+# packages.sh – holt den neuesten Stand (git pull) und baut die eigenen Pakete (uconsole-base, uconsole-ctl, uconsole-tools, uconsole-gps, uconsole-aprs, uconsole-gpredict, uconsole-kismet, uconsole-meshtastic, uconsole-meshcore, uconsole-dab, uconsole-sdrpp, uconsole-rtl433, uconsole-sdr-analysis, uconsole-onair, uconsole-adsb, Kernel-Metapakete lts/7)
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
@@ -115,6 +115,9 @@ bauen uconsole-rtl433 "$REPO_DIR/packages/uconsole-rtl433/files" "$REPO_DIR/pack
 
 # --- uconsole-sdr-analysis (nur über die Paketquelle) ----------------------------------
 bauen uconsole-sdr-analysis "$REPO_DIR/packages/uconsole-sdr-analysis/files" "$REPO_DIR/packages/uconsole-sdr-analysis/DEBIAN"
+
+# --- uconsole-onair (nur über die Paketquelle; onair selbst übernimmt build/onair.sh) ----
+bauen uconsole-onair "$REPO_DIR/packages/uconsole-onair/files" "$REPO_DIR/packages/uconsole-onair/DEBIAN"
 
 # --- uconsole-adsb (nur über die Paketquelle; tar1090 selbst baut build/tar1090.sh) ----
 bauen uconsole-adsb "$REPO_DIR/packages/uconsole-adsb/files" "$REPO_DIR/packages/uconsole-adsb/DEBIAN"
