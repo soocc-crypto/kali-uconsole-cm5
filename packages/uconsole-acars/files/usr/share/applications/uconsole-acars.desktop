@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=ACARS
+Comment=ACARS aircraft text messages (~131 MHz) with the RTL-SDR
+Comment[de]=ACARS-Flugfunk-Textnachrichten (~131 MHz) mit dem RTL-SDR
+Exec=uconsole-acars acars
+Icon=airplane-mode
+Terminal=true
+Categories=HamRadio;Network;
+Keywords=acars;acarsdec;aircraft;flugfunk;131;

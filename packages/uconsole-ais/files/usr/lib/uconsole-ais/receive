@@ -1,0 +1,36 @@
+#!/bin/sh
+# receive – startet AIS-catcher mit dem RTL-SDR und der eingebauten Weboberfläche
+# (aufgerufen von uconsole-ais.service). Standort: aus /etc/default/uconsole-ais,
+# sonst kurz vom GPS (gpsd), sonst ohne (dann nur Schiffe, keine Entfernungsringe).
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -u
+GAIN=${GAIN:-auto}; AGC=${AGC:-off}; PPM=${PPM:-0}; PORT=${PORT:-8505}
+LAT=${LAT:-}; LON=${LON:-}; EXTRA=${EXTRA:-}
+
+# Gerät 0 (einziger RTL-SDR am AIO-Board)
+set -- -d 0 -p "$PPM"
+# Verstärkung: auto → Tuner regelt selbst; sonst fester Wert + RTL-AGC nach Wunsch
+if [ "$GAIN" = auto ]; then
+    set -- "$@" -gr TUNER auto
+else
+    set -- "$@" -gr TUNER "$GAIN" RTLAGC "$AGC"
+fi
+
+# Standort: harter Override aus /etc/default, sonst GPS-Fix, sonst Heimat
+if [ -z "$LAT" ] || [ -z "$LON" ]; then
+    . /usr/lib/uconsole/location.sh
+    pos=$(standort_holen 8) && { LAT=${pos% *}; LON=${pos#* }; }
+fi
+
+# Weboberfläche auf PORT; mit Standort zeigt sie Entfernungen/Ringe (share_loc on, nur lokal)
+if [ -n "$LAT" ] && [ -n "$LON" ]; then
+    set -- "$@" -N "$PORT" share_loc on STATION uConsole LAT "$LAT" LON "$LON"
+    echo "uconsole-ais: Standort $LAT $LON, Weboberfläche Port $PORT"
+else
+    set -- "$@" -N "$PORT"
+    echo "uconsole-ais: ohne Standort (kein GPS-Fix, LAT/LON in /etc/default/uconsole-ais leer), Weboberfläche Port $PORT"
+fi
+
+# shellcheck disable=SC2086
+exec /usr/bin/AIS-catcher "$@" $EXTRA

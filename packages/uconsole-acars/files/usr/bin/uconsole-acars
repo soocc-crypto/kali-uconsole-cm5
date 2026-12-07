@@ -1,0 +1,55 @@
+#!/bin/bash
+# uconsole-acars – Flugfunk-Textnachrichten empfangen (Startmenü-Einträge ACARS / VDL2).
+# Aufruf: uconsole-acars acars|vdl2
+# Schaltet den RTL-SDR des AIO-Boards ein, startet den Decoder im Terminal, und schaltet
+# den SDR beim Schließen wieder aus (auch über das Fenster-X → SIGHUP → EXIT-Trap).
+# Der RTL-SDR kann immer nur von einem Programm benutzt werden (/usr/lib/uconsole/sdr.sh).
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+. /usr/lib/uconsole/sdr.sh
+[ -r /etc/default/uconsole-acars ] && . /etc/default/uconsole-acars
+
+modus=${1:-acars}
+case $modus in
+    acars)
+        kennung=acars; titel="ACARS (acarsdec)"
+        if [[ -n ${ACARSDEC_ARGS:-} ]]; then
+            read -ra cmd <<< "acarsdec $ACARSDEC_ARGS"
+        else
+            cmd=(acarsdec -o "${ACARS_OUT:-2}" -r 0)
+            [[ ${ACARS_GAIN:-auto} != auto ]] && cmd+=(-g "$ACARS_GAIN")
+            [[ ${ACARS_PPM:-0} != 0 ]] && cmd+=(-p "$ACARS_PPM")
+            read -ra freqs <<< "${ACARS_FREQS:-131.525 131.725 131.825}"
+            cmd+=("${freqs[@]}")
+        fi ;;
+    vdl2)
+        kennung=vdl2; titel="VDL2 (dumpvdl2)"
+        if [[ -n ${DUMPVDL2_ARGS:-} ]]; then
+            read -ra cmd <<< "dumpvdl2 $DUMPVDL2_ARGS"
+        else
+            cmd=(dumpvdl2 --rtlsdr 0)
+            [[ ${VDL2_GAIN:-auto} != auto ]] && cmd+=(--gain "$VDL2_GAIN")
+            [[ ${VDL2_PPM:-0} != 0 ]] && cmd+=(--correction "$VDL2_PPM")
+            read -ra freqs <<< "${VDL2_FREQS:-136975000}"
+            cmd+=("${freqs[@]}")
+        fi ;;
+    *)
+        echo "$(sdr_t "Aufruf: uconsole-acars acars|vdl2" "Usage: uconsole-acars acars|vdl2")" >&2; exit 2 ;;
+esac
+
+echo "$titel · ${cmd[*]}"
+echo "$(sdr_t "Beenden mit Strg+C." "Quit with Ctrl+C.")"
+echo
+
+sdr_starten "$kennung" "$titel" || exit 1
+# SDR in jedem Fall wieder freigeben – auch wenn das Terminalfenster mit X geschlossen wird
+trap "sdr_stoppen $kennung" EXIT
+trap ':' INT     # Strg+C beendet den Decoder, nicht den Starter
+
+"${cmd[@]}"
+rc=$?
+
+echo
+read -rp "$(sdr_t "Fertig – Enter schließt das Fenster." "Done – press Enter to close the window.")" _
+exit $rc

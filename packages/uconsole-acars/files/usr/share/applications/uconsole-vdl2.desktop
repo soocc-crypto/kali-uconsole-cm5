@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=VDL2
+Comment=VDL Mode 2 digital aircraft radio (136.975 MHz) with the RTL-SDR
+Comment[de]=VDL Mode 2 digitaler Flugfunk (136,975 MHz) mit dem RTL-SDR
+Exec=uconsole-acars vdl2
+Icon=airplane-mode
+Terminal=true
+Categories=HamRadio;Network;
+Keywords=vdl2;vdlm2;dumpvdl2;aircraft;flugfunk;136;
