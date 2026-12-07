@@ -42,6 +42,7 @@ tf() { local f=${T[$1]:-$1}; shift; printf "$f" "$@"; }   # mit Platzhaltern %s
 sprache_laden
 . /usr/lib/uconsole/desktop.sh
 . /usr/lib/uconsole/battery.sh
+. /usr/lib/uconsole/location.sh
 
 TITEL="uConsole"
 
@@ -522,6 +523,34 @@ akku() {   # Kapazität je Zelle eingeben oder Standard; wirkt nach dem Neustart
     frage "$(t battery_done)\n\n$(t kernel_reboot)" 10 && systemctl reboot
 }
 
+standort() {   # Heimatposition für Flugradar, gpredict … (GPS hat Vorrang, dies ist der Rückfall)
+    local w lat lon jetzt pos
+    jetzt=$(standort_heim) || jetzt=""
+    while true; do
+        w=$(wt --menu "$(t location): ${jetzt:-$(t location_none)}\n\n$(t location_info)" 16 $M 3 \
+            eingeben "$(t location_enter)" \
+            gps      "$(t location_gps)" \
+            loeschen "$(t location_clear)") || return
+        case "$w" in
+            eingeben)
+                lat=$(wt --inputbox "$(t location_lat)" 9 $M "${jetzt%% *}") || continue
+                lon=$(wt --inputbox "$(t location_lon)" 9 $M "${jetzt##* }") || continue
+                if standort_heim_setzen "$lat" "$lon"; then
+                    jetzt="$lat $lon"; nachricht "$(tf location_saved "$lat" "$lon")" 8
+                else nachricht "$(t location_invalid)" 8; fi ;;
+            gps)
+                kopf "$(t location)"; echo "$(t location_gps_wait)"
+                pos=$(/usr/lib/uconsole-gps/gpsd-client position 30 2>/dev/null) || pos=""
+                if [ -n "$pos" ]; then
+                    standort_heim_setzen "${pos% *}" "${pos#* }"
+                    jetzt="$pos"; nachricht "$(tf location_saved "${pos% *}" "${pos#* }")" 8
+                else nachricht "$(t location_gps_none)" 8; fi ;;
+            loeschen)
+                standort_heim_loeschen; jetzt=""; nachricht "$(t location_cleared)" 8 ;;
+        esac
+    done
+}
+
 bericht() {   # erst anzeigen, dann speichern
     local tmp; tmp=$(mktemp)
     kopf "$(t report)"; echo "$(t collecting)"
@@ -618,10 +647,11 @@ desktop_wechseln() {
 menue_system() {
     local w
     while true; do
-        w=$(wt --menu "$(t system)" 18 $M 7 \
+        w=$(wt --menu "$(t system)" 19 $M 8 \
             snapshots "$(t snapshots)" \
             kernel    "Kernel" \
             akku      "$(t battery): $(akku_anzeige)" \
+            standort  "$(t location)" \
             report    "$(t report)" \
             sprache   "$(t language): $([ "$SPRACHE" = de ] && echo Deutsch || echo English)" \
             zeit      "$(t timezone): $(timedatectl show -p Timezone --value)" \
@@ -630,6 +660,7 @@ menue_system() {
             snapshots) schnappschuesse ;;
             kernel)    kernel ;;
             akku)      akku ;;
+            standort)  standort ;;
             report)    bericht ;;
             sprache)   sprache_setzen ;;
             zeit)      zeitzone_setzen ;;

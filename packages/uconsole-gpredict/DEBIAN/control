@@ -4,7 +4,7 @@ Architecture: all
 Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
 Section: hamradio
 Priority: optional
-Depends: uconsole-base, uconsole-gps (>= 2026.12.04.1850), gpredict
+Depends: uconsole-base (>= @VERSION@), uconsole-gps (>= 2026.12.04.1850), gpredict
 Description: Satellitenverfolgung mit gpredict und GPS-Standort (ClockworkPi uConsole)
  Richtet gpredict beim ersten Start ein: Standort „uConsole (GPS)“ wird bei
  jedem Start und Beenden von gpsd (uconsole-gps) übernommen, Bahndaten (TLE) werden beim Öffnen

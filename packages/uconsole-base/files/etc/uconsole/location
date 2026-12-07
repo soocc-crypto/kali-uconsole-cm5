@@ -1,0 +1,4 @@
+# Heimatstandort der uConsole (Dezimalgrad). Leer = nur GPS.
+# Wird von uconsole-config (System → Standort) gesetzt, kann aber auch hier eingetragen werden.
+LAT=
+LON=
