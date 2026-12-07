@@ -8,12 +8,11 @@ set -u
 GAIN=${GAIN:-auto}; AGC=${AGC:-off}; PPM=${PPM:-0}; PORT=${PORT:-8505}
 LAT=${LAT:-}; LON=${LON:-}; EXTRA=${EXTRA:-}
 
-# Gerät 0 (einziger RTL-SDR am AIO-Board)
-set -- -d 0 -p "$PPM"
-# Verstärkung: auto → Tuner regelt selbst; sonst fester Wert + RTL-AGC nach Wunsch
-if [ "$GAIN" = auto ]; then
-    set -- "$@" -gr TUNER auto
-else
+# Kein -d: AIS-catcher nimmt den einzigen RTL-SDR am AIO-Board automatisch. (-d erwartet eine
+# SERIENNUMMER, nicht den Index – „-d 0“ sucht nach einem Stick mit SN 0 und findet nichts.)
+set -- -p "$PPM"
+# Verstärkung: auto (Standard von AIS-catcher) → nichts setzen; sonst fester Wert + RTL-AGC
+if [ "$GAIN" != auto ]; then
     set -- "$@" -gr TUNER "$GAIN" RTLAGC "$AGC"
 fi
 
