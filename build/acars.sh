@@ -100,6 +100,10 @@ make install DESTDIR="$LA_STAGE"
 # --- acarsdec bauen -------------------------------------------------------------------------
 AC_SRC=$(hole "$ACARS_REPO" "$ACARS_TAG" acarsdec-src)
 AC_VER=${ACARS_TAG#acarsdec-}
+# acarsdec setzt add_compile_options(-Ofast -march=native). Im qemu-Container zielt „native“
+# auf die Build-CPU, nicht auf den Cortex-A76 des CM5 → der echte Chip bekommt eine illegale
+# Instruktion (SIGILL in initRtl, Absturz beim Start). Auf die CPU des CM5 festnageln.
+sed -i 's/-march=native/-mcpu=cortex-a76/g' "$AC_SRC/CMakeLists.txt"
 rm -rf "$AC_SRC/build"; mkdir -p "$AC_SRC/build"; cd "$AC_SRC/build"
 cmake .. -DCMAKE_BUILD_TYPE=Release -Drtl=ON -DCMAKE_POLICY_VERSION_MINIMUM=3.5
 make -j"$JOBS"
