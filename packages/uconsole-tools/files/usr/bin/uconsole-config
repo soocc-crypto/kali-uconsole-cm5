@@ -90,11 +90,10 @@ kategorie_auswahl() {   # $1 = Kategorie, $2 = Überschrift
     local zeilen=() id pakete setup text wahl
     mapfile -t zeilen < <(eintraege "$1")
     [ ${#zeilen[@]} -gt 0 ] || { nachricht "$(t empty_category)" 8; return; }
-    local liste=() max=0 pmax=0 p1
+    local liste=() max=0
     for z in "${zeilen[@]}"; do
         IFS='|' read -r id pakete setup text <<< "$z"
         [ ${#text} -gt $max ] && max=${#text}
-        p1=${pakete%% *}; [ ${#p1} -gt $pmax ] && pmax=${#p1}
     done
     for z in "${zeilen[@]}"; do
         IFS='|' read -r id pakete setup text <<< "$z"
@@ -102,11 +101,11 @@ kategorie_auswahl() {   # $1 = Kategorie, $2 = Überschrift
         if [ -n "${NEU[$id]:-}" ]; then an=ON
         elif [ -n "${WEG[$id]:-}" ]; then an=OFF
         elif eintrag_da "$pakete"; then an=ON; fi
-        local luecke; printf -v luecke '%*s' $(( max - ${#text} + 3 )) ''
-        liste+=("$id" "$text$luecke${pakete%% *}" "$an")
+        liste+=("$id" "$text" "$an")
     done
-    # Fenster so breit wie der Inhalt (Rahmen + Kästchen + Text + Abstand + Paketname)
-    local h=$(( ${#zeilen[@]} + 9 )) w=$(( max + 3 + pmax + 14 )) kopf
+    # Fenster so breit wie der Text (Rahmen + Kästchen + Abstand); der Paketname steht nicht
+    # mehr in der Liste – er machte die Zeilen zu breit und half dem Nutzer nicht.
+    local h=$(( ${#zeilen[@]} + 9 )) w=$(( max + 13 )) kopf
     kopf=$(t checklist_help); [ $(( ${#kopf} + 6 )) -gt $w ] && w=$(( ${#kopf} + 6 ))
     [ $h -gt 24 ] && h=24; [ $w -gt "$B" ] && w=$B
     wahl=$(wt --checklist "$2\n$kopf" $h $w $(( h - 9 )) "${liste[@]}") || return
