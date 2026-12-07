@@ -89,7 +89,7 @@ hole() {   # $1 = Repo, $2 = Tag, $3 = Zielordner im Cache
 LA_SRC=$(hole "$LIBACARS_REPO" "$LIBACARS_TAG" libacars-src)
 LA_VER=${LIBACARS_TAG#v}
 rm -rf "$LA_SRC/build"; mkdir -p "$LA_SRC/build"; cd "$LA_SRC/build"
-cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_POLICY_VERSION_MINIMUM=3.5
 make -j"$JOBS"
 make install           # ins Container-System, damit die Decoder dagegen bauen
 ldconfig
@@ -101,7 +101,7 @@ make install DESTDIR="$LA_STAGE"
 AC_SRC=$(hole "$ACARS_REPO" "$ACARS_TAG" acarsdec-src)
 AC_VER=${ACARS_TAG#acarsdec-}
 rm -rf "$AC_SRC/build"; mkdir -p "$AC_SRC/build"; cd "$AC_SRC/build"
-cmake .. -DCMAKE_BUILD_TYPE=Release -Drtl=ON
+cmake .. -DCMAKE_BUILD_TYPE=Release -Drtl=ON -DCMAKE_POLICY_VERSION_MINIMUM=3.5
 make -j"$JOBS"
 AC_BIN=$(find "$AC_SRC/build" -maxdepth 2 -type f -name acarsdec | head -1)
 [[ -n $AC_BIN ]] || fehler "acarsdec-Programm nicht gefunden"
@@ -110,7 +110,7 @@ AC_BIN=$(find "$AC_SRC/build" -maxdepth 2 -type f -name acarsdec | head -1)
 VD_SRC=$(hole "$VDL2_REPO" "$VDL2_TAG" dumpvdl2-src)
 VD_VER=${VDL2_TAG#v}
 rm -rf "$VD_SRC/build"; mkdir -p "$VD_SRC/build"; cd "$VD_SRC/build"
-cmake .. -DCMAKE_BUILD_TYPE=Release -DRTLSDR=ON
+cmake .. -DCMAKE_BUILD_TYPE=Release -DRTLSDR=ON -DCMAKE_POLICY_VERSION_MINIMUM=3.5
 make -j"$JOBS"
 VD_BIN=$(find "$VD_SRC/build" -maxdepth 2 -type f -name dumpvdl2 | head -1)
 [[ -n $VD_BIN ]] || fehler "dumpvdl2-Programm nicht gefunden"
