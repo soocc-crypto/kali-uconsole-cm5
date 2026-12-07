@@ -24,6 +24,13 @@ if [ "$1" = configure ]; then
     done
     find /etc/systemd/system -xtype l -name 'uconsole-*.service' -delete 2>/dev/null || true
 
+    # Sperrdatei für den RTL-SDR anlegen (tmpfiles übernimmt es künftig beim Start)
+    if [ -d /run ]; then
+        [ -e /run/uconsole-sdr.lock ] || : > /run/uconsole-sdr.lock 2>/dev/null || true
+        chmod 666 /run/uconsole-sdr.lock 2>/dev/null || true
+    fi
+    [ -x "$(command -v systemd-tmpfiles)" ] && systemd-tmpfiles --create /usr/lib/tmpfiles.d/uconsole-sdr.conf >/dev/null 2>&1 || true
+
     # Paketquelle für große Pakete (GitHub Releases) passend zum Kanal eintragen
     /usr/lib/uconsole/large-source || true
 
