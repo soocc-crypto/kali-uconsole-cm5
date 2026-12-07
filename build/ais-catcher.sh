@@ -84,7 +84,7 @@ info "AIS-catcher $VER → $DEB_VERSION"
 # Bauen – CMake erkennt nur die vorhandenen SDR-Bibliotheken (hier nur librtlsdr)
 build=$SRC/build
 rm -rf "$build"; mkdir -p "$build"; cd "$build"
-cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_POLICY_VERSION_MINIMUM=3.5
 make -j"$JOBS"
 
 # Paketbaum: nur die Programmdatei (die Weboberfläche ist einkompiliert)
