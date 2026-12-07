@@ -113,9 +113,9 @@ kategorie_auswahl() {   # $1 = Kategorie, $2 = Überschrift
         IFS='|' read -r id pakete setup text <<< "$z"
         unset "NEU[$id]" "WEG[$id]"
         if [[ $wahl == *"\"$id\""* ]]; then
-            eintrag_da "$pakete" || NEU[$id]="$pakete|$setup"
+            eintrag_da "$pakete" || NEU[$id]="$pakete|$setup|$1"
         else
-            eintrag_da "$pakete" && WEG[$id]="$pakete|$setup"
+            eintrag_da "$pakete" && WEG[$id]="$pakete|$setup|$1"
         fi
     done
 }
@@ -124,8 +124,16 @@ vorgemerkt() { printf '%s: +%d / -%d' "$(t selected)" "${#NEU[@]}" "${#WEG[@]}";
 
 ausfuehren() {
     [ ${#NEU[@]} -gt 0 ] || [ ${#WEG[@]} -gt 0 ] || { nachricht "$(t nothing_changed)" 8; return 1; }
-    local inst=() entf=() id platz text
-    for id in "${!NEU[@]}"; do read -ra p <<< "${NEU[$id]%%|*}"; inst+=("${p[@]}"); done
+    # inst_rec = mit Recommends (Kali-Metapakete brauchen sie, um ihre Werkzeuge zu holen);
+    # inst_norec = ohne Recommends (unsere handverlesene Software – spart den Ballast, z. B.
+    # zieht GQRX sonst das ganze GNU-Radio-Paket samt Companion und Compiler-Stack nach)
+    local inst=() inst_rec=() inst_norec=() entf=() id platz text kat p
+    for id in "${!NEU[@]}"; do
+        IFS='|' read -r np _ kat <<< "${NEU[$id]}"
+        read -ra p <<< "$np"
+        inst+=("${p[@]}")
+        if [ "$kat" = software ]; then inst_norec+=("${p[@]}"); else inst_rec+=("${p[@]}"); fi
+    done
     for id in "${!WEG[@]}"; do read -ra p <<< "${WEG[$id]%%|*}"; entf+=("${p[@]}"); done
 
     kopf "$(t checking_space)"
@@ -141,18 +149,19 @@ ausfuehren() {
     protokoll_start
     kopf "$(t working)"
     local ok=1
-    if [ ${#inst[@]} -gt 0 ]; then apt-get -y "${APT_OPT[@]}" install "${inst[@]}" || ok=0; fi
+    if [ ${#inst_rec[@]} -gt 0 ]; then apt-get -y "${APT_OPT[@]}" install "${inst_rec[@]}" || ok=0; fi
+    if [ ${#inst_norec[@]} -gt 0 ]; then apt-get -y --no-install-recommends "${APT_OPT[@]}" install "${inst_norec[@]}" || ok=0; fi
     if [ ${#entf[@]} -gt 0 ]; then apt-get -y "${APT_OPT[@]}" remove "${entf[@]}" || ok=0; fi
     apt-get -y --purge autoremove || ok=0
     apt-get clean
     # Einrichtungsschritte
     local s
     for id in "${!NEU[@]}"; do
-        s=${NEU[$id]#*|}
+        IFS='|' read -r _ s _ <<< "${NEU[$id]}"
         [ "$s" != - ] && [ -x "$DATEN/setup/$s" ] && { echo "--- $(t setup): $s"; "$DATEN/setup/$s" install || ok=0; }
     done
     for id in "${!WEG[@]}"; do
-        s=${WEG[$id]#*|}
+        IFS='|' read -r _ s _ <<< "${WEG[$id]}"
         [ "$s" != - ] && [ -x "$DATEN/setup/$s" ] && { echo "--- $(t setup): $s"; "$DATEN/setup/$s" remove || ok=0; }
     done
     echo
