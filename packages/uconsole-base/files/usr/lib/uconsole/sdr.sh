@@ -2,16 +2,23 @@
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Der RTL-SDR kann immer nur von einem Programm benutzt werden. Jedes Programm hält den
-# SDR-Strom über einen eigenen Dienst (uconsole-sdr@<name>.service bzw. uconsole-aprs.service,
-# beide Requires=uconsole-sdr-power.service). Diese Datei wird von den Startern eingebunden:
+# Der RTL-SDR kann immer nur von EINEM Programm benutzt werden. Die Verriegelung läuft über
+# eine echte Dateisperre (flock auf /run/uconsole-sdr.lock): wer sie hält, hat den SDR – egal
+# ob ein anderes Programm oder dasselbe zweimal. Zusätzlich hält jedes Programm den SDR-Strom
+# über einen Dienst (uconsole-sdr@<name>.service bzw. uconsole-aprs.service). Diese Datei wird
+# von den Startern eingebunden:
 #
 #   . /usr/lib/uconsole/sdr.sh
-#   sdr_starten sdrpp "SDR++" || exit 1     # prüft Belegung, Strom an, wartet auf den Stick
+#   sdr_starten sdrpp "SDR++" || exit 1     # Sperre holen, Strom an, auf den Stick warten
 #   … Programm …
-#   sdr_stoppen sdrpp                        # Strom aus (nur wenn sdr_starten ihn eingeschaltet hat)
+#   sdr_stoppen sdrpp                        # Strom aus + Sperre frei (nur was sdr_starten tat)
 #
-# Neue SDR-Programme: Kennung + Anzeigename in SDR_NAMEN eintragen.
+# Die Sperre wird vom Starter-Prozess gehalten (Dateikennung 9). Stürzt er ab, gibt der Kernel
+# sie von selbst frei. Neue SDR-Programme: Kennung + Anzeigename in SDR_NAMEN eintragen.
+
+SDR_LOCK=/run/uconsole-sdr.lock
+SDR_HAELT_LOCK=0        # hält dieser Starter die Sperre gerade? (Dateikennung 9)
+SDR_BELEGT=             # nach sdr_lock_nehmen: Kennung des Belegenden, falls belegt
 
 # Anzeigenamen der Programme (Kennung → Name), für Hinweise „belegt durch …“
 declare -gA SDR_NAMEN=(
@@ -36,23 +43,52 @@ sdr_meldung() {
     return 0
 }
 
-# Wer benutzt den SDR gerade? Gibt die Kennung aus (leer = frei). $1 = eigene Kennung (wird ignoriert)
-sdr_belegt_durch() {
-    local eigen=${1:-} u k
-    if [[ $eigen != aprs ]] && systemctl -q is-active uconsole-aprs.service 2>/dev/null; then
-        echo aprs; return 0
+# Kennung des aktuellen Sperr-Halters (leer, wenn keiner eingetragen ist)
+sdr_owner() {
+    local w=
+    [[ -r $SDR_LOCK ]] && IFS= read -r w < "$SDR_LOCK" 2>/dev/null
+    printf '%s' "$w"
+}
+
+# Sperre für Programm $1 (Kennung) exklusiv holen. Rückgabe 0 = geholt, 1 = belegt.
+# Bei Erfolg bleibt die Dateikennung 9 offen (Sperre gehalten) bis sdr_lock_geben.
+# Bei „belegt“ steht der Belegende in $SDR_BELEGT.
+sdr_lock_nehmen() {
+    local kennung=$1
+    SDR_BELEGT=
+    # <> öffnet ohne zu leeren (sonst würde ein zweiter Starter den Halter-Namen löschen)
+    exec 9<>"$SDR_LOCK" 2>/dev/null || return 0   # Datei nicht da/öffenbar → ohne Sperre weiter
+    if flock -n 9; then
+        printf '%s\n' "$kennung" > "$SDR_LOCK" 2>/dev/null
+        SDR_HAELT_LOCK=1
+        return 0
     fi
-    while read -r u; do
-        k=${u#uconsole-sdr@}; k=${k%.service}
-        [[ -n $k && $k != "$eigen" ]] && { echo "$k"; return 0; }
-    done < <(systemctl list-units --state=active --no-legend --plain 'uconsole-sdr@*.service' 2>/dev/null | awk '{print $1}')
-    # Strom an, aber kein bekanntes Programm (z. B. von Hand per uconsole-ctl oder ein älterer Starter)
-    if systemctl -q is-active uconsole-sdr-power.service 2>/dev/null \
-       && ! systemctl -q is-active "uconsole-sdr@$eigen.service" 2>/dev/null \
-       && ! systemctl -q is-active uconsole-aprs.service 2>/dev/null; then
-        echo unbekannt; return 0
-    fi
+    SDR_BELEGT=$(sdr_owner); [[ -n $SDR_BELEGT ]] || SDR_BELEGT=unbekannt
+    exec 9>&- 2>/dev/null
     return 1
+}
+
+# Sperre wieder freigeben (nur wenn dieser Starter sie hält)
+sdr_lock_geben() {
+    (( SDR_HAELT_LOCK )) || return 0
+    flock -u 9 2>/dev/null
+    exec 9>&- 2>/dev/null
+    SDR_HAELT_LOCK=0
+    return 0
+}
+
+# Wer benutzt den SDR gerade? Gibt die Kennung aus (leer/Rückgabe 1 = frei).
+# $1 = eigene Kennung (nur noch für Aufrufer, die vor dem Start fragen; wird nicht ausgenommen,
+# damit auch ein zweiter Start desselben Programms als „belegt“ erkannt wird).
+sdr_belegt_durch() {
+    local w
+    exec 8<>"$SDR_LOCK" 2>/dev/null || return 1   # keine Sperrdatei → als frei behandeln
+    if flock -n 8; then
+        flock -u 8; exec 8>&-; return 1           # Sperre frei zu holen → SDR frei
+    fi
+    exec 8>&- 2>/dev/null
+    w=$(sdr_owner); [[ -n $w ]] || w=unbekannt
+    echo "$w"; return 0
 }
 
 sdr_name() { [[ $1 == unbekannt ]] && sdr_t "einem anderen Programm" "another program" || printf '%s' "${SDR_NAMEN[$1]:-$1}"; }
@@ -69,17 +105,18 @@ sdr_da() {
 
 # SDR für Programm $1 (Kennung) belegen; $2 = Anzeigename für Meldungen. Rückgabe 1 = belegt/Fehler
 sdr_starten() {
-    local kennung=$1 titel=${2:-$1} wer
+    local kennung=$1 titel=${2:-$1}
     SDR_GESTARTET=0
-    if wer=$(sdr_belegt_durch "$kennung"); then
-        sdr_meldung "$titel" "$(sdr_t "Der RTL-SDR wird gerade von $(sdr_name "$wer") benutzt. Erst dieses Programm schließen." \
-                                     "The RTL-SDR is in use by $(sdr_name "$wer"). Close that program first.")"
+    if ! sdr_lock_nehmen "$kennung"; then
+        sdr_meldung "$titel" "$(sdr_t "Der RTL-SDR wird gerade von $(sdr_name "$SDR_BELEGT") benutzt. Erst dieses Programm schließen." \
+                                     "The RTL-SDR is in use by $(sdr_name "$SDR_BELEGT"). Close that program first.")"
         return 1
     fi
     if ! systemctl -q is-active "uconsole-sdr@$kennung.service"; then
         if ! systemctl start "uconsole-sdr@$kennung.service"; then
             sdr_meldung "$titel" "$(sdr_t "Der RTL-SDR konnte nicht eingeschaltet werden (journalctl -u uconsole-sdr@$kennung)." \
                                          "The RTL-SDR could not be switched on (journalctl -u uconsole-sdr@$kennung).")" dialog-error
+            sdr_lock_geben
             return 1
         fi
         SDR_GESTARTET=1
@@ -98,9 +135,10 @@ sdr_starten() {
     return 0
 }
 
-# SDR für Programm $1 wieder freigeben (nur, wenn sdr_starten ihn eingeschaltet hat)
+# SDR für Programm $1 wieder freigeben: Strom aus (nur wenn sdr_starten ihn einschaltete) + Sperre frei
 sdr_stoppen() {
     (( SDR_GESTARTET )) && systemctl stop "uconsole-sdr@$1.service"
     SDR_GESTARTET=0
+    sdr_lock_geben
     return 0
 }

@@ -67,12 +67,11 @@ fi
 t() { sdr_t "$@"; }
 
 gestartet=0
-if ! systemctl -q is-active uconsole-aprs.service && wer=$(sdr_belegt_durch aprs); then
-    # Nur ein Programm am RTL-SDR: ein anderes hat ihn gerade (DAB+-Radio, SDR++ …)
-    sdr_meldung "Xastir" "$(t "Der RTL-SDR wird gerade von $(sdr_name "$wer") benutzt – Xastir läuft ohne Funk. Erst dieses Programm schließen." \
-                              "The RTL-SDR is in use by $(sdr_name "$wer") – Xastir runs without radio. Close that program first.")"
-elif ! systemctl -q is-active uconsole-aprs.service; then
-    if systemctl start uconsole-aprs.service; then
+if sdr_lock_nehmen aprs; then
+    # Wir haben den RTL-SDR (Sperre). Empfang einschalten, falls nicht eh schon an.
+    if systemctl -q is-active uconsole-aprs.service; then
+        gestartet=1   # Rest eines früheren Laufs → am Ende aufräumen
+    elif systemctl start uconsole-aprs.service; then
         gestartet=1
         # Direwolf öffnet Port 8000 erst, wenn der RTL-SDR am USB erschienen ist (einige Sekunden).
         # Ohne Warten meldet Xastir für Gerät 0 sofort „FEHLER“ und verbindet sich nicht neu.
@@ -85,6 +84,10 @@ elif ! systemctl -q is-active uconsole-aprs.service; then
         echo "$meldung" >&2
         command -v notify-send >/dev/null && notify-send -i dialog-warning "Xastir" "$meldung"
     fi
+else
+    # Nur ein Programm am RTL-SDR: ein anderes hat ihn gerade (DAB+-Radio, SDR++ …)
+    sdr_meldung "Xastir" "$(t "Der RTL-SDR wird gerade von $(sdr_name "$SDR_BELEGT") benutzt – Xastir läuft ohne Funk. Erst dieses Programm schließen." \
+                              "The RTL-SDR is in use by $(sdr_name "$SDR_BELEGT") – Xastir runs without radio. Close that program first.")"
 fi
 
 # Unter dem Namen „xastir“ starten: Die Desktop-Sitzung (KDE usw.) merkt sich diesen Befehl
@@ -95,4 +98,5 @@ rc=$?
 filter_setzen 5
 
 (( gestartet )) && systemctl stop uconsole-aprs.service
+sdr_lock_geben
 exit $rc
