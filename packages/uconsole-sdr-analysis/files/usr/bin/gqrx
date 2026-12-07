@@ -11,7 +11,6 @@ ORIGINAL=/usr/bin/gqrx.real
 case " $* " in *" -h "*|*" --help "*|*" -v "*|*" --version "*) exec "$ORIGINAL" "$@" ;; esac
 
 sdr_starten gqrx "GQRX" || exit 1
+trap 'sdr_stoppen gqrx' EXIT   # auch beim Schließen über X / SIGHUP aufräumen
 ( exec -a gqrx "$ORIGINAL" "$@" )
-rc=$?
-sdr_stoppen gqrx
-exit $rc
+exit $?

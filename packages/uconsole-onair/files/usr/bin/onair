@@ -25,7 +25,6 @@ else
     sdr_starten onair "$TITEL" || mit_sdr=0
 fi
 
+trap 'sdr_stoppen onair' EXIT   # auch beim Schließen über X / SIGHUP aufräumen (no-op ohne Empfänger)
 ( exec -a onair "$ORIGINAL" "$@" )
-rc=$?
-(( mit_sdr )) && sdr_stoppen onair
-exit $rc
+exit $?

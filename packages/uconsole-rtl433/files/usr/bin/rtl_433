@@ -17,11 +17,11 @@ done
 . /usr/lib/uconsole/sdr.sh
 sdr_starten rtl433 "rtl_433" || exit 1
 
-# Strg+C beendet rtl_433, nicht den Starter – danach geht der SDR aus
-# (ein Handler statt „ignorieren“: das Kind bekommt Strg+C ganz normal)
+# SDR in jedem Fall wieder freigeben – auch wenn das Terminalfenster mit X geschlossen
+# wird (dann kommt SIGHUP, und der EXIT-Trap läuft trotzdem).
+trap 'sdr_stoppen rtl433' EXIT
+# Strg+C beendet rtl_433, nicht den Starter (Handler statt „ignorieren“: das Kind
+# bekommt Strg+C ganz normal); danach läuft der Starter weiter in den EXIT-Trap.
 trap ':' INT
 ( exec -a rtl_433 "$ORIGINAL" "$@" )
-rc=$?
-
-sdr_stoppen rtl433
-exit $rc
+exit $?

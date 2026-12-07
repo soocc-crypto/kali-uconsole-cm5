@@ -90,13 +90,14 @@ else
                               "The RTL-SDR is in use by $(sdr_name "$SDR_BELEGT") – Xastir runs without radio. Close that program first.")"
 fi
 
+# Empfang + Sperre in jedem Fall wieder freigeben – auch beim Schließen über X / SIGHUP
+aufraeumen_aprs() { (( gestartet )) && systemctl stop uconsole-aprs.service 2>/dev/null; sdr_lock_geben; }
+trap aufraeumen_aprs EXIT
+
 # Unter dem Namen „xastir“ starten: Die Desktop-Sitzung (KDE usw.) merkt sich diesen Befehl
 # und stellt Xastir nach dem Anmelden über diesen Starter wieder her – nicht direkt über
 # xastir.real, das den Empfang nicht einschaltet.
 ( exec -a xastir "$ORIGINAL" "$@" )
 rc=$?
 filter_setzen 5
-
-(( gestartet )) && systemctl stop uconsole-aprs.service
-sdr_lock_geben
 exit $rc
