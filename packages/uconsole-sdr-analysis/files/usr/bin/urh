@@ -24,7 +24,6 @@ else
     sdr_starten urh "$TITEL" || mit_sdr=0
 fi
 
+trap 'sdr_stoppen urh' EXIT   # auch beim Schließen über X / SIGHUP aufräumen (no-op ohne Empfänger)
 ( exec -a urh "$ORIGINAL" "$@" )
-rc=$?
-(( mit_sdr )) && sdr_stoppen urh
-exit $rc
+exit $?

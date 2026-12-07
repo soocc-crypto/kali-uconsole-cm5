@@ -10,11 +10,9 @@ ORIGINAL=/usr/bin/welle-io.real
 . /usr/lib/uconsole/sdr.sh
 
 sdr_starten dab "$(sdr_t "DAB+-Radio" "DAB+ radio")" || exit 1
+trap 'sdr_stoppen dab' EXIT   # auch beim Schließen über X / SIGHUP aufräumen
 
 # Unter dem Namen „welle-io“ starten, damit die Desktop-Sitzung beim Wiederherstellen
 # diesen Starter nimmt und nicht das Original ohne SDR-Strom.
 ( exec -a welle-io "$ORIGINAL" "$@" )
-rc=$?
-
-sdr_stoppen dab
-exit $rc
+exit $?

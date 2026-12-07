@@ -15,11 +15,9 @@ esac
 
 . /usr/lib/uconsole/sdr.sh
 sdr_starten sdrpp "SDR++" || exit 1
+trap 'sdr_stoppen sdrpp' EXIT   # auch beim Schließen über X / SIGHUP aufräumen
 
 # Unter dem Namen „sdrpp“ starten, damit die Desktop-Sitzung beim Wiederherstellen
 # diesen Starter nimmt und nicht das Original ohne SDR-Strom.
 ( exec -a sdrpp "$ORIGINAL" "$@" )
-rc=$?
-
-sdr_stoppen sdrpp
-exit $rc
+exit $?
