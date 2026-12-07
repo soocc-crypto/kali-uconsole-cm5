@@ -7,6 +7,7 @@
 
 URL=http://127.0.0.1:8504/
 . /usr/lib/uconsole/sdr.sh
+. /usr/lib/uconsole/location.sh
 TITEL=$(sdr_t "Flugradar" "Flight radar")
 
 # Browser für ein eigenes Fenster (eigenes Profil → der Starter merkt, wann es zu ist)
@@ -27,6 +28,10 @@ for _ in $(seq 180); do
     [[ -n $(ss -Hltn 'sport = :8504' 2>/dev/null) ]] && break
     sleep 0.5
 done
+
+# Karte fest auf die Position zentrieren. tar1090 merkt sich sonst im Browserprofil die zuletzt
+# gezeigte Mitte (beim allerersten Start ohne Position ist das New York) und hält daran fest.
+pos=$(standort_holen 8) && URL="$URL?lat=${pos% *}&lon=${pos#* }&zoom=10"
 
 profil="${XDG_CACHE_HOME:-$HOME/.cache}/uconsole-flightradar"
 mkdir -p "$profil"
