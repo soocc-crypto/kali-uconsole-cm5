@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Inspectrum
+Comment=View and analyse recorded radio signals (IQ files) – no receiver needed
+Comment[de]=Aufgenommene Funksignale (IQ-Dateien) ansehen und analysieren – ohne Empfänger
+Exec=inspectrum %f
+Icon=inspectrum
+Terminal=false
+Categories=HamRadio;Science;Utility;
+Keywords=sdr;iq;spectrum;spektrum;signal;inspectrum;
+MimeType=application/octet-stream;
