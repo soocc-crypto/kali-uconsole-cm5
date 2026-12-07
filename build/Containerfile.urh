@@ -1,0 +1,11 @@
+# Build-Umgebung für build/urh.sh: Kali arm64 (läuft auf dem Laptop über qemu),
+# damit Universal Radio Hacker genau gegen die Kali-Bibliotheken der uConsole gebaut wird.
+# Wird von urh.sh automatisch gebaut und benutzt.
+FROM docker.io/kalilinux/kali-rolling
+
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      build-essential python3-dev python3-pip python3-setuptools python3-wheel \
+      python3-numpy cython3 pkg-config git file ca-certificates dpkg-dev \
+      librtlsdr-dev libusb-1.0-0-dev \
+ && rm -rf /var/lib/apt/lists/*

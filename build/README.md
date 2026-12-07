@@ -44,3 +44,7 @@ OnAir: `./build/onair.sh` übernimmt das fertige arm64-Paket von OnAir (on-air.d
 in einer festen Version unverändert (Prüfung gegen SHA256SUMS des Releases) → `out/onair/onair_*_arm64.deb`.
 Mit ca. 180 MB zu groß für GitHub Pages: `repo.sh` legt Pakete über 95 MB in die Paketquelle für große
 Pakete (GitHub Releases `large-<kanal>`, braucht `gh auth login`); uconsole-base trägt sie auf dem Gerät ein.
+
+URH (Universal Radio Hacker): `./build/urh.sh` baut URH aus einem festen Git-Tag im Kali-arm64-Container
+(qemu), nur mit RTL-SDR-Treiber → `out/urh/urh_<version>_arm64.deb`. uconsole-sdr-analysis empfiehlt `urh`
+und legt über dpkg-divert den SDR-Verriegelungs-Starter davor. Nach Python-Versionssprung in Kali neu bauen.
