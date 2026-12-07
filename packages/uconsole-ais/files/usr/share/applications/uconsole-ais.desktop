@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Ship radar
+Name[de]=Schiffsradar
+Comment=Ships via AIS with the RTL-SDR (AIS-catcher + map)
+Comment[de]=Schiffe per AIS mit dem RTL-SDR (AIS-catcher + Karte)
+Exec=uconsole-ais
+Icon=network-wireless
+Terminal=false
+Categories=Network;HamRadio;
+Keywords=ais;ship;schiff;aiscatcher;vessel;marine;
+StartupWMClass=uconsole-ais

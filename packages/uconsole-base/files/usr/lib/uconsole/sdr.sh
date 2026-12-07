@@ -30,6 +30,9 @@ declare -gA SDR_NAMEN=(
     [gqrx]="GQRX"
     [urh]="Universal Radio Hacker"
     [onair]="OnAir"
+    [ais]="Schiffsradar (AIS-catcher)"
+    [acars]="ACARS (acarsdec)"
+    [vdl2]="VDL2 (dumpvdl2)"
 )
 SDR_GESTARTET=0
 

@@ -1,0 +1,15 @@
+# uconsole-ais: Einstellungen für den AIS-Empfang (AIS-catcher) mit dem RTL-SDR des AIO-Boards
+# Verstärkung: auto (AIS-catcher/Tuner regelt selbst) oder fester Wert in dB, z. B. 33.8
+GAIN=auto
+# RTL-AGC (nur wenn GAIN NICHT auto): on oder off
+AGC=off
+# Frequenzkorrektur des Sticks in ppm
+PPM=0
+# Port der Weboberfläche (http://127.0.0.1:PORT/)
+PORT=8505
+# Eigener Standort für die Karte als harter Override (leer = GPS-Fix, sonst Heimat aus
+# uconsole-config → System → Standort). Dezimalgrad.
+LAT=
+LON=
+# Zusätzliche AIS-catcher-Optionen (für Fortgeschrittene, z. B. -s 2304k -a 192k)
+EXTRA=

@@ -1,0 +1,23 @@
+Package: uconsole-ais
+Version: @VERSION@
+Architecture: all
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Section: hamradio
+Priority: optional
+Depends: uconsole-base (>= @VERSION@), uconsole-ctl, ais-catcher, iproute2, polkitd, libnotify-bin, firefox-esr | firefox | chromium
+Recommends: uconsole-gps
+Description: Schiffsradar (AIS) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Empfängt Schiffe per AIS (161,975 + 162,025 MHz) mit AIS-catcher über den
+ RTL-SDR der HackerGadgets AIO V2 und zeigt sie auf einer Karte – nur auf dem
+ Gerät (http://127.0.0.1:8505/), in einem eigenen Browserfenster.
+ .
+ Der Startmenü-Eintrag „Schiffsradar“ schaltet RTL-SDR und Empfang ein; Fenster
+ zu = alles aus. Eigener Standort für die Karte vom GPS (uconsole-gps) oder aus
+ /etc/default/uconsole-ais.
+ .
+ Hinweis: AIS-catcher bindet die Weboberfläche an alle Netzwerk-Schnittstellen;
+ im Hotspot/WLAN ist sie damit auch von anderen Geräten im selben Netz erreichbar.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade
+ Flugradar, APRS, DAB+-Radio oder SDR++, startet das Schiffsradar nicht und
+ meldet das.

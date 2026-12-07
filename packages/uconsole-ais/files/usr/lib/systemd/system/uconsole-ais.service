@@ -1,0 +1,14 @@
+# uconsole-ais: AIS-Empfang (AIS-catcher) mit dem RTL-SDR des AIO-Boards.
+# Läuft nur, solange die Karte „Schiffsradar“ offen ist (Starter uconsole-ais).
+[Unit]
+Description=uConsole: AIS-Empfang (AIS-catcher) mit dem RTL-SDR
+Requires=uconsole-sdr@ais.service
+After=uconsole-sdr@ais.service
+
+[Service]
+ExecStart=/usr/lib/uconsole-ais/receive
+EnvironmentFile=-/etc/default/uconsole-ais
+DynamicUser=yes
+SupplementaryGroups=plugdev
+Restart=on-failure
+RestartSec=3

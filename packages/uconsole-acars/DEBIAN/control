@@ -1,0 +1,20 @@
+Package: uconsole-acars
+Version: @VERSION@
+Architecture: all
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Section: hamradio
+Priority: optional
+Depends: uconsole-base (>= @VERSION@), uconsole-ctl, acarsdec, dumpvdl2, polkitd, libnotify-bin
+Description: ACARS/VDL2 (Flugfunk-Textnachrichten) mit dem RTL-SDR des AIO-Boards
+ Dekodiert digitale Flugfunk-Textnachrichten über den RTL-SDR der HackerGadgets
+ AIO V2:
+  * ACARS (acarsdec) auf 131,525 / 131,725 / 131,825 MHz
+  * VDL Mode 2 (dumpvdl2) auf 136,975 MHz
+ .
+ Die Startmenü-Einträge „ACARS“ und „VDL2“ öffnen ein Terminal; der RTL-SDR geht
+ dabei an und beim Schließen wieder aus. Frequenzen, Verstärkung und ppm stehen in
+ /etc/default/uconsole-acars.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade ein
+ anderes (Flugradar, Schiffsradar, DAB+-Radio, SDR++, APRS …), startet es nicht
+ und meldet das.
