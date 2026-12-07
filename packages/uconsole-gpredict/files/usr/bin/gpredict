@@ -30,7 +30,9 @@ standort_setzen() {
     [[ -e $qth ]] || return 0
     # erste Fassung dieses Pakets trug noch Typ GPSD ein – den kann Kalis gpredict nicht
     sed -i 's/^QTH_TYPE=1$/QTH_TYPE=0/' "$qth"
-    pos=$(/usr/lib/uconsole-gps/gpsd-client position "$1" 2>/dev/null) || return 0
+    # GPS-Fix zuerst (bis $1 s), sonst die in uconsole-config gesetzte Heimatposition
+    . /usr/lib/uconsole/location.sh
+    pos=$(standort_holen "$1") || return 0
     sed -i -e "s/^LAT=.*/LAT=${pos% *}/" -e "s/^LON=.*/LON=${pos#* }/" "$qth"
 }
 

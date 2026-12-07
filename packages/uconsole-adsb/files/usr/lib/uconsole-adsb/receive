@@ -5,9 +5,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -u
 GAIN=${GAIN:-auto}; PPM=${PPM:-0}; MAX_RANGE=${MAX_RANGE:-300}; LAT=${LAT:-}; LON=${LON:-}
-if [ -z "$LAT" ] && [ -x /usr/lib/uconsole-gps/gpsd-client ]; then
-    pos=$(/usr/lib/uconsole-gps/gpsd-client position 8 2>/dev/null) || pos=""
-    if [ -n "$pos" ]; then LAT=${pos% *}; LON=${pos#* }; fi
+# LAT/LON in /etc/default/uconsole-adsb sind ein harter Override; sonst GPS-Fix, sonst Heimat
+if [ -z "$LAT" ] || [ -z "$LON" ]; then
+    . /usr/lib/uconsole/location.sh
+    pos=$(standort_holen 8) && { LAT=${pos% *}; LON=${pos#* }; }
 fi
 set -- --device-type rtlsdr --gain "$GAIN" --ppm "$PPM" \
        --write-json /run/readsb --write-json-every 1 --max-range "$MAX_RANGE" --quiet
