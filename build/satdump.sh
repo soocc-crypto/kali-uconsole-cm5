@@ -85,7 +85,8 @@ info "SatDump $VER → $DEB_VERSION"
 # Lauf neu und setzt den Zeitstempel → make baut alles neu, was den Header einbindet; v. a.
 # calibration.h ist weit eingebunden. Darum vorher per grep prüfen, ob noch etwas zu ändern ist.)
 # (1) -march=native rauswerfen (zielt im qemu-Container auf die falsche CPU → SIGILL auf dem CM5).
-grep -rlZ -- '-march=native' "$SRC" --include=CMakeLists.txt --include='*.cmake' 2>/dev/null \
+# grep ohne Treffer liefert Exit 1 → mit set -e/pipefail würde das Skript hier abbrechen → || true
+{ grep -rlZ -- '-march=native' "$SRC" --include=CMakeLists.txt --include='*.cmake' 2>/dev/null || true; } \
     | xargs -0 -r sed -i 's/-march=native/-mcpu=cortex-a76/g'
 # (2) GCC 15 / libvolk-Kollision: calibration.h definiert c1/c2/e_num als Makros; die neuere
 #     volk_common.h benutzt c1/c2 als Bezeichner in ihren Polynom-Funktionen → "expected
