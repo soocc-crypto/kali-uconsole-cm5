@@ -1,0 +1,20 @@
+Package: uconsole-wmbusmeters
+Version: @VERSION@
+Architecture: all
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Section: hamradio
+Priority: optional
+Depends: uconsole-base (>= @VERSION@), uconsole-ctl, wmbusmeters, rtl-wmbus, rtl-sdr, polkitd, libnotify-bin
+Description: wM-Bus-Verbrauchszähler auf 868 MHz lesen (ClockworkPi uConsole)
+ Empfängt Wireless-M-Bus-Telegramme (868,95 MHz) mit dem RTL-SDR des AIO-Boards
+ über wmbusmeters + rtl_wmbus. So lassen sich Funk-Verbrauchszähler mitlesen:
+ Heizkostenverteiler an den Heizkörpern, Wärmemengen-, Wasser- und Stromzähler.
+ .
+ Der Startmenü-Eintrag öffnet ein Terminal; der RTL-SDR geht dabei an und beim
+ Schließen wieder aus. Ohne Zähler-Definition zeigt es, WELCHE Zähler funken
+ (Hersteller, ID). Die meisten Zähler senden AES-verschlüsselt – den Messwert
+ gibt es nur mit dem Schlüssel des Zählers (Zähler-Definition in
+ /etc/default/uconsole-wmbusmeters eintragen).
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade ein
+ anderes (Funksensoren, Flugradar, DAB+ …), startet es nicht und meldet das.

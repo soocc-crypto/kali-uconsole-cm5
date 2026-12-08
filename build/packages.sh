@@ -132,6 +132,9 @@ bauen uconsole-acars "$REPO_DIR/packages/uconsole-acars/files" "$REPO_DIR/packag
 # --- uconsole-sdrangel (SDRangel kommt fertig aus Kali, nur Starter-Wrapper) ---
 bauen uconsole-sdrangel "$REPO_DIR/packages/uconsole-sdrangel/files" "$REPO_DIR/packages/uconsole-sdrangel/DEBIAN"
 
+# --- uconsole-wmbusmeters (wmbusmeters + rtl-wmbus aus Kali, nur Starter-Wrapper) ---
+bauen uconsole-wmbusmeters "$REPO_DIR/packages/uconsole-wmbusmeters/files" "$REPO_DIR/packages/uconsole-wmbusmeters/DEBIAN"
+
 # --- Kernel-Metapakete: zeigen immer auf den neuesten gebauten Kernel ihres Zweigs ----
 #   linux-image-uconsole-lts  (+ headers)  ← out/kernel/    Kanal stable
 #   linux-image-uconsole-7    (+ headers)  ← out/kernel-7/  Kanal testing

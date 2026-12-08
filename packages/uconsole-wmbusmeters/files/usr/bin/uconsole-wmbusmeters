@@ -1,0 +1,37 @@
+#!/bin/bash
+# uconsole-wmbusmeters – wM-Bus-Verbrauchszähler auf 868 MHz mitlesen (Startmenü „wM-Bus-Zähler“).
+# Schaltet den RTL-SDR des AIO-Boards ein, startet wmbusmeters im Terminal und schaltet den
+# SDR beim Schließen wieder aus (auch über das Fenster-X → SIGHUP → EXIT-Trap).
+# Der RTL-SDR kann immer nur von einem Programm benutzt werden (/usr/lib/uconsole/sdr.sh).
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+. /usr/lib/uconsole/sdr.sh
+[ -r /etc/default/uconsole-wmbusmeters ] && . /etc/default/uconsole-wmbusmeters
+
+titel="wM-Bus-Zähler (wmbusmeters)"
+if [[ -n ${WMBUS_ARGS:-} ]]; then
+    read -ra cmd <<< "wmbusmeters $WMBUS_ARGS"
+else
+    cmd=(wmbusmeters)
+    read -ra opts <<< "${OPTS:---logtelegrams}"
+    cmd+=("${opts[@]}" "rtlwmbus:${FREQ:-868.95M}")
+    read -ra extra <<< "${WMBUS_EXTRA:-}"
+    cmd+=("${extra[@]}")
+fi
+
+echo "$titel · ${cmd[*]}"
+echo "$(sdr_t "Beenden mit Strg+C. Ohne Zähler-Definition wird nur gezeigt, welche Zähler funken." \
+             "Quit with Ctrl+C. Without a meter definition it only shows which meters transmit.")"
+echo
+
+sdr_starten wmbus "$titel" || exit 1
+trap 'sdr_stoppen wmbus' EXIT   # auch beim Schließen über X / SIGHUP aufräumen
+trap ':' INT                    # Strg+C beendet wmbusmeters, nicht den Starter
+
+"${cmd[@]}"
+rc=$?
+
+echo
+read -rp "$(sdr_t "Fertig – Enter schließt das Fenster." "Done – press Enter to close the window.")" _
+exit $rc

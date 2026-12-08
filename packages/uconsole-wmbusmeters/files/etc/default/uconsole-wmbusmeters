@@ -1,0 +1,24 @@
+# uconsole-wmbusmeters: Einstellungen fürs Mitlesen von wM-Bus-Verbrauchszählern (868 MHz)
+
+# Frequenz des RTL-SDR. 868.95M = T1/C1 (in Deutschland üblich). Für zusätzlich S1
+# bräuchte rtl_wmbus 868.625M mit -s (dann WMBUS_ARGS unten selbst setzen).
+FREQ=868.95M
+
+# Optionen für wmbusmeters. --logtelegrams zeigt jedes empfangene Telegramm (Hersteller/ID),
+# auch ohne Zähler-Definition – so sieht man erstmal, was überhaupt funkt.
+OPTS=--logtelegrams
+
+# Zähler-Definitionen, um WERTE zu dekodieren (sonst nur „welcher Zähler funkt“).
+# Format je Zähler: NAME TREIBER ID SCHLÜSSEL   (mehrere hintereinander möglich)
+#   NAME     = frei wählbar
+#   TREIBER  = z. B. auto, multical302, qcaloric, apator162 … (siehe wmbusmeters --listdrivers)
+#   ID       = 8-stellige Zähler-ID (steht meist auf dem Zähler / in den Telegrammen)
+#   SCHLÜSSEL= 32-stelliger AES-Schlüssel des Zählers, oder NOKEY bei unverschlüsselt
+# Beispiel:
+#   WMBUS_EXTRA="Heizung auto 12345678 00112233445566778899AABBCCDDEEFF"
+WMBUS_EXTRA=
+
+# Komplette wmbusmeters-Befehlszeile selbst setzen (ohne „wmbusmeters“); überschreibt
+# FREQ/OPTS/WMBUS_EXTRA, wenn gesetzt. Beispiel für S1+T1/C1:
+#   WMBUS_ARGS="--logtelegrams rtlwmbus:868.625M:s1"
+WMBUS_ARGS=
