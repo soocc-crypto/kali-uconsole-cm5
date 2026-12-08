@@ -172,7 +172,8 @@ if [[ $suite == dev ]]; then
                "$BUILD_DIR"/out/onair/*.deb \
                "$BUILD_DIR"/out/urh/*.deb \
                "$BUILD_DIR"/out/ais-catcher/*.deb \
-               "$BUILD_DIR"/out/acars/*.deb; do
+               "$BUILD_DIR"/out/acars/*.deb \
+               "$BUILD_DIR"/out/satdump/*.deb; do
         # GitHub Pages nimmt keine Dateien über 100 MB an → Paketquelle für große Pakete
         if (( $(stat -c %s "$deb") > GROSS_MB*1024*1024 )); then
             gross_aufnehmen "$deb"; continue

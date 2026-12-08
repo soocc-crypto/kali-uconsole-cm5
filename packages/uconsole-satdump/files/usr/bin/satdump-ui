@@ -1,0 +1,23 @@
+#!/bin/bash
+# satdump-ui – Starter von uconsole-satdump (das Original liegt unverändert als /usr/bin/satdump-ui.real)
+# Schaltet vor SatDump den RTL-SDR des AIO-Boards ein und danach wieder aus.
+# Der RTL-SDR kann immer nur von einem Programm benutzt werden: Ist er belegt (Flugradar,
+# Schiffsradar, DAB+ …), startet SatDump nicht und meldet, wer ihn gerade hat (/usr/lib/uconsole/sdr.sh).
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+ORIGINAL=/usr/bin/satdump-ui.real
+
+# Nur Hilfe/Version: ohne SDR
+case " $* " in
+    *" -h "*|*" --help "*|*" -v "*|*" --version "*) exec -a satdump-ui "$ORIGINAL" "$@" ;;
+esac
+
+. /usr/lib/uconsole/sdr.sh
+sdr_starten satdump "SatDump" || exit 1
+trap 'sdr_stoppen satdump' EXIT   # auch beim Schließen über X / SIGHUP aufräumen
+
+# Unter dem Namen „satdump-ui“ starten, damit die Desktop-Sitzung beim Wiederherstellen
+# diesen Starter nimmt und nicht das Original ohne SDR-Strom.
+( exec -a satdump-ui "$ORIGINAL" "$@" )
+exit $?
