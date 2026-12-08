@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Tempest-SDR
+Comment=Reconstruct what's on a screen from its RF emissions (RTL-SDR)
+Comment[de]=Bildschirminhalt aus der Funkabstrahlung rekonstruieren (RTL-SDR)
+Exec=uconsole-tempest
+Icon=video-display
+Terminal=false
+Categories=Network;HamRadio;
+Keywords=tempest;sdr;eavesdrop;screen;rf;vaneck;abstrahlung;bildschirm;
+StartupWMClass=JTempestSDR

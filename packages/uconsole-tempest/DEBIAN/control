@@ -1,0 +1,16 @@
+Package: uconsole-tempest
+Version: @VERSION@
+Architecture: all
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Section: hamradio
+Priority: optional
+Depends: uconsole-base (>= @VERSION@), uconsole-ctl, tempest-sdr, polkitd, libnotify-bin
+Description: Tempest-SDR mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Tempest-SDR (deltj/TempestSDR, unverändert aus dem Quellcode gebaut – Paket
+ tempest-sdr) macht die unbeabsichtigte Funkabstrahlung von Bildschirmen sichtbar
+ und rekonstruiert daraus grob das Bild (van-Eck-Phreaking). Für Lehre und Demo.
+ Der Startmenü-Eintrag schaltet den RTL-SDR beim Öffnen ein und beim Schließen aus.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade ein
+ anderes SDR-Programm (APRS, SatDump, SDR++ …), startet Tempest-SDR nicht und
+ meldet, wer den RTL-SDR gerade hat.

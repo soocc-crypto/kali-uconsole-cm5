@@ -1,0 +1,13 @@
+# Build-Umgebung für build/tempest-sdr.sh: Kali arm64 (läuft über qemu auf dem Laptop).
+# Tempest-SDR (deltj/TempestSDR, GPL-3.0) ist eine Java-GUI mit nativen JNI-Bibliotheken.
+# Wir bauen es aus dem Quellcode für arm64. Nur das RTL-SDR-Plugin wird mitgebaut; die anderen
+# SDR-Plugins (Airspy/HackRF/BladeRF/UHD) werden aus der PLUGINS-Liste entfernt, damit wir ihre
+# -dev-Pakete nicht brauchen.
+FROM docker.io/kalilinux/kali-rolling
+
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      default-jdk ca-certificates git make gcc g++ file dpkg-dev binutils \
+      librtlsdr-dev libusb-1.0-0-dev \
+      libboost-thread-dev libboost-program-options-dev \
+ && rm -rf /var/lib/apt/lists/*

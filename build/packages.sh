@@ -138,6 +138,9 @@ bauen uconsole-wmbusmeters "$REPO_DIR/packages/uconsole-wmbusmeters/files" "$REP
 # --- uconsole-satdump (satdump baut build/satdump.sh; hier nur Starter-Wrapper) ---
 bauen uconsole-satdump "$REPO_DIR/packages/uconsole-satdump/files" "$REPO_DIR/packages/uconsole-satdump/DEBIAN"
 
+# --- uconsole-tempest (tempest-sdr baut build/tempest-sdr.sh; hier nur Starter-Wrapper) ---
+bauen uconsole-tempest "$REPO_DIR/packages/uconsole-tempest/files" "$REPO_DIR/packages/uconsole-tempest/DEBIAN"
+
 # --- Kernel-Metapakete: zeigen immer auf den neuesten gebauten Kernel ihres Zweigs ----
 #   linux-image-uconsole-lts  (+ headers)  ← out/kernel/    Kanal stable
 #   linux-image-uconsole-7    (+ headers)  ← out/kernel-7/  Kanal testing
