@@ -108,10 +108,17 @@ mkdir -p "$build"; cd "$build"
 # (unkritisch, da die Funktion nie instanziiert wird). -std=gnu17 hält den C-Teil (libacars)
 # von den strengeren C23-Regeln (Funktionszeiger, leere Parameterlisten) fern. -Wno-error sorgt
 # dafür, dass keine dieser Warnungen den Build abbricht.
+# HDF5 liegt bei Debian/Kali nicht im Standard-Lib-Pfad, sondern unter
+# /usr/lib/<triplet>/hdf5/serial/. Ohne -L dort findet der Linker -lhdf5/-lhdf5_hl nicht
+# (Plugin official_products_support). Den SONAME der realen libhdf5_serial.so.* findet der
+# Loader auf dem Gerät im Standardpfad, Laufzeit ist also in Ordnung.
+hdf5dir="/usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)/hdf5/serial"
 cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_GUI=ON \
          -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
          -DCMAKE_CXX_FLAGS="-fpermissive -Wno-error" \
-         -DCMAKE_C_FLAGS="-std=gnu17 -Wno-error"
+         -DCMAKE_C_FLAGS="-std=gnu17 -Wno-error" \
+         -DCMAKE_SHARED_LINKER_FLAGS="-L$hdf5dir" \
+         -DCMAKE_EXE_LINKER_FLAGS="-L$hdf5dir"
 make -j"$JOBS"
 
 STAGE=$(mktemp -d)
