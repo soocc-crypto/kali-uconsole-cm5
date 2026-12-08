@@ -1,0 +1,22 @@
+kali-uconsole-cm5 – Autoren / Authors
+=====================================
+
+Copyright (C) 2026 soocc-crypto
+  <soocc-crypto@users.noreply.github.com>
+  https://github.com/soocc-crypto/kali-uconsole-cm5
+
+Der gesamte eigene Code dieses Projekts stammt von soocc-crypto und steht unter
+GPL-3.0-or-later (Kernel-Code unter kernel/: GPL-2.0). Die Copyright- und
+Lizenzvermerke in den einzelnen Dateien dürfen bei Weitergabe nicht entfernt
+werden.
+
+All original code in this project is by soocc-crypto and licensed under
+GPL-3.0-or-later (kernel code under kernel/: GPL-2.0). The copyright and license
+notices in the individual files must not be removed on redistribution.
+
+Fremdsoftware / third-party software
+------------------------------------
+Dieses Projekt baut und verteilt unveränderte Fremdsoftware über eigene
+Build-Skripte (z. B. SatDump, SDR++Brown, TempestSDR, AIS-catcher, acarsdec,
+dumpvdl2, ZephCore). Diese behalten ihre jeweiligen Lizenzen und Urheber; siehe
+die Kopfzeilen der build/*.sh-Skripte und die Projekt-Links dort.

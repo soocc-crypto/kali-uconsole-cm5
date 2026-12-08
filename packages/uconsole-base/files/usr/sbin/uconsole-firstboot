@@ -482,6 +482,27 @@ nachholen() {
     exit 0
 }
 
+# --- Willkommen / Urheberschaft ---------------------------------------------------------------
+# Einmaliger Hinweis beim ersten Start: Projekt, Urheber, Lizenz. Bleibt bei Weitergabe sichtbar.
+willkommen() {
+    whiptail --title "$TITEL" --msgbox "$(t \
+"uConsole – Kali-Linux-Image für die ClockworkPi uConsole (CM5)
+
+© 2026 soocc-crypto · GPL-3.0-or-later
+github.com/soocc-crypto/kali-uconsole-cm5
+
+Freie Software: nutzen, ändern und weitergeben ist erlaubt. Bei Weitergabe
+muss die Quelle (soocc-crypto) genannt bleiben." \
+"uConsole – Kali Linux image for the ClockworkPi uConsole (CM5)
+
+© 2026 soocc-crypto · GPL-3.0-or-later
+github.com/soocc-crypto/kali-uconsole-cm5
+
+Free software: use, modify and share are allowed. On redistribution the
+original source (soocc-crypto) must stay credited.")" 16 72
+    return 0
+}
+
 # --- Ablauf ------------------------------------------------------------------------------------
 
 TEST=nein
@@ -495,12 +516,12 @@ fi
 log "Ersteinrichtung startet"
 setterm --blank 0 2>/dev/null
 sleep 2; clear   # letzte Startmeldungen abwarten, dann sauberer Bildschirm
-SCHRITTE=(frage_sprache frage_ziel frage_zeitzone frage_benutzer frage_root frage_ssh frage_akku frage_wlan frage_desktop zusammenfassung)
+SCHRITTE=(frage_sprache willkommen frage_ziel frage_zeitzone frage_benutzer frage_root frage_ssh frage_akku frage_wlan frage_desktop zusammenfassung)
 if [ -f "$SPRACHE_UEBERNEHMEN" ]; then
     # nach dem Umzug von der SD-Karte: Sprache steht schon fest, Ziel ist erledigt
     read -r SPRACHE LOCALE < "$SPRACHE_UEBERNEHMEN"
     log "Sprache übernommen: $SPRACHE $LOCALE"
-    SCHRITTE=(frage_zeitzone frage_benutzer frage_root frage_ssh frage_akku frage_wlan frage_desktop zusammenfassung)
+    SCHRITTE=(willkommen frage_zeitzone frage_benutzer frage_root frage_ssh frage_akku frage_wlan frage_desktop zusammenfassung)
 fi
 i=0; richtung=1
 while [ "$i" -lt "${#SCHRITTE[@]}" ]; do
