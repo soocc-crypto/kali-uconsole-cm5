@@ -81,16 +81,20 @@ VER=${SATDUMP_TAG#v}
 DEB_VERSION="${VER}-${PKG_REVISION}"
 info "SatDump $VER → $DEB_VERSION"
 
-# Quell-Patches (idempotent, laufen auch bei KEEP_BUILD, damit Fixes beim Wiederaufnehmen ankommen):
+# Quell-Patches – nur anfassen, wenn wirklich nötig. (sed -i schreibt die Datei sonst bei jedem
+# Lauf neu und setzt den Zeitstempel → make baut alles neu, was den Header einbindet; v. a.
+# calibration.h ist weit eingebunden. Darum vorher per grep prüfen, ob noch etwas zu ändern ist.)
 # (1) -march=native rauswerfen (zielt im qemu-Container auf die falsche CPU → SIGILL auf dem CM5).
-find "$SRC" \( -name CMakeLists.txt -o -name '*.cmake' \) -print0 \
-    | xargs -0 sed -i 's/-march=native/-mcpu=cortex-a76/g'
+grep -rlZ -- '-march=native' "$SRC" --include=CMakeLists.txt --include='*.cmake' 2>/dev/null \
+    | xargs -0 -r sed -i 's/-march=native/-mcpu=cortex-a76/g'
 # (2) GCC 15 / libvolk-Kollision: calibration.h definiert c1/c2/e_num als Makros; die neuere
 #     volk_common.h benutzt c1/c2 als Bezeichner in ihren Polynom-Funktionen → "expected
 #     unqualified-id". Fix wie im Upstream/AUR-Patch: aus den #define-Makros getypte
 #     constexpr-Konstanten machen, dann lecken sie nicht mehr in volk-Header.
 cal="$SRC/src-core/common/calibration.h"
-[[ -f $cal ]] && sed -i -E 's/^#define (c1|c2|e_num) (.+)$/constexpr double \1 = \2;/' "$cal"
+if [[ -f $cal ]] && grep -q '^#define c1 ' "$cal"; then
+    sed -i -E 's/^#define (c1|c2|e_num) (.+)$/constexpr double \1 = \2;/' "$cal"
+fi
 
 build=$SRC/build
 # KEEP_BUILD=1 behält das Build-Verzeichnis (Wiederaufnahme nach Abbruch, spart den Neuaufbau).
