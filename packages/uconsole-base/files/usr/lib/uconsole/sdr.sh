@@ -34,6 +34,7 @@ declare -gA SDR_NAMEN=(
     [acars]="ACARS (acarsdec)"
     [vdl2]="VDL2 (dumpvdl2)"
     [sdrangel]="SDRangel"
+    [wmbus]="wM-Bus-Zähler (wmbusmeters)"
 )
 SDR_GESTARTET=0
 

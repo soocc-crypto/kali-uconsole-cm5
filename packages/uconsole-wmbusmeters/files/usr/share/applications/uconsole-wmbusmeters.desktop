@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=wM-Bus meters
+Name[de]=wM-Bus-Zähler
+Comment=Read wireless M-Bus utility meters on 868 MHz with the RTL-SDR
+Comment[de]=Funk-Verbrauchszähler (wM-Bus) auf 868 MHz mit dem RTL-SDR lesen
+Exec=uconsole-wmbusmeters
+Icon=utilities-system-monitor
+Terminal=true
+Categories=HamRadio;Network;
+Keywords=wmbus;wmbusmeters;meter;zaehler;heizung;868;mbus;
