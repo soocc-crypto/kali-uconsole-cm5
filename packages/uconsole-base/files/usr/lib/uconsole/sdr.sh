@@ -36,6 +36,7 @@ declare -gA SDR_NAMEN=(
     [sdrangel]="SDRangel"
     [wmbus]="wM-Bus-Zähler (wmbusmeters)"
     [satdump]="SatDump"
+    [tempest]="Tempest-SDR"
 )
 SDR_GESTARTET=0
 

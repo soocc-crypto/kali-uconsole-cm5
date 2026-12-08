@@ -1,0 +1,13 @@
+#!/bin/bash
+# uconsole-tempest – Tempest-SDR (Bildschirm-Abstrahlung sichtbar machen) mit dem RTL-SDR des
+# AIO-Boards. Schaltet vor dem Start den RTL-SDR ein, beim Schließen wieder aus.
+# Der RTL-SDR kann immer nur von einem Programm benutzt werden (/usr/lib/uconsole/sdr.sh).
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+. /usr/lib/uconsole/sdr.sh
+sdr_starten tempest "Tempest-SDR" || exit 1
+trap 'sdr_stoppen tempest' EXIT   # auch beim Schließen über X / SIGHUP aufräumen
+
+tempest-sdr "$@"
+exit $?
