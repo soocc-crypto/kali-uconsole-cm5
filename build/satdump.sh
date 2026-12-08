@@ -148,10 +148,23 @@ Description: SatDump – Wettersatelliten empfangen und Bilder dekodieren (RTL-S
  RTL-SDR des AIO-Boards mit ein und aus (ein Programm am SDR gleichzeitig).
 CTL
 
-# Abhängigkeiten automatisch (fftw, volk, nng, glfw, hdf5, librtlsdr, libcurl …) + Laufzeit zenity
-( cd "$STAGE" && dpkg-shlibdeps -O --ignore-missing-info $(find usr/bin usr/lib -type f \( -name 'satdump*' -o -name '*.so*' \) 2>/dev/null) 2>/dev/null ) >/tmp/s || true
-extra=$(sed -n 's/^shlibs:Depends=//p' /tmp/s 2>/dev/null)
-printf 'Depends: zenity%s\n' "${extra:+, $extra}" >> "$STAGE/DEBIAN/control"
+# Laufzeit-Abhängigkeiten (fftw, volk, nng, glfw, hdf5, librtlsdr, libcurl …) + Laufzeit zenity.
+# dpkg-shlibdeps braucht eine debian/control-Umgebung und lieferte hier nichts Verlässliches
+# (libnng & Co. fehlten im Depends). Stattdessen die von ALLEN gebauten Binärdateien (satdump,
+# satdump-ui und alle Plugin-.so) benötigten SONAMEs auslesen, im System zu Dateien auflösen und
+# die zugehörigen Debian-Pakete als Depends eintragen. Eigene, im Paket mitgelieferte Bibliotheken
+# (libsatdump_core.so, lib*_support.so) kennt ldconfig nicht → werden übersprungen.
+declare -A dep_pkgs
+while read -r so; do
+    [[ -z $so ]] && continue
+    libpath=$(ldconfig -p | awk -v s="$so" '$1==s {print $NF; exit}')
+    [[ -z $libpath ]] && continue
+    pkg=$(dpkg -S "$libpath" 2>/dev/null | head -n1 | cut -d: -f1)
+    [[ -n $pkg ]] && dep_pkgs[$pkg]=1
+done < <(find "$STAGE/usr" -type f -exec objdump -p {} + 2>/dev/null | awk '/NEEDED/{print $2}' | sort -u)
+deps=$(printf '%s\n' "${!dep_pkgs[@]}" | sort | paste -sd, - | sed 's/,/, /g')
+info "Ermittelte Depends: zenity${deps:+, $deps}"
+printf 'Depends: zenity%s\n' "${deps:+, $deps}" >> "$STAGE/DEBIAN/control"
 
 chmod -R u=rwX,go=rX "$STAGE"
 rm -f /out/satdump_*.deb
