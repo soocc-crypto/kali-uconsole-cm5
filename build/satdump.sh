@@ -56,7 +56,7 @@ if [[ ${1:-} != --im-container ]]; then
     podman run --rm --platform linux/arm64 \
         -v "$dir/satdump.sh:/satdump.sh:ro" \
         -v "$OUT:/out" -v "$CACHE:/cache" \
-        -e SATDUMP_REPO -e SATDUMP_TAG -e PKG_REVISION -e JOBS="$JOBS" \
+        -e SATDUMP_REPO -e SATDUMP_TAG -e PKG_REVISION -e JOBS="$JOBS" -e KEEP_BUILD \
         "$image" bash /satdump.sh --im-container
     info "Fertig:"; ls -1 "$OUT"/*.deb
     exit 0
@@ -71,20 +71,27 @@ SRC=/cache/satdump-src
 if [[ ! -d $SRC/.git ]]; then
     rm -rf "$SRC"; git init -q "$SRC"; git -C "$SRC" remote add origin "$SATDUMP_REPO"
 fi
-git -C "$SRC" fetch -q --depth 1 origin "refs/tags/$SATDUMP_TAG:refs/tags/$SATDUMP_TAG"
-git -C "$SRC" -c advice.detachedHead=false checkout -q --force "refs/tags/$SATDUMP_TAG"
-git -C "$SRC" clean -qfdx
+if [[ -z ${KEEP_BUILD:-} ]]; then
+    git -C "$SRC" fetch -q --depth 1 origin "refs/tags/$SATDUMP_TAG:refs/tags/$SATDUMP_TAG"
+    git -C "$SRC" -c advice.detachedHead=false checkout -q --force "refs/tags/$SATDUMP_TAG"
+    git -C "$SRC" clean -qfdx
+fi
 
 VER=${SATDUMP_TAG#v}
 DEB_VERSION="${VER}-${PKG_REVISION}"
 info "SatDump $VER → $DEB_VERSION"
 
 # -march=native rauswerfen (zielt im qemu-Container auf die falsche CPU → SIGILL auf dem CM5)
-find "$SRC" \( -name CMakeLists.txt -o -name '*.cmake' \) -print0 \
-    | xargs -0 sed -i 's/-march=native/-mcpu=cortex-a76/g'
+if [[ -z ${KEEP_BUILD:-} ]]; then
+    find "$SRC" \( -name CMakeLists.txt -o -name '*.cmake' \) -print0 \
+        | xargs -0 sed -i 's/-march=native/-mcpu=cortex-a76/g'
+fi
 
 build=$SRC/build
-rm -rf "$build"; mkdir -p "$build"; cd "$build"
+# KEEP_BUILD=1 behält das Build-Verzeichnis (Wiederaufnahme nach Abbruch, spart den Neuaufbau).
+# Mit JOBS=1 läuft der Rest dann seriell → ein Compilerfehler steht sauber als letzte Zeile.
+[[ -n ${KEEP_BUILD:-} ]] || rm -rf "$build"
+mkdir -p "$build"; cd "$build"
 # Kali rolling hat GCC 15. Der prüft Template-Rümpfe strenger: das mitgelieferte sol2 hat eine
 # nie benutzte, kaputte emplace()-Funktion (ruft construct() auf, das die Referenz-Variante
 # nicht kennt) → -Wtemplate-body-Fehler. -fpermissive stuft solche Fehler auf Warnungen herab
