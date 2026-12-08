@@ -129,6 +129,9 @@ bauen uconsole-pygpsclient "$REPO_DIR/packages/uconsole-pygpsclient/files" "$REP
 bauen uconsole-ais "$REPO_DIR/packages/uconsole-ais/files" "$REPO_DIR/packages/uconsole-ais/DEBIAN"
 bauen uconsole-acars "$REPO_DIR/packages/uconsole-acars/files" "$REPO_DIR/packages/uconsole-acars/DEBIAN"
 
+# --- uconsole-sdrangel (SDRangel kommt fertig aus Kali, nur Starter-Wrapper) ---
+bauen uconsole-sdrangel "$REPO_DIR/packages/uconsole-sdrangel/files" "$REPO_DIR/packages/uconsole-sdrangel/DEBIAN"
+
 # --- Kernel-Metapakete: zeigen immer auf den neuesten gebauten Kernel ihres Zweigs ----
 #   linux-image-uconsole-lts  (+ headers)  ← out/kernel/    Kanal stable
 #   linux-image-uconsole-7    (+ headers)  ← out/kernel-7/  Kanal testing

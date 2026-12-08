@@ -1,0 +1,23 @@
+#!/bin/bash
+# sdrangel – Starter von uconsole-sdrangel (das Original liegt unverändert als /usr/bin/sdrangel.real)
+# Schaltet vor SDRangel den RTL-SDR des AIO-Boards ein und danach wieder aus.
+# Der RTL-SDR kann immer nur von einem Programm benutzt werden: Ist er belegt (Flugradar,
+# Schiffsradar, DAB+ …), startet SDRangel nicht und meldet, wer ihn gerade hat (/usr/lib/uconsole/sdr.sh).
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+ORIGINAL=/usr/bin/sdrangel.real
+
+# Nur Hilfe/Version: ohne SDR
+case " $* " in
+    *" -h "*|*" --help "*|*" -v "*|*" --version "*) exec -a sdrangel "$ORIGINAL" "$@" ;;
+esac
+
+. /usr/lib/uconsole/sdr.sh
+sdr_starten sdrangel "SDRangel" || exit 1
+trap 'sdr_stoppen sdrangel' EXIT   # auch beim Schließen über X / SIGHUP aufräumen
+
+# Unter dem Namen „sdrangel“ starten, damit die Desktop-Sitzung beim Wiederherstellen
+# diesen Starter nimmt und nicht das Original ohne SDR-Strom.
+( exec -a sdrangel "$ORIGINAL" "$@" )
+exit $?

@@ -33,6 +33,7 @@ declare -gA SDR_NAMEN=(
     [ais]="Schiffsradar (AIS-catcher)"
     [acars]="ACARS (acarsdec)"
     [vdl2]="VDL2 (dumpvdl2)"
+    [sdrangel]="SDRangel"
 )
 SDR_GESTARTET=0
 
