@@ -85,8 +85,16 @@ find "$SRC" \( -name CMakeLists.txt -o -name '*.cmake' \) -print0 \
 
 build=$SRC/build
 rm -rf "$build"; mkdir -p "$build"; cd "$build"
+# Kali rolling hat GCC 15. Der prüft Template-Rümpfe strenger: das mitgelieferte sol2 hat eine
+# nie benutzte, kaputte emplace()-Funktion (ruft construct() auf, das die Referenz-Variante
+# nicht kennt) → -Wtemplate-body-Fehler. -fpermissive stuft solche Fehler auf Warnungen herab
+# (unkritisch, da die Funktion nie instanziiert wird). -std=gnu17 hält den C-Teil (libacars)
+# von den strengeren C23-Regeln (Funktionszeiger, leere Parameterlisten) fern. -Wno-error sorgt
+# dafür, dass keine dieser Warnungen den Build abbricht.
 cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_GUI=ON \
-         -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+         -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+         -DCMAKE_CXX_FLAGS="-fpermissive -Wno-error" \
+         -DCMAKE_C_FLAGS="-std=gnu17 -Wno-error"
 make -j"$JOBS"
 
 STAGE=$(mktemp -d)
