@@ -1,0 +1,13 @@
+# Build-Umgebung für build/satdump.sh: Kali arm64 (läuft auf dem Laptop über qemu).
+# SatDump wurde im Nov 2026 aus Kali entfernt → wir bauen es aus dem Quellcode.
+# Nur librtlsdr als SDR drin → nur der RTL-SDR-Treiber wird einkompiliert (andere Backends
+# überspringt SatDump, wenn ihre -dev-Pakete fehlen). GUI (glfw) ist dabei.
+FROM docker.io/kalilinux/kali-rolling
+
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      build-essential cmake pkg-config git file ca-certificates dpkg-dev \
+      libfftw3-dev libpng-dev libtiff-dev libjemalloc-dev libvolk-dev libnng-dev \
+      libcurl4-openssl-dev libhdf5-dev libzstd-dev libglfw3-dev \
+      librtlsdr-dev libusb-1.0-0-dev \
+ && rm -rf /var/lib/apt/lists/*

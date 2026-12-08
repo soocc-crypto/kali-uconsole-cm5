@@ -1,0 +1,18 @@
+Package: uconsole-satdump
+Version: @VERSION@
+Architecture: all
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Section: hamradio
+Priority: optional
+Depends: uconsole-base (>= @VERSION@), uconsole-ctl, satdump, polkitd, libnotify-bin
+Recommends: uconsole-gps
+Description: SatDump (Wettersatelliten) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ SatDump empfängt und dekodiert Wetter- und andere Satelliten (NOAA APT,
+ Meteor LRPT …) über den RTL-SDR der HackerGadgets AIO V2 und erzeugt Bilder
+ (Paket satdump, unverändert aus dem Quellcode gebaut).
+ Der Startmenü-Eintrag von SatDump schaltet den RTL-SDR beim Öffnen ein und
+ beim Schließen wieder aus.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade ein
+ anderes (Flugradar, Schiffsradar, DAB+, SDR++ …), startet SatDump nicht und
+ meldet das. Die eigenen Einstellungen bleiben im Home-Ordner.

@@ -1,0 +1,127 @@
+#!/usr/bin/env bash
+# satdump.sh – baut SatDump (Wettersatelliten-Empfang/Bilder) für die uConsole als .deb
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# SatDump (https://github.com/SatDump/SatDump, GPL-3.0) empfängt und dekodiert Wetter- und
+# andere Satelliten (NOAA APT, Meteor LRPT, …) über den RTL-SDR und erzeugt Bilder. Es war in
+# Kali, wurde aber im Nov 2026 entfernt → wir bauen es aus einem festen Git-Tag im Kali-arm64-
+# Container (qemu, wie SDR++Brown/URH). Nur librtlsdr ist drin → SatDump kompiliert nur den
+# RTL-SDR-Treiber ein (andere Backends überspringt es, wenn deren -dev-Pakete fehlen). GUI an.
+#
+# Ergebnis: $BUILD_DIR/out/satdump/satdump_<version>_arm64.deb  (repo.sh dev nimmt es mit; bei
+# >95 MB landet es automatisch in der großen Paketquelle). /usr/bin/satdump (Konsole) +
+# /usr/bin/satdump-ui (Oberfläche) + Daten unter /usr/share/satdump.
+# Auf dem Gerät schaltet der Starter aus uconsole-satdump den RTL-SDR ein/aus (SDR-Verriegelung).
+#
+# Aufruf:
+#   ./build/satdump.sh
+#   SATDUMP_TAG=1.2.2 ./build/satdump.sh
+
+set -euo pipefail
+
+SATDUMP_REPO="${SATDUMP_REPO:-https://github.com/SatDump/SatDump}"
+SATDUMP_TAG="${SATDUMP_TAG:-1.2.2}"
+PKG_REVISION="${PKG_REVISION:-$(date -u +%Y%m%d%H%M)}"
+JOBS="${JOBS:-$(nproc)}"
+
+BUILD_DIR="${BUILD_DIR:-/srv/uconsole-build}"
+if [ -d "$BUILD_DIR" ]; then
+    ls "$BUILD_DIR/" >/dev/null 2>&1 || true
+    for _ in $(seq 20); do [ -w "$BUILD_DIR" ] && break; sleep 0.5; done
+fi
+OUT="$BUILD_DIR/out/satdump"
+CACHE="$BUILD_DIR/cache/satdump"
+MIN_FREE_GB="${MIN_FREE_GB:-4}"
+
+info()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
+fehler(){ printf '\033[1;31mFEHLER:\033[0m %s\n' "$*" >&2; exit 1; }
+
+if [[ ${1:-} != --im-container ]]; then
+    command -v podman >/dev/null || fehler "podman fehlt: sudo apt install podman"
+    mountpoint -q "$BUILD_DIR" || fehler "Build-Platte nicht eingehängt: $BUILD_DIR"
+    bf=/proc/sys/fs/binfmt_misc/qemu-aarch64
+    [[ -f $bf ]] || fehler "arm64-Emulation fehlt: sudo apt install qemu-user-binfmt"
+    grep -q '^flags:.*F' "$bf" || fehler "arm64-Emulation ohne F-Flag – qemu-user-binfmt/qemu-user-static installieren"
+    frei=$(df -BG --output=avail "$BUILD_DIR" | tail -1 | tr -dc 0-9)
+    (( frei >= MIN_FREE_GB )) || fehler "Zu wenig Platz auf $BUILD_DIR: ${frei} GB frei, ${MIN_FREE_GB} GB nötig"
+    mkdir -p "$OUT" "$CACHE"
+    dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    image="kali-uconsole-satdump-arm64:$(sha256sum "$dir/Containerfile.satdump" | cut -c1-12)"
+    if ! podman image exists "$image"; then
+        info "Baue arm64-Container (einmalig, über qemu – dauert)"
+        podman build -q --platform linux/arm64 -t "$image" -f "$dir/Containerfile.satdump" "$dir" >/dev/null
+    fi
+    info "Baue SatDump $SATDUMP_TAG (arm64 über qemu, $JOBS Jobs) – kann lange dauern"
+    podman run --rm --platform linux/arm64 \
+        -v "$dir/satdump.sh:/satdump.sh:ro" \
+        -v "$OUT:/out" -v "$CACHE:/cache" \
+        -e SATDUMP_REPO -e SATDUMP_TAG -e PKG_REVISION -e JOBS="$JOBS" \
+        "$image" bash /satdump.sh --im-container
+    info "Fertig:"; ls -1 "$OUT"/*.deb
+    exit 0
+fi
+
+# ---------------------------------------------------------------------------------------------
+# Ab hier läuft alles im arm64-Container.
+set -x
+arch=$(dpkg --print-architecture); [[ $arch == arm64 ]] || fehler "Container ist nicht arm64 ($arch)"
+
+SRC=/cache/satdump-src
+if [[ ! -d $SRC/.git ]]; then
+    rm -rf "$SRC"; git init -q "$SRC"; git -C "$SRC" remote add origin "$SATDUMP_REPO"
+fi
+git -C "$SRC" fetch -q --depth 1 origin "refs/tags/$SATDUMP_TAG:refs/tags/$SATDUMP_TAG"
+git -C "$SRC" -c advice.detachedHead=false checkout -q --force "refs/tags/$SATDUMP_TAG"
+git -C "$SRC" clean -qfdx
+
+VER=${SATDUMP_TAG#v}
+DEB_VERSION="${VER}-${PKG_REVISION}"
+info "SatDump $VER → $DEB_VERSION"
+
+# -march=native rauswerfen (zielt im qemu-Container auf die falsche CPU → SIGILL auf dem CM5)
+find "$SRC" \( -name CMakeLists.txt -o -name '*.cmake' \) -print0 \
+    | xargs -0 sed -i 's/-march=native/-mcpu=cortex-a76/g'
+
+build=$SRC/build
+rm -rf "$build"; mkdir -p "$build"; cd "$build"
+cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_GUI=ON \
+         -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+make -j"$JOBS"
+
+STAGE=$(mktemp -d)
+make install DESTDIR="$STAGE"
+[[ -x $STAGE/usr/bin/satdump ]] || fehler "satdump-Programm nicht installiert"
+file "$STAGE/usr/bin/satdump" | grep -q aarch64 || fehler "satdump ist nicht arm64"
+ldd "$STAGE/usr/bin/satdump" | grep -q librtlsdr || info "Hinweis: satdump nicht direkt gegen librtlsdr gelinkt (Treiber evtl. als Plugin – ok)"
+
+install -D -m644 "$SRC/LICENSE" "$STAGE/usr/share/doc/satdump/copyright" 2>/dev/null || \
+    printf 'SatDump – GPL-3.0, siehe https://github.com/SatDump/SatDump\n' > "$STAGE/usr/share/doc/satdump/copyright"
+
+mkdir -p "$STAGE/DEBIAN"
+cat > "$STAGE/DEBIAN/control" <<CTL
+Package: satdump
+Version: $DEB_VERSION
+Architecture: arm64
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Section: hamradio
+Priority: optional
+Homepage: https://github.com/SatDump/SatDump
+Description: SatDump – Wettersatelliten empfangen und Bilder dekodieren (RTL-SDR)
+ Empfängt und dekodiert Satelliten (NOAA APT, Meteor LRPT u. v. m.) über den
+ RTL-SDR und erzeugt Bilder. Unverändert aus den Quellen für arm64 gebaut
+ (nur RTL-SDR-Treiber). Mit grafischer Oberfläche (satdump-ui) und Konsole (satdump).
+ .
+ Auf der ClockworkPi uConsole schaltet der Starter aus uconsole-satdump den
+ RTL-SDR des AIO-Boards mit ein und aus (ein Programm am SDR gleichzeitig).
+CTL
+
+# Abhängigkeiten automatisch (fftw, volk, nng, glfw, hdf5, librtlsdr, libcurl …) + Laufzeit zenity
+( cd "$STAGE" && dpkg-shlibdeps -O --ignore-missing-info $(find usr/bin usr/lib -type f \( -name 'satdump*' -o -name '*.so*' \) 2>/dev/null) 2>/dev/null ) >/tmp/s || true
+extra=$(sed -n 's/^shlibs:Depends=//p' /tmp/s 2>/dev/null)
+printf 'Depends: zenity%s\n' "${extra:+, $extra}" >> "$STAGE/DEBIAN/control"
+
+chmod -R u=rwX,go=rX "$STAGE"
+rm -f /out/satdump_*.deb
+dpkg-deb --root-owner-group -Zxz --build "$STAGE" "/out/satdump_${DEB_VERSION}_arm64.deb" >/dev/null
+info "Fertig: /out/satdump_${DEB_VERSION}_arm64.deb ($(du -h "/out/satdump_${DEB_VERSION}_arm64.deb" | cut -f1))"

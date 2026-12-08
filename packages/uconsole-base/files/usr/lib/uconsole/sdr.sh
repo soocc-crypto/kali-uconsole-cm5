@@ -35,6 +35,7 @@ declare -gA SDR_NAMEN=(
     [vdl2]="VDL2 (dumpvdl2)"
     [sdrangel]="SDRangel"
     [wmbus]="wM-Bus-Zähler (wmbusmeters)"
+    [satdump]="SatDump"
 )
 SDR_GESTARTET=0
 
