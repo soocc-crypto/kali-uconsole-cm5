@@ -1,0 +1,17 @@
+Package: uconsole-sdrangel
+Version: @VERSION@
+Architecture: all
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Section: hamradio
+Priority: optional
+Depends: uconsole-base (>= @VERSION@), uconsole-ctl, sdrangel, polkitd, libnotify-bin
+Description: SDRangel mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ SDRangel (umfangreiches SDR-Programm mit vielen Modulatoren/Demodulatoren,
+ unverändert aus Kali) für den RTL-SDR der HackerGadgets AIO V2.
+ Der Startmenü-Eintrag von SDRangel schaltet den RTL-SDR beim Öffnen ein und
+ beim Schließen wieder aus.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade ein
+ anderes (Flugradar, Schiffsradar, DAB+-Radio, SDR++, APRS …), startet SDRangel
+ nicht und meldet das. Die eigenen Einstellungen von SDRangel bleiben im
+ Home-Ordner und werden nicht verändert.
