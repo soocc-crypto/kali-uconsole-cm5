@@ -103,10 +103,12 @@ fi
 arch=$(dpkg --print-architecture); [[ $arch == arm64 ]] || fehler "Container ist nicht arm64 ($arch)"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
-# Python 3.14 bündelt pkg_resources nicht mehr automatisch; js8py (und weitere) importieren es
-# schon in setup.py → bereitstellen. python3-distutils-extra braucht die Kette weiter hinten.
-# Beide sind auch Laufzeit-Abhängigkeiten von OpenWebRX, am Gerät also später ohnehin da.
-apt-get install -y --no-install-recommends python3-pkg-resources python3-distutils-extra >/dev/null 2>&1 || true
+# python3-distutils-extra braucht die Kette weiter hinten. python3-pkg-resources falls vorhanden
+# (hilft OpenWebRX später zur Laufzeit); je in eigener Zeile, sonst reißt ein fehlendes Paket das
+# andere mit. pkg_resources ist bei neuen setuptools/Python 3.14 nicht mehr sicher da → betroffene
+# Komponenten werden zusätzlich im Quellcode auf die Stdlib umgestellt (siehe Patch-Block).
+apt-get install -y --no-install-recommends python3-distutils-extra >/dev/null 2>&1 || true
+apt-get install -y --no-install-recommends python3-pkg-resources   >/dev/null 2>&1 || true
 
 # GCC 15 in Kali rolling ist strenger (Template-Rümpfe, C23). Diese C/C++-Projekte sind dafür
 # nicht gemacht → Warnungen nicht als Fehler werten (-Wno-error) und kaputte, nie benutzte
@@ -171,6 +173,26 @@ baue_komponente() {
     # konkrete CM5-CPU ersetzen. grep ohne Treffer liefert Exit 1 → mit set -e abfangen (|| true).
     { grep -rlZ -- '-march=native' "$src" --include=CMakeLists.txt --include='*.cmake' --include='*.mk' --include=Makefile 2>/dev/null || true; } \
         | xargs -0 -r sed -i 's/-march=native/-mcpu=cortex-a76/g'
+
+    # Komponenten-spezifische Quell-Patches für Python 3.14 (distutils + pkg_resources aus der
+    # Standardbibliothek/neuen setuptools entfernt). Jeweils grep-geschützt → idempotent.
+    case $name in
+        js8py)
+            # version.py: distutils.version.StrictVersion gibt es ab Python 3.12 nicht mehr →
+            # setup.py braucht nur einen Versions-String.
+            vf="$src/js8py/version.py"
+            if [[ -f $vf ]] && grep -q distutils "$vf"; then
+                ver=$(sed -n 's/^_versionstring = "\(.*\)"/\1/p' "$vf" | head -1); ver=${ver:-0.1.1}
+                printf '_versionstring = "%s"\nstrictversion = _versionstring\n' "$ver" > "$vf"
+            fi
+            # jsc.py: pkg_resources.resource_stream → importlib.resources (Stdlib ab Python 3.9).
+            jf="$src/js8py/jsc.py"
+            if [[ -f $jf ]] && grep -q pkg_resources "$jf"; then
+                sed -i 's/^import pkg_resources$/import importlib.resources/' "$jf"
+                sed -i 's#pkg_resources\.resource_stream("js8py", "jsc_map.pickle")#importlib.resources.files("js8py").joinpath("jsc_map.pickle").open("rb")#' "$jf"
+            fi
+            ;;
+    esac
 
     [[ -d $src/debian ]] || { warn "[$name] kein debian/-Verzeichnis – kann nicht als .deb gebaut werden"; return 1; }
 
