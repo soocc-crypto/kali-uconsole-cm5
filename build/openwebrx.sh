@@ -102,7 +102,16 @@ fi
 # Ab hier läuft alles im arm64-Container.
 arch=$(dpkg --print-architecture); [[ $arch == arm64 ]] || fehler "Container ist nicht arm64 ($arch)"
 export DEBIAN_FRONTEND=noninteractive
-apt-get update -q
+# Der Hotspot hat oft kein brauchbares IPv6 → apt rennt in „Network is unreachable" (IPv6) und
+# Timeouts. apt hart auf IPv4 zwingen + Wiederholungen; die update selbst mehrfach versuchen,
+# damit ein flatternder Spiegel nicht gleich den ganzen Lauf kippt.
+mkdir -p /etc/apt/apt.conf.d
+printf 'Acquire::ForceIPv4 "true";\nAcquire::Retries "5";\n' > /etc/apt/apt.conf.d/99uconsole-build
+for v in 1 2 3 4 5; do
+    apt-get update -q && break
+    warn "apt-get update Versuch $v fehlgeschlagen (Spiegel/Netz?) – neuer Versuch in 15 s"
+    sleep 15
+done
 # python3-distutils-extra braucht die Kette weiter hinten. python3-pkg-resources falls vorhanden
 # (hilft OpenWebRX später zur Laufzeit); je in eigener Zeile, sonst reißt ein fehlendes Paket das
 # andere mit. pkg_resources ist bei neuen setuptools/Python 3.14 nicht mehr sicher da → betroffene
