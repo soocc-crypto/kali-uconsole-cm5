@@ -218,6 +218,13 @@ baue_komponente() {
                 sed -i 's/^import pkg_resources$/import importlib.resources/' "$jf"
                 sed -i 's#pkg_resources\.resource_stream("js8py", "jsc_map.pickle")#importlib.resources.files("js8py").joinpath("jsc_map.pickle").open("rb")#' "$jf"
             fi
+            # python3-pkg-resources steht WÖRTLICH im Depends von debian/control und gibt es in
+            # Kali rolling (Python 3.14) nicht mehr → direkt aus dem Depends-Feld streichen. Der
+            # Code nutzt pkg_resources nach dem Stdlib-Patch oben ohnehin nicht mehr.
+            cf="$src/debian/control"
+            if [[ -f $cf ]] && grep -q 'python3-pkg-resources' "$cf"; then
+                sed -i -E 's/python3-pkg-resources, ?//g; s/, ?python3-pkg-resources//g' "$cf"
+            fi
             # dh_python3 rät bei Namespace-Paketen python3-pkg-resources als Abhängigkeit – die gibt
             # es in Kali rolling (Python 3.14) nicht mehr → das .deb wäre am Gerät nicht installierbar.
             # Raten abschalten; der Code nutzt pkg_resources nach dem Patch oben ohnehin nicht mehr.
