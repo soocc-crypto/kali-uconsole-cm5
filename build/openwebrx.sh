@@ -109,6 +109,12 @@ apt-get update -q
 # Komponenten werden zusätzlich im Quellcode auf die Stdlib umgestellt (siehe Patch-Block).
 apt-get install -y --no-install-recommends python3-distutils-extra >/dev/null 2>&1 || true
 apt-get install -y --no-install-recommends python3-pkg-resources   >/dev/null 2>&1 || true
+# Einige Decoder (dumpvdl2, dumphfdl …) suchen per cmake glib-2.0, deklarieren das -dev-Paket aber
+# nicht in ihren Build-Abhängigkeiten → cmake bricht ab (GLIB2_FOUND leer). Zentral bereitstellen.
+# Standard-Debian-Namen, alle in Kali vorhanden; schlägt eins fehl, bricht das die anderen nicht ab.
+for p in libglib2.0-dev libsqlite3-dev libzmq3-dev libao-dev zlib1g-dev; do
+    apt-get install -y --no-install-recommends "$p" >/dev/null 2>&1 || true
+done
 
 # GCC 15 in Kali rolling ist strenger (Template-Rümpfe, C23). Diese C/C++-Projekte sind dafür
 # nicht gemacht → Warnungen nicht als Fehler werten (-Wno-error) und kaputte, nie benutzte
