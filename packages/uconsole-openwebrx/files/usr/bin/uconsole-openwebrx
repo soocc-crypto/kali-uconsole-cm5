@@ -47,7 +47,10 @@ user_pref("datareporting.healthreport.uploadEnabled", false);
 user_pref("toolkit.telemetry.enabled", false);
 user_pref("browser.sessionstore.resume_from_crash", false);
 JS
-        "$browser" --new-instance --profile "$profil" --class uconsole-openwebrx "$URL" >/dev/null 2>&1 ;;
+        # --no-remote erzwingt eine EIGENE Firefox-Instanz (sonst öffnet sich die Seite im schon
+        # laufenden Firefox und der Starter kehrt sofort zurück → die Aufräum-Routine stoppt alles).
+        rm -f "$profil"/lock "$profil"/.parentlock 2>/dev/null
+        "$browser" --no-remote --new-instance --profile "$profil" --class uconsole-openwebrx "$URL" >/dev/null 2>&1 ;;
     chromium)
         "$browser" --user-data-dir="$profil" --class=uconsole-openwebrx --app="$URL" >/dev/null 2>&1 ;;
 esac
