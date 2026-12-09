@@ -17,7 +17,9 @@ case $modus in
         if [[ -n ${ACARSDEC_ARGS:-} ]]; then
             read -ra cmd <<< "acarsdec $ACARSDEC_ARGS"
         else
-            cmd=(acarsdec -o "${ACARS_OUT:-2}" -r 0)
+            # acarsdec 4.x: Gerät über --rtlsdr, Ausgabeformat über --output (full/oneline/json …)
+            cmd=(acarsdec --rtlsdr "${ACARS_DEVICE:-0}")
+            out=${ACARS_OUTPUT-full}; [[ -n $out ]] && cmd+=(--output "$out")
             [[ ${ACARS_GAIN:-auto} != auto ]] && cmd+=(-g "$ACARS_GAIN")
             [[ ${ACARS_PPM:-0} != 0 ]] && cmd+=(-p "$ACARS_PPM")
             read -ra freqs <<< "${ACARS_FREQS:-131.525 131.725 131.825}"

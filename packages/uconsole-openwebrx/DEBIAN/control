@@ -4,7 +4,11 @@ Architecture: all
 Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
 Section: hamradio
 Priority: optional
-Depends: uconsole-base (>= @VERSION@), uconsole-ctl, openwebrx, iproute2, polkitd, libnotify-bin, firefox-esr | firefox | chromium
+Depends: uconsole-base (>= @VERSION@), uconsole-ctl, openwebrx, iproute2, polkitd, libnotify-bin,
+ firefox-esr | firefox | chromium,
+ python3-digiham, codecserver, codecserver-driver-ambe3k,
+ python3-csdr-eti, python3-js8py,
+ acarsdec, dumpvdl2, dumphfdl, nrsc5, multimon-ng, redsea, csdr-skimmer
 Recommends: uconsole-gps
 Description: Web-SDR (OpenWebRX+) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
  OpenWebRX+ ist ein SDR-Empfänger mit Weboberfläche: aufrufen im Browser
