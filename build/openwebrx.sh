@@ -160,8 +160,10 @@ baue_komponente() {
         uebersprungen+=("$name"); return 0
     fi
 
-    # KEEP_BUILD: schon fertig? → .debs installieren und überspringen.
-    if [[ -n ${KEEP_BUILD:-} ]] && compgen -G "$stage/*.deb" >/dev/null; then
+    # KEEP_BUILD: schon fertig? → .debs installieren und überspringen. Ausnahme: explizit in NUR
+    # genannte Komponenten werden auch unter KEEP_BUILD neu gebaut (NUR = „diese neu bauen").
+    nur_treffer=0; [[ -n ${NUR:-} ]] && printf '%s\n' $NUR | grep -qxF "$name" && nur_treffer=1
+    if [[ -n ${KEEP_BUILD:-} ]] && (( ! nur_treffer )) && compgen -G "$stage/*.deb" >/dev/null; then
         info "[$name] bereits gebaut – installiere .debs und überspringe"
         [[ $name != openwebrx ]] && apt-get install -y --no-install-recommends --allow-downgrades "$stage"/*.deb >/dev/null 2>&1 || true
         gebaut+=("$name"); return 0
@@ -202,6 +204,13 @@ baue_komponente() {
             if [[ -f $jf ]] && grep -q pkg_resources "$jf"; then
                 sed -i 's/^import pkg_resources$/import importlib.resources/' "$jf"
                 sed -i 's#pkg_resources\.resource_stream("js8py", "jsc_map.pickle")#importlib.resources.files("js8py").joinpath("jsc_map.pickle").open("rb")#' "$jf"
+            fi
+            # dh_python3 rät bei Namespace-Paketen python3-pkg-resources als Abhängigkeit – die gibt
+            # es in Kali rolling (Python 3.14) nicht mehr → das .deb wäre am Gerät nicht installierbar.
+            # Raten abschalten; der Code nutzt pkg_resources nach dem Patch oben ohnehin nicht mehr.
+            rf="$src/debian/rules"
+            if [[ -f $rf ]] && ! grep -q 'override_dh_python3' "$rf"; then
+                printf '\noverride_dh_python3:\n\tdh_python3 --no-guessing-deps\n' >> "$rf"
             fi
             ;;
     esac
