@@ -200,6 +200,14 @@ baue_komponente() {
             ;;
     esac
 
+    # PyModuleDef-Initializer: GCC 15 (C++) verbietet, designierte (.m_name=) und nicht-designierte
+    # Klauseln (PyModuleDef_HEAD_INIT) zu mischen – betrifft die Python-Bindungen (pydigiham,
+    # pycsdr-eti). Den Kopf ebenfalls designieren (.m_base = …) → alle Klauseln designiert, in
+    # Deklarationsreihenfolge. Idempotent: nach dem Patch beginnt die Zeile mit .m_base, matcht
+    # also nicht erneut. -fpermissive fängt genau diesen Fehler nicht ab.
+    { grep -rlZ --include='*.cpp' --include='*.c' -- 'PyModuleDef_HEAD_INIT,' "$src" 2>/dev/null || true; } \
+        | xargs -0 -r sed -i 's/^\([[:space:]]*\)PyModuleDef_HEAD_INIT,$/\1.m_base = PyModuleDef_HEAD_INIT,/'
+
     [[ -d $src/debian ]] || { warn "[$name] kein debian/-Verzeichnis – kann nicht als .deb gebaut werden"; return 1; }
 
     info "[$name] Build-Abhängigkeiten installieren (mk-build-deps)"
