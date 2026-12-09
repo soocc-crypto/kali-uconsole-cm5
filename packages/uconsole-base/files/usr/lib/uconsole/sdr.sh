@@ -37,6 +37,7 @@ declare -gA SDR_NAMEN=(
     [wmbus]="wM-Bus-Zähler (wmbusmeters)"
     [satdump]="SatDump"
     [tempest]="Tempest-SDR"
+    [openwebrx]="OpenWebRX"
 )
 SDR_GESTARTET=0
 

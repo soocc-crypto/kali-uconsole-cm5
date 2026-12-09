@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+# OpenWebRX bringt seinen eigenen Dienst (openwebrx.service) mit und aktiviert ihn als
+# Dauerläufer. Auf der uConsole soll er nur bei Bedarf laufen (Starter an/aus) → beim Booten
+# abschalten und jetzt stoppen. Der Starter „Web-SDR (OpenWebRX+)" fährt ihn hoch, wenn gebraucht.
+if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
+    systemctl daemon-reload || true
+    systemctl disable --now openwebrx.service >/dev/null 2>&1 || true
+fi
+exit 0
