@@ -2,7 +2,7 @@
 // Passwort starten und beenden (macht der Starter „Web-SDR (OpenWebRX+)").
 polkit.addRule(function(action, subject) {
     if (action.id == "org.freedesktop.systemd1.manage-units" &&
-        action.lookup("unit") == "openwebrx.service" &&
+        String(action.lookup("unit")) == "openwebrx.service" &&
         subject.local && subject.active) {
         var verb = action.lookup("verb");
         if (verb == "start" || verb == "stop" || verb == "restart") {

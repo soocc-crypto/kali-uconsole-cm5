@@ -6,5 +6,7 @@ set -e
 if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
     systemctl daemon-reload || true
     systemctl disable --now openwebrx.service >/dev/null 2>&1 || true
+    # polkit die neue Regel sofort übernehmen lassen (sonst erst nach Reboot → Passwort-Abfrage)
+    systemctl reload polkit >/dev/null 2>&1 || systemctl restart polkit >/dev/null 2>&1 || true
 fi
 exit 0
