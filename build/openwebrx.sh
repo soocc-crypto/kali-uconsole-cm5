@@ -112,6 +112,17 @@ export DEB_BUILD_OPTIONS="nocheck parallel=$JOBS"
 export DEB_CFLAGS_APPEND="-Wno-error"
 export DEB_CXXFLAGS_APPEND="-Wno-error -fpermissive"
 
+# pybuild baut Python-Bindungen (pycsdr, pydigiham, pycsdr-eti) sonst für JEDE unterstützte
+# Python-Version. Kali rolling führt schon 3.15 als unterstützt – dagegen bauen die (auf 3.14
+# ausgelegten) Bindungen nicht sauber, und OpenWebRX läuft ohnehin nur unter dem Standard-Python3.
+# Darum die unterstützten Versionen auf die Standardversion beschränken → jede Bindung genau einmal.
+defs=/usr/share/python3/debian_defaults
+if [[ -f $defs ]]; then
+    defver=$(awk -F'= *' '/^default-version/{print $2; exit}' "$defs")
+    [[ -n $defver ]] && sed -i -E "s/^(supported-versions[[:space:]]*=).*/\1 $defver/" "$defs" \
+        && info "Python-Bindungen nur für $defver bauen (3.15 & Co. übersprungen)"
+fi
+
 WORK=/cache/build
 DONE="$WORK/done"
 mkdir -p "$WORK" "$DONE"
