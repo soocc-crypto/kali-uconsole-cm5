@@ -1,0 +1,30 @@
+Package: uconsole-openwebrx
+Version: @VERSION@
+Architecture: all
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Section: hamradio
+Priority: optional
+Depends: uconsole-base (>= @VERSION@), uconsole-ctl, openwebrx, iproute2, polkitd, libnotify-bin, firefox-esr | firefox | chromium
+Recommends: uconsole-gps
+Description: Web-SDR (OpenWebRX+) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ OpenWebRX+ ist ein SDR-Empfänger mit Weboberfläche: aufrufen im Browser
+ (http://127.0.0.1:8073/), bedienen per Maus/Finger, Wasserfall und viele
+ Decoder gleich eingebaut (DMR/YSF/D-STAR/NXDN, DAB+, ACARS/VDL2/HFDL, ADS-B,
+ RDS, FLEX/POCSAG, HD-Radio, FT8/FT4/WSPR u. v. m.). Aus den Quellen für arm64
+ gebaut (luarvique-Fork), nur der RTL-SDR der HackerGadgets AIO V2 als Empfänger.
+ .
+ Der Startmenü-Eintrag „Web-SDR (OpenWebRX+)" schaltet den RTL-SDR ein, startet
+ den Dienst und öffnet die Oberfläche in einem eigenen Browserfenster; Fenster
+ zu = Dienst und RTL-SDR wieder aus.
+ .
+ Beim ersten Start einmal in der Weboberfläche unter „Settings" ein Admin-Konto
+ anlegen und den RTL-SDR als Empfänger eintragen (danach gemerkt).
+ .
+ Hinweis: OpenWebRX bindet die Weboberfläche an alle Netzwerk-Schnittstellen;
+ im Hotspot/WLAN ist sie damit auch von anderen Geräten im selben Netz erreichbar
+ (gewollt – so geht Zuhören auch vom Handy). Ein Admin-Passwort schützt die
+ Einstellungen.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade
+ Flugradar, Schiffsradar, APRS, DAB+-Radio oder SDR++, startet das Web-SDR nicht
+ und meldet das.

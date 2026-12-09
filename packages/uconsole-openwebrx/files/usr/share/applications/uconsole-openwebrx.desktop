@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Web SDR (OpenWebRX+)
+Name[de]=Web-SDR (OpenWebRX+)
+Comment=SDR receiver in the browser with many decoders (OpenWebRX+)
+Comment[de]=SDR-Empfänger im Browser mit vielen Decodern (OpenWebRX+)
+Exec=uconsole-openwebrx
+Icon=network-wireless
+Terminal=false
+Categories=Network;HamRadio;
+Keywords=sdr;openwebrx;websdr;radio;waterfall;empfänger;
+StartupWMClass=uconsole-openwebrx

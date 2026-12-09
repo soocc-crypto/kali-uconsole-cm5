@@ -1,0 +1,16 @@
+# Build-Umgebung für build/openwebrx.sh: Kali arm64 (läuft auf dem Laptop über qemu).
+# OpenWebRX+ (luarvique-Fork) ist kein einzelnes Programm, sondern ein Stapel zusammen-
+# gehöriger Pakete (csdr, pycsdr, owrx_connector, digiham, viele Decoder, die Web-App …).
+# Jedes dieser Projekte bringt sein eigenes debian/-Verzeichnis mit → wir bauen jedes mit
+# dpkg-buildpackage. mk-build-deps (aus devscripts/equivs) liest dessen debian/control und
+# installiert die jeweiligen Build-Abhängigkeiten aus Kali selbst. Die wenigen gemeinsamen
+# Werkzeuge liegen hier fest drin, damit nicht jedes Paket sie neu zieht.
+FROM docker.io/kalilinux/kali-rolling
+
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      build-essential cmake pkg-config git file ca-certificates \
+      dpkg-dev debhelper devscripts equivs fakeroot \
+      python3 python3-dev python3-setuptools python3-pip \
+      librtlsdr-dev libusb-1.0-0-dev \
+ && rm -rf /var/lib/apt/lists/*
