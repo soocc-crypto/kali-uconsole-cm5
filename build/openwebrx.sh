@@ -102,6 +102,10 @@ fi
 # Ab hier läuft alles im arm64-Container.
 arch=$(dpkg --print-architecture); [[ $arch == arm64 ]] || fehler "Container ist nicht arm64 ($arch)"
 export DEBIAN_FRONTEND=noninteractive
+# http.kali.org ist nur ein Umleiter und zeigt manchmal auf einen toten Spiegel (Timeouts). Fest
+# auf Kalis offizielles CDN kali.download umstellen – deutlich zuverlässiger.
+sed -i 's#\(https\?://\)http\.kali\.org/kali#\1kali.download/kali#g' \
+    /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources 2>/dev/null || true
 # Der Hotspot hat oft kein brauchbares IPv6 → apt rennt in „Network is unreachable" (IPv6) und
 # Timeouts. apt hart auf IPv4 zwingen + Wiederholungen; die update selbst mehrfach versuchen,
 # damit ein flatternder Spiegel nicht gleich den ganzen Lauf kippt.
