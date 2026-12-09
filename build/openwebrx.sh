@@ -217,9 +217,16 @@ baue_komponente() {
             # dh_python3 rät bei Namespace-Paketen python3-pkg-resources als Abhängigkeit – die gibt
             # es in Kali rolling (Python 3.14) nicht mehr → das .deb wäre am Gerät nicht installierbar.
             # Raten abschalten; der Code nutzt pkg_resources nach dem Patch oben ohnehin nicht mehr.
+            # Die Abhängigkeit kommt nicht vom Import-Raten (das schaltet --no-guessing-deps ab),
+            # sondern aus dem .egg-info (Namespace-Paket) → direkt aus den substvars streichen,
+            # bevor dh_gencontrol das Control schreibt. Das ist der zuverlässige Hebel.
             rf="$src/debian/rules"
             if [[ -f $rf ]] && ! grep -q 'override_dh_python3' "$rf"; then
                 printf '\noverride_dh_python3:\n\tdh_python3 --no-guessing-deps\n' >> "$rf"
+            fi
+            if [[ -f $rf ]] && ! grep -q 'override_dh_gencontrol' "$rf"; then
+                printf '\noverride_dh_gencontrol:\n\tsed -i -E %s debian/*.substvars || true\n\tdh_gencontrol\n' \
+                    "'s/python3-pkg-resources, ?//g; s/, ?python3-pkg-resources//g'" >> "$rf"
             fi
             ;;
     esac
