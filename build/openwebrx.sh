@@ -164,9 +164,15 @@ baue_komponente() {
     info "[$name] holen ($repo${branch:+ @ $branch})"
     if [[ ! -d $src/.git ]]; then
         rm -rf "$src"
-        if ! git clone -q --depth 1 ${branch:+-b "$branch"} "$repo" "$src"; then
-            warn "[$name] git clone fehlgeschlagen"; return 1
-        fi
+        # Internet läuft über den Handy-Hotspot → kann kurz aussetzen. Darum mehrere Versuche,
+        # damit ein kurzer DNS-/Netz-Aussetzer nicht gleich die Komponente kippt.
+        ok=0
+        for versuch in 1 2 3 4 5; do
+            if git clone -q --depth 1 ${branch:+-b "$branch"} "$repo" "$src"; then ok=1; break; fi
+            warn "[$name] git clone Versuch $versuch fehlgeschlagen (Netz?) – neuer Versuch in 10 s"
+            rm -rf "$src"; sleep 10
+        done
+        (( ok )) || { warn "[$name] git clone endgültig fehlgeschlagen"; return 1; }
     fi
 
     # -march=native zielt im qemu-Container auf die falsche CPU (→ SIGILL auf dem CM5). Durch die
