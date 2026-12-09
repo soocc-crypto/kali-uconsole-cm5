@@ -103,6 +103,10 @@ fi
 arch=$(dpkg --print-architecture); [[ $arch == arm64 ]] || fehler "Container ist nicht arm64 ($arch)"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
+# Python 3.14 bündelt pkg_resources nicht mehr automatisch; js8py (und weitere) importieren es
+# schon in setup.py → bereitstellen. python3-distutils-extra braucht die Kette weiter hinten.
+# Beide sind auch Laufzeit-Abhängigkeiten von OpenWebRX, am Gerät also später ohnehin da.
+apt-get install -y --no-install-recommends python3-pkg-resources python3-distutils-extra >/dev/null 2>&1 || true
 
 # GCC 15 in Kali rolling ist strenger (Template-Rümpfe, C23). Diese C/C++-Projekte sind dafür
 # nicht gemacht → Warnungen nicht als Fehler werten (-Wno-error) und kaputte, nie benutzte
