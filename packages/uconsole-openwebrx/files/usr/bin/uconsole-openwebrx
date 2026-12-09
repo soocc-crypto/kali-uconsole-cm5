@@ -18,19 +18,24 @@ browser=""
 for b in firefox firefox-esr chromium; do command -v "$b" >/dev/null && { browser=$b; break; }; done
 [[ -n $browser ]] || { sdr_meldung "$TITEL" "$(sdr_t "Kein Browser gefunden (firefox-esr oder chromium installieren)." "No browser found (install firefox-esr or chromium).")" dialog-error; exit 1; }
 
+# OpenWebRX wird über die SDR-Verriegelung mit hochgefahren: uconsole-sdr@openwebrx zieht per
+# Drop-in openwebrx.service nach und stoppt ihn über PartOf wieder. So braucht der Starter nur die
+# SDR-Verriegelung – die darf der Benutzer ohne Passwort (polkit); der Dienst openwebrx.service
+# selbst lässt sich auf diesem polkit nicht als Benutzer starten.
 sdr_starten openwebrx "$TITEL" || exit 1
-if ! systemctl start openwebrx.service; then
-    sdr_meldung "$TITEL" "$(sdr_t "OpenWebRX konnte nicht starten (journalctl -u openwebrx)." "OpenWebRX could not start (journalctl -u openwebrx).")" dialog-error
-    sdr_stoppen openwebrx; exit 1
-fi
-aufraeumen() { systemctl stop openwebrx.service 2>/dev/null; sdr_stoppen openwebrx; }
+aufraeumen() { sdr_stoppen openwebrx; }   # PartOf stoppt openwebrx.service mit
 trap aufraeumen EXIT
 
 # warten, bis die Weboberfläche erreichbar ist (OpenWebRX braucht beim ersten Start etwas; max. 45 s)
+auf=0
 for _ in $(seq 90); do
-    [[ -n $(ss -Hltn "sport = :${PORT:-8073}" 2>/dev/null) ]] && break
+    [[ -n $(ss -Hltn "sport = :${PORT:-8073}" 2>/dev/null) ]] && { auf=1; break; }
     sleep 0.5
 done
+if (( ! auf )); then
+    sdr_meldung "$TITEL" "$(sdr_t "OpenWebRX kam nicht hoch (journalctl -u openwebrx)." "OpenWebRX did not come up (journalctl -u openwebrx).")" dialog-error
+    exit 1
+fi
 
 profil="${XDG_CACHE_HOME:-$HOME/.cache}/uconsole-openwebrx"
 mkdir -p "$profil"
