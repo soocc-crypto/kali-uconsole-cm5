@@ -172,7 +172,6 @@ if [[ $suite == dev ]]; then
                "$BUILD_DIR"/out/onair/*.deb \
                "$BUILD_DIR"/out/urh/*.deb \
                "$BUILD_DIR"/out/ais-catcher/*.deb \
-               "$BUILD_DIR"/out/acars/*.deb \
                "$BUILD_DIR"/out/satdump/*.deb \
                "$BUILD_DIR"/out/tempest-sdr/*.deb \
                "$BUILD_DIR"/out/openwebrx/*.deb; do

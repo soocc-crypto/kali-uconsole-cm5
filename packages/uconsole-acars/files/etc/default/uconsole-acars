@@ -1,16 +1,19 @@
 # uconsole-acars: Einstellungen für ACARS (acarsdec) und VDL2 (dumpvdl2) am RTL-SDR des AIO-Boards
 
-# --- ACARS (acarsdec) ---
+# --- ACARS (acarsdec 4.x) ---
 # Frequenzen in MHz (mehrere durch Leerzeichen getrennt; in Europa üblich diese drei)
 ACARS_FREQS="131.525 131.725 131.825"
+# RTL-SDR-Gerät (Nummer oder Seriennummer; bei einem Stick 0)
+ACARS_DEVICE=0
 # Verstärkung: auto oder fester Wert in dB
 ACARS_GAIN=auto
 # Frequenzkorrektur in ppm (0 = aus)
 ACARS_PPM=0
-# Ausgabeumfang von acarsdec (0 = knapp … höher = ausführlicher)
-ACARS_OUT=2
+# Ausgabeformat von acarsdec 4.x: full (ausführlich), oneline (knapp), monitor, pp, native, json,
+# routejson. Leer lassen = acarsdec-Standard.
+ACARS_OUTPUT=full
 # Statt der obigen Werte die komplette acarsdec-Befehlszeile selbst setzen (ohne „acarsdec“):
-# überschreibt Frequenzen/Verstärkung/ppm/Ausgabe, wenn gesetzt.
+# überschreibt alles oben, wenn gesetzt.
 ACARSDEC_ARGS=
 
 # --- VDL Mode 2 (dumpvdl2) ---

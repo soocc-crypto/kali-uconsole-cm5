@@ -250,6 +250,20 @@ baue_komponente() {
     { grep -rlZ --include='*.cpp' --include='*.c' -- 'PyModuleDef_HEAD_INIT,' "$src" 2>/dev/null || true; } \
         | xargs -0 -r sed -i 's/^\([[:space:]]*\)PyModuleDef_HEAD_INIT,$/\1.m_base = PyModuleDef_HEAD_INIT,/'
 
+    # Diese vier Namen gibt es in unserer Paketquelle schon mit anderer Herkunft bzw. höherer
+    # Version (szpajder/TLeconte via build/acars.sh; multimon-ng aus Kali). Damit die luarvique-
+    # Variante – die OpenWebRX erwartet – in der Paketquelle immer gewinnt, eine Epoche „1:" an die
+    # Version setzen (1:x schlägt jede epochenlose Version). grep-geschützt → idempotent.
+    case $name in
+        libacars|acarsdec|dumpvdl2|multimon-ng)
+            cl="$src/debian/changelog"
+            if [[ -f $cl ]] && ! head -1 "$cl" | grep -q '(1:'; then
+                sed -i '1 s/(\([0-9]\)/(1:\1/' "$cl"
+                info "[$name] Epoche 1: gesetzt (überstimmt die bisherige Variante in der Paketquelle)"
+            fi
+            ;;
+    esac
+
     [[ -d $src/debian ]] || { warn "[$name] kein debian/-Verzeichnis – kann nicht als .deb gebaut werden"; return 1; }
 
     info "[$name] Build-Abhängigkeiten installieren (mk-build-deps)"
