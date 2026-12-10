@@ -1,4 +1,10 @@
 #!/bin/sh
 set -e
+if [ "$1" = remove ] || [ "$1" = abort-install ] || [ "$1" = disappear ]; then
+    # fremden „OpenWebRX"-Menüeintrag wieder sichtbar machen
+    dpkg-divert --package uconsole-openwebrx --remove --rename \
+        --divert /usr/share/applications/openwebrx.desktop.uconsole-aus \
+        /usr/share/applications/openwebrx.desktop >/dev/null
+fi
 if [ -d /run/systemd/system ]; then systemctl daemon-reload || true; fi
 exit 0
