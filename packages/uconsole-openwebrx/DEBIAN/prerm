@@ -1,6 +1,7 @@
 #!/bin/sh
 set -e
 if [ "$1" = remove ] && [ -d /run/systemd/system ]; then
+    systemctl disable --now uconsole-openwebrx-idle.timer >/dev/null 2>&1 || true
     systemctl stop openwebrx.service uconsole-sdr@openwebrx.service >/dev/null 2>&1 || true
 fi
 exit 0

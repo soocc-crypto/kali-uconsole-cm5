@@ -2,3 +2,7 @@
 # Port der Weboberfläche (http://127.0.0.1:PORT/). OpenWebRX bindet an alle Schnittstellen,
 # im Hotspot also auch vom Handy erreichbar (http://<uConsole-IP>:PORT/).
 PORT=8073
+
+# Leerlauf-Abschaltung: Ist so viele Sekunden lang NIEMAND mehr mit der Weboberfläche
+# verbunden (z. B. Browser zu), schalten OpenWebRX und der SDR automatisch aus. 0 = aus.
+OPENWEBRX_IDLE=180

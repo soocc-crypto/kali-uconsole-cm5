@@ -1,0 +1,32 @@
+#!/bin/sh
+# uconsole-openwebrx: OpenWebRX ist ein Web-Dienst ohne eigenes Fenster und beendet sich nie
+# von selbst. Dieses Skript prueft im Takt (Timer), ob noch jemand mit der Weboberflaeche
+# verbunden ist (offene WebSocket-Verbindung auf dem OWRX-Port). Ist laenger NIEMAND mehr dran
+# (z. B. Browser zu), stoppt es die SDR-Verriegelung uconsole-sdr@openwebrx – deren ExecStopPost
+# faehrt OpenWebRX herunter, und der SDR-Strom geht ueber StopWhenUnneeded mit aus; der laufende
+# Starter raeumt per trap auf (Sperre frei). So reicht "Browser zu"; der Menueeintrag
+# "OpenWebRX beenden" bleibt die sofortige Variante. Aufruf alle 30 s per Timer.
+PORT=8073
+[ -r /etc/default/uconsole-openwebrx ] && . /etc/default/uconsole-openwebrx
+WARTEN=${OPENWEBRX_IDLE:-180}            # Sekunden ohne Verbindung bis zum Abschalten (0 = aus)
+MARKE=/run/uconsole-openwebrx-idle
+
+# 0 (oder keine Zahl) schaltet die Leerlauf-Abschaltung ab.
+case $WARTEN in ''|*[!0-9]*) exit 0 ;; esac
+[ "$WARTEN" -gt 0 ] || { rm -f "$MARKE"; exit 0; }
+
+# Laeuft OpenWebRX gar nicht, gibt es nichts zu tun.
+systemctl is-active -q openwebrx.service || { rm -f "$MARKE"; exit 0; }
+
+clients=$(ss -Htn state established "( sport = :${PORT:-8073} )" 2>/dev/null | wc -l)
+if [ "$clients" -gt 0 ]; then
+    rm -f "$MARKE"
+    exit 0
+fi
+# Niemand verbunden: Zeitpunkt merken und erst nach WARTEN Sekunden ohne Verbindung abschalten.
+[ -f "$MARKE" ] || { date +%s > "$MARKE"; exit 0; }
+seit=$(( $(date +%s) - $(cat "$MARKE") ))
+if [ "$seit" -ge "$WARTEN" ]; then
+    rm -f "$MARKE"
+    systemctl stop uconsole-sdr@openwebrx.service
+fi
