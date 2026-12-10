@@ -3,7 +3,7 @@
 # öffnet die Weboberfläche im Browser. OpenWebRX ist ein Web-Dienst (kein Fenster-Programm) →
 # dieser Starter hängt NICHT am Browserfenster (das ist je nach Firefox-Zustand unzuverlässig),
 # sondern bleibt laufen, solange der OpenWebRX-Dienst läuft, und hält damit die SDR-Sperre.
-# Beenden: Menüeintrag „OpenWebRX beenden" (uconsole-openwebrx-stop) oder SDR im Bedienfeld aus.
+# Beenden: schaltet sich bei Leerlauf von selbst ab (uconsole-openwebrx-idle); sofort: SDR im Bedienfeld aus.
 # Der RTL-SDR kann immer nur von einem Programm benutzt werden (/usr/lib/uconsole/sdr.sh).
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
@@ -40,10 +40,10 @@ if [[ -n $browser ]]; then
     setsid "$browser" "$URL" >/dev/null 2>&1 &
 fi
 
-sdr_meldung "$TITEL" "$(sdr_t "läuft auf $URL – zum Beenden: Menü „OpenWebRX beenden“ oder SDR im Bedienfeld aus." \
-                             "running at $URL – to stop: menu “Stop OpenWebRX” or switch the SDR off in the panel.")" network-wireless
+sdr_meldung "$TITEL" "$(sdr_t "läuft auf $URL – schaltet bei Leerlauf von selbst ab; sofort beenden: SDR im Bedienfeld aus." \
+                             "running at $URL – switches off by itself when idle; to stop now switch the SDR off in the panel.")" network-wireless
 
 # Laufen bleiben (und damit die SDR-Sperre halten), solange OpenWebRX läuft. Wird der Dienst
-# beendet (über „OpenWebRX beenden" / SDR-Bedienfeld), bricht die Schleife ab → trap räumt auf.
+# beendet (Leerlauf-Automatik oder SDR-Bedienfeld), bricht die Schleife ab → trap räumt auf.
 while systemctl is-active --quiet openwebrx.service; do sleep 3; done
 exit 0

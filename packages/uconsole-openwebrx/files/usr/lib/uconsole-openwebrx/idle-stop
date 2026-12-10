@@ -4,8 +4,8 @@
 # verbunden ist (offene WebSocket-Verbindung auf dem OWRX-Port). Ist laenger NIEMAND mehr dran
 # (z. B. Browser zu), stoppt es die SDR-Verriegelung uconsole-sdr@openwebrx – deren ExecStopPost
 # faehrt OpenWebRX herunter, und der SDR-Strom geht ueber StopWhenUnneeded mit aus; der laufende
-# Starter raeumt per trap auf (Sperre frei). So reicht "Browser zu"; der Menueeintrag
-# "OpenWebRX beenden" bleibt die sofortige Variante. Aufruf alle 30 s per Timer.
+# Starter raeumt per trap auf (Sperre frei). So reicht "Browser zu"; sofort beenden geht
+# weiter ueber das SDR-Bedienfeld. Aufruf alle 30 s per Timer.
 PORT=8073
 [ -r /etc/default/uconsole-openwebrx ] && . /etc/default/uconsole-openwebrx
 WARTEN=${OPENWEBRX_IDLE:-180}            # Sekunden ohne Verbindung bis zum Abschalten (0 = aus)
