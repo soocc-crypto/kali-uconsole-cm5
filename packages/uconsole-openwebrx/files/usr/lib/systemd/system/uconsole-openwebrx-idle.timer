@@ -1,0 +1,10 @@
+[Unit]
+Description=uConsole: regelmaessig pruefen, ob OpenWebRX noch gebraucht wird
+
+[Timer]
+OnBootSec=60
+OnUnitActiveSec=30
+AccuracySec=5
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,6 @@
+[Unit]
+Description=uConsole: OpenWebRX ohne Verbindung beenden (SDR aus)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/uconsole-openwebrx/idle-stop
