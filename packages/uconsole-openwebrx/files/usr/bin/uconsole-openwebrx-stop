@@ -1,7 +1,0 @@
-#!/bin/bash
-# Beendet Web-SDR (OpenWebRX+): stoppt die SDR-Verriegelung uconsole-sdr@openwebrx; deren
-# ExecStopPost stoppt OpenWebRX, und der laufende Starter räumt dann auf (SDR-Sperre frei).
-# Stoppen darf der angemeldete Benutzer ohne Passwort (polkit-Regel 60-uconsole-sdr).
-# Copyright (C) 2026 soocc-crypto
-# SPDX-License-Identifier: GPL-3.0-or-later
-systemctl stop uconsole-sdr@openwebrx.service
