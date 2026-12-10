@@ -1,0 +1,12 @@
+#!/bin/sh
+# uconsole-openwebrx: Das OpenWebRX-Paket bringt einen eigenen Menüeintrag „OpenWebRX" mit, der
+# nur den Browser auf die Oberfläche öffnet – OHNE den RTL-SDR einzuschalten (Ergebnis: „Unable
+# to connect"). Hier macht das der Starter „Web-SDR (OpenWebRX+)" (uconsole-openwebrx), der erst
+# den SDR anschaltet. Darum die fremde Kachel ausblenden, damit nur noch unsere im Menü steht.
+set -e
+if [ "$1" = install ] || [ "$1" = upgrade ]; then
+    dpkg-divert --package uconsole-openwebrx --add --rename \
+        --divert /usr/share/applications/openwebrx.desktop.uconsole-aus \
+        /usr/share/applications/openwebrx.desktop >/dev/null
+fi
+exit 0
