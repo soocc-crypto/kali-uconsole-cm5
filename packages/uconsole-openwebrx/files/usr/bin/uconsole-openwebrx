@@ -1,7 +1,9 @@
 #!/bin/bash
-# uconsole-openwebrx – Web-SDR (OpenWebRX+): Empfänger-Oberfläche in einem eigenen Browserfenster.
-# Schaltet den RTL-SDR ein, startet den OpenWebRX-Dienst und öffnet http://127.0.0.1:PORT/.
-# Fenster zu → Dienst und RTL-SDR wieder aus.
+# uconsole-openwebrx – Web-SDR (OpenWebRX+): schaltet den RTL-SDR ein, startet OpenWebRX und
+# öffnet die Weboberfläche im Browser. OpenWebRX ist ein Web-Dienst (kein Fenster-Programm) →
+# dieser Starter hängt NICHT am Browserfenster (das ist je nach Firefox-Zustand unzuverlässig),
+# sondern bleibt laufen, solange der OpenWebRX-Dienst läuft, und hält damit die SDR-Sperre.
+# Beenden: Menüeintrag „OpenWebRX beenden" (uconsole-openwebrx-stop) oder SDR im Bedienfeld aus.
 # Der RTL-SDR kann immer nur von einem Programm benutzt werden (/usr/lib/uconsole/sdr.sh).
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
@@ -13,17 +15,10 @@ URL="http://127.0.0.1:${PORT:-8073}/"
 . /usr/lib/uconsole/sdr.sh
 TITEL=$(sdr_t "Web-SDR (OpenWebRX+)" "Web SDR (OpenWebRX+)")
 
-# Browser für ein eigenes Fenster (eigenes Profil → der Starter merkt, wann es zu ist)
-browser=""
-for b in firefox firefox-esr chromium; do command -v "$b" >/dev/null && { browser=$b; break; }; done
-[[ -n $browser ]] || { sdr_meldung "$TITEL" "$(sdr_t "Kein Browser gefunden (firefox-esr oder chromium installieren)." "No browser found (install firefox-esr or chromium).")" dialog-error; exit 1; }
-
-# OpenWebRX wird über die SDR-Verriegelung mit hochgefahren: uconsole-sdr@openwebrx zieht per
-# Drop-in openwebrx.service nach und stoppt ihn über PartOf wieder. So braucht der Starter nur die
-# SDR-Verriegelung – die darf der Benutzer ohne Passwort (polkit); der Dienst openwebrx.service
-# selbst lässt sich auf diesem polkit nicht als Benutzer starten.
+# SDR einschalten (startet uconsole-sdr@openwebrx; dessen ExecStartPost fährt OpenWebRX als root
+# mit hoch). Die Sperre hält dieser Prozess, solange er läuft.
 sdr_starten openwebrx "$TITEL" || exit 1
-aufraeumen() { sdr_stoppen openwebrx; }   # PartOf stoppt openwebrx.service mit
+aufraeumen() { sdr_stoppen openwebrx; }   # beim Verlassen: SDR aus (ExecStopPost stoppt OpenWebRX)
 trap aufraeumen EXIT
 
 # warten, bis die Weboberfläche erreichbar ist (OpenWebRX braucht beim ersten Start etwas; max. 45 s)
@@ -37,26 +32,18 @@ if (( ! auf )); then
     exit 1
 fi
 
-profil="${XDG_CACHE_HOME:-$HOME/.cache}/uconsole-openwebrx"
-mkdir -p "$profil"
-case $browser in
-    firefox*)
-        cat > "$profil/user.js" <<'JS'
-user_pref("browser.shell.checkDefaultBrowser", false);
-user_pref("browser.aboutwelcome.enabled", false);
-user_pref("browser.startup.homepage_override.mstone", "ignore");
-user_pref("startup.homepage_welcome_url", "");
-user_pref("trailhead.firstrun.didSeeAboutWelcome", true);
-user_pref("datareporting.policy.dataSubmissionEnabled", false);
-user_pref("datareporting.healthreport.uploadEnabled", false);
-user_pref("toolkit.telemetry.enabled", false);
-user_pref("browser.sessionstore.resume_from_crash", false);
-JS
-        # --no-remote erzwingt eine EIGENE Firefox-Instanz (sonst öffnet sich die Seite im schon
-        # laufenden Firefox und der Starter kehrt sofort zurück → die Aufräum-Routine stoppt alles).
-        rm -f "$profil"/lock "$profil"/.parentlock 2>/dev/null
-        "$browser" --no-remote --new-instance --profile "$profil" --class uconsole-openwebrx "$URL" >/dev/null 2>&1 ;;
-    chromium)
-        "$browser" --user-data-dir="$profil" --class=uconsole-openwebrx --app="$URL" >/dev/null 2>&1 ;;
-esac
+# Browser auf die Oberfläche öffnen – im Hintergrund, egal ob eigenes Fenster oder im laufenden
+# Firefox. Wir hängen bewusst NICHT daran (siehe oben).
+browser=""
+for b in firefox firefox-esr chromium xdg-open; do command -v "$b" >/dev/null && { browser=$b; break; }; done
+if [[ -n $browser ]]; then
+    setsid "$browser" "$URL" >/dev/null 2>&1 &
+fi
+
+sdr_meldung "$TITEL" "$(sdr_t "läuft auf $URL – zum Beenden: Menü „OpenWebRX beenden“ oder SDR im Bedienfeld aus." \
+                             "running at $URL – to stop: menu “Stop OpenWebRX” or switch the SDR off in the panel.")" network-wireless
+
+# Laufen bleiben (und damit die SDR-Sperre halten), solange OpenWebRX läuft. Wird der Dienst
+# beendet (über „OpenWebRX beenden" / SDR-Bedienfeld), bricht die Schleife ab → trap räumt auf.
+while systemctl is-active --quiet openwebrx.service; do sleep 3; done
 exit 0
