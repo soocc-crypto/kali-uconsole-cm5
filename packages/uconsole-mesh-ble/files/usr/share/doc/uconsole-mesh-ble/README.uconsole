@@ -21,7 +21,8 @@ Koppeln:      uconsole-config → Software → LoRa-Mesh → Handy koppeln
 - Die Verbindung zum Knoten besteht nur, solange das Handy verbunden ist. Der Knoten
   nimmt einen Client: entweder Handy oder Client auf der uConsole.
 - Meshtastic-Fenster (MUI) offen → Brücke aus (wie beim WLAN-Zugang).
-- MeshCore: die App zeigt die echte Akkuspannung der uConsole (AXP228).
+- Akku: MeshCore- und Meshtastic-App zeigen den echten Akku der uConsole (AXP228, Prozent
+  aus der Spannung). Andere Knoten im Mesh sehen bei Meshtastic weiter „Netz“.
 - Einstellungen: /etc/default/uconsole-mesh-ble (Adapter, Name)
 - Meldungen:    journalctl -u 'uconsole-mesh-ble@*'
 - Gekoppeltes Handy entfernen: bluetoothctl devices, dann bluetoothctl remove <Adresse>
@@ -46,7 +47,8 @@ Pair:    uconsole-config → Software → LoRa mesh → Pair phone
 - The connection to the node exists only while the phone is connected. The node
   accepts one client: either the phone or a client on the uConsole.
 - Meshtastic window (MUI) open → bridge off (same as Wi-Fi access).
-- MeshCore: the app shows the real battery voltage of the uConsole (AXP228).
+- Battery: MeshCore and Meshtastic apps show the real uConsole battery (AXP228, percent
+  from voltage). Other Meshtastic nodes in the mesh still see “powered”.
 - Settings: /etc/default/uconsole-mesh-ble (adapter, name)
 - Messages: journalctl -u 'uconsole-mesh-ble@*'
 - Remove a paired phone: bluetoothctl devices, then bluetoothctl remove <address>
