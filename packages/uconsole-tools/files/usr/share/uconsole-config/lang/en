@@ -116,6 +116,11 @@ lora_pair_cancel=(any key = back, the window then closes by itself)
 lora_pair_done=Paired: %s\n\nFrom now on the phone connects without a PIN – also in a backpack.
 lora_pair_timeout=Pairing window closed, no phone paired.
 lora_pair_failed=Could not open the pairing window.\n\nMessages: journalctl -u 'uconsole-mesh-ble@*'
+lora_phones=Paired phones (Bluetooth)
+lora_phones_none=No phone paired yet.\n\nPair: “Pair phone (Bluetooth)”.
+lora_phones_pick=These phones may access Meshtastic or MeshCore via Bluetooth.\nSelect = remove.
+lora_phones_remove_q=Remove “%s”?\n\nThe phone loses access and has to be paired again. Also “forget” the uConsole in the phone's Bluetooth settings.
+lora_phones_removed=Removed: %s
 lora_phone_none=off
 lora_phone_pick=On which Wi-Fi may the phone app access Meshtastic or MeshCore?\nBest: your phone's hotspot. Access stays blocked on all other networks.
 lora_phone_set=Phone access: %s

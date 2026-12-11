@@ -116,6 +116,11 @@ lora_pair_cancel=(Taste = zurück, das Fenster schließt dann von selbst)
 lora_pair_done=Gekoppelt: %s\n\nAb jetzt verbindet sich das Handy ohne PIN – auch im Rucksack.
 lora_pair_timeout=Kopplungsfenster ist zu, kein Handy gekoppelt.
 lora_pair_failed=Das Kopplungsfenster ließ sich nicht öffnen.\n\nMeldungen: journalctl -u 'uconsole-mesh-ble@*'
+lora_phones=Gekoppelte Handys (Bluetooth)
+lora_phones_none=Noch kein Handy gekoppelt.\n\nKoppeln: „Handy koppeln (Bluetooth)“.
+lora_phones_pick=Diese Handys dürfen per Bluetooth auf Meshtastic bzw. MeshCore zugreifen.\nAuswählen = entfernen.
+lora_phones_remove_q=„%s“ entfernen?\n\nDas Handy hat danach keinen Zugriff mehr und muss neu gekoppelt werden. Am Handy die uConsole unter Bluetooth ebenfalls „ignorieren“.
+lora_phones_removed=Entfernt: %s
 lora_phone_none=aus
 lora_phone_pick=In welchem WLAN darf die Handy-App auf Meshtastic bzw. MeshCore zugreifen?\nAm besten der Hotspot deines Handys. In allen anderen Netzen bleibt der Zugang gesperrt.
 lora_phone_set=Handy-Zugang: %s

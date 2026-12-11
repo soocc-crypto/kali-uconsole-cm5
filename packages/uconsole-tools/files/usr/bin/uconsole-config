@@ -398,6 +398,40 @@ handy_koppeln() {
     done
 }
 
+# --- Gekoppelte Handys (Bluetooth): anzeigen und einzelne entfernen -----------------------------
+# Liste der Brücke: im Kopplungsfenster gekoppelte Handys (eine Adresse je Zeile)
+BLE_HANDYS=/var/lib/uconsole-mesh-ble/phones
+
+ble_name() {   # Name eines Geräts laut BlueZ, sonst die Adresse
+    local n
+    n=$(timeout 5 bluetoothctl info "$1" 2>/dev/null | sed -n 's/^[[:space:]]*Alias: //p' | head -1)
+    printf '%s' "${n:-$1}"
+}
+
+handys_anzahl() {
+    local n; n=$(grep -cE '^([0-9A-F]{2}:){5}[0-9A-F]{2}$' "$BLE_HANDYS" 2>/dev/null)
+    printf '%s' "${n:-0}"
+}
+
+handys_verwalten() {
+    local adressen=() liste=() a w
+    while true; do
+        mapfile -t adressen < <(grep -E '^([0-9A-F]{2}:){5}[0-9A-F]{2}$' "$BLE_HANDYS" 2>/dev/null)
+        if [ ${#adressen[@]} -eq 0 ]; then
+            nachricht "$(t lora_phones_none)" 10; return
+        fi
+        liste=()
+        for a in "${adressen[@]}"; do liste+=("$a" "$(ble_name "$a")  ($a)"); done
+        w=$(wt --menu "$(t lora_phones_pick)" 18 $M 8 "${liste[@]}") || return
+        frage "$(tf lora_phones_remove_q "$(ble_name "$w")")" 10 || continue
+        # aus der Liste der Brücke (liest sie selbst neu ein) und aus BlueZ entfernen
+        grep -vx "$w" "$BLE_HANDYS" > "$BLE_HANDYS.neu" 2>/dev/null
+        mv "$BLE_HANDYS.neu" "$BLE_HANDYS"
+        timeout 10 bluetoothctl remove "$w" >/dev/null 2>&1
+        nachricht "$(tf lora_phones_removed "$w")" 10
+    done
+}
+
 lora_mesh() {
     local w liste
     while true; do
@@ -407,13 +441,17 @@ lora_mesh() {
         liste=(betrieb    "$(t lora_mode): $(mesh_status)"
                verbindung "$(t lora_conn): $(verbindung_text)"
                handy      "$(t lora_phone): $(handy_name)")
-        [ "$(handy_verbindung)" = bluetooth ] && liste+=(koppeln "$(t lora_pair)")
-        w=$(wt --menu "$(t lora_mesh)" 16 $M $(( ${#liste[@]} / 2 )) "${liste[@]}") || return
+        if [ "$(handy_verbindung)" = bluetooth ]; then
+            liste+=(koppeln "$(t lora_pair)"
+                    handys  "$(t lora_phones): $(handys_anzahl)")
+        fi
+        w=$(wt --menu "$(t lora_mesh)" 17 $M $(( ${#liste[@]} / 2 )) "${liste[@]}") || return
         case "$w" in
             betrieb)    lora_betrieb_waehlen ;;
             verbindung) verbindung_waehlen ;;
             handy)      handy_waehlen ;;
             koppeln)    handy_koppeln ;;
+            handys)     handys_verwalten ;;
         esac
     done
 }
