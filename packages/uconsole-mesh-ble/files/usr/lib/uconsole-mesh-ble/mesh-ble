@@ -1,0 +1,858 @@
+#!/usr/bin/python3
+# mesh-ble – Bluetooth-Brücke zwischen der Handy-App und dem LoRa-Knoten der uConsole
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+#   mesh-ble meshtasticd    Meshtastic-App  ⇄ BLE ⇄ meshtasticd (TCP 4403)
+#   mesh-ble zephcore       MeshCore-App    ⇄ BLE ⇄ ZephCore    (TCP 5000)
+#
+# Weder meshtasticd noch ZephCore können unter Linux selbst Bluetooth. Die Brücke meldet
+# sich beim Handy mit denselben BLE-Diensten wie ein echtes Funkgerät (die Apps bleiben
+# unverändert) und reicht die Daten an den Knoten auf dem Gerät weiter.
+#
+# - Die TCP-Verbindung zum Knoten besteht nur, solange ein Handy verbunden ist (der Knoten
+#   nimmt nur einen Client: entweder Handy oder uConsole-Client).
+# - Zugriff nur verschlüsselt mit gekoppeltem Handy (encrypt-authenticated). Koppeln nur im
+#   Kopplungsfenster: uconsole-config → Software → LoRa-Mesh → Handy koppeln. Die PIN würfelt
+#   der Kernel bei jeder Kopplung neu; sie steht dann auf dem Bildschirm der uConsole.
+# - MeshCore: die Akku-Antwort an die App bekommt die echte Spannung des AXP228.
+#
+# Austausch mit uconsole-config über /run/uconsole-mesh-ble/:
+#   pair     anlegen = Kopplungsfenster öffnen (die Brücke löscht die Datei)
+#   status   Zeilen „SCHLÜSSEL=WERT“: window=open|closed, pin=123456, paired=<Name>, phone=<Name>
+
+import os
+import socket
+import struct
+import sys
+import threading
+import time
+import traceback
+from pathlib import Path
+
+import dbus
+import dbus.exceptions
+import dbus.mainloop.glib
+import dbus.service
+from gi.repository import GLib
+
+# ---------------------------------------------------------------------------------------------
+# Einstellungen
+# ---------------------------------------------------------------------------------------------
+RUN = Path("/run/uconsole-mesh-ble")
+PAIR_DATEI = RUN / "pair"
+STATUS_DATEI = RUN / "status"
+DEFAULT_DATEI = Path("/etc/default/uconsole-mesh-ble")
+KOPPEL_SEKUNDEN = 120
+
+BLUEZ = "org.bluez"
+ADAPTER_IF = "org.bluez.Adapter1"
+DEVICE_IF = "org.bluez.Device1"
+GATT_MANAGER_IF = "org.bluez.GattManager1"
+GATT_SERVICE_IF = "org.bluez.GattService1"
+GATT_CHRC_IF = "org.bluez.GattCharacteristic1"
+ADV_MANAGER_IF = "org.bluez.LEAdvertisingManager1"
+ADV_IF = "org.bluez.LEAdvertisement1"
+AGENT_MANAGER_IF = "org.bluez.AgentManager1"
+AGENT_IF = "org.bluez.Agent1"
+DBUS_OM_IF = "org.freedesktop.DBus.ObjectManager"
+DBUS_PROP_IF = "org.freedesktop.DBus.Properties"
+
+APP_PFAD = "/org/uconsole/meshble"
+AGENT_PFAD = "/org/uconsole/meshble/agent"
+
+# Nur gekoppelte Geräte mit Schutz gegen Mithören bei der Kopplung (Passkey)
+LESEN = ["encrypt-authenticated-read"]
+SCHREIBEN = ["encrypt-authenticated-write"]
+
+
+def log(text):
+    print(text, flush=True)
+
+
+def sprache_de():
+    try:
+        for zeile in Path("/etc/default/locale").read_text().splitlines():
+            if zeile.startswith("LANG="):
+                return zeile.split("=", 1)[1].strip('"').startswith("de")
+    except OSError:
+        pass
+    return False
+
+
+DE = sprache_de()
+
+
+def t(de, en):
+    return de if DE else en
+
+
+def einstellungen():
+    """/etc/default/uconsole-mesh-ble (Shell-Format KEY=wert)."""
+    werte = {}
+    try:
+        for zeile in DEFAULT_DATEI.read_text().splitlines():
+            zeile = zeile.strip()
+            if not zeile or zeile.startswith("#") or "=" not in zeile:
+                continue
+            k, v = zeile.split("=", 1)
+            werte[k.strip()] = v.strip().strip('"').strip("'")
+    except OSError:
+        pass
+    return werte
+
+
+# ---------------------------------------------------------------------------------------------
+# Akku (AXP228)
+# ---------------------------------------------------------------------------------------------
+def akku_ordner():
+    basis = Path("/sys/class/power_supply")
+    if (basis / "axp20x-battery").exists():
+        return basis / "axp20x-battery"
+    for ordner in sorted(basis.glob("*")):
+        try:
+            if (ordner / "type").read_text().strip() == "Battery":
+                return ordner
+        except OSError:
+            pass
+    return None
+
+
+def akku_millivolt():
+    ordner = akku_ordner()
+    if ordner is None:
+        return None
+    try:
+        if (ordner / "present").exists() and (ordner / "present").read_text().strip() == "0":
+            return None
+        return int((ordner / "voltage_now").read_text().strip()) // 1000   # µV → mV
+    except (OSError, ValueError):
+        return None
+
+
+# ---------------------------------------------------------------------------------------------
+# Protokolle: Rahmen auf TCP ⇄ einzelne BLE-Werte
+# ---------------------------------------------------------------------------------------------
+class MeshtasticProtokoll:
+    """meshtasticd: TCP-Rahmen 0x94 0xC3 <Länge 16 bit big endian> <Protobuf>.
+    BLE: ToRadio schreiben, FromRadio lesen bis leer, FromNum meldet neue Daten."""
+    name = "Meshtastic"
+    port = 4403
+    START = b"\x94\xc3"
+    MAX = 512
+    # ToRadio.heartbeat (Feld 7, leere Nachricht) – hält die TCP-Sitzung offen,
+    # falls die App über BLE selbst keinen Herzschlag schickt
+    HERZSCHLAG = b"\x3a\x00"
+
+    def __init__(self):
+        self.puffer = bytearray()
+
+    def verpacken(self, daten):
+        return self.START + struct.pack(">H", len(daten)) + bytes(daten)
+
+    def auspacken(self, neu):
+        """Liefert vollständige Nutzdaten; Text dazwischen (Debug-Ausgabe) wird verworfen."""
+        self.puffer += neu
+        fertig = []
+        while True:
+            i = self.puffer.find(self.START)
+            if i < 0:
+                # letztes Byte könnte der Anfang von 0x94 0xC3 sein
+                del self.puffer[:max(0, len(self.puffer) - 1)]
+                break
+            del self.puffer[:i]
+            if len(self.puffer) < 4:
+                break
+            laenge = struct.unpack(">H", self.puffer[2:4])[0]
+            if laenge > self.MAX:
+                del self.puffer[:1]          # kein gültiger Rahmen → weitersuchen
+                continue
+            if len(self.puffer) < 4 + laenge:
+                break
+            fertig.append(bytes(self.puffer[4:4 + laenge]))
+            del self.puffer[:4 + laenge]
+        return fertig
+
+
+class MeshCoreProtokoll:
+    """ZephCore/MeshCore Companion: TCP-Rahmen App→Knoten '<' <Länge 16 bit LE> <Daten>,
+    Knoten→App '>' <Länge 16 bit LE> <Daten>. BLE (Nordic UART): ein Wert = ein Rahmen."""
+    name = "MeshCore"
+    port = 5000
+    MAX = 300
+    RESP_BATT_AND_STORAGE = 0x0C   # [0x0C][mV u16 LE][belegt kB u32][gesamt kB u32]
+    HERZSCHLAG = None
+
+    def __init__(self):
+        self.puffer = bytearray()
+
+    def verpacken(self, daten):
+        return b"<" + struct.pack("<H", len(daten)) + bytes(daten)
+
+    def auspacken(self, neu):
+        self.puffer += neu
+        fertig = []
+        while True:
+            i = self.puffer.find(b">")
+            if i < 0:
+                self.puffer.clear()
+                break
+            del self.puffer[:i]
+            if len(self.puffer) < 3:
+                break
+            laenge = struct.unpack("<H", self.puffer[1:3])[0]
+            if laenge == 0 or laenge > self.MAX:
+                del self.puffer[:1]
+                continue
+            if len(self.puffer) < 3 + laenge:
+                break
+            fertig.append(self.anpassen(bytes(self.puffer[3:3 + laenge])))
+            del self.puffer[:3 + laenge]
+        return fertig
+
+    def anpassen(self, rahmen):
+        """Akku-Antwort: Spannung des AXP228 eintragen (ZephCore kennt den Akku nicht)."""
+        if len(rahmen) >= 3 and rahmen[0] == self.RESP_BATT_AND_STORAGE:
+            mv = akku_millivolt()
+            if mv:
+                rahmen = rahmen[:1] + struct.pack("<H", min(mv, 0xFFFF)) + rahmen[3:]
+        return rahmen
+
+
+# ---------------------------------------------------------------------------------------------
+# TCP-Verbindung zum Knoten (eigener Lese-Thread, Rückgaben über GLib in den Hauptthread)
+# ---------------------------------------------------------------------------------------------
+class Knoten:
+    def __init__(self, protokoll, bei_daten, bei_ende):
+        self.p = protokoll
+        self.bei_daten = bei_daten
+        self.bei_ende = bei_ende
+        self.sock = None
+        self.lock = threading.Lock()
+        self.herz = None
+
+    def verbunden(self):
+        return self.sock is not None
+
+    def verbinden(self):
+        if self.sock:
+            return True
+        try:
+            s = socket.create_connection(("127.0.0.1", self.p.port), timeout=5)
+            s.settimeout(None)
+            s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        except OSError as e:
+            log(f"Knoten auf Port {self.p.port} nicht erreichbar: {e}")
+            return False
+        self.p.puffer.clear()
+        self.sock = s
+        threading.Thread(target=self._lesen, args=(s,), daemon=True).start()
+        if self.p.HERZSCHLAG:
+            self.herz = GLib.timeout_add_seconds(300, self._herzschlag)
+        log(f"Mit {self.p.name} verbunden (TCP {self.p.port})")
+        return True
+
+    def trennen(self):
+        with self.lock:
+            s, self.sock = self.sock, None
+        if self.herz:
+            GLib.source_remove(self.herz)
+            self.herz = None
+        if s:
+            try:
+                s.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+            s.close()
+            log(f"Verbindung zu {self.p.name} getrennt")
+
+    def senden(self, daten):
+        if not self.verbinden():
+            return False
+        try:
+            with self.lock:
+                if self.sock:
+                    self.sock.sendall(self.p.verpacken(daten))
+            return True
+        except OSError as e:
+            log(f"Senden an {self.p.name} fehlgeschlagen: {e}")
+            GLib.idle_add(self._ende, self.sock)
+            return False
+
+    def _herzschlag(self):
+        if self.sock:
+            self.senden(self.p.HERZSCHLAG)
+            return True
+        self.herz = None
+        return False
+
+    def _lesen(self, s):
+        try:
+            while True:
+                neu = s.recv(4096)
+                if not neu:
+                    break
+                for rahmen in self.p.auspacken(neu):
+                    GLib.idle_add(self.bei_daten, rahmen)
+        except OSError:
+            pass
+        GLib.idle_add(self._ende, s)
+
+    def _ende(self, s):
+        if s is not None and s is self.sock:      # nur, wenn nicht ohnehin schon getrennt
+            self.trennen()
+            self.bei_ende()
+        return False
+
+
+# ---------------------------------------------------------------------------------------------
+# GATT-Grundgerüst (nach dem BlueZ-Beispiel example-gatt-server)
+# ---------------------------------------------------------------------------------------------
+class Abgelehnt(dbus.exceptions.DBusException):
+    _dbus_error_name = "org.bluez.Error.Rejected"
+
+
+class NichtErlaubt(dbus.exceptions.DBusException):
+    _dbus_error_name = "org.bluez.Error.NotPermitted"
+
+
+class FehlerFehlschlag(dbus.exceptions.DBusException):
+    _dbus_error_name = "org.bluez.Error.Failed"
+
+
+class Anwendung(dbus.service.Object):
+    def __init__(self, bus):
+        self.pfad = APP_PFAD
+        self.dienste = []
+        super().__init__(bus, self.pfad)
+
+    def get_path(self):
+        return dbus.ObjectPath(self.pfad)
+
+    @dbus.service.method(DBUS_OM_IF, out_signature="a{oa{sa{sv}}}")
+    def GetManagedObjects(self):
+        antwort = {}
+        for d in self.dienste:
+            antwort[d.get_path()] = d.eigenschaften()
+            for c in d.merkmale:
+                antwort[c.get_path()] = c.eigenschaften()
+        return antwort
+
+
+class Dienst(dbus.service.Object):
+    def __init__(self, bus, index, uuid):
+        self.pfad = f"{APP_PFAD}/service{index}"
+        self.uuid = uuid
+        self.merkmale = []
+        super().__init__(bus, self.pfad)
+
+    def get_path(self):
+        return dbus.ObjectPath(self.pfad)
+
+    def eigenschaften(self):
+        return {GATT_SERVICE_IF: {
+            "UUID": self.uuid,
+            "Primary": True,
+            "Characteristics": dbus.Array([c.get_path() for c in self.merkmale], signature="o"),
+        }}
+
+    @dbus.service.method(DBUS_PROP_IF, in_signature="s", out_signature="a{sv}")
+    def GetAll(self, interface):
+        return self.eigenschaften()[GATT_SERVICE_IF]
+
+
+class Merkmal(dbus.service.Object):
+    def __init__(self, bus, index, dienst, uuid, flags):
+        self.pfad = f"{dienst.pfad}/char{index}"
+        self.dienst = dienst
+        self.uuid = uuid
+        self.flags = flags
+        self.wert = b""
+        self.meldet = False
+        super().__init__(bus, self.pfad)
+        dienst.merkmale.append(self)
+
+    def get_path(self):
+        return dbus.ObjectPath(self.pfad)
+
+    def eigenschaften(self):
+        return {GATT_CHRC_IF: {
+            "Service": self.dienst.get_path(),
+            "UUID": self.uuid,
+            "Flags": self.flags,
+        }}
+
+    def melden(self, wert):
+        """Benachrichtigung an das Handy (nur wenn es sie abonniert hat)."""
+        self.wert = bytes(wert)
+        if self.meldet:
+            self.PropertiesChanged(GATT_CHRC_IF,
+                                   {"Value": dbus.Array(self.wert, signature="y")}, [])
+
+    # von Unterklassen überschrieben
+    def lesen(self, offset):
+        return self.wert[offset:]
+
+    def schreiben(self, daten):
+        raise NichtErlaubt("write")
+
+    def abo_an(self):
+        pass
+
+    def abo_aus(self):
+        pass
+
+    @dbus.service.method(DBUS_PROP_IF, in_signature="s", out_signature="a{sv}")
+    def GetAll(self, interface):
+        return self.eigenschaften()[GATT_CHRC_IF]
+
+    @dbus.service.method(GATT_CHRC_IF, in_signature="a{sv}", out_signature="ay")
+    def ReadValue(self, options):
+        offset = int(options.get("offset", 0))
+        try:
+            return dbus.Array(self.lesen(offset), signature="y")
+        except Exception:
+            traceback.print_exc()
+            raise FehlerFehlschlag("read")
+
+    @dbus.service.method(GATT_CHRC_IF, in_signature="aya{sv}")
+    def WriteValue(self, value, options):
+        try:
+            self.schreiben(bytes(value))
+        except dbus.exceptions.DBusException:
+            raise
+        except Exception:
+            traceback.print_exc()
+            raise FehlerFehlschlag("write")
+
+    @dbus.service.method(GATT_CHRC_IF)
+    def StartNotify(self):
+        if not self.meldet:
+            self.meldet = True
+            self.abo_an()
+
+    @dbus.service.method(GATT_CHRC_IF)
+    def StopNotify(self):
+        if self.meldet:
+            self.meldet = False
+            self.abo_aus()
+
+    @dbus.service.signal(DBUS_PROP_IF, signature="sa{sv}as")
+    def PropertiesChanged(self, interface, changed, invalidated):
+        pass
+
+
+class Werbung(dbus.service.Object):
+    """LE-Werbung: Dienst-UUID + Name, damit die App die uConsole findet."""
+    PFAD = f"{APP_PFAD}/advertisement0"
+
+    def __init__(self, bus, uuid, name):
+        self.uuid = uuid
+        self.name = name
+        super().__init__(bus, self.PFAD)
+
+    def get_path(self):
+        return dbus.ObjectPath(self.PFAD)
+
+    @dbus.service.method(DBUS_PROP_IF, in_signature="s", out_signature="a{sv}")
+    def GetAll(self, interface):
+        return {
+            "Type": "peripheral",
+            "ServiceUUIDs": dbus.Array([self.uuid], signature="s"),
+            "LocalName": dbus.String(self.name),
+            "Discoverable": dbus.Boolean(True),
+        }
+
+    @dbus.service.method(ADV_IF)
+    def Release(self):
+        log("Werbung von BlueZ beendet")
+
+
+# ---------------------------------------------------------------------------------------------
+# Meshtastic-Dienst
+# ---------------------------------------------------------------------------------------------
+MT_DIENST = "6ba1b218-15a8-461f-9fa8-5dcae273eafd"
+MT_TORADIO = "f75c76d2-129e-4dad-a1dd-7866124401e7"
+MT_FROMRADIO = "2c55e69e-4993-11ed-b878-0242ac120002"
+MT_FROMNUM = "ed9da18c-a800-4f66-a670-aa7547e34453"
+
+
+class Meshtastic:
+    def __init__(self, bus, bruecke):
+        self.b = bruecke
+        self.dienst = Dienst(bus, 0, MT_DIENST)
+        self.warteschlange = []
+        self.aktuell = b""
+        self.zaehler = 0
+        b = self
+
+        class ToRadio(Merkmal):
+            def schreiben(self, daten):
+                b.b.handy_aktiv()
+                if not b.b.knoten.senden(daten):
+                    raise FehlerFehlschlag("node")
+
+        class FromRadio(Merkmal):
+            def lesen(self, offset):
+                # Lange Werte holt BlueZ in Stücken (offset > 0) – nur bei offset 0 das
+                # nächste Paket aus der Warteschlange nehmen
+                if offset == 0:
+                    b.b.handy_aktiv()
+                    b.b.knoten.verbinden()
+                    b.aktuell = b.warteschlange.pop(0) if b.warteschlange else b""
+                return b.aktuell[offset:]
+
+        class FromNum(Merkmal):
+            def lesen(self, offset):
+                return struct.pack("<I", b.zaehler)[offset:]
+
+            def schreiben(self, daten):
+                pass          # die App darf den Zähler setzen, hat hier keine Bedeutung
+
+            def abo_an(self):
+                b.b.handy_aktiv()
+                b.b.knoten.verbinden()
+
+        self.toradio = ToRadio(bus, 0, self.dienst, MT_TORADIO, SCHREIBEN)
+        self.fromradio = FromRadio(bus, 1, self.dienst, MT_FROMRADIO, LESEN)
+        self.fromnum = FromNum(bus, 2, self.dienst, MT_FROMNUM,
+                               LESEN + SCHREIBEN + ["notify"])
+
+    def vom_knoten(self, rahmen):
+        self.warteschlange.append(rahmen)
+        if len(self.warteschlange) > 500:         # App liest nicht mehr → nicht volllaufen
+            del self.warteschlange[:-500]
+        self.zaehler = (self.zaehler + 1) & 0xFFFFFFFF
+        self.fromnum.melden(struct.pack("<I", self.zaehler))
+        return False
+
+    def zuruecksetzen(self):
+        self.warteschlange.clear()
+        self.aktuell = b""
+
+
+# ---------------------------------------------------------------------------------------------
+# MeshCore-Dienst (Nordic UART Service)
+# ---------------------------------------------------------------------------------------------
+NUS_DIENST = "6e400001-b5a3-f393-e0a9-e50e24dcca9e"
+NUS_RX = "6e400002-b5a3-f393-e0a9-e50e24dcca9e"     # App schreibt
+NUS_TX = "6e400003-b5a3-f393-e0a9-e50e24dcca9e"     # Knoten meldet
+
+
+class MeshCore:
+    def __init__(self, bus, bruecke):
+        self.b = bruecke
+        self.dienst = Dienst(bus, 0, NUS_DIENST)
+        b = self
+
+        class Rx(Merkmal):
+            def schreiben(self, daten):
+                b.b.handy_aktiv()
+                if not b.b.knoten.senden(daten):
+                    raise FehlerFehlschlag("node")
+
+        class Tx(Merkmal):
+            def abo_an(self):
+                b.b.handy_aktiv()
+                b.b.knoten.verbinden()
+
+        self.rx = Rx(bus, 0, self.dienst, NUS_RX,
+                     ["encrypt-authenticated-write", "write-without-response"])
+        self.tx = Tx(bus, 1, self.dienst, NUS_TX, ["notify"] + LESEN)
+
+    def vom_knoten(self, rahmen):
+        self.tx.melden(rahmen)
+        return False
+
+    def zuruecksetzen(self):
+        pass
+
+
+# ---------------------------------------------------------------------------------------------
+# Kopplungs-Agent: nur im Kopplungsfenster, PIN (vom Kernel gewürfelt) auf den Bildschirm
+# ---------------------------------------------------------------------------------------------
+class Agent(dbus.service.Object):
+    def __init__(self, bus, bruecke):
+        self.b = bruecke
+        super().__init__(bus, AGENT_PFAD)
+
+    def _pruefen(self):
+        if not self.b.fenster_offen():
+            raise Abgelehnt(t("Kopplungsfenster ist zu", "Pairing window is closed"))
+
+    @dbus.service.method(AGENT_IF)
+    def Release(self):
+        pass
+
+    @dbus.service.method(AGENT_IF, in_signature="ouq")
+    def DisplayPasskey(self, device, passkey, entered):
+        self._pruefen()
+        pin = f"{int(passkey):06d}"
+        if self.b.status.get("pin") != pin:
+            log(f"Kopplung mit {self.b.geraetename(device)}: PIN {pin}")
+        self.b.status_setzen(pin=pin, phone=self.b.geraetename(device))
+
+    @dbus.service.method(AGENT_IF, in_signature="ou")
+    def RequestConfirmation(self, device, passkey):
+        # Zahlenvergleich: Zahl anzeigen und annehmen (nur im Fenster)
+        self._pruefen()
+        pin = f"{int(passkey):06d}"
+        log(f"Kopplung mit {self.b.geraetename(device)}: Zahlenvergleich {pin}")
+        self.b.status_setzen(pin=pin, phone=self.b.geraetename(device))
+
+    @dbus.service.method(AGENT_IF, in_signature="o")
+    def RequestAuthorization(self, device):
+        self._pruefen()
+
+    @dbus.service.method(AGENT_IF, in_signature="os")
+    def AuthorizeService(self, device, uuid):
+        self._pruefen()
+
+    @dbus.service.method(AGENT_IF, in_signature="o", out_signature="s")
+    def RequestPinCode(self, device):
+        raise Abgelehnt("BR/EDR")
+
+    @dbus.service.method(AGENT_IF, in_signature="o", out_signature="u")
+    def RequestPasskey(self, device):
+        raise Abgelehnt("passkey input")
+
+    @dbus.service.method(AGENT_IF, in_signature="os")
+    def DisplayPinCode(self, device, pincode):
+        raise Abgelehnt("BR/EDR")
+
+    @dbus.service.method(AGENT_IF)
+    def Cancel(self):
+        log("Kopplung abgebrochen")
+        self.b.status_setzen(pin="")
+
+
+# ---------------------------------------------------------------------------------------------
+# Brücke
+# ---------------------------------------------------------------------------------------------
+class Bruecke:
+    def __init__(self, modus):
+        dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
+        self.bus = dbus.SystemBus()
+        self.modus = modus
+        self.status = {"window": "closed"}
+        self.fenster_bis = 0.0
+        self.agent_aktiv = False
+        self.handy = None            # Objektpfad des verbundenen Handys
+
+        if modus == "meshtasticd":
+            protokoll = MeshtasticProtokoll()
+        elif modus == "zephcore":
+            protokoll = MeshCoreProtokoll()
+        else:
+            raise SystemExit(f"Unbekannter Modus: {modus} (meshtasticd|zephcore)")
+
+        self.knoten = Knoten(protokoll, self._vom_knoten, self._knoten_weg)
+        self.adapter_pfad = self.adapter_finden()
+        self.adapter = dbus.Interface(self.bus.get_object(BLUEZ, self.adapter_pfad), ADAPTER_IF)
+        self.adapter_prop = dbus.Interface(self.bus.get_object(BLUEZ, self.adapter_pfad), DBUS_PROP_IF)
+
+        self.app = Anwendung(self.bus)
+        if modus == "meshtasticd":
+            self.dienst = Meshtastic(self.bus, self)
+            uuid, name = MT_DIENST, f"uConsole_{self.kurzadresse()}"
+        else:
+            self.dienst = MeshCore(self.bus, self)
+            uuid, name = NUS_DIENST, "MeshCore-uConsole"
+        name = einstellungen().get("NAME") or name
+        self.app.dienste.append(self.dienst.dienst)
+        self.werbung = Werbung(self.bus, uuid, name)
+        self.agent = Agent(self.bus, self)
+
+    # --- Adapter --------------------------------------------------------------------------
+    def adapter_finden(self):
+        """Eingebautes Bluetooth des CM5 (nicht USB = nicht die AC1200), außer
+        ADAPTER=hciN in /etc/default/uconsole-mesh-ble."""
+        wunsch = einstellungen().get("ADAPTER", "")
+        om = dbus.Interface(self.bus.get_object(BLUEZ, "/"), DBUS_OM_IF)
+        adapter = [p for p, ifs in om.GetManagedObjects().items()
+                   if ADAPTER_IF in ifs and GATT_MANAGER_IF in ifs and ADV_MANAGER_IF in ifs]
+        if not adapter:
+            raise SystemExit(t("Kein Bluetooth-Adapter mit BLE gefunden.",
+                               "No Bluetooth adapter with BLE found."))
+        if wunsch:
+            for p in adapter:
+                if p.endswith("/" + wunsch):
+                    return p
+            log(f"ADAPTER={wunsch} nicht gefunden – nehme den eingebauten")
+
+        def ist_usb(p):
+            hci = p.rsplit("/", 1)[-1]
+            try:
+                return "/usb" in os.path.realpath(f"/sys/class/bluetooth/{hci}/device")
+            except OSError:
+                return False
+        eingebaut = [p for p in adapter if not ist_usb(p)]
+        return sorted(eingebaut or adapter)[0]
+
+    def kurzadresse(self):
+        try:
+            adresse = str(self.adapter_prop.Get(ADAPTER_IF, "Address"))
+            return adresse.replace(":", "")[-4:].lower()
+        except dbus.exceptions.DBusException:
+            return "0000"
+
+    def geraetename(self, pfad):
+        try:
+            p = dbus.Interface(self.bus.get_object(BLUEZ, pfad), DBUS_PROP_IF)
+            return str(p.Get(DEVICE_IF, "Alias"))
+        except dbus.exceptions.DBusException:
+            return str(pfad).rsplit("/", 1)[-1]
+
+    # --- Status für uconsole-config ---------------------------------------------------------
+    def status_setzen(self, **werte):
+        self.status.update({k: str(v) for k, v in werte.items()})
+        try:
+            RUN.mkdir(parents=True, exist_ok=True)
+            tmp = STATUS_DATEI.with_suffix(".tmp")
+            tmp.write_text("".join(f"{k}={v}\n" for k, v in self.status.items()))
+            tmp.replace(STATUS_DATEI)
+        except OSError as e:
+            log(f"Status nicht schreibbar: {e}")
+
+    # --- Kopplungsfenster ---------------------------------------------------------------------
+    def fenster_offen(self):
+        return time.monotonic() < self.fenster_bis
+
+    def fenster_oeffnen(self):
+        self.fenster_bis = time.monotonic() + KOPPEL_SEKUNDEN
+        am = dbus.Interface(self.bus.get_object(BLUEZ, "/org/bluez"), AGENT_MANAGER_IF)
+        if not self.agent_aktiv:
+            # Handy tippt die PIN ein, die uConsole zeigt sie an
+            am.RegisterAgent(AGENT_PFAD, "DisplayOnly")
+            self.agent_aktiv = True
+        am.RequestDefaultAgent(AGENT_PFAD)
+        try:
+            self.adapter_prop.Set(ADAPTER_IF, "PairableTimeout", dbus.UInt32(KOPPEL_SEKUNDEN))
+            self.adapter_prop.Set(ADAPTER_IF, "Pairable", dbus.Boolean(True))
+        except dbus.exceptions.DBusException as e:
+            log(f"Adapter nicht koppelbar: {e}")
+        self.status_setzen(window="open", pin="", paired="", phone="")
+        log(f"Kopplungsfenster offen ({KOPPEL_SEKUNDEN} s)")
+
+    def fenster_schliessen(self):
+        self.fenster_bis = 0.0
+        if self.agent_aktiv:
+            try:
+                am = dbus.Interface(self.bus.get_object(BLUEZ, "/org/bluez"), AGENT_MANAGER_IF)
+                am.UnregisterAgent(AGENT_PFAD)
+            except dbus.exceptions.DBusException:
+                pass
+            self.agent_aktiv = False
+        self.status_setzen(window="closed", pin="")
+        log("Kopplungsfenster zu")
+
+    def takt(self):
+        """Jede Sekunde: Wunsch von uconsole-config prüfen, Fenster ggf. schließen."""
+        if PAIR_DATEI.exists():
+            try:
+                PAIR_DATEI.unlink()
+            except OSError:
+                pass
+            try:
+                self.fenster_oeffnen()
+            except dbus.exceptions.DBusException as e:
+                log(f"Kopplungsfenster konnte nicht geöffnet werden: {e}")
+                self.status_setzen(window="error")
+        elif self.agent_aktiv and not self.fenster_offen():
+            self.fenster_schliessen()
+        return True
+
+    # --- Handy-Verbindungen ---------------------------------------------------------------
+    def handy_aktiv(self):
+        pass   # Platz für spätere Anzeige; die Verbindung selbst meldet BlueZ (_geraet_geaendert)
+
+    def _geraet_geaendert(self, interface, geaendert, ungueltig, path=None):
+        if interface != DEVICE_IF:
+            return
+        if "Paired" in geaendert and bool(geaendert["Paired"]) and self.fenster_offen():
+            name = self.geraetename(path)
+            log(f"Gekoppelt: {name}")
+            self.status_setzen(paired=name, pin="")
+            try:
+                # gekoppeltes Handy merken (Bond) und ihm vertrauen
+                p = dbus.Interface(self.bus.get_object(BLUEZ, path), DBUS_PROP_IF)
+                p.Set(DEVICE_IF, "Trusted", dbus.Boolean(True))
+            except dbus.exceptions.DBusException:
+                pass
+        if "Connected" in geaendert:
+            if bool(geaendert["Connected"]):
+                if self.handy is None:
+                    self.handy = path
+                    log(f"Handy verbunden: {self.geraetename(path)}")
+            elif path == self.handy:
+                log(f"Handy getrennt: {self.geraetename(path)}")
+                self.handy = None
+                self.knoten.trennen()
+                self.dienst.zuruecksetzen()
+
+    def _vom_knoten(self, rahmen):
+        return self.dienst.vom_knoten(rahmen)
+
+    def _knoten_weg(self):
+        """Knoten hat die Verbindung beendet → Handy trennen, die App verbindet neu."""
+        self.dienst.zuruecksetzen()
+        if self.handy:
+            try:
+                d = dbus.Interface(self.bus.get_object(BLUEZ, self.handy), DEVICE_IF)
+                d.Disconnect()
+            except dbus.exceptions.DBusException:
+                pass
+
+    # --- Start ------------------------------------------------------------------------------
+    def starten(self):
+        try:
+            if not bool(self.adapter_prop.Get(ADAPTER_IF, "Powered")):
+                self.adapter_prop.Set(ADAPTER_IF, "Powered", dbus.Boolean(True))
+        except dbus.exceptions.DBusException as e:
+            raise SystemExit(t(f"Bluetooth lässt sich nicht einschalten (rfkill?): {e}",
+                               f"Cannot power on Bluetooth (rfkill?): {e}"))
+
+        self.bus.add_signal_receiver(self._geraet_geaendert, dbus_interface=DBUS_PROP_IF,
+                                     signal_name="PropertiesChanged", bus_name=BLUEZ,
+                                     path_keyword="path")
+        loop = GLib.MainLoop()
+
+        def fehler(e):
+            log(f"BlueZ lehnt ab: {e}")
+            loop.quit()
+
+        gatt = dbus.Interface(self.bus.get_object(BLUEZ, self.adapter_pfad), GATT_MANAGER_IF)
+        gatt.RegisterApplication(self.app.get_path(), {},
+                                 reply_handler=lambda: log("GATT-Dienst angemeldet"),
+                                 error_handler=fehler)
+        adv = dbus.Interface(self.bus.get_object(BLUEZ, self.adapter_pfad), ADV_MANAGER_IF)
+        adv.RegisterAdvertisement(self.werbung.get_path(), {},
+                                  reply_handler=lambda: log(f"Werbung aktiv: „{self.werbung.name}“"),
+                                  error_handler=fehler)
+
+        self.status_setzen(window="closed", pin="", paired="", phone="",
+                           mode=self.modus, adapter=self.adapter_pfad.rsplit("/", 1)[-1],
+                           name=self.werbung.name)
+        GLib.timeout_add_seconds(1, self.takt)
+        log(f"Bluetooth-Brücke für {self.knoten.p.name} bereit "
+            f"({self.adapter_pfad.rsplit('/', 1)[-1]})")
+        try:
+            loop.run()
+        except KeyboardInterrupt:
+            pass
+        finally:
+            self.knoten.trennen()
+            if self.agent_aktiv:
+                self.fenster_schliessen()
+        return 1
+
+
+def main():
+    if len(sys.argv) != 2:
+        print("Benutzung: mesh-ble meshtasticd|zephcore", file=sys.stderr)
+        return 2
+    return Bruecke(sys.argv[1]).starten()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,19 @@
+Package: uconsole-mesh-ble
+Version: @VERSION@
+Architecture: all
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Section: hamradio
+Priority: optional
+Depends: uconsole-base (>= @VERSION@), bluez, python3, python3-dbus, python3-gi
+Description: Bluetooth-Verbindung der Handy-App zu Meshtastic/MeshCore (ClockworkPi uConsole)
+ meshtasticd und ZephCore können unter Linux kein Bluetooth. Diese Brücke meldet
+ sich beim Handy wie ein echtes Funkgerät (Meshtastic- bzw. MeshCore-App bleiben
+ unverändert) und reicht die Daten an den Knoten auf der uConsole weiter. So kann
+ die uConsole im Rucksack bleiben, ohne Handy-Hotspot.
+ .
+ Einschalten in uconsole-config unter Software → LoRa-Mesh → Verbindung zum
+ Handy. Einmal koppeln (Handy koppeln): 2 Minuten Kopplungsfenster, die PIN
+ erscheint auf dem Bildschirm der uConsole. Danach verbindet sich das Handy
+ ohne PIN. Nur gekoppelte Handys haben Zugriff.
+ .
+ Bei MeshCore zeigt die App die echte Akkuspannung der uConsole.

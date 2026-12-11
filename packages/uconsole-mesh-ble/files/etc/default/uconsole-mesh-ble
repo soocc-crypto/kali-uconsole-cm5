@@ -1,0 +1,8 @@
+# uconsole-mesh-ble – Einstellungen der Bluetooth-Brücke (Änderungen wirken nach Neustart
+# des LoRa-Dienstes, z. B. sudo systemctl restart meshtasticd)
+#
+# Bluetooth-Adapter: leer = eingebautes Bluetooth des CM5 (nicht die AC1200)
+ADAPTER=
+# Name, unter dem das Handy die uConsole findet: leer = „uConsole_xxxx“ (Meshtastic)
+# bzw. „MeshCore-uConsole“ (MeshCore)
+NAME=
