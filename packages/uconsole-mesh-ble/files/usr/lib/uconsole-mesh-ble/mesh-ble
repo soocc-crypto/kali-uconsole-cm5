@@ -16,6 +16,9 @@
 #   Kopplungsfenster: uconsole-config → Software → LoRa-Mesh → Handy koppeln. Die PIN würfelt
 #   der Kernel bei jeder Kopplung neu; sie steht dann auf dem Bildschirm der uConsole.
 # - MeshCore: die Akku-Antwort an die App bekommt die echte Spannung des AXP228.
+# - Meshtastic: Akkuwerte des eigenen Knotens (NodeInfo, Telemetrie) an die App werden durch
+#   die echten ersetzt (Prozent aus der Spannung wie in der Firmware, 101 = Netzteil).
+#   Nur das Handy sieht sie; ins Mesh sendet meshtasticd weiter „Netz“.
 # - Beide Brücken melden IMMER beide Dienste an (Meshtastic + MeshCore, feste Reihenfolge).
 #   Das iPhone merkt sich bei gekoppelten Geräten die Dienste; so bleibt die Liste gleich,
 #   eine Kopplung gilt für beide Apps. Aktiv ist nur der Dienst des laufenden Knotens.
@@ -121,6 +124,33 @@ def akku_ordner():
     return None
 
 
+def netz_an():
+    """Netzteil/USB-Strom angeschlossen?"""
+    for name in ("axp20x-ac", "axp20x-usb"):
+        try:
+            if Path(f"/sys/class/power_supply/{name}/online").read_text().strip() == "1":
+                return True
+        except OSError:
+            pass
+    return False
+
+
+# Ruhespannung → Prozent wie in der Meshtastic-Firmware (LiPo, 100 % … 0 % in 10er-Schritten)
+OCV_MV = [4190, 4050, 3990, 3890, 3800, 3720, 3630, 3530, 3420, 3300, 3100]
+
+
+def akku_prozent(mv):
+    if mv >= OCV_MV[0]:
+        return 100
+    if mv <= OCV_MV[-1]:
+        return 0
+    for i in range(len(OCV_MV) - 1):
+        oben, unten = OCV_MV[i], OCV_MV[i + 1]
+        if unten <= mv <= oben:
+            return round(100 - 10 * i - 10 * (oben - mv) / (oben - unten))
+    return 0
+
+
 def akku_millivolt():
     ordner = akku_ordner()
     if ordner is None:
@@ -149,6 +179,58 @@ class MeshtasticProtokoll:
 
     def __init__(self):
         self.puffer = bytearray()
+        self.mein_knoten = None
+        self.pb = None
+        try:
+            from meshtastic.protobuf import mesh_pb2, portnums_pb2, telemetry_pb2
+            self.pb = (mesh_pb2, telemetry_pb2, portnums_pb2.PortNum.TELEMETRY_APP)
+        except ImportError:
+            log("python3-meshtastic fehlt – Akkuanzeige für Meshtastic aus")
+
+    def akku_werte(self):
+        """(Prozent, Volt) für die App; Prozent 101 = am Netzteil (wie die Firmware)."""
+        mv = akku_millivolt()
+        if not mv:
+            return None
+        return (101 if netz_an() else akku_prozent(mv)), mv / 1000.0
+
+    def anpassen(self, rahmen):
+        """meshtasticd kennt den Akku der uConsole nicht und meldet „Netz“. Akkuwerte des
+        eigenen Knotens in den Daten an die App durch die echten (AXP228) ersetzen."""
+        if not self.pb:
+            return rahmen
+        mesh_pb2, telemetry_pb2, telemetry_app = self.pb
+        try:
+            fr = mesh_pb2.FromRadio()
+            fr.ParseFromString(rahmen)
+            art = fr.WhichOneof("payload_variant")
+            if art == "my_info":
+                self.mein_knoten = fr.my_info.my_node_num
+                return rahmen
+            werte = self.akku_werte()
+            if not werte or self.mein_knoten is None:
+                return rahmen
+            if art == "node_info" and fr.node_info.num == self.mein_knoten:
+                dm = fr.node_info.device_metrics
+            elif (art == "packet" and getattr(fr.packet, "from") == self.mein_knoten
+                  and fr.packet.HasField("decoded")
+                  and fr.packet.decoded.portnum == telemetry_app):
+                tel = telemetry_pb2.Telemetry()
+                tel.ParseFromString(fr.packet.decoded.payload)
+                if not tel.HasField("device_metrics"):
+                    return rahmen
+                tel.device_metrics.battery_level, tel.device_metrics.voltage = werte
+                fr.packet.decoded.payload = tel.SerializeToString()
+                return fr.SerializeToString()
+            else:
+                return rahmen
+            dm.battery_level, dm.voltage = werte
+            return fr.SerializeToString()
+        except Exception as e:      # nie die Verbindung wegen der Akkuanzeige stören
+            if not getattr(self, "fehler_gemeldet", False):
+                log(f"Akkuwert nicht eingesetzt: {e}")
+                self.fehler_gemeldet = True
+            return rahmen
 
     def verpacken(self, daten):
         return self.START + struct.pack(">H", len(daten)) + bytes(daten)
@@ -172,7 +254,7 @@ class MeshtasticProtokoll:
                 continue
             if len(self.puffer) < 4 + laenge:
                 break
-            fertig.append(bytes(self.puffer[4:4 + laenge]))
+            fertig.append(self.anpassen(bytes(self.puffer[4:4 + laenge])))
             del self.puffer[:4 + laenge]
         return fertig
 
