@@ -931,7 +931,22 @@ class Bruecke:
         log("Kopplungsfenster zu")
 
     def takt(self):
-        """Jede Sekunde: Wunsch von uconsole-config prüfen, Fenster ggf. schließen."""
+        """Jede Sekunde: Wunsch von uconsole-config prüfen, Fenster ggf. schließen,
+        geänderte Handy-Liste (Entfernen in uconsole-config) neu einlesen."""
+        try:
+            stand = HANDYS.stat().st_mtime
+        except OSError:
+            stand = None
+        if stand != getattr(self, "handys_stand", stand):
+            alt = self.handys
+            try:
+                self.handys = {z.strip().upper() for z in HANDYS.read_text().split() if z.strip()}
+            except OSError:
+                self.handys = set()
+            for a in sorted(alt - self.handys):
+                log(f"Handy entfernt: {a}")
+            self.abgelehnt.clear()
+        self.handys_stand = stand
         if PAIR_DATEI.exists():
             try:
                 PAIR_DATEI.unlink()
