@@ -1,4 +1,8 @@
 #!/bin/sh
 set -e
+if [ "$1" = purge ]; then
+    # Liste der im Kopplungsfenster gekoppelten Handys
+    rm -rf /var/lib/uconsole-mesh-ble /var/lib/private/uconsole-mesh-ble
+fi
 if [ -d /run/systemd/system ]; then systemctl daemon-reload || true; fi
 exit 0

@@ -12,7 +12,8 @@
 #
 # - Die TCP-Verbindung zum Knoten besteht nur, solange ein Handy verbunden ist (der Knoten
 #   nimmt nur einen Client: entweder Handy oder uConsole-Client).
-# - Zugriff nur verschlüsselt mit gekoppeltem Handy (encrypt-authenticated). Koppeln nur im
+# - Zugriff nur verschlüsselt und nur für Handys, die im Kopplungsfenster gekoppelt wurden
+#   (Liste /var/lib/uconsole-mesh-ble/phones). Koppeln nur im
 #   Kopplungsfenster: uconsole-config → Software → LoRa-Mesh → Handy koppeln. Die PIN würfelt
 #   der Kernel bei jeder Kopplung neu; sie steht dann auf dem Bildschirm der uConsole.
 # - MeshCore: die Akku-Antwort an die App bekommt die echte Spannung des AXP228.
@@ -67,9 +68,13 @@ DBUS_PROP_IF = "org.freedesktop.DBus.Properties"
 APP_PFAD = "/org/uconsole/meshble"
 AGENT_PFAD = "/org/uconsole/meshble/agent"
 
-# Nur gekoppelte Geräte mit Schutz gegen Mithören bei der Kopplung (Passkey)
-LESEN = ["encrypt-authenticated-read"]
-SCHREIBEN = ["encrypt-authenticated-write"]
+# Verschlüsselte Verbindung nötig (geht nur mit gekoppeltem Gerät). Nicht „authenticated“:
+# baut die uConsole die Verbindung selbst auf (BlueZ verbindet bekannte Geräte neu), steht die
+# Verbindung nur auf mittlerer Stufe, und das Handy kann nicht nachbessern. Dass nur im
+# Kopplungsfenster mit PIN gekoppelte Handys Zugriff haben, prüft die Brücke selbst (HANDYS).
+LESEN = ["encrypt-read"]
+SCHREIBEN = ["encrypt-write"]
+HANDYS = Path("/var/lib/uconsole-mesh-ble/phones")
 
 
 def log(text):
@@ -414,6 +419,9 @@ class FehlerFehlschlag(dbus.exceptions.DBusException):
     _dbus_error_name = "org.bluez.Error.Failed"
 
 
+BRUECKE = None   # wird in Bruecke.__init__ gesetzt (Zugriffsprüfung der Merkmale)
+
+
 class Anwendung(dbus.service.Object):
     def __init__(self, bus):
         self.pfad = APP_PFAD
@@ -502,6 +510,8 @@ class Merkmal(dbus.service.Object):
 
     @dbus.service.method(GATT_CHRC_IF, in_signature="a{sv}", out_signature="ay")
     def ReadValue(self, options):
+        if BRUECKE and not BRUECKE.erlaubt(options):
+            raise NichtErlaubt("not paired via uconsole-config")
         offset = int(options.get("offset", 0))
         try:
             return dbus.Array(self.lesen(offset), signature="y")
@@ -511,6 +521,8 @@ class Merkmal(dbus.service.Object):
 
     @dbus.service.method(GATT_CHRC_IF, in_signature="aya{sv}")
     def WriteValue(self, value, options):
+        if BRUECKE and not BRUECKE.erlaubt(options):
+            raise NichtErlaubt("not paired via uconsole-config")
         if not getattr(self, "erstes_schreiben", False):
             log(f"Handy schreibt {self.uuid[:8]} ({len(value)} Bytes)")
             self.erstes_schreiben = True
@@ -667,8 +679,7 @@ class MeshCore:
                     b.b.handy_aktiv()
                     b.b.knoten.verbinden()
 
-        self.rx = Rx(bus, 0, self.dienst, NUS_RX,
-                     ["encrypt-authenticated-write", "write-without-response"])
+        self.rx = Rx(bus, 0, self.dienst, NUS_RX, SCHREIBEN + ["write-without-response"])
         self.tx = Tx(bus, 1, self.dienst, NUS_TX, ["notify"] + LESEN)
 
     def vom_knoten(self, rahmen):
@@ -753,6 +764,10 @@ class Bruecke:
         self.handy = None            # Objektpfad des verbundenen Handys
         self.koppel_geraet = None    # Gerät, das im Kopplungsfenster die PIN bekam
         self.koppel_ende = False     # BlueZ hat den Kopplungsvorgang abgeschlossen (Bonded/Paired)
+        self.handys = set()          # Adressen der im Kopplungsfenster gekoppelten Handys
+        self.abgelehnt = set()
+        global BRUECKE
+        BRUECKE = self
 
         if modus == "meshtasticd":
             protokoll = MeshtasticProtokoll()
@@ -821,6 +836,54 @@ class Bruecke:
             return str(p.Get(DEVICE_IF, "Alias"))
         except dbus.exceptions.DBusException:
             return str(pfad).rsplit("/", 1)[-1]
+
+    # --- Erlaubte Handys (im Kopplungsfenster mit PIN gekoppelt) ----------------------------
+    def handys_laden(self):
+        try:
+            self.handys = {z.strip().upper() for z in HANDYS.read_text().split() if z.strip()}
+            return
+        except OSError:
+            pass
+        # Einmalige Übernahme (Stand vor dieser Liste): gekoppelte Geräte, denen die Brücke
+        # beim Koppeln vertraut hat (Trusted)
+        try:
+            om = dbus.Interface(self.bus.get_object(BLUEZ, "/"), DBUS_OM_IF)
+            for pfad, ifs in om.GetManagedObjects().items():
+                d = ifs.get(DEVICE_IF)
+                if d and str(pfad).startswith(self.adapter_pfad + "/") and bool(d.get("Paired")) \
+                        and bool(d.get("Trusted")):
+                    self.handys.add(str(d.get("Address")).upper())
+        except dbus.exceptions.DBusException:
+            pass
+        self.handys_speichern()
+        if self.handys:
+            log(f"Übernommen als erlaubte Handys: {', '.join(sorted(self.handys))}")
+
+    def handys_speichern(self):
+        try:
+            HANDYS.parent.mkdir(parents=True, exist_ok=True)
+            HANDYS.write_text("".join(a + "\n" for a in sorted(self.handys)))
+        except OSError as e:
+            log(f"Liste der Handys nicht speicherbar: {e}")
+
+    def adresse(self, pfad):
+        try:
+            p = dbus.Interface(self.bus.get_object(BLUEZ, pfad), DBUS_PROP_IF)
+            return str(p.Get(DEVICE_IF, "Address")).upper()
+        except dbus.exceptions.DBusException:
+            return ""
+
+    def erlaubt(self, options):
+        pfad = options.get("device")
+        if not pfad:
+            return False
+        a = self.adresse(pfad)
+        if a in self.handys:
+            return True
+        if a not in self.abgelehnt:
+            log(f"Abgelehnt: {self.geraetename(pfad)} ({a}) wurde nicht in uconsole-config gekoppelt")
+            self.abgelehnt.add(a)
+        return False
 
     # --- Status für uconsole-config ---------------------------------------------------------
     def status_setzen(self, **werte):
@@ -905,6 +968,11 @@ class Bruecke:
     def kopplung_fertig(self, pfad):
         name = self.geraetename(pfad)
         log(f"Gekoppelt: {name}")
+        a = self.adresse(pfad)
+        if a:
+            self.handys.add(a)
+            self.abgelehnt.discard(a)
+            self.handys_speichern()
         self.status_setzen(paired=name, pin="")
         try:
             # gekoppeltes Handy merken (Bond) und ihm vertrauen
@@ -975,6 +1043,7 @@ class Bruecke:
 
     # --- Start ------------------------------------------------------------------------------
     def starten(self):
+        self.handys_laden()
         try:
             if not bool(self.adapter_prop.Get(ADAPTER_IF, "Powered")):
                 self.adapter_prop.Set(ADAPTER_IF, "Powered", dbus.Boolean(True))
