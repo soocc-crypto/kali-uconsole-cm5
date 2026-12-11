@@ -16,6 +16,9 @@
 #   Kopplungsfenster: uconsole-config → Software → LoRa-Mesh → Handy koppeln. Die PIN würfelt
 #   der Kernel bei jeder Kopplung neu; sie steht dann auf dem Bildschirm der uConsole.
 # - MeshCore: die Akku-Antwort an die App bekommt die echte Spannung des AXP228.
+# - Beide Brücken melden IMMER beide Dienste an (Meshtastic + MeshCore, feste Reihenfolge).
+#   Das iPhone merkt sich bei gekoppelten Geräten die Dienste; so bleibt die Liste gleich,
+#   eine Kopplung gilt für beide Apps. Aktiv ist nur der Dienst des laufenden Knotens.
 #
 # Austausch mit uconsole-config über /run/uconsole-mesh-ble/:
 #   pair     anlegen = Kopplungsfenster öffnen (die Brücke löscht die Datei)
@@ -478,8 +481,9 @@ MT_FROMNUM = "ed9da18c-a800-4f66-a670-aa7547e34453"
 
 
 class Meshtastic:
-    def __init__(self, bus, bruecke):
+    def __init__(self, bus, bruecke, aktiv):
         self.b = bruecke
+        self.aktiv = aktiv
         self.dienst = Dienst(bus, 0, MT_DIENST)
         self.warteschlange = []
         self.aktuell = b""
@@ -488,6 +492,8 @@ class Meshtastic:
 
         class ToRadio(Merkmal):
             def schreiben(self, daten):
+                if not b.aktiv:
+                    raise NichtErlaubt(t("Meshtastic läuft gerade nicht", "Meshtastic is not running"))
                 b.b.handy_aktiv()
                 if not b.b.knoten.senden(daten):
                     raise FehlerFehlschlag("node")
@@ -496,6 +502,8 @@ class Meshtastic:
             def lesen(self, offset):
                 # Lange Werte holt BlueZ in Stücken (offset > 0) – nur bei offset 0 das
                 # nächste Paket aus der Warteschlange nehmen
+                if not b.aktiv:
+                    return b""
                 if offset == 0:
                     b.b.handy_aktiv()
                     b.b.knoten.verbinden()
@@ -510,8 +518,9 @@ class Meshtastic:
                 pass          # die App darf den Zähler setzen, hat hier keine Bedeutung
 
             def abo_an(self):
-                b.b.handy_aktiv()
-                b.b.knoten.verbinden()
+                if b.aktiv:
+                    b.b.handy_aktiv()
+                    b.b.knoten.verbinden()
 
         self.toradio = ToRadio(bus, 0, self.dienst, MT_TORADIO, SCHREIBEN)
         self.fromradio = FromRadio(bus, 1, self.dienst, MT_FROMRADIO, LESEN)
@@ -540,21 +549,25 @@ NUS_TX = "6e400003-b5a3-f393-e0a9-e50e24dcca9e"     # Knoten meldet
 
 
 class MeshCore:
-    def __init__(self, bus, bruecke):
+    def __init__(self, bus, bruecke, aktiv):
         self.b = bruecke
-        self.dienst = Dienst(bus, 0, NUS_DIENST)
+        self.aktiv = aktiv
+        self.dienst = Dienst(bus, 1, NUS_DIENST)
         b = self
 
         class Rx(Merkmal):
             def schreiben(self, daten):
+                if not b.aktiv:
+                    raise NichtErlaubt(t("MeshCore läuft gerade nicht", "MeshCore is not running"))
                 b.b.handy_aktiv()
                 if not b.b.knoten.senden(daten):
                     raise FehlerFehlschlag("node")
 
         class Tx(Merkmal):
             def abo_an(self):
-                b.b.handy_aktiv()
-                b.b.knoten.verbinden()
+                if b.aktiv:
+                    b.b.handy_aktiv()
+                    b.b.knoten.verbinden()
 
         self.rx = Rx(bus, 0, self.dienst, NUS_RX,
                      ["encrypt-authenticated-write", "write-without-response"])
@@ -588,6 +601,7 @@ class Agent(dbus.service.Object):
     def DisplayPasskey(self, device, passkey, entered):
         self._pruefen()
         pin = f"{int(passkey):06d}"
+        self.b.koppel_geraet = device
         if self.b.status.get("pin") != pin:
             log(f"Kopplung mit {self.b.geraetename(device)}: PIN {pin}")
         self.b.status_setzen(pin=pin, phone=self.b.geraetename(device))
@@ -597,6 +611,7 @@ class Agent(dbus.service.Object):
         # Zahlenvergleich: Zahl anzeigen und annehmen (nur im Fenster)
         self._pruefen()
         pin = f"{int(passkey):06d}"
+        self.b.koppel_geraet = device
         log(f"Kopplung mit {self.b.geraetename(device)}: Zahlenvergleich {pin}")
         self.b.status_setzen(pin=pin, phone=self.b.geraetename(device))
 
@@ -638,6 +653,7 @@ class Bruecke:
         self.fenster_bis = 0.0
         self.agent_aktiv = False
         self.handy = None            # Objektpfad des verbundenen Handys
+        self.koppel_geraet = None    # Gerät, das im Kopplungsfenster die PIN bekam
 
         if modus == "meshtasticd":
             protokoll = MeshtasticProtokoll()
@@ -651,15 +667,19 @@ class Bruecke:
         self.adapter = dbus.Interface(self.bus.get_object(BLUEZ, self.adapter_pfad), ADAPTER_IF)
         self.adapter_prop = dbus.Interface(self.bus.get_object(BLUEZ, self.adapter_pfad), DBUS_PROP_IF)
 
+        # Immer beide Dienste in fester Reihenfolge (gleiche Dienstliste für das Handy),
+        # aktiv nur der des laufenden Knotens
         self.app = Anwendung(self.bus)
+        mt = Meshtastic(self.bus, self, modus == "meshtasticd")
+        mc = MeshCore(self.bus, self, modus == "zephcore")
+        self.app.dienste += [mt.dienst, mc.dienst]
         if modus == "meshtasticd":
-            self.dienst = Meshtastic(self.bus, self)
+            self.dienst = mt
             uuid, name = MT_DIENST, f"uConsole_{self.kurzadresse()}"
         else:
-            self.dienst = MeshCore(self.bus, self)
+            self.dienst = mc
             uuid, name = NUS_DIENST, "MeshCore-uConsole"
         name = einstellungen().get("NAME") or name
-        self.app.dienste.append(self.dienst.dienst)
         self.werbung = Werbung(self.bus, uuid, name)
         self.agent = Agent(self.bus, self)
 
@@ -731,6 +751,7 @@ class Bruecke:
             self.adapter_prop.Set(ADAPTER_IF, "Pairable", dbus.Boolean(True))
         except dbus.exceptions.DBusException as e:
             log(f"Adapter nicht koppelbar: {e}")
+        self.koppel_geraet = None
         self.status_setzen(window="open", pin="", paired="", phone="")
         log(f"Kopplungsfenster offen ({KOPPEL_SEKUNDEN} s)")
 
@@ -760,7 +781,36 @@ class Bruecke:
                 self.status_setzen(window="error")
         elif self.agent_aktiv and not self.fenster_offen():
             self.fenster_schliessen()
+        elif self.fenster_offen() and not self.status.get("paired"):
+            self.kopplung_pruefen()
         return True
+
+    def geraet_wert(self, pfad, name):
+        try:
+            p = dbus.Interface(self.bus.get_object(BLUEZ, pfad), DBUS_PROP_IF)
+            return bool(p.Get(DEVICE_IF, name))
+        except dbus.exceptions.DBusException:
+            return False
+
+    def kopplung_pruefen(self):
+        """Im Fenster: ist ein Handy gekoppelt und verbunden? (auch wenn BlueZ es schon von
+        früher kannte und deshalb kein „Paired“-Wechsel kommt)"""
+        kandidaten = [p for p in (self.koppel_geraet, self.handy) if p]
+        for pfad in kandidaten:
+            if self.geraet_wert(pfad, "Paired") and self.geraet_wert(pfad, "Connected"):
+                self.kopplung_fertig(pfad)
+                return
+
+    def kopplung_fertig(self, pfad):
+        name = self.geraetename(pfad)
+        log(f"Gekoppelt: {name}")
+        self.status_setzen(paired=name, pin="")
+        try:
+            # gekoppeltes Handy merken (Bond) und ihm vertrauen
+            p = dbus.Interface(self.bus.get_object(BLUEZ, pfad), DBUS_PROP_IF)
+            p.Set(DEVICE_IF, "Trusted", dbus.Boolean(True))
+        except dbus.exceptions.DBusException:
+            pass
 
     # --- Handy-Verbindungen ---------------------------------------------------------------
     def handy_aktiv(self):
@@ -770,15 +820,7 @@ class Bruecke:
         if interface != DEVICE_IF:
             return
         if "Paired" in geaendert and bool(geaendert["Paired"]) and self.fenster_offen():
-            name = self.geraetename(path)
-            log(f"Gekoppelt: {name}")
-            self.status_setzen(paired=name, pin="")
-            try:
-                # gekoppeltes Handy merken (Bond) und ihm vertrauen
-                p = dbus.Interface(self.bus.get_object(BLUEZ, path), DBUS_PROP_IF)
-                p.Set(DEVICE_IF, "Trusted", dbus.Boolean(True))
-            except dbus.exceptions.DBusException:
-                pass
+            self.kopplung_fertig(path)
         if "Connected" in geaendert:
             if bool(geaendert["Connected"]):
                 if self.handy is None:
@@ -811,6 +853,17 @@ class Bruecke:
         except dbus.exceptions.DBusException as e:
             raise SystemExit(t(f"Bluetooth lässt sich nicht einschalten (rfkill?): {e}",
                                f"Cannot power on Bluetooth (rfkill?): {e}"))
+
+        try:
+            om = dbus.Interface(self.bus.get_object(BLUEZ, "/"), DBUS_OM_IF)
+            for pfad, ifs in om.GetManagedObjects().items():
+                d = ifs.get(DEVICE_IF)
+                if d and str(pfad).startswith(self.adapter_pfad + "/") and bool(d.get("Connected")) and bool(d.get("Paired")):
+                    self.handy = pfad
+                    log(f"Handy schon verbunden: {self.geraetename(pfad)}")
+                    break
+        except dbus.exceptions.DBusException:
+            pass
 
         self.bus.add_signal_receiver(self._geraet_geaendert, dbus_interface=DBUS_PROP_IF,
                                      signal_name="PropertiesChanged", bus_name=BLUEZ,
