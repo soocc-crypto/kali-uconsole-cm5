@@ -15,6 +15,8 @@ Koppeln:      uconsole-config → Software → LoRa-Mesh → Handy koppeln
               Danach verbindet sich das Handy ohne PIN, auch im Rucksack.
 
 - Nur gekoppelte Handys haben Zugriff (verschlüsselt, mit PIN gekoppelt).
+- Eine Kopplung gilt für Meshtastic UND MeshCore: die Brücke meldet immer beide Dienste an,
+  aktiv ist nur der des laufenden Knotens. Wechsel ohne neues Koppeln.
 - Außerhalb des Kopplungsfensters lehnt die Brücke neue Kopplungen ab.
 - Die Verbindung zum Knoten besteht nur, solange das Handy verbunden ist. Der Knoten
   nimmt einen Client: entweder Handy oder Client auf der uConsole.
@@ -38,6 +40,8 @@ Pair:    uconsole-config → Software → LoRa mesh → Pair phone
          connects without a PIN, also with the uConsole in a backpack.
 
 - Only paired phones have access (encrypted, paired with PIN).
+- One pairing covers Meshtastic AND MeshCore: the bridge always registers both services,
+  only the one of the running node is active. Switch without pairing again.
 - Outside the pairing window the bridge rejects new pairings.
 - The connection to the node exists only while the phone is connected. The node
   accepts one client: either the phone or a client on the uConsole.
