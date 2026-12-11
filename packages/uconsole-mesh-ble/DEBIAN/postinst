@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
+    systemctl daemon-reload
+    # Update: laufende Brücken mit dem neuen Stand neu starten (Neuinstallation: aus,
+    # bis in uconsole-config Bluetooth gewählt wird)
+    if [ -n "$2" ]; then
+        systemctl try-restart 'uconsole-mesh-ble@*.service' >/dev/null 2>&1 || true
+    fi
+fi
+exit 0

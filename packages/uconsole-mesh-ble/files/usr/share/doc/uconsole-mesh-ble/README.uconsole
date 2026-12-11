@@ -1,0 +1,48 @@
+uconsole-mesh-ble – Bluetooth-Brücke für Meshtastic/MeshCore
+==============================================================
+
+Deutsch
+-------
+meshtasticd und ZephCore können unter Linux kein Bluetooth. Die Brücke meldet sich
+beim Handy mit denselben BLE-Diensten wie ein echtes Funkgerät und reicht die Daten
+an den Knoten auf der uConsole weiter (meshtasticd: TCP 4403, ZephCore: TCP 5000).
+
+Einschalten:  uconsole-config → Software → LoRa-Mesh → Verbindung zum Handy → Bluetooth
+Koppeln:      uconsole-config → Software → LoRa-Mesh → Handy koppeln
+              2 Minuten Kopplungsfenster. In der App nach Geräten suchen
+              (Meshtastic: „uConsole_xxxx“, MeshCore: „MeshCore-uConsole“), die PIN
+              vom Bildschirm der uConsole eingeben. Die PIN ist jedes Mal neu.
+              Danach verbindet sich das Handy ohne PIN, auch im Rucksack.
+
+- Nur gekoppelte Handys haben Zugriff (verschlüsselt, mit PIN gekoppelt).
+- Außerhalb des Kopplungsfensters lehnt die Brücke neue Kopplungen ab.
+- Die Verbindung zum Knoten besteht nur, solange das Handy verbunden ist. Der Knoten
+  nimmt einen Client: entweder Handy oder Client auf der uConsole.
+- Meshtastic-Fenster (MUI) offen → Brücke aus (wie beim WLAN-Zugang).
+- MeshCore: die App zeigt die echte Akkuspannung der uConsole (AXP228).
+- Einstellungen: /etc/default/uconsole-mesh-ble (Adapter, Name)
+- Meldungen:    journalctl -u 'uconsole-mesh-ble@*'
+- Gekoppeltes Handy entfernen: bluetoothctl devices, dann bluetoothctl remove <Adresse>
+
+English
+-------
+meshtasticd and ZephCore have no Bluetooth on Linux. The bridge presents the same BLE
+services as a real radio to the phone and forwards the data to the node on the
+uConsole (meshtasticd: TCP 4403, ZephCore: TCP 5000).
+
+Enable:  uconsole-config → Software → LoRa mesh → Phone connection → Bluetooth
+Pair:    uconsole-config → Software → LoRa mesh → Pair phone
+         2-minute pairing window. Scan for devices in the app (Meshtastic:
+         “uConsole_xxxx”, MeshCore: “MeshCore-uConsole”) and enter the PIN shown on
+         the uConsole screen. The PIN is new every time. Afterwards the phone
+         connects without a PIN, also with the uConsole in a backpack.
+
+- Only paired phones have access (encrypted, paired with PIN).
+- Outside the pairing window the bridge rejects new pairings.
+- The connection to the node exists only while the phone is connected. The node
+  accepts one client: either the phone or a client on the uConsole.
+- Meshtastic window (MUI) open → bridge off (same as Wi-Fi access).
+- MeshCore: the app shows the real battery voltage of the uConsole (AXP228).
+- Settings: /etc/default/uconsole-mesh-ble (adapter, name)
+- Messages: journalctl -u 'uconsole-mesh-ble@*'
+- Remove a paired phone: bluetoothctl devices, then bluetoothctl remove <address>

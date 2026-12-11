@@ -4,7 +4,7 @@ Architecture: all
 Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
 Section: hamradio
 Priority: optional
-Depends: uconsole-base (>= @VERSION@), uconsole-ctl, zephcore, meshy, nftables, network-manager, polkitd, iproute2, libglib2.0-bin, libnotify-bin
+Depends: uconsole-base (>= @VERSION@), uconsole-ctl, zephcore, meshy, nftables, network-manager, polkitd, iproute2, libglib2.0-bin, libnotify-bin, uconsole-mesh-ble
 Description: MeshCore mit dem LoRa-Funkchip der AIO V2 (ClockworkPi uConsole)
  Richtet ZephCore (MeshCore als Linux-Programm, Paket zephcore) als Dienst
  zephcore.service ein: eigener Systembenutzer, Knotendaten unter
@@ -19,4 +19,6 @@ Description: MeshCore mit dem LoRa-Funkchip der AIO V2 (ClockworkPi uConsole)
  .
  Zugang von außen ist gesperrt, außer im WLAN, das unter Software → LoRa-Mesh
  als Handy-Hotspot gewählt ist. Kein GPS: die Position kommt von der
- Handy-App oder wird in Meshy von Hand gesetzt.
+ Handy-App oder wird in Meshy von Hand gesetzt. Alternativ zum WLAN verbindet
+ sich die MeshCore-App per Bluetooth (uconsole-mesh-ble, Software → LoRa-Mesh →
+ Verbindung zum Handy).

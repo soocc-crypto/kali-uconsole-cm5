@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# packages.sh – holt den neuesten Stand (git pull) und baut die eigenen Pakete (uconsole-base, uconsole-ctl, uconsole-tools, uconsole-gps, uconsole-aprs, uconsole-gpredict, uconsole-kismet, uconsole-meshtastic, uconsole-meshcore, uconsole-dab, uconsole-sdrpp, uconsole-rtl433, uconsole-sdr-analysis, uconsole-onair, uconsole-adsb, Kernel-Metapakete lts/7)
+# packages.sh – holt den neuesten Stand (git pull) und baut die eigenen Pakete (uconsole-base, uconsole-ctl, uconsole-tools, uconsole-gps, uconsole-aprs, uconsole-gpredict, uconsole-kismet, uconsole-meshtastic, uconsole-meshcore, uconsole-mesh-ble, uconsole-dab, uconsole-sdrpp, uconsole-rtl433, uconsole-sdr-analysis, uconsole-onair, uconsole-adsb, Kernel-Metapakete lts/7)
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
@@ -103,6 +103,9 @@ bauen uconsole-meshtastic "$REPO_DIR/packages/uconsole-meshtastic/files" "$REPO_
 
 # --- uconsole-meshcore (nur über die Paketquelle; zephcore selbst baut build/zephcore.sh) ---
 bauen uconsole-meshcore "$REPO_DIR/packages/uconsole-meshcore/files" "$REPO_DIR/packages/uconsole-meshcore/DEBIAN"
+
+# --- uconsole-mesh-ble (Bluetooth-Brücke Handy-App ⇄ Meshtastic/MeshCore) ------------------
+bauen uconsole-mesh-ble "$REPO_DIR/packages/uconsole-mesh-ble/files" "$REPO_DIR/packages/uconsole-mesh-ble/DEBIAN"
 
 # --- uconsole-dab (nur über die Paketquelle) ------------------------------------------
 bauen uconsole-dab "$REPO_DIR/packages/uconsole-dab/files" "$REPO_DIR/packages/uconsole-dab/DEBIAN"
