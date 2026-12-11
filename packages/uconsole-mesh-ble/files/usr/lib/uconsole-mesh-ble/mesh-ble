@@ -893,12 +893,17 @@ class Bruecke:
 
         try:
             om = dbus.Interface(self.bus.get_object(BLUEZ, "/"), DBUS_OM_IF)
-            for pfad, ifs in om.GetManagedObjects().items():
+            for pfad, ifs in list(om.GetManagedObjects().items()):
                 d = ifs.get(DEVICE_IF)
                 if d and str(pfad).startswith(self.adapter_pfad + "/") and bool(d.get("Connected")) and bool(d.get("Paired")):
-                    self.handy = pfad
-                    log(f"Handy schon verbunden: {self.geraetename(pfad)}")
-                    break
+                    # Handy hält noch die Verbindung (z. B. nach Wechsel Meshtastic ↔ MeshCore).
+                    # iOS zeigt verbundene Geräte beim Suchen in den Apps nicht an → einmal
+                    # trennen, dann findet die App die uConsole neu (ohne neues Koppeln).
+                    log(f"Handy noch verbunden: {self.geraetename(pfad)} – trenne einmal, damit die App neu findet")
+                    try:
+                        dbus.Interface(self.bus.get_object(BLUEZ, pfad), DEVICE_IF).Disconnect()
+                    except dbus.exceptions.DBusException as e:
+                        log(f"Trennen fehlgeschlagen: {e}")
         except dbus.exceptions.DBusException:
             pass
 
