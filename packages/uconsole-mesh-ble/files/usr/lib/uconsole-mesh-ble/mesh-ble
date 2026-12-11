@@ -420,6 +420,9 @@ class Merkmal(dbus.service.Object):
 
     @dbus.service.method(GATT_CHRC_IF, in_signature="aya{sv}")
     def WriteValue(self, value, options):
+        if not getattr(self, "erstes_schreiben", False):
+            log(f"Handy schreibt {self.uuid[:8]} ({len(value)} Bytes)")
+            self.erstes_schreiben = True
         try:
             self.schreiben(bytes(value))
         except dbus.exceptions.DBusException:
@@ -430,6 +433,7 @@ class Merkmal(dbus.service.Object):
 
     @dbus.service.method(GATT_CHRC_IF)
     def StartNotify(self):
+        log(f"Handy abonniert {self.uuid[:8]}")
         if not self.meldet:
             self.meldet = True
             self.abo_an()
@@ -449,9 +453,10 @@ class Werbung(dbus.service.Object):
     """LE-Werbung: Dienst-UUID + Name, damit die App die uConsole findet."""
     PFAD = f"{APP_PFAD}/advertisement0"
 
-    def __init__(self, bus, uuid, name):
+    def __init__(self, bus, uuid, name, bruecke=None):
         self.uuid = uuid
         self.name = name
+        self.bruecke = bruecke
         super().__init__(bus, self.PFAD)
 
     def get_path(self):
@@ -469,6 +474,8 @@ class Werbung(dbus.service.Object):
     @dbus.service.method(ADV_IF)
     def Release(self):
         log("Werbung von BlueZ beendet")
+        if self.bruecke:
+            self.bruecke.werbung_an = False
 
 
 # ---------------------------------------------------------------------------------------------
@@ -654,6 +661,7 @@ class Bruecke:
         self.agent_aktiv = False
         self.handy = None            # Objektpfad des verbundenen Handys
         self.koppel_geraet = None    # Gerät, das im Kopplungsfenster die PIN bekam
+        self.koppel_ende = False     # BlueZ hat den Kopplungsvorgang abgeschlossen (Bonded/Paired)
 
         if modus == "meshtasticd":
             protokoll = MeshtasticProtokoll()
@@ -680,7 +688,7 @@ class Bruecke:
             self.dienst = mc
             uuid, name = NUS_DIENST, "MeshCore-uConsole"
         name = einstellungen().get("NAME") or name
-        self.werbung = Werbung(self.bus, uuid, name)
+        self.werbung = Werbung(self.bus, uuid, name, self)
         self.agent = Agent(self.bus, self)
 
     # --- Adapter --------------------------------------------------------------------------
@@ -752,6 +760,7 @@ class Bruecke:
         except dbus.exceptions.DBusException as e:
             log(f"Adapter nicht koppelbar: {e}")
         self.koppel_geraet = None
+        self.koppel_ende = False
         self.status_setzen(window="open", pin="", paired="", phone="")
         log(f"Kopplungsfenster offen ({KOPPEL_SEKUNDEN} s)")
 
@@ -795,11 +804,12 @@ class Bruecke:
     def kopplung_pruefen(self):
         """Im Fenster: ist ein Handy gekoppelt und verbunden? (auch wenn BlueZ es schon von
         früher kannte und deshalb kein „Paired“-Wechsel kommt)"""
-        kandidaten = [p for p in (self.koppel_geraet, self.handy) if p]
-        for pfad in kandidaten:
-            if self.geraet_wert(pfad, "Paired") and self.geraet_wert(pfad, "Connected"):
-                self.kopplung_fertig(pfad)
-                return
+        # Nur das Gerät, das in DIESEM Fenster die PIN bekam – ein schon gespeichertes,
+        # verbundenes Handy zählt nicht (sonst „gekoppelt“ ohne PIN)
+        pfad = self.koppel_geraet
+        if pfad and self.koppel_ende and self.geraet_wert(pfad, "Paired") \
+                and self.geraet_wert(pfad, "Connected"):
+            self.kopplung_fertig(pfad)
 
     def kopplung_fertig(self, pfad):
         name = self.geraetename(pfad)
@@ -819,7 +829,8 @@ class Bruecke:
     def _geraet_geaendert(self, interface, geaendert, ungueltig, path=None):
         if interface != DEVICE_IF:
             return
-        if "Paired" in geaendert and bool(geaendert["Paired"]) and self.fenster_offen():
+        if self.fenster_offen() and path == self.koppel_geraet and any(
+                bool(geaendert.get(k, False)) for k in ("Paired", "Bonded")):
             self.kopplung_fertig(path)
         if "Connected" in geaendert:
             if bool(geaendert["Connected"]):
@@ -829,6 +840,9 @@ class Bruecke:
             elif path == self.handy:
                 log(f"Handy getrennt: {self.geraetename(path)}")
                 self.handy = None
+                for d in self.app.dienste:
+                    for c in d.merkmale:
+                        c.erstes_schreiben = False
                 self.knoten.trennen()
                 self.dienst.zuruecksetzen()
 
@@ -844,6 +858,29 @@ class Bruecke:
                 d.Disconnect()
             except dbus.exceptions.DBusException:
                 pass
+
+    # --- LE-Werbung -------------------------------------------------------------------------
+    def werbung_versuchen(self):
+        """Werbung anmelden. Schlägt das fehl (z. B. der Funkchip kann nicht werben, solange
+        das Handy noch verbunden ist), alle 10 s neu versuchen – die Brücke läuft weiter."""
+        if self.werbung_an or self.werbung_laeuft:
+            return True
+        self.werbung_laeuft = True
+        adv = dbus.Interface(self.bus.get_object(BLUEZ, self.adapter_pfad), ADV_MANAGER_IF)
+
+        def ok():
+            self.werbung_laeuft = False
+            self.werbung_an = True
+            log(f"Werbung aktiv: „{self.werbung.name}“")
+
+        def nein(e):
+            self.werbung_laeuft = False
+            if not getattr(self, "werbung_gemeldet", False):
+                log(f"Werbung (noch) nicht möglich: {e} – neuer Versuch alle 10 s")
+                self.werbung_gemeldet = True
+
+        adv.RegisterAdvertisement(self.werbung.get_path(), {}, reply_handler=ok, error_handler=nein)
+        return True
 
     # --- Start ------------------------------------------------------------------------------
     def starten(self):
@@ -878,10 +915,10 @@ class Bruecke:
         gatt.RegisterApplication(self.app.get_path(), {},
                                  reply_handler=lambda: log("GATT-Dienst angemeldet"),
                                  error_handler=fehler)
-        adv = dbus.Interface(self.bus.get_object(BLUEZ, self.adapter_pfad), ADV_MANAGER_IF)
-        adv.RegisterAdvertisement(self.werbung.get_path(), {},
-                                  reply_handler=lambda: log(f"Werbung aktiv: „{self.werbung.name}“"),
-                                  error_handler=fehler)
+        self.werbung_an = False
+        self.werbung_laeuft = False
+        self.werbung_versuchen()
+        GLib.timeout_add_seconds(10, self.werbung_versuchen)
 
         self.status_setzen(window="closed", pin="", paired="", phone="",
                            mode=self.modus, adapter=self.adapter_pfad.rsplit("/", 1)[-1],
