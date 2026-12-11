@@ -125,11 +125,20 @@ def akku_ordner():
 
 
 def netz_an():
-    """Netzteil/USB-Strom angeschlossen?"""
-    for name in ("axp20x-ac", "axp20x-usb"):
+    """Netzteil/USB-Strom angeschlossen? Jede Stromquelle vom Typ Mains/USB mit online=1
+    (Name egal) – oder der Akku meldet selbst „Charging“/„Full“."""
+    basis = Path("/sys/class/power_supply")
+    for ordner in basis.glob("*"):
         try:
-            if Path(f"/sys/class/power_supply/{name}/online").read_text().strip() == "1":
+            typ = (ordner / "type").read_text().strip()
+            if typ in ("Mains", "USB") and (ordner / "online").read_text().strip() == "1":
                 return True
+        except OSError:
+            pass
+    ordner = akku_ordner()
+    if ordner is not None:
+        try:
+            return (ordner / "status").read_text().strip() in ("Charging", "Full")
         except OSError:
             pass
     return False
