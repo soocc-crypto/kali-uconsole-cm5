@@ -2,7 +2,7 @@
 # wifite – Starter von uconsole-base (das Original liegt unverändert als /usr/sbin/wifite.real)
 #   - schaltet den Hacking-Mode an (AC1200 frei für Audit-Werkzeuge, CM5-WLAN bleibt fürs
 #     Internet) und danach wieder in den vorherigen Zustand
-#   - nimmt die AC1200 als Schnittstelle, wenn beim Aufruf keine (-i) angegeben ist
+#   - die Schnittstelle wählst du in wifite selbst (wlan1 = AC1200, kann Monitor-Modus)
 #   - NetworkManager wird nicht beendet (kein --kill nötig)
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
@@ -45,18 +45,10 @@ trap aufraeumen EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-# Schnittstelle nur ergänzen, wenn keine angegeben ist
+# Die Schnittstelle wählst du in wifite selbst – nur ein kurzer Hinweis, wenn keine (-i) angegeben ist
 if [[ " $* " != *" -i "* && " $* " != *" --interface"* ]]; then
-    iface=
-    for d in /sys/class/net/*; do
-        [[ $(readlink -f "$d/device/driver" 2>/dev/null) == */mt7921u ]] && { iface=${d##*/}; break; }
-    done
-    if [[ -n $iface ]]; then
-        t "WLAN-Schnittstelle: $iface (AC1200)" "Wi-Fi interface: $iface (AC1200)"
-        set -- -i "$iface" "$@"
-    else
-        t "AC1200 nicht gefunden – wifite fragt nach der Schnittstelle." "AC1200 not found – wifite will ask for the interface." >&2
-    fi
+    t "wifite fragt gleich nach der Schnittstelle – wlan1 = AC1200 (Monitor-Modus möglich)." \
+      "wifite will ask for the interface – wlan1 = AC1200 (supports monitor mode)."
 fi
 
 "$ORIGINAL" "$@"
