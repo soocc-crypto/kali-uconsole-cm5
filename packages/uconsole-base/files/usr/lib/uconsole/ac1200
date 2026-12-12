@@ -173,9 +173,10 @@ hack_off() {
         nmcli device set "$i" managed yes >/dev/null 2>&1
         nmcli device set "$i" autoconnect yes >/dev/null 2>&1   # „disconnect“ hatte es abgeschaltet
     done
-    # Nach einem „disconnect“ verbindet NM nicht von selbst neu, und direkt nach „managed yes“
-    # führt es die Karte noch nicht als verwaltet – ein Verbindungsversuch verpufft dann.
-    # Darum erst warten, bis die Karte „disconnected“ (Zustand ≥ 30) meldet, dann verbinden.
+    # Nach einem „disconnect“ verbindet NM nicht von selbst neu, und eine frisch neu angelegte
+    # Schnittstelle (nach airmon-ng/Monitor) braucht einen Moment, bis NM sie führt – ein
+    # einzelner Verbindungsversuch kommt dann zu früh und verpufft. Darum erst auf „disconnected“
+    # (Zustand ≥ 30) warten und dann in mehreren Anläufen verbinden, bis es sitzt (Zustand 100).
     for i in $(schnittstellen); do
         [[ $(typ "$i") == managed ]] || continue
         for j in $(seq 20); do
@@ -183,8 +184,12 @@ hack_off() {
             [[ -n $s && $s -ge 30 ]] && break
             sleep 0.5
         done
-        # Bekanntes WLAN in Reichweite → verbindet; sonst bricht der Versuch nach ~12 s ab.
-        nmcli --wait 12 device connect "$i" >/dev/null 2>&1 || true
+        for j in $(seq 6); do
+            s=$(nmcli -g GENERAL.STATE device show "$i" 2>/dev/null); s=${s%% *}
+            [[ $s == 100 ]] && break                 # schon verbunden
+            nmcli --wait 6 device connect "$i" >/dev/null 2>&1
+            sleep 1
+        done
     done
     bt_strom off
     log "$(t "Hacking-Mode aus" "Hacking mode off")"
