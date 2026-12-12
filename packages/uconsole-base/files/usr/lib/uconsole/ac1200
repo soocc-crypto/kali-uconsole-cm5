@@ -149,6 +149,9 @@ hack_off() {
         ip link set "$i" down 2>/dev/null
         nmcli device set "$i" managed yes >/dev/null 2>&1
         nmcli device set "$i" autoconnect yes >/dev/null 2>&1   # „disconnect“ hatte es abgeschaltet
+        # Der NetworkManager verbindet danach nicht von selbst neu → Verbindung anstoßen
+        # (ohne zu warten; schlägt fehl, wenn kein bekanntes WLAN in Reichweite ist – egal)
+        [[ $(typ "$i") == managed ]] && nmcli --wait 0 device connect "$i" >/dev/null 2>&1
     done
     bt_strom off
     if [[ -e $HACK_USB ]]; then
