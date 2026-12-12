@@ -1,10 +1,16 @@
 #!/bin/sh
 # preinst – uconsole-base
-# /usr/bin/wifite wird durch einen Starter ersetzt (Hacking-Mode, AC1200 als Schnittstelle).
-# Das Original bleibt unverändert als /usr/bin/wifite.real.
+# Kalis /usr/sbin/wifite wird durch einen Starter ersetzt (Hacking-Mode, AC1200 als Schnittstelle).
+# Das Original bleibt unverändert als /usr/sbin/wifite.real.
 set -e
 if [ "$1" = install ] || [ "$1" = upgrade ]; then
+    # Alte Umleitung (bis 12.12.2026 fälschlich /usr/bin – Kali hat wifite in /usr/sbin)
+    if dpkg-divert --list /usr/bin/wifite | grep -q uconsole-base; then
+        dpkg-divert --package uconsole-base --remove \
+            --divert /usr/bin/wifite.real /usr/bin/wifite >/dev/null
+        [ -e /usr/bin/wifite.real ] && mv -f /usr/bin/wifite.real /usr/bin/wifite
+    fi
     dpkg-divert --package uconsole-base --add --rename \
-        --divert /usr/bin/wifite.real /usr/bin/wifite >/dev/null
+        --divert /usr/sbin/wifite.real /usr/sbin/wifite >/dev/null
 fi
 exit 0
