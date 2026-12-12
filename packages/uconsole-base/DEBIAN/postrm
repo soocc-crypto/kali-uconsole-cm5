@@ -3,7 +3,7 @@
 set -e
 if [ "$1" = remove ] || [ "$1" = abort-install ] || [ "$1" = disappear ]; then
     dpkg-divert --package uconsole-base --remove --rename \
-        --divert /usr/bin/wifite.real /usr/bin/wifite >/dev/null
+        --divert /usr/sbin/wifite.real /usr/sbin/wifite >/dev/null
 fi
 if [ "$1" = purge ]; then
     rm -f /etc/apt/sources.list.d/uconsole-large.sources

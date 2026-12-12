@@ -1,5 +1,5 @@
 #!/bin/bash
-# wifite – Starter von uconsole-base (das Original liegt unverändert als /usr/bin/wifite.real)
+# wifite – Starter von uconsole-base (das Original liegt unverändert als /usr/sbin/wifite.real)
 #   - schaltet den Hacking-Mode an (AC1200 frei für Audit-Werkzeuge, CM5-WLAN bleibt fürs
 #     Internet) und danach wieder in den vorherigen Zustand
 #   - nimmt die AC1200 als Schnittstelle, wenn beim Aufruf keine (-i) angegeben ist
@@ -7,7 +7,7 @@
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-ORIGINAL=/usr/bin/wifite.real
+ORIGINAL=/usr/sbin/wifite.real
 t() { case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in de*) printf '%s\n' "$1" ;; *) printf '%s\n' "$2" ;; esac; }
 
 if [[ ! -x $ORIGINAL ]]; then
