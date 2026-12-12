@@ -81,6 +81,7 @@ bauen uconsole-base "$baum" "$REPO_DIR/packages/uconsole-base/DEBIAN"
 baum="$TMP/ctl-baum"
 install -D -m755 "$REPO_DIR/packages/uconsole-ctl/uconsole-ctl.py" "$baum/usr/bin/uconsole-ctl"
 install -D -m644 "$REPO_DIR/packages/uconsole-ctl/pcb-board.png" "$baum/usr/share/uconsole-ctl/pcb-board.png"
+install -D -m644 "$REPO_DIR/packages/uconsole-ctl/uconsole-ctl.desktop" "$baum/usr/share/applications/uconsole-ctl.desktop"
 bauen uconsole-ctl "$baum" "$REPO_DIR/packages/uconsole-ctl/DEBIAN"
 
 # --- uconsole-tools ----------------------------------------------------------------
