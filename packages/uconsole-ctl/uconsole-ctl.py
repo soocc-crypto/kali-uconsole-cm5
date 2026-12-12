@@ -486,13 +486,24 @@ def deinstallieren():
 # GUI
 # ---------------------------------------------------------------------------
 
+_LAUFZEIT = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp")
+# Zweiter Start (z. B. über den Starter im Menü) legt diese Datei an → die laufende GUI
+# öffnet ihr Statusfenster
+ZEIGEN = _LAUFZEIT / f"uconsole-ctl-{os.getuid()}.zeigen"
+
+
+class SchonOffen(Exception):
+    """GUI läuft bereits – sie wurde gebeten, ihr Fenster zu zeigen."""
+
+
 def _einzelinstanz():
-    ordner = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp")
-    sperre = open(ordner / f"uconsole-ctl-{os.getuid()}.lock", "w")
+    sperre = open(_LAUFZEIT / f"uconsole-ctl-{os.getuid()}.lock", "w")
     try:
         fcntl.flock(sperre, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
-        raise Fehler("Die GUI läuft bereits.")
+        ZEIGEN.touch()
+        raise SchonOffen()
+    ZEIGEN.unlink(missing_ok=True)
     return sperre
 
 
@@ -670,8 +681,19 @@ def gui():
         if grund == QSystemTrayIcon.ActivationReason.Trigger else None)
 
     # Nur abfragen, solange das Fenster offen ist
+    def takt_schritt():
+        if ZEIGEN.exists():                      # Starter im Menü erneut aufgerufen
+            ZEIGEN.unlink(missing_ok=True)
+            if not fenster.isVisible():
+                fenster_umschalten()
+            else:
+                fenster.raise_()
+                fenster.activateWindow()
+        if fenster.isVisible():
+            aktualisieren()
+
     takt = QTimer()
-    takt.timeout.connect(lambda: aktualisieren() if fenster.isVisible() else None)
+    takt.timeout.connect(takt_schritt)
     takt.start(1000)
 
     tray.show()
@@ -871,6 +893,9 @@ def cli(argumente):
 def main():
     try:
         return cli(sys.argv[1:])
+    except SchonOffen:
+        print("Die GUI läuft bereits – ihr Statusfenster wird geöffnet.")
+        return 0
     except Fehler as e:
         print(f"Fehler: {e}", file=sys.stderr)
         return 1

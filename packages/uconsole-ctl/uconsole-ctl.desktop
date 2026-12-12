@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=uConsole Control
+Name[de]=uConsole-Steuerung
+Comment=Switch GPS, LoRa, SDR, internal USB and hacking mode (WLAN/BLE)
+Comment[de]=GPS, LoRa, SDR, internes USB und Hacking Mode (WLAN/BLE) schalten
+Exec=uconsole-ctl gui
+Icon=/usr/share/uconsole-ctl/pcb-board.png
+Terminal=false
+Categories=System;Settings;HardwareSettings;
+Keywords=uconsole;gps;lora;sdr;usb;ac1200;hacking;
+StartupNotify=false
