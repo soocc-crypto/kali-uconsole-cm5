@@ -124,8 +124,22 @@ hack_on() {
     # uconsole-ac1200.service (udev) erledigt Wiederholversuche – hier nur warten
     local i
     for i in $(seq 90); do [[ -n $(station) && -n $(hci_index) ]] && break; sleep 0.5; done
+    # Startprüfung (uconsole-ac1200.service) abwarten – sie schaltet sonst ggf. noch nach
+    for i in $(seq 120); do systemctl -q is-active uconsole-ac1200.service || break; sleep 0.5; done
     for i in $(schnittstellen); do freigeben "$i"; done
     bt_strom on
+    # Erst „fertig“ melden, wenn der NetworkManager die Karte wirklich losgelassen hat –
+    # sonst greifen Kismet/wifite zu früh zu („Unable to find driver for wlan1“)
+    local s fertig
+    for i in $(seq 40); do
+        fertig=1
+        for s in $(schnittstellen); do
+            [[ $(nmcli -g GENERAL.STATE device show "$s" 2>/dev/null) == 10* ]] || fertig=0
+        done
+        (( fertig )) && break
+        sleep 0.5
+    done
+    sleep 2
     if [[ -z $(schnittstellen) ]]; then
         log "$(t "Hacking-Mode an – AC1200-WLAN nicht gefunden" "Hacking mode on – AC1200 Wi-Fi not found")"
     else
