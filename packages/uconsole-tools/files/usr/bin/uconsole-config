@@ -784,10 +784,29 @@ desktop_wechseln() {
     fi
 }
 
+# --- Hacking-Mode: AC1200 für Audit-Werkzeuge freigeben (uconsole-hackmode.service) ----------
+hack_text() { [ -e /run/uconsole-hackmode ] && t lora_on || t lora_off; }
+
+hack_umschalten() {
+    if [ -e /run/uconsole-hackmode ]; then
+        frage "$(t hack_off_q)" 10 || return
+        kopf "$(t hack)"
+        systemctl stop uconsole-hackmode.service && nachricht "$(t hack_off_done)" 9
+    else
+        frage "$(t hack_on_q)" 14 || return
+        kopf "$(t hack)"; t hack_wait; echo
+        if systemctl start uconsole-hackmode.service; then
+            nachricht "$(t hack_on_done)\n\n$(/usr/lib/uconsole/ac1200 status)" 14
+        else
+            nachricht "$(t hack_failed)" 10
+        fi
+    fi
+}
+
 menue_system() {
     local w
     while true; do
-        w=$(wt --menu "$(t system)" 19 $M 8 \
+        w=$(wt --menu "$(t system)" 20 $M 9 \
             snapshots "$(t snapshots)" \
             kernel    "Kernel" \
             akku      "$(t battery): $(akku_anzeige)" \
@@ -795,7 +814,8 @@ menue_system() {
             report    "$(t report)" \
             sprache   "$(t language): $([ "$SPRACHE" = de ] && echo Deutsch || echo English)" \
             zeit      "$(t timezone): $(timedatectl show -p Timezone --value)" \
-            desktop   "$(t desktop): $(desktop_name "$(desktop_aktuell)")") || return
+            desktop   "$(t desktop): $(desktop_name "$(desktop_aktuell)")" \
+            hack      "$(t hack): $(hack_text)") || return
         case "$w" in
             snapshots) schnappschuesse ;;
             kernel)    kernel ;;
@@ -805,6 +825,7 @@ menue_system() {
             sprache)   sprache_setzen ;;
             zeit)      zeitzone_setzen ;;
             desktop)   desktop_wechseln ;;
+            hack)      hack_umschalten ;;
         esac
     done
 }

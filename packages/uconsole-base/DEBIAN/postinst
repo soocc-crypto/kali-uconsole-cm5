@@ -40,6 +40,8 @@ if [ "$1" = configure ]; then
     if [ -d /run/systemd/system ]; then
         systemctl daemon-reload || true
         udevadm control --reload 2>/dev/null || true
+        # AC1200-Vorrang (NetworkManager-Einstellung 90-uconsole-ac1200.conf) einlesen
+        systemctl reload NetworkManager 2>/dev/null || true
     fi
 fi
 exit 0

@@ -1,0 +1,11 @@
+# uconsole-base: AC1200 nach dem Einschalten einrichten (gestartet von udev, 61-uconsole-ac1200.rules)
+# – Wiederholversuch, falls die Firmware beim ersten Einschalten nicht lädt
+# – Bluetooth der AC1200 nur im Hacking-Mode an (Alltag = CM5-Bluetooth)
+[Unit]
+Description=AC1200 einrichten (Startprüfung, Bluetooth je nach Hacking-Mode)
+After=bluetooth.service NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/uconsole/ac1200 check
+TimeoutStartSec=120

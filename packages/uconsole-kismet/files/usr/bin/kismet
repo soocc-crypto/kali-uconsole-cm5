@@ -1,6 +1,7 @@
 #!/bin/bash
 # kismet – Starter von uconsole-kismet (das Original liegt unverändert als /usr/bin/kismet.real)
-#   - schaltet die AC1200 ein (und am Ende wieder aus, falls sie vorher aus war)
+#   - schaltet den Hacking-Mode an (AC1200 frei für Kismet, CM5-WLAN bleibt fürs Internet)
+#     und am Ende wieder in den vorherigen Zustand
 #   - nimmt die AC1200 als WLAN-Quelle, wenn beim Aufruf keine Quelle (-c) angegeben ist
 #   - speichert Aufzeichnungen in ~/kismet
 #   - öffnet die Weboberfläche im Browser, sobald Kismet bereit ist
@@ -19,8 +20,6 @@ case " $* " in
     *" -h "*|*" --help "*|*" -v "*|*" --version "*) exec "$ORIGINAL" "$@" ;;
 esac
 
-usb_an() { [[ $(uconsole-ctl status 2>/dev/null) =~ (^|$'\n')USB[[:space:]]+[0-9]+[[:space:]]+an ]]; }
-
 # WLAN-Schnittstelle der AC1200 finden (MediaTek MT7921 über USB, Treiber mt7921u)
 ac1200() {
     local d
@@ -30,12 +29,13 @@ ac1200() {
     return 1
 }
 
-eingeschaltet=0
-if ! usb_an; then
-    echo "$(t "AC1200 wird eingeschaltet …" "Switching on the AC1200 …")"
-    uconsole-ctl usb on >/dev/null && eingeschaltet=1
+# Hacking-Mode: AC1200 vom NetworkManager lösen (sonst Kampf um die Karte beim Monitor-Modus)
+gestartet=0
+if ! systemctl is-active -q uconsole-hackmode.service; then
+    echo "$(t "Hacking-Mode wird eingeschaltet (AC1200) …" "Switching on hacking mode (AC1200) …")"
+    systemctl start uconsole-hackmode.service && gestartet=1
 fi
-aufraeumen() { (( eingeschaltet )) && uconsole-ctl usb off >/dev/null 2>&1; }
+aufraeumen() { (( gestartet )) && systemctl stop uconsole-hackmode.service >/dev/null 2>&1; }
 trap aufraeumen EXIT
 
 # Quelle nur ergänzen, wenn keine angegeben ist

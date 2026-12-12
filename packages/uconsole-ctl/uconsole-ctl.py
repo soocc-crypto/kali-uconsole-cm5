@@ -34,6 +34,11 @@ DIENSTE = {
     "lora": "uconsole-lora-power.service",
 }
 
+# Hacking-Mode (kali-uconsole-cm5): AC1200 für Audit-Werkzeuge freigeben – systemd-Dienst aus
+# uconsole-base. Auf anderen Systemen fehlt er; dann gibt es den Schalter nicht.
+HACK_DIENST = "uconsole-hackmode.service"
+HACK_DATEI = Path("/run/uconsole-hackmode")
+
 LORA_RESET = 25       # SX1262 NRESET: low = Reset. Erst nach dem Strom loslassen, vor dem Abschalten setzen.
 
 PULS_DAUER = 0.5      # Sekunden: alle Module beim GUI-Start kurz an
@@ -240,6 +245,11 @@ def gpio_werkzeuge():
 
 
 def schalten(modul, an):
+    # Internes USB aus = AC1200 weg → Hacking-Mode sauber beenden (gibt die Karte zurück).
+    # Nicht, wenn das Hilfsprogramm des Hacking-Mode selbst schaltet.
+    if (modul == "usb" and not an and hack_aktiv()
+            and not os.environ.get("UCONSOLE_AC1200_INTERN")):
+        hack_setzen(False)
     t = treiber()
     if modul == "lora":
         if an:
@@ -251,6 +261,33 @@ def schalten(modul, an):
             t.setzen(MODULE["lora"], False)
         return
     t.setzen(MODULE[modul], an)
+
+
+def hack_verfuegbar():
+    if not shutil.which("systemctl"):
+        return False
+    try:
+        r = subprocess.run(["systemctl", "cat", HACK_DIENST], capture_output=True, timeout=5)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return r.returncode == 0
+
+
+def hack_aktiv():
+    return HACK_DATEI.exists()
+
+
+def hack_setzen(an):
+    """Hacking-Mode an/aus (polkit erlaubt angemeldeten Nutzern start/stop ohne Passwort)."""
+    if not hack_verfuegbar():
+        raise Fehler("Hacking-Mode gibt es nur mit uconsole-base (kali-uconsole-cm5).")
+    befehl = ["systemctl", "start" if an else "stop", HACK_DIENST]
+    try:
+        r = subprocess.run(befehl, capture_output=True, text=True, timeout=120)
+    except subprocess.TimeoutExpired:
+        raise Fehler("Hacking-Mode: Zeitüberschreitung")
+    if r.returncode != 0:
+        raise Fehler(f"Hacking-Mode: {(r.stderr or r.stdout).strip() or 'fehlgeschlagen'}")
 
 
 def zustand():
@@ -566,6 +603,12 @@ def gui():
         knopf.clicked.connect(lambda _=False, m=m: neustart([m]))
         raster.addWidget(knopf, zeile, 3)
 
+    hack_box = None
+    if hack_verfuegbar():
+        hack_box = QCheckBox("Hacking-Mode (AC1200 für Audit-Werkzeuge)")
+        hack_box.toggled.connect(lambda wert: ausfuehren(lambda: hack_setzen(wert)))
+        layout.addWidget(hack_box)
+
     gui_auto = QCheckBox("Programm beim Login starten")
     gui_auto.toggled.connect(gui_autostart_setzen)
     layout.addWidget(gui_auto)
@@ -578,6 +621,15 @@ def gui():
         eintrag.triggered.connect(lambda wert, m=m: ausfuehren(lambda: schalten(m, wert)))
         menue.addAction(eintrag)
         menue_eintraege[m] = eintrag
+
+    hack_eintrag = None
+    if hack_verfuegbar():
+        menue.addSeparator()
+        hack_eintrag = QAction("Hacking-Mode", menue)
+        hack_eintrag.setCheckable(True)
+        hack_eintrag.triggered.connect(lambda wert: ausfuehren(lambda: hack_setzen(wert)))
+        menue.addAction(hack_eintrag)
+        menue.addSeparator()
 
     neustart_menue = menue.addMenu("Neustart")
     for m in MODULE:
@@ -607,6 +659,9 @@ def gui():
                 menue_eintraege[m].setChecked(stand[m])   # löst 'triggered' nicht aus
             still(autos[m], einstellungen[m])
         still(gui_auto, gui_autostart_aktiv())
+        if hack_box is not None:
+            still(hack_box, hack_aktiv())
+            hack_eintrag.setChecked(hack_aktiv())
         akku_label.setText(f"Akku: {akku_text()}")
 
     menue.aboutToShow.connect(aktualisieren)
@@ -647,6 +702,8 @@ Benutzung:
   uconsole-ctl auto                        Auto-Einstellungen anzeigen
   uconsole-ctl auto <modul|all> on|off     Modul beim GUI-Start automatisch einschalten
   uconsole-ctl auto apply                  Auto-Module jetzt einschalten
+  uconsole-ctl hack on|off|status          Hacking-Mode: AC1200 für Audit-Werkzeuge freigeben
+                                           (CM5 übernimmt WLAN und Bluetooth)
   uconsole-ctl gui                         Tray-Programm starten
   uconsole-ctl gui-auto on|off             Tray-Programm beim Login starten
   uconsole-ctl check                       System, GPIO-Werkzeug und Rechte prüfen
@@ -687,6 +744,8 @@ def status_ausgeben():
         print(f"{m.upper():<7}{pin:<6}{'an' if stand[m] else 'aus':<9}"
               f"{'ja' if einstellungen[m] else 'nein'}")
     print(f"\nAkku:          {akku_text()}")
+    if hack_verfuegbar():
+        print(f"Hacking-Mode:  {'an' if hack_aktiv() else 'aus'}")
     print(f"GUI-Autostart: {'an' if gui_autostart_aktiv() else 'aus'}")
 
 
@@ -750,6 +809,17 @@ def cli(argumente):
 
     elif befehl == "status":
         status_ausgeben()
+
+    elif befehl in ("hack", "hacking"):
+        benutzung = "uconsole-ctl hack on|off|status"
+        if rest in ([], ["status"]):
+            print(f"Hacking-Mode: {'an' if hack_aktiv() else 'aus'}")
+        elif len(rest) == 1:
+            neu = (not hack_aktiv()) if rest[0] == "toggle" else _an_aus(rest[0], benutzung)
+            hack_setzen(neu)
+            print(f"Hacking-Mode: {'an' if neu else 'aus'}")
+        else:
+            raise Fehler(f"Benutzung: {benutzung}")
 
     elif befehl in ("check", "pruefen"):
         pruefen()

@@ -1,0 +1,48 @@
+#!/bin/bash
+# wifite – Starter von uconsole-base (das Original liegt unverändert als /usr/bin/wifite.real)
+#   - schaltet den Hacking-Mode an (AC1200 frei für Audit-Werkzeuge, CM5-WLAN bleibt fürs
+#     Internet) und danach wieder in den vorherigen Zustand
+#   - nimmt die AC1200 als Schnittstelle, wenn beim Aufruf keine (-i) angegeben ist
+#   - NetworkManager wird nicht beendet (kein --kill nötig)
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+ORIGINAL=/usr/bin/wifite.real
+t() { case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in de*) printf '%s\n' "$1" ;; *) printf '%s\n' "$2" ;; esac; }
+
+if [[ ! -x $ORIGINAL ]]; then
+    t "wifite ist nicht installiert (sudo apt install wifite)." "wifite is not installed (sudo apt install wifite)." >&2
+    exit 1
+fi
+
+# Nur Hilfe/Version → direkt
+case " $* " in
+    *" -h "*|*" --help "*|*" --version "*) exec "$ORIGINAL" "$@" ;;
+esac
+
+# wifite braucht root
+[[ $EUID -eq 0 ]] || exec sudo "$0" "$@"
+
+gestartet=0
+if ! systemctl is-active -q uconsole-hackmode.service; then
+    t "Hacking-Mode wird eingeschaltet (AC1200) …" "Switching on hacking mode (AC1200) …"
+    systemctl start uconsole-hackmode.service && gestartet=1
+fi
+aufraeumen() { (( gestartet )) && systemctl stop uconsole-hackmode.service; }
+trap aufraeumen EXIT
+
+# Schnittstelle nur ergänzen, wenn keine angegeben ist
+if [[ " $* " != *" -i "* && " $* " != *" --interface"* ]]; then
+    iface=
+    for d in /sys/class/net/*; do
+        [[ $(readlink -f "$d/device/driver" 2>/dev/null) == */mt7921u ]] && { iface=${d##*/}; break; }
+    done
+    if [[ -n $iface ]]; then
+        t "WLAN-Schnittstelle: $iface (AC1200)" "Wi-Fi interface: $iface (AC1200)"
+        set -- -i "$iface" "$@"
+    else
+        t "AC1200 nicht gefunden – wifite fragt nach der Schnittstelle." "AC1200 not found – wifite will ask for the interface." >&2
+    fi
+fi
+
+"$ORIGINAL" "$@"

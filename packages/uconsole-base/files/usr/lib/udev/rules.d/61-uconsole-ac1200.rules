@@ -1,0 +1,2 @@
+# uconsole-base: AC1200 (MediaTek MT7921AUN, internes USB) – nach dem Einschalten einrichten
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="0e8d", ATTR{idProduct}=="7961", TAG+="systemd", ENV{SYSTEMD_WANTS}+="uconsole-ac1200.service"
