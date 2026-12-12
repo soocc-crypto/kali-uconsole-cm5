@@ -7,5 +7,5 @@ Priority: optional
 Depends: python3, gpiod
 Suggests: python3-pyqt6
 Description: Module des uConsole / HackerGadgets AIO V2 schalten
- GPS, LoRa, SDR und internes USB ein- und ausschalten, per Befehl
+ GPS, LoRa, SDR und internes USB ein- und ausschalten, Hacking-Mode (AC1200), per Befehl
  oder als Taskleisten-Programm, mit Akkuanzeige.

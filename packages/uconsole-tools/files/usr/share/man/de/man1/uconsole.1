@@ -49,6 +49,13 @@ Taskleisten-Programm starten
 .RB ( "uconsole-ctl gui-auto on" :
 beim Anmelden).
 .TP
+.B uconsole-ctl hack on|off
+Hacking-Mode: gibt die AC1200 für WLAN-/Bluetooth-Audit-Werkzeuge frei (airmon-ng,
+Kismet, wifite, bettercap …); Internet und Bluetooth laufen so lange über das CM5.
+Auch in der Taskleiste und in uconsole-config \(-> System. Die Starter von Kismet
+und wifite schalten ihn selbst an und aus. Nach jedem Neustart aus.
+Außerhalb des Hacking-Mode hat die AC1200 beim WLAN Vorrang; Bluetooth bleibt beim CM5.
+.TP
 .B uconsole-ctl help
 Alle Befehle.
 .SH AKTUALISIEREN

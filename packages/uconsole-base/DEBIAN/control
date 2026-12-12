@@ -4,7 +4,7 @@ Architecture: all
 Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
 Section: admin
 Priority: optional
-Depends: systemd, btrfs-progs, cloud-guest-utils, parted, dosfstools, whiptail, network-manager, iw, locales, dpkg, util-linux
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, dosfstools, whiptail, network-manager, iw, locales, dpkg, util-linux, bluez, iproute2
 Replaces: uconsole-meshtastic (<< @VERSION@), uconsole-aprs (<< @VERSION@)
 Breaks: uconsole-meshtastic (<< @VERSION@), uconsole-aprs (<< @VERSION@)
 Recommends: snapper, eatmydata, rpi-eeprom, uconsole-ctl, uconsole-tools, linux-image-uconsole-lts | linux-image-uconsole-7

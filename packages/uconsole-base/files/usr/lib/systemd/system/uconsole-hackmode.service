@@ -1,0 +1,14 @@
+# uconsole-base: Hacking-Mode – die AC1200 wird für WLAN-/Bluetooth-Audit-Werkzeuge freigegeben
+# (vom NetworkManager gelöst, Bluetooth an), das CM5 übernimmt WLAN und Bluetooth.
+# Schalten: uconsole-ctl hack on|off, Taskleiste, uconsole-config → System, automatisch durch
+# die Starter von Kismet und wifite. Nicht beim Start aktiviert: nach einem Neustart aus.
+[Unit]
+Description=Hacking-Mode (AC1200 für Audit-Werkzeuge)
+After=NetworkManager.service bluetooth.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/uconsole/ac1200 hack-on
+ExecStop=/usr/lib/uconsole/ac1200 hack-off
+TimeoutStartSec=90
