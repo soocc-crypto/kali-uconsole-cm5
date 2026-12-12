@@ -1,14 +1,28 @@
 #!/bin/bash
 # wifite – Starter von uconsole-base (das Original liegt unverändert als /usr/sbin/wifite.real)
-#   - schaltet den Hacking-Mode an (AC1200 frei für Audit-Werkzeuge, CM5-WLAN bleibt fürs
-#     Internet) und danach wieder in den vorherigen Zustand
-#   - die Schnittstelle wählst du in wifite selbst (wlan1 = AC1200, kann Monitor-Modus)
-#   - NetworkManager wird nicht beendet (kein --kill nötig)
+#   - schaltet den Hacking-Mode an (AC1200 frei für Audit-Werkzeuge, CM5-WLAN bleibt fürs Internet)
+#   - legt der AC1200 eine eigene Monitor-Schnittstelle an (wlan1mon, airmon-ng-VIF) und startet
+#     wifite darauf. wifites „native“ Scanner setzt die Karte in-place auf Monitor und verschluckt
+#     dabei die mt7921 (promisc readback mismatch → 0 Netze); der VIF-Weg umgeht das (so machen es
+#     auch neuere wifite-Versionen).
+#   - beim Beenden (auch Strg-C/kill) wird die Monitor-Schnittstelle entfernt und der Hacking-Mode
+#     abgeschaltet – die Karte geht sauber zurück auf „managed“ und ins WLAN.
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 ORIGINAL=/usr/sbin/wifite.real
 t() { case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in de*) printf '%s\n' "$1" ;; *) printf '%s\n' "$2" ;; esac; }
+
+# Schnittstelle der AC1200 (mt7921u) eines bestimmten Typs finden: managed oder monitor
+ac_iface() {   # typ
+    local d i
+    for d in /sys/class/net/*; do
+        i=${d##*/}
+        [[ $(readlink -f "$d/device/driver" 2>/dev/null) == */mt7921u ]] || continue
+        [[ $(iw dev "$i" info 2>/dev/null | awk '$1=="type"{print $2; exit}') == "$1" ]] && { echo "$i"; return 0; }
+    done
+    return 1
+}
 
 if [[ ! -x $ORIGINAL ]]; then
     t "wifite ist nicht installiert (sudo apt install wifite)." "wifite is not installed (sudo apt install wifite)." >&2
@@ -28,36 +42,51 @@ if ! systemctl is-active -q uconsole-hackmode.service; then
     t "Hacking-Mode wird eingeschaltet (AC1200) …" "Switching on hacking mode (AC1200) …"
     systemctl start uconsole-hackmode.service && gestartet=1
 fi
-# Beim Beenden – auch per Strg-C oder kill – den Hacking-Mode wieder abschalten.
-# Das räumt die Monitor-Schnittstelle weg und gibt die Karte an den NetworkManager
-# zurück, egal ob wifite das selbst getan hat (bei Abbruch oft nicht).
+
+mon=
+aufgeraeumt=0
+# Beim Beenden – auch per Strg-C oder kill – die Monitor-Schnittstelle wieder entfernen
+# (airmon-ng stop holt die Karte zuverlässig zurück auf „managed“) und den Hacking-Mode abschalten.
 aufraeumen() {
     (( aufgeraeumt )) && return; aufgeraeumt=1
+    [[ -n $mon ]] && airmon-ng stop "$mon" >/dev/null 2>&1
     if (( gestartet )); then
         t "Hacking-Mode wird abgeschaltet (Monitor-Modus beenden, WLAN zurück) …" \
           "Switching off hacking mode (ending monitor mode, Wi-Fi back) …"
         systemctl stop uconsole-hackmode.service
     fi
 }
-aufgeraeumt=0
 trap aufraeumen EXIT
-# Strg-C/kill: erst wifite sauber enden lassen, dann über EXIT aufräumen
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-# Die Schnittstelle wählst du in wifite selbst. Ohne -i die AC1200 vorher sauber zurücksetzen:
-# Nach abgebrochenen Läufen bleibt die mt7921 manchmal im Monitor-Zustand hängen, dann sieht
-# wifites Scanner keine Beacons. Ein kurzer Wechsel zurück auf „managed“ macht sie wieder frisch.
+# Ohne eigene -i: der AC1200 ein frisches wlan1mon verpassen und wifite darauf schicken.
 if [[ " $* " != *" -i "* && " $* " != *" --interface"* ]]; then
-    for d in /sys/class/net/*; do
-        [[ $(readlink -f "$d/device/driver" 2>/dev/null) == */mt7921u ]] || continue
-        ac=${d##*/}
-        ip link set "$ac" down 2>/dev/null
-        iw dev "$ac" set type managed 2>/dev/null
-        ip link set "$ac" up 2>/dev/null
-    done
-    t "wifite fragt gleich nach der Schnittstelle – wlan1 = AC1200 (Monitor-Modus möglich)." \
-      "wifite will ask for the interface – wlan1 = AC1200 (supports monitor mode)."
+    base=$(ac_iface managed)
+    # Steckt die Karte noch von einem früheren Lauf im Monitor-Modus, erst auf „managed“ zurücksetzen
+    if [[ -z $base ]]; then
+        stuck=$(ac_iface monitor)
+        if [[ -n $stuck ]]; then
+            ip link set "$stuck" down 2>/dev/null
+            iw dev "$stuck" set type managed 2>/dev/null
+            ip link set "$stuck" up 2>/dev/null
+            base=$(ac_iface managed)
+        fi
+    fi
+    if [[ -n $base ]]; then
+        ip link set "$base" up 2>/dev/null
+        airmon-ng start "$base" >/dev/null 2>&1
+        mon=$(ac_iface monitor)
+        if [[ -n $mon ]]; then
+            t "Monitor-Schnittstelle: $mon (AC1200)" "Monitor interface: $mon (AC1200)"
+            set -- -i "$mon" "$@"
+        else
+            t "Konnte keine Monitor-Schnittstelle anlegen – wifite fragt selbst nach der Schnittstelle." \
+              "Could not create a monitor interface – wifite will ask for the interface." >&2
+        fi
+    else
+        t "AC1200 nicht gefunden – wifite fragt nach der Schnittstelle." "AC1200 not found – wifite will ask for the interface." >&2
+    fi
 fi
 
 "$ORIGINAL" "$@"
