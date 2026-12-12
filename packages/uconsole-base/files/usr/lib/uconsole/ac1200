@@ -151,8 +151,25 @@ status() {
     local i
     if usb_an; then echo "AC1200:       $(t an on)"; else echo "AC1200:       $(t aus off)"; fi
     if [[ -e $HACK ]]; then echo "Hacking-Mode: $(t an on)"; else echo "Hacking-Mode: $(t aus off)"; fi
-    for i in $(schnittstellen); do echo "WLAN:         $i ($(typ "$i"))"; done
-    i=$(hci_index) && echo "Bluetooth:    hci$i"
+    local art nm ip
+    for i in $(schnittstellen); do
+        # iw-Betriebsart (managed = normale Station, monitor = Mitschnitt) ≠ NetworkManager
+        case $(typ "$i") in
+            managed) art=$(t "Station" "station") ;;
+            monitor) art="Monitor" ;;
+            *)       art=$(typ "$i") ;;
+        esac
+        nm=$(nmcli -g GENERAL.STATE device show "$i" 2>/dev/null | head -1)
+        ip=$(ip -4 -o addr show dev "$i" 2>/dev/null | awk '{print $4}' | head -1)
+        echo "WLAN:         $i – $art, NetworkManager: ${nm:-$(t "nicht verwaltet" "unmanaged")}${ip:+, $ip}"
+    done
+    if i=$(hci_index); then
+        if timeout 5 btmgmt --index "$i" info 2>/dev/null | grep -q 'current settings:.*powered'; then
+            echo "Bluetooth:    hci$i – $(t an on)"
+        else
+            echo "Bluetooth:    hci$i – $(t aus off)"
+        fi
+    fi
     return 0
 }
 
