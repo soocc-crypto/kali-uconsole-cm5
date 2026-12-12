@@ -154,6 +154,15 @@ hack_off() {
     for i in $(schnittstellen); do
         [[ $(typ "$i") == monitor ]] && iw dev "$i" del 2>/dev/null
     done
+    # Hatte der Hacking-Mode die AC1200 selbst eingeschaltet, wird sie jetzt wieder
+    # abgeschaltet – dann lohnt kein Wiederverbinden (die Karte ist gleich stromlos).
+    if [[ -e $HACK_USB ]]; then
+        bt_strom off
+        rm -f "$HACK_USB"
+        uconsole-ctl usb off >/dev/null 2>&1
+        log "$(t "Hacking-Mode aus (AC1200 wieder abgeschaltet)" "Hacking mode off (AC1200 switched off again)")"
+        return
+    fi
     # Station-Schnittstelle wiederherstellen, falls ein Werkzeug sie gelöscht hat
     if ! station >/dev/null && p=$(phy); then
         name=wlan1; [[ -e /sys/class/net/$name ]] && name=wlan-ac1200
@@ -178,10 +187,6 @@ hack_off() {
         nmcli --wait 12 device connect "$i" >/dev/null 2>&1 || true
     done
     bt_strom off
-    if [[ -e $HACK_USB ]]; then
-        rm -f "$HACK_USB"
-        uconsole-ctl usb off >/dev/null 2>&1
-    fi
     log "$(t "Hacking-Mode aus" "Hacking mode off")"
 }
 
