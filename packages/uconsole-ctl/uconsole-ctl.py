@@ -605,7 +605,7 @@ def gui():
 
     hack_box = None
     if hack_verfuegbar():
-        hack_box = QCheckBox("Hacking-Mode (AC1200 für Audit-Werkzeuge)")
+        hack_box = QCheckBox("Hacking Mode (WLAN/BLE)")
         hack_box.toggled.connect(lambda wert: ausfuehren(lambda: hack_setzen(wert)))
         layout.addWidget(hack_box)
 
@@ -625,7 +625,7 @@ def gui():
     hack_eintrag = None
     if hack_verfuegbar():
         menue.addSeparator()
-        hack_eintrag = QAction("Hacking-Mode", menue)
+        hack_eintrag = QAction("Hacking Mode (WLAN/BLE)", menue)
         hack_eintrag.setCheckable(True)
         hack_eintrag.triggered.connect(lambda wert: ausfuehren(lambda: hack_setzen(wert)))
         menue.addAction(hack_eintrag)

@@ -100,9 +100,19 @@ check() {
     bt_einstellen
     # im Hacking-Mode bleibt die Karte vom NetworkManager getrennt (z. B. nach Neustart der Karte)
     if [[ -e $HACK ]]; then
-        local i; for i in $(schnittstellen); do nmcli device set "$i" managed no >/dev/null 2>&1; done
+        local i; for i in $(schnittstellen); do freigeben "$i"; done
     fi
     return 0
+}
+
+# Karte vom NetworkManager lösen. Nur „managed no“ lässt IP und Routen stehen – wegen des
+# WLAN-Vorrangs liefen dann auch Antworten an wlan0 (z. B. SSH) in die getrennte Karte.
+# Deshalb erst sauber trennen, dann Adressen löschen und die Schnittstelle abschalten.
+freigeben() {
+    nmcli device disconnect "$1" >/dev/null 2>&1
+    nmcli device set "$1" managed no >/dev/null 2>&1
+    ip addr flush dev "$1" 2>/dev/null
+    ip link set "$1" down 2>/dev/null
 }
 
 hack_on() {
@@ -114,7 +124,7 @@ hack_on() {
     # uconsole-ac1200.service (udev) erledigt Wiederholversuche – hier nur warten
     local i
     for i in $(seq 90); do [[ -n $(station) && -n $(hci_index) ]] && break; sleep 0.5; done
-    for i in $(schnittstellen); do nmcli device set "$i" managed no >/dev/null 2>&1; done
+    for i in $(schnittstellen); do freigeben "$i"; done
     bt_strom on
     if [[ -z $(schnittstellen) ]]; then
         log "$(t "Hacking-Mode an – AC1200-WLAN nicht gefunden" "Hacking mode on – AC1200 Wi-Fi not found")"
@@ -138,6 +148,7 @@ hack_off() {
     for i in $(schnittstellen); do
         ip link set "$i" down 2>/dev/null
         nmcli device set "$i" managed yes >/dev/null 2>&1
+        nmcli device set "$i" autoconnect yes >/dev/null 2>&1   # „disconnect“ hatte es abgeschaltet
     done
     bt_strom off
     if [[ -e $HACK_USB ]]; then
