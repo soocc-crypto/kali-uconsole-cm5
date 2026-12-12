@@ -45,8 +45,17 @@ trap aufraeumen EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-# Die Schnittstelle wählst du in wifite selbst – nur ein kurzer Hinweis, wenn keine (-i) angegeben ist
+# Die Schnittstelle wählst du in wifite selbst. Ohne -i die AC1200 vorher sauber zurücksetzen:
+# Nach abgebrochenen Läufen bleibt die mt7921 manchmal im Monitor-Zustand hängen, dann sieht
+# wifites Scanner keine Beacons. Ein kurzer Wechsel zurück auf „managed“ macht sie wieder frisch.
 if [[ " $* " != *" -i "* && " $* " != *" --interface"* ]]; then
+    for d in /sys/class/net/*; do
+        [[ $(readlink -f "$d/device/driver" 2>/dev/null) == */mt7921u ]] || continue
+        ac=${d##*/}
+        ip link set "$ac" down 2>/dev/null
+        iw dev "$ac" set type managed 2>/dev/null
+        ip link set "$ac" up 2>/dev/null
+    done
     t "wifite fragt gleich nach der Schnittstelle – wlan1 = AC1200 (Monitor-Modus möglich)." \
       "wifite will ask for the interface – wlan1 = AC1200 (supports monitor mode)."
 fi
