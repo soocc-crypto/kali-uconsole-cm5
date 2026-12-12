@@ -149,7 +149,7 @@ hack_on() {
 
 hack_off() {
     rm -f "$HACK"
-    local i p name
+    local i p name s j
     # Monitor-Schnittstellen (airmon-ng, Kismet, wifite) entfernen
     for i in $(schnittstellen); do
         [[ $(typ "$i") == monitor ]] && iw dev "$i" del 2>/dev/null
@@ -159,13 +159,23 @@ hack_off() {
         name=wlan1; [[ -e /sys/class/net/$name ]] && name=wlan-ac1200
         iw phy "$p" interface add "$name" type managed 2>/dev/null
     fi
+    # Karte zurück an den NetworkManager
     for i in $(schnittstellen); do
-        ip link set "$i" down 2>/dev/null
         nmcli device set "$i" managed yes >/dev/null 2>&1
         nmcli device set "$i" autoconnect yes >/dev/null 2>&1   # „disconnect“ hatte es abgeschaltet
-        # Der NetworkManager verbindet danach nicht von selbst neu → Verbindung anstoßen
-        # (ohne zu warten; schlägt fehl, wenn kein bekanntes WLAN in Reichweite ist – egal)
-        [[ $(typ "$i") == managed ]] && nmcli --wait 0 device connect "$i" >/dev/null 2>&1
+    done
+    # Nach einem „disconnect“ verbindet NM nicht von selbst neu, und direkt nach „managed yes“
+    # führt es die Karte noch nicht als verwaltet – ein Verbindungsversuch verpufft dann.
+    # Darum erst warten, bis die Karte „disconnected“ (Zustand ≥ 30) meldet, dann verbinden.
+    for i in $(schnittstellen); do
+        [[ $(typ "$i") == managed ]] || continue
+        for j in $(seq 20); do
+            s=$(nmcli -g GENERAL.STATE device show "$i" 2>/dev/null); s=${s%% *}
+            [[ -n $s && $s -ge 30 ]] && break
+            sleep 0.5
+        done
+        # Bekanntes WLAN in Reichweite → verbindet; sonst bricht der Versuch nach ~12 s ab.
+        nmcli --wait 12 device connect "$i" >/dev/null 2>&1 || true
     done
     bt_strom off
     if [[ -e $HACK_USB ]]; then

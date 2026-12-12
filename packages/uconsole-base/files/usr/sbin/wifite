@@ -28,8 +28,22 @@ if ! systemctl is-active -q uconsole-hackmode.service; then
     t "Hacking-Mode wird eingeschaltet (AC1200) …" "Switching on hacking mode (AC1200) …"
     systemctl start uconsole-hackmode.service && gestartet=1
 fi
-aufraeumen() { (( gestartet )) && systemctl stop uconsole-hackmode.service; }
+# Beim Beenden – auch per Strg-C oder kill – den Hacking-Mode wieder abschalten.
+# Das räumt die Monitor-Schnittstelle weg und gibt die Karte an den NetworkManager
+# zurück, egal ob wifite das selbst getan hat (bei Abbruch oft nicht).
+aufraeumen() {
+    (( aufgeraeumt )) && return; aufgeraeumt=1
+    if (( gestartet )); then
+        t "Hacking-Mode wird abgeschaltet (Monitor-Modus beenden, WLAN zurück) …" \
+          "Switching off hacking mode (ending monitor mode, Wi-Fi back) …"
+        systemctl stop uconsole-hackmode.service
+    fi
+}
+aufgeraeumt=0
 trap aufraeumen EXIT
+# Strg-C/kill: erst wifite sauber enden lassen, dann über EXIT aufräumen
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 # Schnittstelle nur ergänzen, wenn keine angegeben ist
 if [[ " $* " != *" -i "* && " $* " != *" --interface"* ]]; then
