@@ -60,7 +60,7 @@ ziel_inhalt() {
 # Kopiert das laufende (frische) System auf /dev/$1. $2 = Inhalt für
 # /var/lib/uconsole/firstboot-language auf dem Ziel (optional). Ausgaben = Fortschritt.
 ziel_auf_nvme_installieren() {
-    local disk=$1 sprache=${2:-} dev="/dev/$1" p1 p2 quelle t partuuid uuid_root uuid_boot alt_root alt_boot sv
+    local disk=$1 sprache=${2:-} luks_pw=${3:-} dev="/dev/$1" p1 p2 quelle t partuuid uuid_root uuid_boot alt_root alt_boot sv root_dev mapper=kali-root
     p1="${dev}p1"; p2="${dev}p2"
     quelle=$(findmnt -n -o SOURCE /); quelle=${quelle%%\[*}
 
@@ -80,10 +80,18 @@ ziel_auf_nvme_installieren() {
 
     echo "==> Lege Dateisysteme an"
     mkfs.vfat -F 32 -n BOOT "$p1" >/dev/null || return 1
-    mkfs.btrfs -q -f -L kali-root "$p2" || return 1
+    if [ -n "$luks_pw" ]; then
+        echo "==> Verschlüssele die NVMe (LUKS2)"
+        printf '%s' "$luks_pw" | cryptsetup -q luksFormat --type luks2 --cipher aes-xts-plain64 --pbkdf argon2id --key-file=- "$p2" || return 1
+        printf '%s' "$luks_pw" | cryptsetup open --type luks --key-file=- "$p2" "$mapper" || return 1
+        root_dev="/dev/mapper/$mapper"
+    else
+        root_dev="$p2"
+    fi
+    mkfs.btrfs -q -f -L kali-root "$root_dev" || { ziel_aushaengen; return 1; }
 
     mkdir -p "$ZIEL_MNT/neu" "$ZIEL_MNT/alt" "$ZIEL_MNT/boot"
-    mount "$p2" "$ZIEL_MNT/neu" || return 1
+    mount "$root_dev" "$ZIEL_MNT/neu" || { ziel_aushaengen; return 1; }
     for sv in @ @home @log @snapshots; do
         btrfs subvolume create "$ZIEL_MNT/neu/$sv" >/dev/null || { ziel_aushaengen; return 1; }
     done
@@ -101,11 +109,16 @@ ziel_auf_nvme_installieren() {
 
     echo "==> Trage neue Kennungen ein"
     partuuid=$(blkid -s PARTUUID -o value "$p2")
-    uuid_root=$(blkid -s UUID -o value "$p2"); uuid_boot=$(blkid -s UUID -o value "$p1")
+    uuid_root=$(blkid -s UUID -o value "$root_dev"); uuid_boot=$(blkid -s UUID -o value "$p1")
     alt_root=$(blkid -s UUID -o value "$quelle")
     alt_boot=$(blkid -s UUID -o value "$(findmnt -n -o SOURCE /boot/firmware)")
     [ -n "$partuuid" ] && [ -n "$uuid_root" ] && [ -n "$uuid_boot" ] || { ziel_aushaengen; return 1; }
-    sed -i -E "s/root=PARTUUID=[^ ]*/root=PARTUUID=$partuuid/" "$ZIEL_MNT/boot/cmdline.txt"
+    if [ -n "$luks_pw" ]; then
+        # Verschlüsselt: die Wurzel liegt im LUKS-Mapper; das initramfs öffnet ihn via crypttab
+        sed -i -E "s#root=(PARTUUID=)?[^ ]*#root=/dev/mapper/$mapper#" "$ZIEL_MNT/boot/cmdline.txt"
+    else
+        sed -i -E "s/root=PARTUUID=[^ ]*/root=PARTUUID=$partuuid/" "$ZIEL_MNT/boot/cmdline.txt"
+    fi
     sed -i -e "s/$alt_root/$uuid_root/g" -e "s/$alt_boot/$uuid_boot/g" "$ZIEL_MNT/neu/@/etc/fstab"
     # eigene Maschinenkennung für das neue System
     : > "$ZIEL_MNT/neu/@/etc/machine-id"
@@ -113,15 +126,42 @@ ziel_auf_nvme_installieren() {
         mkdir -p "$ZIEL_MNT/neu/@/var/lib/uconsole"
         echo "$sprache" > "$ZIEL_MNT/neu/@/var/lib/uconsole/firstboot-language"
     fi
-    grep -q "root=PARTUUID=$partuuid" "$ZIEL_MNT/boot/cmdline.txt" || { ziel_aushaengen; return 1; }
+    if [ -n "$luks_pw" ]; then
+        ziel_verschluesseln_einrichten "$partuuid" "$mapper" || { ziel_aushaengen; return 1; }
+    else
+        grep -q "root=PARTUUID=$partuuid" "$ZIEL_MNT/boot/cmdline.txt" || { ziel_aushaengen; return 1; }
+    fi
     sync
     ziel_aushaengen
     echo "==> Fertig"
 }
 
+# Richtet auf dem verschlüsselten Ziel crypttab + initramfs ein. $1 = PARTUUID der
+# LUKS-Partition (p2), $2 = Mapper-Name. Das initramfs wird IM ZIEL (chroot) gebaut,
+# damit die crypttab einkompiliert wird, und als initramfs_2712 auf die Boot-Partition
+# gelegt (dieselbe Datei, die der Kernel-Hook sonst beim Kernel-Update ablegt).
+ziel_verschluesseln_einrichten() {
+    local partuuid=$1 mapper=$2 wurzel="$ZIEL_MNT/neu/@" ver rc
+    ver=$(uname -r)
+    echo "==> Richte Verschlüsselung ein (crypttab + initramfs)"
+    echo "$mapper PARTUUID=$partuuid none luks" > "$wurzel/etc/crypttab"
+    grep -q '^initramfs initramfs_2712' "$ZIEL_MNT/boot/config.txt" 2>/dev/null \
+        || printf '\n# Verschlüsselung: initramfs fragt die LUKS-Passphrase ab\ninitramfs initramfs_2712 followkernel\n' >> "$ZIEL_MNT/boot/config.txt"
+    mount --bind /proc "$wurzel/proc"
+    mount --bind /sys  "$wurzel/sys"
+    mount --bind /dev  "$wurzel/dev"
+    mount --bind /dev/pts "$wurzel/dev/pts"
+    chroot "$wurzel" update-initramfs -c -k "$ver"; rc=$?
+    umount "$wurzel/dev/pts" "$wurzel/dev" "$wurzel/sys" "$wurzel/proc" 2>/dev/null
+    [ $rc -eq 0 ] && [ -f "$wurzel/boot/initrd.img-$ver" ] || { echo "initramfs-Bau im Ziel fehlgeschlagen" >&2; return 1; }
+    cp "$wurzel/boot/initrd.img-$ver" "$ZIEL_MNT/boot/initramfs_2712" || return 1
+}
+
 ziel_aushaengen() {
     local m
+    for m in neu/@/dev/pts neu/@/dev neu/@/sys neu/@/proc; do mountpoint -q "$ZIEL_MNT/$m" && umount "$ZIEL_MNT/$m"; done
     for m in boot alt neu; do mountpoint -q "$ZIEL_MNT/$m" && umount "$ZIEL_MNT/$m"; done
+    cryptsetup status kali-root >/dev/null 2>&1 && cryptsetup close kali-root
     return 0
 }
 

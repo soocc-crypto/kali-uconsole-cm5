@@ -130,6 +130,15 @@ frage_ziel() {
                              "Install to the NVMe now? The uConsole then restarts and setup continues there.")" \
         --defaultno --yes-button "$(t Installieren Install)" --no-button "$(ZURUECK)" || return 1
 
+    local LUKS_PW=""
+    if frage "$(t "Die NVMe verschlüsseln (LUKS)?\n\nSchützt alle Daten, falls die uConsole verloren geht oder gestohlen wird. Beim Start wird dann nach einer Passphrase gefragt." \
+                  "Encrypt the NVMe (LUKS)?\n\nProtects all data if the uConsole is lost or stolen. A passphrase is then asked for at every start.")" \
+            --defaultno --yes-button "$(t "Verschlüsseln" "Encrypt")" --no-button "$(t "Ohne" "Without")"; then
+        passwort_abfragen "$(t "Passphrase für die Verschlüsselung (mindestens 8 Zeichen).\n\nUNBEDINGT MERKEN: Ohne diese Passphrase sind die Daten nicht wiederherstellbar." \
+                              "Encryption passphrase (at least 8 characters).\n\nREMEMBER IT: without this passphrase the data cannot be recovered.")" nein || return 1
+        LUKS_PW=$PW
+    fi
+
     if [ "$TEST" = ja ]; then
         meldung "Test: $(t "würde jetzt auf /dev/$nvme installieren (nichts geändert)." "would now install to /dev/$nvme (nothing changed).")"
         return 0
@@ -138,7 +147,7 @@ frage_ziel() {
     echo "$(t "Installiere auf die NVMe – bitte nicht ausschalten." "Installing to the NVMe – please do not power off.")"
     echo
     log "Installation auf /dev/$nvme"
-    if ! ziel_auf_nvme_installieren "$nvme" "$SPRACHE $LOCALE" 2>&1 | tee -a "$LOG"; then
+    if ! ziel_auf_nvme_installieren "$nvme" "$SPRACHE $LOCALE" "$LUKS_PW" 2>&1 | tee -a "$LOG"; then
         log "Installation auf NVMe fehlgeschlagen"
         meldung "$(t "Die Installation auf die NVMe ist fehlgeschlagen. Die Einrichtung geht auf der SD-Karte weiter.\n\nProtokoll: $LOG" \
                      "Installing to the NVMe failed. Setup continues on the SD card.\n\nLog: $LOG")"
