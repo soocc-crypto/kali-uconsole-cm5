@@ -1,0 +1,21 @@
+#!/bin/sh
+# uconsole-display (init-top) – DSI-Schirm im initramfs aktiv schalten.
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Läuft ganz früh im initramfs, noch vor der Passphrase-Abfrage. Lädt die Grafik-,
+# DSI- und Panel-Treiber und wartet kurz – ohne diese Pause bleibt der CWU50-Schirm
+# schwarz (Erfahrung aus den ClockworkPi-Forum-Anleitungen), und man sähe den
+# LUKS-Prompt nicht.
+
+PREREQS=""
+case "$1" in
+    prereqs) echo "$PREREQS"; exit 0 ;;
+esac
+
+for m in vc4 v3d drm-rp1-dsi panel-cwu50 ocp8178_bl; do
+    modprobe "$m" 2>/dev/null || true
+done
+
+# Panel braucht einen Moment, bis es ein Bild zeigt.
+sleep 1

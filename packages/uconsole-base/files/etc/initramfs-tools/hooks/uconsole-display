@@ -1,0 +1,23 @@
+#!/bin/sh
+# uconsole-display – Display- und Panel-Treiber ins initramfs zwingen.
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Damit beim verschlüsselten Start der LUKS-Passphrase-Prompt auf dem eingebauten
+# DSI-Schirm der uConsole erscheint, müssen die Grafik-/Panel-Module schon im
+# initramfs liegen. Die Krypto-Module (dm-crypt + Chiffre) fügt der Hook von
+# cryptsetup-initramfs selbst hinzu – hier nur das Display.
+#
+# Modulnamen aus dem uConsole-Overlay: Backlight ocp8178-backlight, Panel cw,cwu50,
+# DSI drm-rp1-dsi; dazu die RP1-Grafik (vc4/v3d).
+
+PREREQS=""
+case "$1" in
+    prereqs) echo "$PREREQS"; exit 0 ;;
+esac
+
+. /usr/share/initramfs-tools/hook-functions
+
+for m in vc4 v3d drm-rp1-dsi panel-cwu50 ocp8178_bl; do
+    force_load "$m"
+done
