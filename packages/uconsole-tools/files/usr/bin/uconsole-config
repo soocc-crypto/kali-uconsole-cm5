@@ -803,10 +803,37 @@ hack_umschalten() {
     fi
 }
 
+# --- MAC-Zufallsadresse: Kali randomisiert die WLAN-MAC je Netz. Aus = feste echte MAC,
+#     nötig für DHCP-Reservierungen / feste IPs im Router. --------------------------------------
+MACRAND_CONF=/etc/NetworkManager/conf.d/99-uconsole-mac.conf
+macrand_text() { [ -e "$MACRAND_CONF" ] && t lora_off || t lora_on; }
+
+macrand_umschalten() {
+    if [ -e "$MACRAND_CONF" ]; then
+        frage "$(t macrand_on_q)" 13 || return
+        rm -f "$MACRAND_CONF"
+        systemctl reload NetworkManager 2>/dev/null
+        nachricht "$(t macrand_on_done)" 10
+    else
+        frage "$(t macrand_off_q)" 15 || return
+        mkdir -p "$(dirname "$MACRAND_CONF")"
+        cat > "$MACRAND_CONF" <<'CONF'
+# uconsole-config: MAC-Zufallsadresse aus – feste MAC für DHCP-Reservierungen
+[device]
+wifi.scan-rand-mac-address=no
+
+[connection]
+wifi.cloned-mac-address=permanent
+CONF
+        systemctl reload NetworkManager 2>/dev/null
+        nachricht "$(t macrand_off_done)" 12
+    fi
+}
+
 menue_system() {
     local w
     while true; do
-        w=$(wt --menu "$(t system)" 20 $M 9 \
+        w=$(wt --menu "$(t system)" 21 $M 10 \
             snapshots "$(t snapshots)" \
             kernel    "Kernel" \
             akku      "$(t battery): $(akku_anzeige)" \
@@ -815,7 +842,8 @@ menue_system() {
             sprache   "$(t language): $([ "$SPRACHE" = de ] && echo Deutsch || echo English)" \
             zeit      "$(t timezone): $(timedatectl show -p Timezone --value)" \
             desktop   "$(t desktop): $(desktop_name "$(desktop_aktuell)")" \
-            hack      "$(t hack): $(hack_text)") || return
+            hack      "$(t hack): $(hack_text)" \
+            macrand   "$(t macrand): $(macrand_text)") || return
         case "$w" in
             snapshots) schnappschuesse ;;
             kernel)    kernel ;;
@@ -826,6 +854,7 @@ menue_system() {
             zeit)      zeitzone_setzen ;;
             desktop)   desktop_wechseln ;;
             hack)      hack_umschalten ;;
+            macrand)   macrand_umschalten ;;
         esac
     done
 }
