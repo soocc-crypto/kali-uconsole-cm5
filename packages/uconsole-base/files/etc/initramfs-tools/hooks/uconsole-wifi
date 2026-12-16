@@ -1,0 +1,38 @@
+#!/bin/sh
+# uconsole-wifi – WLAN-Treiber, wpa_supplicant und die Netz-Konfig ins initramfs holen,
+# damit die LUKS-Fernentsperrung über WLAN funktioniert.
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Inert, solange keine Netz-Konfig existiert: ohne
+# /etc/initramfs-tools/wpa/wpa_supplicant.conf wird nichts eingebaut. So stört der Hook
+# ein unverschlüsseltes oder ein nur-lokal entsperrtes System nicht.
+
+PREREQS=""
+case "$1" in
+    prereqs) echo "$PREREQS"; exit 0 ;;
+esac
+
+WPACONF=/etc/initramfs-tools/wpa/wpa_supplicant.conf
+[ -f "$WPACONF" ] || exit 0
+
+. /usr/share/initramfs-tools/hook-functions
+
+# brcmfmac braucht in Kernel 6.x das Vendor-Submodul (cyw), sonst taucht wlan0 nicht auf.
+force_load brcmfmac
+force_load brcmfmac-cyw
+force_load brcmfmac-wcc
+
+# Echte Pfade zur Bauzeit finden statt /sbin fest zu verdrahten.
+ws="$(command -v wpa_supplicant)"; [ -n "$ws" ] && copy_exec "$ws"
+wc="$(command -v wpa_cli)";        [ -n "$wc" ] && copy_exec "$wc"
+
+for f in /lib/firmware/brcm/brcmfmac43455-sdio*; do
+    [ -e "$f" ] && copy_file firmware "$f"
+done
+for f in /lib/firmware/regulatory.db /lib/firmware/regulatory.db.p7s; do
+    [ -e "$f" ] && copy_file firmware "$f"
+done
+
+mkdir -p "$DESTDIR/etc/wpa"
+cp "$WPACONF" "$DESTDIR/etc/wpa/wpa_supplicant.conf"

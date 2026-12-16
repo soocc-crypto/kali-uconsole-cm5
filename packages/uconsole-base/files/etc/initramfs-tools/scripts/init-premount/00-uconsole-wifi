@@ -1,0 +1,77 @@
+#!/bin/sh
+# uconsole-wifi (init-premount) – WLAN im initramfs hochfahren, damit Dropbear über WLAN
+# erreichbar ist und die LUKS-Passphrase per SSH entgegennehmen kann.
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Läuft VOR Dropbear. Verbindet automatisch mit dem Netz höchster Priorität und bietet
+# ein kurzes Auswahl-Menü am Schirm (gespeichertes Netz wählen oder ein neues scannen).
+# Inert ohne Netz-Konfig (der Hook kopiert sie nur bei eingerichteter Fernentsperrung mit).
+
+PREREQS=""
+case "$1" in
+    prereqs) echo "$PREREQS"; exit 0 ;;
+esac
+
+. /scripts/functions
+
+[ -f /etc/wpa/wpa_supplicant.conf ] || exit 0
+
+# wpa_cli braucht den richtigen Steuer-Socket; im initramfs gibt es kein /var/run.
+wc() { wpa_cli -p /run/wpa_supplicant -i wlan0 "$@"; }
+
+modprobe brcmfmac 2>/dev/null || true
+i=0
+while [ ! -e /sys/class/net/wlan0 ] && [ "$i" -lt 30 ]; do sleep 1; i=$((i+1)); done
+[ -e /sys/class/net/wlan0 ] || { log_failure_msg "uconsole-wifi: wlan0 nicht da"; exit 0; }
+
+ip link set wlan0 up
+mkdir -p /run/wpa_supplicant
+wpa_supplicant -B -i wlan0 -c /etc/wpa/wpa_supplicant.conf
+sleep 2
+
+echo ""
+echo "WLAN verbindet automatisch. Fuer Netz-Auswahl 'w' + Enter (5 s)..."
+sel=""
+read -t 5 sel || true
+if [ "$sel" = w ] || [ "$sel" = W ]; then
+    while true; do
+        echo ""
+        echo "  1) gespeichertes Netz waehlen"
+        echo "  2) neues Netz scannen (Passwort eingeben)"
+        echo "  3) weiter (automatisch)"
+        printf "Auswahl: "; read m
+        case "$m" in
+          1)
+            echo "--- gespeicherte Netze ---"
+            wc list_networks
+            printf "Netz-Nummer: "; read nn
+            [ -n "$nn" ] && wc select_network "$nn"
+            break ;;
+          2)
+            echo "--- scanne ---"
+            wc scan >/dev/null 2>&1
+            sleep 3
+            wc scan_results
+            printf "SSID (exakt): "; read ss
+            [ -n "$ss" ] || continue
+            printf "Passwort: "; read -s pw; echo
+            id=$(wc add_network | tail -1)
+            wc set_network "$id" ssid "\"$ss\"" >/dev/null 2>&1
+            wc set_network "$id" psk "\"$pw\"" >/dev/null 2>&1
+            wc enable_network "$id" >/dev/null 2>&1
+            wc select_network "$id" >/dev/null 2>&1
+            break ;;
+          3) break ;;
+          *) echo "bitte 1, 2 oder 3" ;;
+        esac
+    done
+fi
+
+i=0
+while [ "$i" -lt 45 ]; do
+    wc status 2>/dev/null | grep -q 'wpa_state=COMPLETED' && break
+    sleep 1; i=$((i+1))
+done
+
+ipconfig -t 20 wlan0 || true

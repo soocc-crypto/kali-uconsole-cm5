@@ -43,6 +43,7 @@ sprache_laden
 . /usr/lib/uconsole/desktop.sh
 . /usr/lib/uconsole/battery.sh
 . /usr/lib/uconsole/location.sh
+. /usr/lib/uconsole/luks-remote-unlock.sh
 
 TITEL="uConsole"
 
@@ -830,10 +831,68 @@ CONF
     fi
 }
 
-menue_system() {
-    local w
+# --- LUKS-Fernentsperrung: Dropbear + WLAN im initramfs verwalten (nur bei Verschlüsselung) --
+funlock_vorhanden() { [ -e /etc/crypttab ] && grep -q luks /etc/crypttab 2>/dev/null; }
+
+funlock_key_setzen() {
+    local key
+    key=$(wt --inputbox "$(t funlock_key_q)" 12 "$M" "") || return
+    if remote_key_hinzufuegen "$key"; then nachricht "$(t funlock_key_ok)" 9
+    else nachricht "$(t funlock_key_bad)" 9; fi
+}
+
+funlock_wlan_add() {
+    local ssid pw
+    ssid=$(wt --inputbox "$(t funlock_ssid_q)" 10 "$M" "") || return
+    [ -n "$ssid" ] || return
+    pw=$(wt --passwordbox "$(tf funlock_pw_q "$ssid")" 10 "$M") || return
+    if remote_wlan_hinzufuegen "$ssid" "$pw" 10; then nachricht "$(t funlock_wlan_ok)" 9
+    else nachricht "$(t funlock_pw_bad)" 9; fi
+}
+
+funlock_wlan_del() {
+    frage "$(t funlock_wlandel_q)" 10 || return
+    remote_wlan_leeren
+    nachricht "$(t funlock_wlandel_ok)" 8
+}
+
+funlock_anwenden() {
+    frage "$(t funlock_apply_q)" 11 || return
+    remote_dropbear_port 2222
+    remote_cmdline_saeubern
+    kopf "$(t funlock_apply)"
+    if remote_initramfs_neu; then weiter; nachricht "$(t funlock_apply_ok)" 12
+    else weiter; nachricht "$(t funlock_apply_err)" 9; fi
+}
+
+fernentsperrung() {
+    local w anzahl
     while true; do
-        w=$(wt --menu "$(t system)" 21 $M 10 \
+        anzahl=0
+        [ -f "$WPACONF" ] && anzahl=$(grep -c '^network={' "$WPACONF" 2>/dev/null)
+        w=$(wt --menu "$(t funlock)" 18 $M 4 \
+            key     "$(t funlock_key): $(remote_key_vorhanden && t lora_on || t lora_off)" \
+            wlan    "$(t funlock_wlan): $anzahl" \
+            wlandel "$(t funlock_wlandel)" \
+            apply   "$(t funlock_apply)") || return
+        case "$w" in
+            key)     funlock_key_setzen ;;
+            wlan)    funlock_wlan_add ;;
+            wlandel) funlock_wlan_del ;;
+            apply)   funlock_anwenden ;;
+        esac
+    done
+}
+
+menue_system() {
+    local w extra
+    while true; do
+        if funlock_vorhanden; then
+            extra=(funlock "$(t funlock): $(remote_key_vorhanden && t lora_on || t lora_off)")
+        else
+            extra=()
+        fi
+        w=$(wt --menu "$(t system)" 22 $M 11 \
             snapshots "$(t snapshots)" \
             kernel    "Kernel" \
             akku      "$(t battery): $(akku_anzeige)" \
@@ -843,7 +902,8 @@ menue_system() {
             zeit      "$(t timezone): $(timedatectl show -p Timezone --value)" \
             desktop   "$(t desktop): $(desktop_name "$(desktop_aktuell)")" \
             hack      "$(t hack): $(hack_text)" \
-            macrand   "$(t macrand): $(macrand_text)") || return
+            macrand   "$(t macrand): $(macrand_text)" \
+            "${extra[@]}") || return
         case "$w" in
             snapshots) schnappschuesse ;;
             kernel)    kernel ;;
@@ -855,6 +915,7 @@ menue_system() {
             desktop)   desktop_wechseln ;;
             hack)      hack_umschalten ;;
             macrand)   macrand_umschalten ;;
+            funlock)   fernentsperrung ;;
         esac
     done
 }

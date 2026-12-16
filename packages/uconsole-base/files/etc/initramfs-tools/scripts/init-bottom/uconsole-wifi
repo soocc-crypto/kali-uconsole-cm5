@@ -1,0 +1,22 @@
+#!/bin/sh
+# uconsole-wifi (init-bottom) – wpa_supplicant sauber beenden, bevor ins echte System
+# umgeschaltet wird.
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Ohne das würde der im initramfs gestartete wpa_supplicant ins gebootete System
+# durchrutschen, dort wlan0 blockieren (Gerät „nicht verfügbar", keine IP) und sich erst
+# per Treiber-Neuladen lösen lassen. Darum: nach dem Entsperren Netz freigeben.
+
+PREREQS=""
+case "$1" in
+    prereqs) echo "$PREREQS"; exit 0 ;;
+esac
+
+. /scripts/functions
+
+[ -f /etc/wpa/wpa_supplicant.conf ] || exit 0
+
+wpa_cli -p /run/wpa_supplicant -i wlan0 terminate 2>/dev/null || true
+sleep 1
+ip link set wlan0 down 2>/dev/null || true

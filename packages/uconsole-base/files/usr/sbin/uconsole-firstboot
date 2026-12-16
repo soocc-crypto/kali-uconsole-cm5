@@ -22,6 +22,7 @@ DATEN=/usr/share/uconsole
 . /usr/lib/uconsole/desktop.sh
 . /usr/lib/uconsole/battery.sh
 . /usr/lib/uconsole/install-target.sh
+. /usr/lib/uconsole/luks-remote-unlock.sh
 SPRACHE_UEBERNEHMEN=$STATUS/firstboot-language   # von der SD-Karte mitgebracht
 LOGDIR=/var/log/uconsole
 LOG=$LOGDIR/firstboot-$(date +%Y%m%d-%H%M%S).log
@@ -143,6 +144,9 @@ frage_ziel() {
         meldung "Test: $(t "würde jetzt auf /dev/$nvme installieren (nichts geändert)." "would now install to /dev/$nvme (nothing changed).")"
         return 0
     fi
+    # Bei Verschlüsselung optional die SSH-Fernentsperrung einrichten (vor dem Kopieren,
+    # damit die Konfig ins Ziel-initramfs eingebacken wird).
+    [ -n "$LUKS_PW" ] && fernentsperrung_einrichten
     clear
     echo "$(t "Installiere auf die NVMe – bitte nicht ausschalten." "Installing to the NVMe – please do not power off.")"
     echo
@@ -172,6 +176,43 @@ frage_ziel() {
         systemctl poweroff
     fi
     exit 0
+}
+
+# Optional: SSH-Fernentsperrung für das verschlüsselte System einrichten. Schreibt die
+# Konfig auf dem Quellsystem; die NVMe-Installation backt sie ins Ziel-initramfs ein.
+# Fehlt der Schlüssel, wird nichts eingerichtet (ohne Schlüssel keine Anmeldung).
+fernentsperrung_einrichten() {
+    local key ssid
+    frage "$(t "Fernentsperrung per SSH einrichten?\n\nDann kannst du die LUKS-Passphrase beim Start aus der Ferne eingeben – über Ethernet oder WLAN (z. B. den Hotspot deines Handys). Praktisch, um einen Passwort-Manager zu nutzen." \
+              "Set up remote unlock via SSH?\n\nThen you can enter the LUKS passphrase remotely at boot – over Ethernet or WLAN (e.g. your phone's hotspot). Handy for using a password manager.")" \
+        --defaultno --yes-button "$(t "Einrichten" "Set up")" --no-button "$(t "Ohne" "Without")" || return 0
+
+    # Öffentlicher SSH-Schlüssel ist Pflicht – ohne ihn gibt es keine Anmeldung am initramfs.
+    while :; do
+        key=$(wt --cancel-button "$(t "Überspringen" "Skip")" --inputbox \
+            "$(t "Öffentlichen SSH-Schlüssel einfügen (die ganze Zeile, z. B. 'ssh-ed25519 AAAA… name')." \
+                 "Paste the public SSH key (the whole line, e.g. 'ssh-ed25519 AAAA… name').")" 12 70 "") || return 0
+        remote_key_hinzufuegen "$key" && break
+        meldung "$(t "Das sah nicht nach einem SSH-Schlüssel aus (beginnt mit ssh-… oder ecdsa-…). Noch einmal, oder Überspringen." \
+                     "That did not look like an SSH key (starts with ssh-… or ecdsa-…). Try again, or Skip.")"
+    done
+
+    remote_dropbear_port 2222
+
+    # Optional ein WLAN hinterlegen (für unterwegs). Ethernet braucht keine Konfig.
+    if frage "$(t "Ein WLAN für die Fernentsperrung hinterlegen?\n\nFür Ethernet ist nichts nötig. Weitere Netze kannst du später mit uconsole-config ergänzen." \
+                  "Store a WLAN for remote unlock?\n\nEthernet needs nothing. You can add more networks later with uconsole-config.")" \
+            --defaultno --yes-button "$(t Ja Yes)" --no-button "$(t Nein No)"; then
+        ssid=$(wt --cancel-button "$(t "Überspringen" "Skip")" --inputbox \
+            "$(t "WLAN-Name (SSID):" "WLAN name (SSID):")" 10 70 "") || ssid=""
+        if [ -n "$ssid" ] && passwort_abfragen "$(t "WLAN-Passwort für \"$ssid\":" "WLAN password for \"$ssid\":")" nein; then
+            remote_wlan_hinzufuegen "$ssid" "$PW" 10 \
+                || meldung "$(t "Das WLAN konnte nicht gespeichert werden." "The WLAN could not be stored.")"
+        fi
+    fi
+
+    meldung "$(t "Fernentsperrung ist eingerichtet. Beim Start entsperrst du so:\n\n  ssh -p 2222 root@<IP-der-uConsole>\n  cryptroot-unlock\n\nUnterwegs: Handy-Hotspot an, entsperren, Hotspot aus." \
+                 "Remote unlock is set up. At boot you unlock like this:\n\n  ssh -p 2222 root@<uConsole-IP>\n  cryptroot-unlock\n\nOn the go: phone hotspot on, unlock, hotspot off.")"
 }
 
 # --- 2. Zeitzone -------------------------------------------------------------------
