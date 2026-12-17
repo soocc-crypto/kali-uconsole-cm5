@@ -44,6 +44,7 @@ sprache_laden
 . /usr/lib/uconsole/battery.sh
 . /usr/lib/uconsole/location.sh
 . /usr/lib/uconsole/luks-remote-unlock.sh
+. /usr/lib/uconsole/keyboard-firmware.sh
 
 TITEL="uConsole"
 
@@ -921,6 +922,90 @@ fernentsperrung() {
     done
 }
 
+kbdfw_status_text() {
+    case "$(kbdfw_status)" in
+        normal)     t keyboard_fw_st_normal ;;
+        bootloader) t keyboard_fw_st_boot ;;
+        *)          t keyboard_fw_st_unknown ;;
+    esac
+}
+
+kbd_info() {   # zeigt, welche Firmware wohl gerade auf der Tastatur läuft
+    local art txt msg
+    art=$(kbdfw_art); txt=$(kbdfw_usb_text)
+    case $art in
+        stock)      msg=$(t keyboard_fw_art_stock) ;;
+        qmk)        msg=$(t keyboard_fw_art_qmk) ;;
+        bootloader) msg=$(t keyboard_fw_art_boot) ;;
+        *)          msg=$(t keyboard_fw_art_none) ;;
+    esac
+    [ -n "$txt" ] && msg="$msg\n\n$txt"
+    nachricht "$msg\n\n$(t keyboard_fw_current_hint)" 15
+}
+
+kbd_reserve_festlegen() {   # eine abgelegte *.bin als Reserve (bekannt gut) merken
+    local d menu=() dateien=() w
+    while read -r d; do [ -n "$d" ] && dateien+=("$d"); done < <(kbdfw_dateien)
+    [ ${#dateien[@]} -gt 0 ] || { nachricht "$(tf keyboard_fw_folder_msg "$(kbdfw_verzeichnis)")" 14; return; }
+    for d in "${dateien[@]}"; do menu+=("$d" "$d"); done
+    w=$(wt --menu "$(t keyboard_fw_reserve_pick)" 18 $M ${#dateien[@]} "${menu[@]}") || return
+    if kbdfw_reserve_setzen "$(kbdfw_verzeichnis)/$w"; then nachricht "$(tf keyboard_fw_reserve_set "$w")" 9
+    else nachricht "$(t keyboard_fw_fail)" 9; fi
+}
+
+kbd_reserve_zurueck() {   # Reserve von Hand zurückspielen
+    kbdfw_reserve_vorhanden || { nachricht "$(t keyboard_fw_reserve_none)" 8; return; }
+    frage "$(tf keyboard_fw_confirm "$(kbdfw_reserve_name)")" 13 || return
+    kopf "$(t keyboard_fw)"
+    if kbdfw_flashen "$(kbdfw_reserve_pfad)"; then weiter; nachricht "$(t keyboard_fw_reverted_manual)" 9
+    else weiter; nachricht "$(t keyboard_fw_fail)" 12; fi
+}
+
+kbd_flashen() {   # $1 = Dateiname im Ordner: aufspielen, dann per Tastendruck prüfen
+    local name=$1 tr
+    frage "$(tf keyboard_fw_confirm "$name")" 15 || return
+    kbdfw_reserve_vorhanden || frage "$(t keyboard_fw_noreserve_q)" 13 || return
+    kopf "$(t keyboard_fw)"
+    if ! kbdfw_flashen "$(kbdfw_verzeichnis)/$name"; then weiter; nachricht "$(t keyboard_fw_fail)" 12; return; fi
+    # Probestart: Mensch drückt Tasten. Keine Taste → Reserve automatisch zurück.
+    kopf "$(t keyboard_fw)"; echo; printf '%s\n' "$(tf keyboard_fw_test_press 40)"
+    kbdfw_tasten_test 40; tr=$?
+    case $tr in
+        0)  # Tastatur reagiert
+            if frage "$(t keyboard_fw_keep_q)" 11; then nachricht "$(t keyboard_fw_kept)" 8
+            else kopf "$(t keyboard_fw)"; kbdfw_flashen "$(kbdfw_reserve_pfad)"; weiter; nachricht "$(t keyboard_fw_reverted_manual)" 9; fi ;;
+        2)  # kein python3 – Mensch direkt fragen
+            if frage "$(t keyboard_fw_manual_q)" 10; then nachricht "$(t keyboard_fw_kept)" 8
+            elif kbdfw_reserve_vorhanden; then kopf "$(t keyboard_fw)"; kbdfw_flashen "$(kbdfw_reserve_pfad)"; weiter; nachricht "$(t keyboard_fw_reverted_manual)" 9
+            else nachricht "$(t keyboard_fw_noreserve_norevert)" 12; fi ;;
+        *)  # keine Taste erkannt / Tastatur kam nicht zurück
+            if kbdfw_reserve_vorhanden; then kopf "$(t keyboard_fw)"; kbdfw_flashen "$(kbdfw_reserve_pfad)"; weiter; nachricht "$(t keyboard_fw_reverted)" 10
+            else nachricht "$(t keyboard_fw_noreserve_norevert)" 12; fi ;;
+    esac
+}
+
+tastatur_firmware() {
+    local w d menu dateien res
+    while true; do
+        dateien=()
+        while read -r d; do [ -n "$d" ] && dateien+=("$d"); done < <(kbdfw_dateien)
+        res=$(kbdfw_reserve_name); [ -n "$res" ] || res=$(t keyboard_fw_reserve_none)
+        menu=(current "$(t keyboard_fw_current)")
+        for d in "${dateien[@]:-}"; do [ -n "$d" ] && menu+=("flash:$d" "$(tf keyboard_fw_flash "$d")"); done
+        menu+=(reserve "$(t keyboard_fw_reserve): $res")
+        kbdfw_reserve_vorhanden && menu+=(restore "$(t keyboard_fw_restore)")
+        menu+=(ordner "$(t keyboard_fw_folder)")
+        w=$(wt --menu "$(t keyboard_fw): $(kbdfw_status_text)\n\n$(t keyboard_fw_info)" 20 $M $(( ${#dateien[@]} + 4 )) "${menu[@]}") || return
+        case "$w" in
+            current) kbd_info ;;
+            ordner)  nachricht "$(tf keyboard_fw_folder_msg "$(kbdfw_verzeichnis)")" 14 ;;
+            reserve) kbd_reserve_festlegen ;;
+            restore) kbd_reserve_zurueck ;;
+            flash:*) kbd_flashen "${w#flash:}" ;;
+        esac
+    done
+}
+
 menue_system() {
     local w extra
     while true; do
@@ -929,10 +1014,11 @@ menue_system() {
         else
             extra=()
         fi
-        w=$(wt --menu "$(t system)" 22 $M 11 \
+        w=$(wt --menu "$(t system)" 22 $M 12 \
             snapshots "$(t snapshots)" \
             kernel    "Kernel" \
             akku      "$(t battery): $(akku_anzeige)" \
+            tastatur  "$(t keyboard_fw)" \
             standort  "$(t location)" \
             report    "$(t report)" \
             sprache   "$(t language): $([ "$SPRACHE" = de ] && echo Deutsch || echo English)" \
@@ -945,6 +1031,7 @@ menue_system() {
             snapshots) schnappschuesse ;;
             kernel)    kernel ;;
             akku)      akku ;;
+            tastatur)  tastatur_firmware ;;
             standort)  standort ;;
             report)    bericht ;;
             sprache)   sprache_setzen ;;
