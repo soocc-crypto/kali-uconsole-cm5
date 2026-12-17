@@ -1,0 +1,14 @@
+# uconsole-base: nachsehen, ob Aktualisierungen bereitstehen, und Bescheid sagen.
+# Spielt nichts ein. Einstellungen: /etc/uconsole/update-check.conf
+[Unit]
+Description=uConsole: nach Aktualisierungen sehen (nur melden, nichts einspielen)
+Documentation=file:/etc/uconsole/update-check.conf
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/uconsole/uconsole-update-check
+# apt nicht gegen ein laufendes apt des Nutzers rennen lassen
+Nice=10
+IOSchedulingClass=idle

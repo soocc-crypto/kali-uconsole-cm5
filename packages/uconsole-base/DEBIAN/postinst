@@ -40,10 +40,14 @@ if [ "$1" = configure ]; then
     # Akku-Überwachung (Warnung + sauberes Herunterfahren bei Unterspannung) aktiv
     systemctl enable uconsole-battery-monitor.service >/dev/null 2>&1 || true
 
+    # Täglich nach Aktualisierungen sehen (Kali meldet das nicht von selbst)
+    systemctl enable uconsole-update-check.timer >/dev/null 2>&1 || true
+
     if [ -d /run/systemd/system ]; then
         systemctl daemon-reload || true
         # erst nach daemon-reload (neue/geänderte Unit), restart übernimmt neue Schwellen
         systemctl restart uconsole-battery-monitor.service >/dev/null 2>&1 || true
+        systemctl restart uconsole-update-check.timer >/dev/null 2>&1 || true
         udevadm control --reload 2>/dev/null || true
         # AC1200-Vorrang (NetworkManager-Einstellung 90-uconsole-ac1200.conf) einlesen
         systemctl reload NetworkManager 2>/dev/null || true

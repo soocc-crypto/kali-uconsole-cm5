@@ -4,3 +4,5 @@
 /etc/uconsole/location
 /etc/uconsole/battery-monitor.conf
 /etc/uconsole/keyboard-firmware.conf
+/etc/uconsole/update-check.conf
+/etc/profile.d/uconsole-updates.sh

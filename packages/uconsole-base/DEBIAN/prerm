@@ -3,5 +3,6 @@
 set -e
 if [ "$1" = remove ]; then
     systemctl disable uconsole-kernel-commit.service uconsole-resize.service uconsole-firstboot.service >/dev/null 2>&1 || true
+    systemctl disable --now uconsole-update-check.timer >/dev/null 2>&1 || true
 fi
 exit 0
