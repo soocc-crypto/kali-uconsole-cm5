@@ -52,10 +52,15 @@ fehler(){ printf '\033[1;31mFEHLER:\033[0m %s\n' "$*" >&2; exit 1; }
 if [[ ${1:-} != --im-container ]]; then
     command -v podman >/dev/null || fehler "podman fehlt: sudo apt install podman"
     command -v git >/dev/null || fehler "git fehlt"
-    mountpoint -q "$BUILD_DIR" || fehler "Build-Platte nicht eingehängt: $BUILD_DIR"
-    bf=/proc/sys/fs/binfmt_misc/qemu-aarch64
-    [[ -f $bf ]] || fehler "arm64-Emulation fehlt: sudo apt install qemu-user-binfmt"
-    grep -q '^flags:.*F' "$bf" || fehler "arm64-Emulation ohne F-Flag – qemu-user-binfmt/qemu-user-static installieren"
+    # In GitHub Actions gibt es keine Build-Platte – dort wird im Arbeitsverzeichnis gebaut.
+    [[ -n ${GITHUB_ACTIONS:-} ]] || mountpoint -q "$BUILD_DIR" \
+        || fehler "Build-Platte nicht eingehängt: $BUILD_DIR"
+    # Auf einem arm64-Rechner (GitHub-Actions-Runner) wird nativ gebaut, ohne Emulation.
+    if [[ $(dpkg --print-architecture) != arm64 ]]; then
+        bf=/proc/sys/fs/binfmt_misc/qemu-aarch64
+        [[ -f $bf ]] || fehler "arm64-Emulation fehlt: sudo apt install qemu-user-binfmt"
+        grep -q '^flags:.*F' "$bf" || fehler "arm64-Emulation ohne F-Flag – qemu-user-binfmt/qemu-user-static installieren"
+    fi
     frei=$(df -BG --output=avail "$BUILD_DIR" | tail -1 | tr -dc 0-9)
     (( frei >= MIN_FREE_GB )) || fehler "Zu wenig Platz auf $BUILD_DIR: ${frei} GB frei, ${MIN_FREE_GB} GB nötig"
     [[ $HERMES_TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || fehler "HERMES_TAG muss ein Release sein (vX.Y.Z): $HERMES_TAG"

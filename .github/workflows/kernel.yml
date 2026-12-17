@@ -1,0 +1,59 @@
+# Baut den Kernel (Cross-Compile im Kali-Container, wie auf dem Laptop) und hängt die .debs
+# an das Vorab-Release "ci-bau". Von dort holt der Laptop sie und veröffentlicht signiert.
+name: Kernel bauen
+
+on:
+  workflow_dispatch:
+    inputs:
+      zweig:
+        description: 'Kernel-Zweig bei Raspberry Pi'
+        type: choice
+        default: rpi-6.18.y
+        options: [rpi-6.18.y, rpi-7.0.y]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kernel
+  cancel-in-progress: false
+
+jobs:
+  bauen:
+    runs-on: ubuntu-latest          # x86-64: kernel.sh cross-compiliert nach arm64
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Platz schaffen
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup
+          df -h /
+
+      - name: podman einrichten
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends podman uidmap
+          grep -q "^$USER:" /etc/subuid || echo "$USER:200000:65536" | sudo tee -a /etc/subuid
+          grep -q "^$USER:" /etc/subgid || echo "$USER:200000:65536" | sudo tee -a /etc/subgid
+          podman system migrate
+          podman info >/dev/null
+
+      - name: Kernel bauen
+        env:
+          KERNEL_BRANCH: ${{ inputs.zweig }}
+        run: |
+          export BUILD_DIR="$GITHUB_WORKSPACE/build-platte"
+          mkdir -p "$BUILD_DIR"
+          ./build/kernel.sh
+
+      - name: Ergebnis anhängen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$GITHUB_WORKSPACE/build-platte/out"
+          ls -lh kernel*/ || true
+          gh release view ci-bau >/dev/null 2>&1 || gh release create ci-bau \
+              --prerelease --title 'Bauergebnisse (Actions)' \
+              --notes 'Von GitHub Actions gebaute Pakete. Signiert und veröffentlicht wird auf dem Laptop mit build/repo.sh.'
+          gh release upload ci-bau --clobber kernel*/*.deb

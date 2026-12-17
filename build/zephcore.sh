@@ -52,7 +52,9 @@ fehler(){ printf '\033[1;31mFEHLER:\033[0m %s\n' "$*" >&2; exit 1; }
 
 if [[ ${1:-} != --im-container ]]; then
     command -v podman >/dev/null || fehler "podman fehlt: sudo apt install podman"
-    mountpoint -q "$BUILD_DIR" || fehler "Build-Platte nicht eingehängt: $BUILD_DIR"
+    # In GitHub Actions gibt es keine Build-Platte – dort wird im Arbeitsverzeichnis gebaut.
+    [[ -n ${GITHUB_ACTIONS:-} ]] || mountpoint -q "$BUILD_DIR" \
+        || fehler "Build-Platte nicht eingehängt: $BUILD_DIR"
     REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
     PRESET_DIR="$REPO_DIR/config/zephcore"
     [[ -f $PRESET_DIR/$PRESET_NAME.conf && -f $PRESET_DIR/$PRESET_NAME.overlay ]] \

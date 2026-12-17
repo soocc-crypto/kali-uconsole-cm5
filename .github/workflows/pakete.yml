@@ -1,0 +1,59 @@
+# Baut die eigenen uconsole-*-Pakete bei jeder Änderung – als Prüfung, dass alles baut.
+# Signiert und veröffentlicht wird nicht (der GPG-Schlüssel bleibt auf dem Laptop):
+# die fertigen .debs hängen als Artefakt am Lauf.
+name: Pakete
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/**'
+      - 'build/packages.sh'
+      - '.github/workflows/pakete.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pakete-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Werkzeuge installieren
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends dpkg-dev fakeroot xz-utils
+
+      - name: Pakete bauen
+        env:
+          UCONSOLE_NO_PULL: '1'
+        run: |
+          export BUILD_DIR="$GITHUB_WORKSPACE/build-platte"
+          mkdir -p "$BUILD_DIR"
+          ./build/packages.sh
+
+      - name: Pakete prüfen
+        run: |
+          cd "$GITHUB_WORKSPACE/build-platte/out/packages"
+          ls -lh
+          for d in *.deb; do
+              dpkg-deb -I "$d" >/dev/null || { echo "Defekt: $d"; exit 1; }
+          done
+          # Die eigenen Pakete müssen alle dieselbe Bauversion haben (Replaces/Breaks)
+          v=$(ls uconsole-base_*.deb | sed 's/uconsole-base_\(.*\)_all.deb/\1/')
+          for d in uconsole-*.deb; do
+              case "$d" in *_"$v"_*) ;; *) echo "Version weicht ab: $d (erwartet $v)"; exit 1 ;; esac
+          done
+          echo "Alle Pakete mit Version $v"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pakete
+          path: build-platte/out/packages/*.deb
+          retention-days: 14

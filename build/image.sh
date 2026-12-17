@@ -55,9 +55,12 @@ host_main() {
     command -v podman >/dev/null || fehler "podman fehlt: sudo apt install podman"
 
     # arm64-Programme müssen über qemu laufen können (binfmt mit F-Flag, damit es im Container geht)
-    local bf=/proc/sys/fs/binfmt_misc/qemu-aarch64
-    [[ -f $bf ]] || fehler "arm64-Emulation fehlt: sudo apt install qemu-user-binfmt (oder qemu-user-static)"
-    grep -q '^flags:.*F' "$bf" || fehler "arm64-Emulation ohne F-Flag – funktioniert nicht im Container. Bitte qemu-user-binfmt/qemu-user-static installieren."
+    # Auf einem arm64-Rechner (GitHub-Actions-Runner) wird nativ gebaut, ohne Emulation.
+    if [[ $(dpkg --print-architecture) != arm64 ]]; then
+        local bf=/proc/sys/fs/binfmt_misc/qemu-aarch64
+        [[ -f $bf ]] || fehler "arm64-Emulation fehlt: sudo apt install qemu-user-binfmt (oder qemu-user-static)"
+        grep -q '^flags:.*F' "$bf" || fehler "arm64-Emulation ohne F-Flag – funktioniert nicht im Container. Bitte qemu-user-binfmt/qemu-user-static installieren."
+    fi
 
     # Build-Platte: eigener Datenträger, per fstab unter $BUILD_DIR (siehe build/README.md)
     if ! mountpoint -q "$BUILD_DIR"; then

@@ -61,3 +61,28 @@ neuestes zuerst). Im Imager ab 2.0: App-Optionen → Content Repository → eige
 `https://soocc-crypto.github.io/kali-uconsole-cm5/rpi-imager.json` (oder `rpi-imager --repo <URL>`).
 `init_format` ist `none`: Der Imager bietet keine eigenen Voreinstellungen an, das macht die Ersteinrichtung.
 Braucht `gh` (angemeldet) und `python3`; nutzt dieselbe gh-pages-Arbeitskopie wie `repo.sh`.
+
+## GitHub Actions
+
+Actions **baut**, veröffentlicht aber nicht – der GPG-Schlüssel bleibt auf dem Laptop.
+Die fertigen .debs hängen am Vorab-Release `ci-bau`.
+
+| Workflow | Wann | Läuft auf | Was |
+|---|---|---|---|
+| Pakete | bei Änderungen an `packages/` | x86-64 | baut die eigenen Pakete als Prüfung, Ergebnis als Artefakt |
+| Software bauen | von Hand | **arm64 nativ** | ein Programm (Auswahlliste), .debs nach `ci-bau`; Pakete über 95 MB zusätzlich nach `large-dev` |
+| Kernel bauen | von Hand | x86-64 (Cross-Compile) | Kernel-.debs nach `ci-bau` |
+| Versionen prüfen | montags | x86-64 | meldet neue Hersteller-Versionen als Issue |
+
+Ablauf auf dem Laptop:
+
+```
+./build/holen.sh        # lädt aus ci-bau in die out/-Ordner
+./build/repo.sh dev     # signiert und veröffentlicht
+```
+
+`./build/versionen.sh` zeigt dasselbe wie der wöchentliche Lauf auch lokal an.
+Die arm64-Runner sind für öffentliche Repos kostenlos und bauen nativ – kein qemu, also
+deutlich schneller als auf dem Laptop. Die Build-Skripte erkennen das selbst: Die Prüfung auf
+arm64-Emulation entfällt auf einem arm64-Rechner, und ohne Build-Platte (`GITHUB_ACTIONS`)
+wird im Arbeitsverzeichnis gebaut.

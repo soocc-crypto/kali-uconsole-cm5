@@ -61,13 +61,14 @@ fehler(){ printf '\033[1;31mFEHLER:\033[0m %s\n' "$*" >&2; exit 1; }
 # Teil 1: auf dem Rechner (Host)
 # ===========================================================================
 host_main() {
-    [[ $(uname -m) == x86_64 ]] || warn "Getestet ist der Build nur auf x86-64."
+    [[ $(uname -m) == x86_64 ]] || warn "Getestet ist der Build nur auf x86-64 (Cross-Compiler aarch64-linux-gnu-)."
     [[ $EUID -ne 0 ]] || fehler "Bitte als normaler Benutzer starten (nicht mit sudo)."
     command -v podman >/dev/null || fehler "podman fehlt: sudo apt install podman"
 
     # Build-Laufwerk einhängen, falls es als Datei existiert und noch nicht hängt
     # Build-Platte: eigener Datenträger, per fstab unter $BUILD_DIR (siehe build/README.md)
-    if ! mountpoint -q "$BUILD_DIR"; then
+    # In GitHub Actions gibt es keine Build-Platte – dort wird im Arbeitsverzeichnis gebaut.
+    if [[ -z ${GITHUB_ACTIONS:-} ]] && ! mountpoint -q "$BUILD_DIR"; then
         info "Hänge Build-Platte unter $BUILD_DIR ein"
         sudo mount "$BUILD_DIR" 2>/dev/null \
             || fehler "Build-Platte nicht eingehängt: $BUILD_DIR ist kein Mountpoint (Platte angesteckt? fstab-Eintrag?)"

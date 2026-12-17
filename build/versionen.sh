@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+# versionen.sh – prüft, ob es für die selbst gebauten Programme neuere Versionen gibt
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Liest die festgenagelten Versionen aus den Build-Skripten (<NAME>_TAG bzw. <NAME>_COMMIT)
+# und vergleicht sie mit dem, was beim Hersteller liegt. Fragt nur ab, ändert nichts.
+# Läuft wöchentlich in GitHub Actions und schreibt das Ergebnis als Issue.
+#
+#   ./build/versionen.sh            Tabelle ausgeben
+#   ./build/versionen.sh --markdown Tabelle als Markdown (für das Issue)
+#
+# Rückgabe: 0 = alles aktuell, 1 = es gibt Neues, 2 = Fehler beim Abfragen
+
+set -uo pipefail
+export LC_ALL=C
+
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+MD=0; [[ ${1:-} == --markdown ]] && MD=1
+
+# Tags, die kein Versionsstand sind (Datums-Tags, Vorabversionen, Hilfs-Tags)
+AUSSCHLUSS='^v?20[0-9][0-9][0-9.]|(^|[-.])(rc|alpha|beta|pre|preview|nightly|waived)'
+
+neues=0; fehler=0
+zeilen=()
+
+# Neuesten brauchbaren Tag eines Repos holen
+neuester_tag() {
+    # Ohne eigenes Muster: reine Versionsnummern, Datums- und Vorabversionen fliegen raus.
+    # Mit eigenem Muster (z. B. ZephCore) gilt nur dieses.
+    local repo=$1 muster=${2:-} liste
+    liste=$(git ls-remote --tags --refs "$repo" 2>/dev/null | awk -F'refs/tags/' '{print $2}')
+    if [[ -n $muster ]]; then
+        grep -E "$muster" <<< "$liste" | sort -V | tail -1
+    else
+        grep -Ev "$AUSSCHLUSS" <<< "$liste" | grep -E '^v?[0-9]+(\.[0-9]+)*$' | sort -V | tail -1
+    fi
+}
+
+pruefe_tag() {   # Anzeigename Skript Variable [Tag-Muster]
+    local name=$1 skript=$2 var=$3 muster=${4:-} repo ist soll
+    local datei="$REPO_DIR/build/$skript"
+    [[ -f $datei ]] || return
+    repo=$(sed -n "s/^[A-Z_]*_REPO=\"\${[A-Z_]*:-\(https:\/\/[^}\"]*\)}\".*/\1/p" "$datei" | head -1)
+    ist=$(sed -n "s/^$var=\"\${$var:-\([^}\"]*\)}\".*/\1/p" "$datei" | head -1)
+    [[ -n $repo && -n $ist ]] || { zeilen+=("$name|?|?|Angaben nicht gefunden"); fehler=1; return; }
+    soll=$(neuester_tag "$repo" ${muster:+"$muster"})
+    if [[ -z $soll ]]; then
+        zeilen+=("$name|$ist|?|Abfrage fehlgeschlagen"); fehler=1
+    elif [[ $soll == "$ist" ]]; then
+        zeilen+=("$name|$ist|$soll|aktuell")
+    else
+        zeilen+=("$name|$ist|$soll|**NEU**"); neues=1
+    fi
+}
+
+pruefe_commit() {   # Anzeigename Skript Variable
+    local name=$1 skript=$2 var=$3 repo ist soll
+    local datei="$REPO_DIR/build/$skript"
+    [[ -f $datei ]] || return
+    repo=$(sed -n "s/^[A-Z_]*_REPO=\"\${[A-Z_]*:-\(https:\/\/[^}\"]*\)}\".*/\1/p" "$datei" | head -1)
+    ist=$(sed -n "s/^$var=\"\${$var:-\([0-9a-f]*\)}\".*/\1/p" "$datei" | head -1)
+    [[ -n $repo && -n $ist ]] || { zeilen+=("$name|?|?|Angaben nicht gefunden"); fehler=1; return; }
+    soll=$(git ls-remote "$repo" HEAD 2>/dev/null | awk '{print $1}')
+    if [[ -z $soll ]]; then
+        zeilen+=("$name|${ist:0:10}|?|Abfrage fehlgeschlagen"); fehler=1
+    elif [[ $soll == "$ist" ]]; then
+        zeilen+=("$name|${ist:0:10}|${soll:0:10}|aktuell")
+    else
+        zeilen+=("$name|${ist:0:10}|${soll:0:10}|**NEU** (fester Commit)"); neues=1
+    fi
+}
+
+pruefe_zweig() {   # Kernel: nur zur Ansicht, der Zweig bekommt laufend neue Commits
+    local repo zweig kopf
+    local datei="$REPO_DIR/build/kernel.sh"
+    repo=$(sed -n 's/^KERNEL_REPO="${KERNEL_REPO:-\([^}"]*\)}".*/\1/p' "$datei" | head -1)
+    zweig=$(sed -n 's/^KERNEL_BRANCH="${KERNEL_BRANCH:-\([^}"]*\)}".*/\1/p' "$datei" | head -1)
+    kopf=$(git ls-remote --heads "$repo" "$zweig" 2>/dev/null | awk '{print $1}')
+    zeilen+=("Kernel ($zweig)|-|${kopf:0:10}|Stand des Zweigs")
+}
+
+# Hermes hat neben den Releases (vX.Y.Z) auch Datums-Tags (v2026.9.24) -> Hauptnummer max. 3-stellig
+pruefe_tag    "Hermes Agent"   hermes-agent.sh HERMES_TAG   '^v[0-9]{1,3}\.[0-9]+\.[0-9]+$'
+pruefe_tag    "SatDump"        satdump.sh      SATDUMP_TAG
+pruefe_tag    "URH"            urh.sh          URH_TAG
+pruefe_tag    "AIS-catcher"    ais-catcher.sh  AIS_TAG
+# ZephCore benennt seine Tags inzwischen nach Datum (vJJJJMMTT.HHMMSS)
+pruefe_tag    "ZephCore"       zephcore.sh     ZEPHCORE_TAG '^v20[0-9]{6}\.[0-9]{6}$'
+pruefe_commit "SDR++Brown"     sdrpp-brown.sh  BROWN_COMMIT
+pruefe_commit "Tempest-SDR"    tempest-sdr.sh  TEMPEST_COMMIT
+pruefe_zweig
+
+if (( MD )); then
+    echo "| Programm | eingebaut | beim Hersteller | Stand |"
+    echo "|---|---|---|---|"
+    printf '| %s |\n' "${zeilen[@]//|/ | }"
+    echo
+    (( neues )) && echo "Neue Versionen vorhanden – Build anstoßen und nach \`dev\` freigeben." \
+                || echo "Alles aktuell."
+    (( fehler )) && echo; (( fehler )) && echo "Bei mindestens einem Programm ist die Abfrage fehlgeschlagen."
+else
+    printf '%-20s %-24s %-24s %s\n' Programm eingebaut Hersteller Stand
+    for z in "${zeilen[@]}"; do IFS='|' read -r a b c d <<< "$z"; printf '%-20s %-24s %-24s %s\n' "$a" "$b" "$c" "${d//\*/}"; done
+fi
+
+(( fehler )) && exit 2
+exit $(( neues ? 1 : 0 ))

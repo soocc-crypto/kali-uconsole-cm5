@@ -48,7 +48,9 @@ fehler(){ printf '\033[1;31mFEHLER:\033[0m %s\n' "$*" >&2; exit 1; }
 
 if [[ ${1:-} != --im-container ]]; then
     command -v podman >/dev/null || fehler "podman fehlt: sudo apt install podman"
-    mountpoint -q "$BUILD_DIR" || fehler "Build-Platte nicht eingehängt: $BUILD_DIR"
+    # In GitHub Actions gibt es keine Build-Platte – dort wird im Arbeitsverzeichnis gebaut.
+    [[ -n ${GITHUB_ACTIONS:-} ]] || mountpoint -q "$BUILD_DIR" \
+        || fehler "Build-Platte nicht eingehängt: $BUILD_DIR"
     mkdir -p "$OUT" "$BUILD_DIR/cache/thirdparty"
     dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
     # Container immer in der Architektur des Rechners (nativ, ohne Emulation)

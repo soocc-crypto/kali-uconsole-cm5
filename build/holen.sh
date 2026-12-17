@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# holen.sh – holt die von GitHub Actions gebauten Pakete auf den Laptop
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Actions baut (Kernel, Software) und hängt die .debs an das Vorab-Release „ci-bau“.
+# Dieses Skript lädt sie herunter und legt sie in die Ordner, aus denen repo.sh liest.
+# Signiert und veröffentlicht wird weiter hier auf dem Laptop – der GPG-Schlüssel bleibt hier.
+#
+#   ./build/holen.sh            alles holen, was neuer ist als das, was schon da liegt
+#   ./build/holen.sh hermes     nur Dateien, deren Name das Wort enthält
+#   ./build/holen.sh --liste    nur anzeigen, was bereitliegt
+#
+# Danach wie gewohnt: ./build/repo.sh dev
+# Voraussetzung: gh (angemeldet).
+
+set -euo pipefail
+
+BUILD_DIR="${BUILD_DIR:-/srv/uconsole-build}"
+GH_REPO="${GH_REPO:-soocc-crypto/kali-uconsole-cm5}"
+TAG=ci-bau
+OUT="$BUILD_DIR/out"
+
+info()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
+fehler(){ printf '\033[1;31mFEHLER:\033[0m %s\n' "$*" >&2; exit 1; }
+
+command -v gh >/dev/null || fehler "gh fehlt"
+gh auth status >/dev/null 2>&1 || fehler "gh ist nicht angemeldet: gh auth login"
+gh release view "$TAG" -R "$GH_REPO" >/dev/null 2>&1 || fehler "Kein Release $TAG – hat Actions schon gebaut?"
+
+# Welche Datei gehört in welchen Ordner (repo.sh liest genau diese)
+ordner_fuer() {
+    case $1 in
+        linux-image-*-uconsole_*|linux-headers-*-uconsole_*)
+            case $1 in *-7.*-uconsole_*) echo kernel-7 ;; *) echo kernel ;; esac ;;
+        uconsole-*|linux-image-uconsole-*|linux-headers-uconsole-*) echo packages ;;
+        hermes-agent_*)     echo hermes-agent ;;
+        zephcore_*)         echo zephcore ;;
+        sdrpp-brown_*)      echo sdrpp-brown ;;
+        tar1090_*)          echo tar1090 ;;
+        pygpsclient_*)      echo pygpsclient ;;
+        onair_*)            echo onair ;;
+        urh_*)              echo urh ;;
+        ais-catcher_*)      echo ais-catcher ;;
+        satdump_*)          echo satdump ;;
+        tempest-sdr_*)      echo tempest-sdr ;;
+        # die OpenWebRX-Kette: alles, was zu ihr gehört
+        csdr*|pycsdr*|python3-csdr*|owrx*|js8py*|codecserver*|digiham*|pydigiham*|redsea*|libacars*|acarsdec*|dumpvdl2*|dumphfdl*|dump978*|nrsc5*|multimon-ng*|openwebrx*)
+                            echo openwebrx ;;
+        *)                  echo "" ;;
+    esac
+}
+
+mapfile -t dateien < <(gh release view "$TAG" -R "$GH_REPO" --json assets -q '.assets[].name' | grep '\.deb$' || true)
+(( ${#dateien[@]} )) || fehler "Keine Pakete im Release $TAG"
+
+if [[ ${1:-} == --liste ]]; then
+    for d in "${dateien[@]}"; do printf '%-60s -> out/%s\n' "$d" "$(ordner_fuer "$d")"; done
+    exit 0
+fi
+
+filter=${1:-}
+geholt=0; da=0; unklar=()
+for d in "${dateien[@]}"; do
+    [[ -n $filter && $d != *"$filter"* ]] && continue
+    ziel=$(ordner_fuer "$d")
+    if [[ -z $ziel ]]; then unklar+=("$d"); continue; fi
+    if [[ -f $OUT/$ziel/$d ]]; then da=$((da+1)); continue; fi
+    mkdir -p "$OUT/$ziel"
+    info "hole $d -> out/$ziel"
+    gh release download "$TAG" -R "$GH_REPO" -p "$d" -D "$OUT/$ziel" --clobber
+    geholt=$((geholt+1))
+done
+
+(( da )) && info "$da Paket(e) lagen schon da"
+if (( ${#unklar[@]} )); then
+    printf '\033[1;33mOhne Zuordnung (bitte von Hand einsortieren):\033[0m\n'
+    printf '  %s\n' "${unklar[@]}"
+fi
+if (( geholt )); then
+    info "$geholt Paket(e) geholt. Weiter mit: ./build/repo.sh dev"
+else
+    info "Nichts Neues."
+fi

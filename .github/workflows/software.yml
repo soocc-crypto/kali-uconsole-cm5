@@ -1,0 +1,95 @@
+# Baut ein einzelnes Programm nativ auf arm64 (kein qemu) und hängt die .debs an das
+# Vorab-Release "ci-bau". Große Pakete landen zusätzlich gleich in der großen Paketquelle,
+# damit der Laptop sie nicht noch einmal hochladen muss.
+name: Software bauen
+
+on:
+  workflow_dispatch:
+    inputs:
+      skript:
+        description: 'Welches Programm'
+        type: choice
+        options:
+          - hermes-agent
+          - satdump
+          - urh
+          - ais-catcher
+          - sdrpp-brown
+          - tempest-sdr
+          - zephcore
+          - tar1090
+          - pygpsclient
+          - onair
+          - openwebrx
+      kanal:
+        description: 'Große Pakete gleich in diese Paketquelle legen'
+        type: choice
+        default: large-dev
+        options: [large-dev, keine]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: software-${{ inputs.skript }}
+  cancel-in-progress: false
+
+jobs:
+  bauen:
+    runs-on: ubuntu-24.04-arm       # nativ arm64: kostenlos für öffentliche Repos, kein qemu
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Platz schaffen
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup
+          df -h /
+
+      - name: podman einrichten
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends podman uidmap xz-utils
+          grep -q "^$USER:" /etc/subuid || echo "$USER:200000:65536" | sudo tee -a /etc/subuid
+          grep -q "^$USER:" /etc/subgid || echo "$USER:200000:65536" | sudo tee -a /etc/subgid
+          podman system migrate
+          podman info >/dev/null
+
+      - name: Bauen
+        run: |
+          export BUILD_DIR="$GITHUB_WORKSPACE/build-platte"
+          mkdir -p "$BUILD_DIR"
+          "./build/${{ inputs.skript }}.sh"
+
+      - name: Ergebnis anhängen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KANAL: ${{ inputs.kanal }}
+        run: |
+          cd "$GITHUB_WORKSPACE/build-platte/out"
+          dateien=$(find . -name '*.deb' -newermt '-12 hours')
+          [ -n "$dateien" ] || { echo 'Keine .deb gebaut'; exit 1; }
+          ls -lh $dateien
+          gh release view ci-bau >/dev/null 2>&1 || gh release create ci-bau \
+              --prerelease --title 'Bauergebnisse (Actions)' \
+              --notes 'Von GitHub Actions gebaute Pakete. Signiert und veröffentlicht wird auf dem Laptop mit build/repo.sh.'
+          gh release upload ci-bau --clobber $dateien
+          # Pakete über 95 MB gehören in die große Paketquelle – gleich dort ablegen,
+          # dann überspringt repo.sh auf dem Laptop das Hochladen (die Liste signiert er).
+          if [ "$KANAL" != keine ]; then
+              gross=$(find $dateien -size +95M)
+              if [ -n "$gross" ]; then
+                  gh release view "$KANAL" >/dev/null 2>&1 || gh release create "$KANAL" \
+                      --prerelease --title "apt: große Pakete (${KANAL#large-})" --notes 'Große Pakete für apt.'
+                  gh release upload "$KANAL" --clobber $gross
+                  echo "In $KANAL gelegt: $gross"
+              fi
+          fi
+
+      - name: Zusammenfassung
+        if: always()
+        run: |
+          echo "### ${{ inputs.skript }}" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          ls -lh "$GITHUB_WORKSPACE"/build-platte/out/*/*.deb 2>/dev/null >> "$GITHUB_STEP_SUMMARY" || echo 'nichts' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
