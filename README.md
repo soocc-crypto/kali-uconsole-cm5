@@ -8,8 +8,6 @@ Kali Linux für den **ClockworkPi uConsole** mit **Raspberry Pi CM5** und **Hack
 - Kali Rolling, KDE Plasma, Btrfs mit Snapshots
 - Zusatzsoftware per Auswahl-Menü, Updates per apt
 
-Danke an **ClockworkPi**, **Rex (ak-rex)**, **OuinOuin74** und **HackerGadgets** – Herkunft der Kernel-Treiber siehe [`kernel/`](kernel/README.md).
-
 ## Lizenz, Urheberschaft & Weitergabe
 
 Der Code steht unter **GPL-3.0-or-later** (Kernel-Code: GPL-2.0). Du darfst ihn nutzen,
