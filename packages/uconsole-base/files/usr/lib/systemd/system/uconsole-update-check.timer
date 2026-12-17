@@ -1,15 +1,10 @@
-# uconsole-base: täglich nach Aktualisierungen sehen (Kali meldet das nicht von selbst)
+# uconsole-base: kurz nach dem Start einmal nach Aktualisierungen sehen
+# An/Aus: uconsole-config → System → Update-Benachrichtigung
 [Unit]
-Description=Täglich nach Aktualisierungen für die uConsole sehen
+Description=Nach dem Start nach Aktualisierungen für die uConsole sehen
 
 [Timer]
-# nach dem Start erst einmal in Ruhe hochfahren lassen
-OnBootSec=10min
-OnUnitActiveSec=1d
-# verpasste Läufe (Gerät war aus) nachholen
-Persistent=true
-# nicht alle Geräte zur selben Minute
-RandomizedDelaySec=20min
+OnBootSec=5min
 
 [Install]
 WantedBy=timers.target

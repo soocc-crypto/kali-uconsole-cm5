@@ -870,6 +870,24 @@ CONF
     fi
 }
 
+# --- Update-Benachrichtigung: kurz nach dem Start einmal nachsehen, ob Aktualisierungen
+#     bereitstehen, und melden. Kali meldet das von sich aus nicht. ------------------------
+UPDATE_TIMER=uconsole-update-check.timer
+updates_an()   { [ "$(systemctl is-enabled "$UPDATE_TIMER" 2>/dev/null)" = enabled ]; }
+updates_text() { updates_an && t lora_on || t lora_off; }
+
+updates_umschalten() {
+    if updates_an; then
+        frage "$(t updates_off_q)" 11 || return
+        systemctl disable --now "$UPDATE_TIMER" >/dev/null 2>&1
+        nachricht "$(t updates_off_done)" 9
+    else
+        frage "$(t updates_on_q)" 13 || return
+        systemctl enable "$UPDATE_TIMER" >/dev/null 2>&1
+        nachricht "$(t updates_on_done)" 10
+    fi
+}
+
 # --- LUKS-Fernentsperrung: Dropbear + WLAN im initramfs verwalten (nur bei Verschlüsselung) --
 funlock_vorhanden() { [ -e /etc/crypttab ] && grep -q luks /etc/crypttab 2>/dev/null; }
 
@@ -1042,7 +1060,7 @@ menue_system() {
         extra=()
         funlock_vorhanden && extra+=(funlock "$(t funlock): $(remote_key_vorhanden && t lora_on || t lora_off)")
         nvme_umzug_moeglich && extra+=(nvme "$(t nvme_move)")
-        w=$(wt --menu "$(t system)" 22 $M 13 \
+        w=$(wt --menu "$(t system)" 22 $M 14 \
             snapshots "$(t snapshots)" \
             kernel    "Kernel" \
             akku      "$(t battery): $(akku_anzeige)" \
@@ -1054,6 +1072,7 @@ menue_system() {
             desktop   "$(t desktop): $(desktop_name "$(desktop_aktuell)")" \
             hack      "$(t hack): $(hack_text)" \
             macrand   "$(t macrand): $(macrand_text)" \
+            updates   "$(t updates): $(updates_text)" \
             "${extra[@]}") || return
         case "$w" in
             snapshots) schnappschuesse ;;
@@ -1067,6 +1086,7 @@ menue_system() {
             desktop)   desktop_wechseln ;;
             hack)      hack_umschalten ;;
             macrand)   macrand_umschalten ;;
+            updates)   updates_umschalten ;;
             funlock)   fernentsperrung ;;
             nvme)      nvme_umzug ;;
         esac

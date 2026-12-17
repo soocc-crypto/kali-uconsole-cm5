@@ -1,130 +1,50 @@
 #!/bin/bash
-# uconsole-update-check – prüft, ob Aktualisierungen bereitstehen, und meldet es.
+# uconsole-update-check – sagt nach dem Start einmal Bescheid, wenn Aktualisierungen
+# bereitstehen. Kali meldet das von sich aus nicht (Rolling-Distribution).
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Kali ist eine Rolling-Distribution und meldet von sich aus nichts: unattended-upgrades
-# ist nicht eingerichtet und wäre hier auch falsch, weil Kernel-Updates über den
-# Probestart (tryboot) laufen und nachfragen. Dieses Skript spielt daher NICHTS ein,
-# es zählt nur und sagt Bescheid – wie die Update-Meldung bei Debian.
-#
-# Einstellungen: /etc/uconsole/update-check.conf
-# Ergebnis:      /var/lib/uconsole/updates   (wird von /etc/profile.d gelesen)
+# Es wird NICHTS eingespielt – das macht man wie gewohnt selbst:
+#   sudo apt update && sudo apt full-upgrade
+# An/Aus: uconsole-config → System → Update-Benachrichtigung
 
 set -u
 
-CONF=/etc/uconsole/update-check.conf
-STAND=/var/lib/uconsole/updates
+[ "$(id -u)" = 0 ] || { echo "Muss als root laufen. / Must run as root." >&2; exit 1; }
 
-# Standardwerte (werden von der Konfigdatei überschrieben)
-AKTUALISIEREN=1       # 1 = vorher "apt-get update" (lädt Paketlisten, kostet Datenvolumen)
-MELDEN_WIEDER=86400   # gleiche Meldung frühestens alle N Sekunden wiederholen
-MINDESTENS=1          # erst ab dieser Anzahl melden
-
-[ -r "$CONF" ] && . "$CONF"
-
-# Systemsprache (der Dienst läuft ohne LANG) → Meldungen Deutsch oder Englisch
+# Systemsprache (der Dienst läuft ohne LANG)
 SPRACHE=$(sed -n 's/^LANG=\"\{0,1\}\([a-z][a-z]\).*/\1/p' /etc/default/locale 2>/dev/null | head -1)
-t() { if [ "$SPRACHE" = de ]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
-
-# Zählt die bereitstehenden Pakete, ohne etwas zu verändern.
-# Ausgabe: "<anzahl> <eigene> <kernel> <namen…>"
-zaehlen() {
-    local plan anzahl eigene kernel namen
-    plan=$(LC_ALL=C apt-get -s -q -o Debug::NoLocking=1 full-upgrade 2>/dev/null \
-           | sed -n 's/^Inst \([^ ]*\) .*/\1/p')
-    if [ -z "$plan" ]; then
-        printf '0 0 0\n'
-        return 0
-    fi
-    anzahl=$(printf '%s\n' "$plan" | wc -l)
-    eigene=$(printf '%s\n' "$plan" | grep -c '^uconsole-' || true)
-    if printf '%s\n' "$plan" | grep -q '^linux-image-.*uconsole'; then kernel=1; else kernel=0; fi
-    namen=$(printf '%s\n' "$plan" | head -20 | tr '\n' ' ')
-    printf '%s %s %s %s\n' "$anzahl" "$eigene" "$kernel" "$namen"
-}
-
-# Best-effort-Desktop-Meldung an die aktive grafische Sitzung (wie beim Akku-Monitor,
-# aber ohne "wall": eine Update-Meldung muss nicht in jedes Terminal platzen).
-benachrichtigen() {
-    local text="$1" sid typ u uid
-    logger -t uconsole-update "$text" 2>/dev/null || true
-    for sid in $(loginctl list-sessions --no-legend 2>/dev/null | awk '{print $1}'); do
-        typ=$(loginctl show-session "$sid" -p Type --value 2>/dev/null)
-        [ "$typ" = wayland ] || [ "$typ" = x11 ] || continue
-        [ "$(loginctl show-session "$sid" -p Active --value 2>/dev/null)" = yes ] || continue
-        u=$(loginctl show-session "$sid" -p Name --value 2>/dev/null)
-        uid=$(id -u "$u" 2>/dev/null) || continue
-        runuser -u "$u" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
-            XDG_RUNTIME_DIR="/run/user/$uid" \
-            notify-send -u normal -i system-software-update \
-            "$(t "uConsole: Aktualisierungen" "uConsole: updates")" "$text" 2>/dev/null || true
-        break
-    done
-}
-
-# Den gemerkten Stand ausgeben (ohne apt, ohne Rechte) – für Menü und Terminal.
-if [ "${1:-}" = --status ]; then
-    if [ -r "$STAND" ]; then cat "$STAND"; else
-        echo "$(t "Noch nicht geprüft." "Not checked yet.")"; fi
-    exit 0
+if [ "$SPRACHE" = de ]; then
+    TITEL="uConsole"
+    TEXT="Es stehen Aktualisierungen zur Verfügung."
+else
+    TITEL="uConsole"
+    TEXT="Updates are available."
 fi
 
-# Nur zählen und ausgeben, nichts speichern, nichts melden (Selbsttest).
-if [ "${1:-}" = --zaehlen ]; then
-    zaehlen
-    exit 0
-fi
+apt-get update -qq >/dev/null 2>&1 || true
 
-# --jetzt: sofort prüfen und melden, auch wenn die letzte Meldung noch frisch ist
-sofort=0
-[ "${1:-}" = --jetzt ] && sofort=1
+# Steht etwas bereit? Nur nachsehen, nichts verändern.
+LC_ALL=C apt-get -s -q -o Debug::NoLocking=1 full-upgrade 2>/dev/null \
+    | grep -q '^Inst ' || exit 0
 
-[ "$(id -u)" = 0 ] || { echo "$(t "Muss als root laufen." "Must run as root.")" >&2; exit 1; }
+logger -t uconsole-update "$TEXT" 2>/dev/null || true
 
-if [ "$AKTUALISIEREN" = 1 ]; then
-    apt-get update -qq >/dev/null 2>&1 || \
-        logger -t uconsole-update "apt-get update fehlgeschlagen, zähle mit vorhandenen Listen" 2>/dev/null || true
-fi
+# Meldung in die aktive grafische Sitzung (wie beim Akku-Monitor).
+gemeldet=0
+for sid in $(loginctl list-sessions --no-legend 2>/dev/null | awk '{print $1}'); do
+    typ=$(loginctl show-session "$sid" -p Type --value 2>/dev/null)
+    [ "$typ" = wayland ] || [ "$typ" = x11 ] || continue
+    [ "$(loginctl show-session "$sid" -p Active --value 2>/dev/null)" = yes ] || continue
+    u=$(loginctl show-session "$sid" -p Name --value 2>/dev/null)
+    uid=$(id -u "$u" 2>/dev/null) || continue
+    runuser -u "$u" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
+        XDG_RUNTIME_DIR="/run/user/$uid" \
+        notify-send -u normal -i system-software-update "$TITEL" "$TEXT" 2>/dev/null \
+        && gemeldet=1
+    break
+done
 
-read -r anzahl eigene kernel rest < <(zaehlen)
-paket_namen=${rest:-}
-
-# Stand merken (0644: /etc/profile.d liest das als Nutzer)
-mkdir -p "$(dirname "$STAND")" 2>/dev/null || true
-jetzt=$(date +%s)
-vorher_anzahl=0
-vorher_gemeldet=0
-if [ -r "$STAND" ]; then
-    vorher_anzahl=$(sed -n 's/^ANZAHL=//p' "$STAND" | head -1)
-    vorher_gemeldet=$(sed -n 's/^GEMELDET=//p' "$STAND" | head -1)
-fi
-case ${vorher_anzahl:-0} in ''|*[!0-9]*) vorher_anzahl=0 ;; esac
-case ${vorher_gemeldet:-0} in ''|*[!0-9]*) vorher_gemeldet=0 ;; esac
-
-# Melden, wenn genug bereitsteht UND sich die Zahl geändert hat oder die letzte
-# Meldung lange genug her ist.
-gemeldet=$vorher_gemeldet
-if [ "$anzahl" -ge "$MINDESTENS" ] && [ "$anzahl" -gt 0 ]; then
-    if [ "$sofort" = 1 ] || [ "$anzahl" != "$vorher_anzahl" ] \
-       || [ $(( jetzt - vorher_gemeldet )) -ge "$MELDEN_WIEDER" ]; then
-        text="$(t "$anzahl Aktualisierungen stehen bereit." "$anzahl updates are available.")"
-        [ "$eigene" -gt 0 ] && text="$text $(t "Darunter $eigene eigene uConsole-Pakete." "Including $eigene uConsole packages of your own.")"
-        [ "$kernel" = 1 ] && text="$text $(t "Ein neuer Kernel ist dabei – nach dem Einspielen folgt der Probestart." "A new kernel is included – a tryboot restart follows after installing.")"
-        text="$text $(t "Einspielen: sudo apt update && sudo apt full-upgrade" "To install: sudo apt update && sudo apt full-upgrade")"
-        benachrichtigen "$text"
-        gemeldet=$jetzt
-    fi
-fi
-
-{
-    echo "# von uconsole-update-check erzeugt – nicht von Hand ändern"
-    echo "STAND=$jetzt"
-    echo "ANZAHL=$anzahl"
-    echo "EIGENE=$eigene"
-    echo "KERNEL=$kernel"
-    echo "GEMELDET=$gemeldet"
-    echo "PAKETE=$paket_namen"
-} > "$STAND".neu 2>/dev/null && mv "$STAND".neu "$STAND" 2>/dev/null || true
-chmod 0644 "$STAND" 2>/dev/null || true
+# Ohne Desktop (nur Konsole): an die Terminals schreiben, sonst käme nie etwas an.
+[ "$gemeldet" = 1 ] || echo "$TITEL: $TEXT" | wall 2>/dev/null || true
 exit 0
