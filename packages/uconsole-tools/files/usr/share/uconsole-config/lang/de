@@ -215,3 +215,16 @@ keyboard_fw_manual_q=Funktioniert die Tastatur jetzt (gehen die Tasten)?
 keyboard_fw_st_normal=normal (Tastatur läuft)
 keyboard_fw_st_boot=im Bootloader (bereit zum Flashen)
 keyboard_fw_st_unknown=Zustand unbekannt
+# Auf NVMe umziehen
+nvme_move=Auf NVMe umziehen
+nvme_none=Keine NVMe gefunden.
+nvme_empty=leer / unbekannt
+nvme_q=System von der SD-Karte auf die NVMe (%s) umziehen?\n\nACHTUNG: Die NVMe wird dabei KOMPLETT gelöscht. Gefunden: %s\n\nDie SD-Karte bleibt unverändert als Backup. Am besten gleich nach einem Neustart und mit geschlossenen Programmen umziehen.
+nvme_crypt_q=NVMe dabei verschlüsseln (LUKS)?\n\nDu musst dann bei jedem Start die Passphrase eingeben. Fernentsperrung kannst du danach im System-Menü einrichten.
+nvme_crypt_pw=LUKS-Passphrase für die NVMe:
+nvme_crypt_empty=Keine Passphrase eingegeben – abgebrochen.
+nvme_crypt_pw2=Passphrase zur Bestätigung erneut eingeben:
+nvme_crypt_mismatch=Die Passphrasen stimmen nicht überein – abgebrochen.
+nvme_final_q=Jetzt umziehen? Das dauert ein bis zwei Minuten, und die NVMe wird gelöscht.
+nvme_done=Umzug fertig. Nach dem Neustart läuft die uConsole von der NVMe; die SD-Karte bleibt als Backup.
+nvme_fail=Der Umzug ist fehlgeschlagen. Meldungen oben prüfen – die SD-Karte ist unverändert, du läufst weiter von ihr.

@@ -215,3 +215,16 @@ keyboard_fw_manual_q=Does the keyboard work now (do the keys respond)?
 keyboard_fw_st_normal=normal (keyboard running)
 keyboard_fw_st_boot=in bootloader (ready to flash)
 keyboard_fw_st_unknown=state unknown
+# Move to NVMe
+nvme_move=Move to NVMe
+nvme_none=No NVMe found.
+nvme_empty=empty / unknown
+nvme_q=Move the system from the SD card to the NVMe (%s)?\n\nWARNING: the NVMe will be COMPLETELY erased. Found: %s\n\nThe SD card stays unchanged as a backup. Best done right after a reboot and with apps closed.
+nvme_crypt_q=Encrypt the NVMe during the move (LUKS)?\n\nYou will then have to enter the passphrase at every boot. Remote unlock can be set up afterwards in the System menu.
+nvme_crypt_pw=LUKS passphrase for the NVMe:
+nvme_crypt_empty=No passphrase entered – cancelled.
+nvme_crypt_pw2=Enter the passphrase again to confirm:
+nvme_crypt_mismatch=The passphrases do not match – cancelled.
+nvme_final_q=Move now? This takes a minute or two, and the NVMe will be erased.
+nvme_done=Move done. After the reboot the uConsole runs from the NVMe; the SD card stays as a backup.
+nvme_fail=The move failed. Check the messages above – the SD card is unchanged, you are still running from it.

@@ -45,6 +45,7 @@ sprache_laden
 . /usr/lib/uconsole/location.sh
 . /usr/lib/uconsole/luks-remote-unlock.sh
 . /usr/lib/uconsole/keyboard-firmware.sh
+. /usr/lib/uconsole/install-target.sh
 
 TITEL="uConsole"
 
@@ -1006,15 +1007,42 @@ tastatur_firmware() {
     done
 }
 
+# Umzug auf NVMe nur anbieten, wenn das System von der SD-Karte läuft und eine NVMe da ist
+nvme_umzug_moeglich() {
+    case "$(ziel_root_disk)" in mmcblk*) [ -n "$(ziel_nvme)" ] ;; *) return 1 ;; esac
+}
+
+nvme_umzug() {   # laufendes SD-System auf die NVMe kopieren (nutzt install-target.sh)
+    local nvme inhalt luks_pw pw2
+    nvme=$(ziel_nvme)
+    [ -n "$nvme" ] || { nachricht "$(t nvme_none)" 8; return; }
+    inhalt=$(ziel_inhalt "$nvme")
+    frage "$(tf nvme_q "$(ziel_info "$nvme")" "${inhalt:-$(t nvme_empty)}")" 15 || return
+    luks_pw=""
+    if frage "$(t nvme_crypt_q)" 11; then
+        luks_pw=$(wt --passwordbox "$(t nvme_crypt_pw)" 10 $M) || return
+        [ -n "$luks_pw" ] || { nachricht "$(t nvme_crypt_empty)" 8; return; }
+        pw2=$(wt --passwordbox "$(t nvme_crypt_pw2)" 10 $M) || return
+        [ "$luks_pw" = "$pw2" ] || { nachricht "$(t nvme_crypt_mismatch)" 8; return; }
+    fi
+    frage "$(t nvme_final_q)" 10 || return
+    kopf "$(t nvme_move)"
+    if ziel_auf_nvme_installieren "$nvme" "" "$luks_pw"; then
+        eeprom_nvme_zuerst || true
+        weiter
+        frage "$(t nvme_done)\n\n$(t kernel_reboot)" 13 && systemctl reboot
+    else
+        weiter; nachricht "$(t nvme_fail)" 10
+    fi
+}
+
 menue_system() {
     local w extra
     while true; do
-        if funlock_vorhanden; then
-            extra=(funlock "$(t funlock): $(remote_key_vorhanden && t lora_on || t lora_off)")
-        else
-            extra=()
-        fi
-        w=$(wt --menu "$(t system)" 22 $M 12 \
+        extra=()
+        funlock_vorhanden && extra+=(funlock "$(t funlock): $(remote_key_vorhanden && t lora_on || t lora_off)")
+        nvme_umzug_moeglich && extra+=(nvme "$(t nvme_move)")
+        w=$(wt --menu "$(t system)" 22 $M 13 \
             snapshots "$(t snapshots)" \
             kernel    "Kernel" \
             akku      "$(t battery): $(akku_anzeige)" \
@@ -1040,6 +1068,7 @@ menue_system() {
             hack)      hack_umschalten ;;
             macrand)   macrand_umschalten ;;
             funlock)   fernentsperrung ;;
+            nvme)      nvme_umzug ;;
         esac
     done
 }
