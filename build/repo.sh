@@ -239,6 +239,7 @@ cat > index.html <<'EOF'
 <p>Wird von <code>uconsole-base</code> automatisch eingerichtet. Quellcode:
 <a href="https://github.com/soocc-crypto/kali-uconsole-cm5">github.com/soocc-crypto/kali-uconsole-cm5</a></p>
 <p>Kanäle: <code>stable</code> (LTS-Kernel), <code>testing</code> (7.x-Kernel), <code>dev</code> (ungetestet, nur zum Testen) · Schlüssel: <a href="uconsole-archive-keyring.gpg">uconsole-archive-keyring.gpg</a></p>
+<p>Raspberry Pi Imager (ab 2.0): App-Optionen → Content Repository → eigene URL <a href="rpi-imager.json">rpi-imager.json</a></p>
 EOF
 
 # --- Größenprüfung (GitHub Pages: höchstens 100 MB pro Datei) ---------------------------------

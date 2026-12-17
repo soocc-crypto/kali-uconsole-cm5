@@ -48,3 +48,10 @@ Pakete (GitHub Releases `large-<kanal>`, braucht `gh auth login`); uconsole-base
 URH (Universal Radio Hacker): `./build/urh.sh` baut URH aus einem festen Git-Tag im Kali-arm64-Container
 (qemu), nur mit RTL-SDR-Treiber → `out/urh/urh_<version>_arm64.deb`. uconsole-sdr-analysis empfiehlt `urh`
 und legt über dpkg-divert den SDR-Verriegelungs-Starter davor. Nach Python-Versionssprung in Kali neu bauen.
+
+Raspberry Pi Imager: `./build/imager.sh` lädt das neueste `out/image/*.img.xz` als GitHub Release `image-DATUM`
+(Vorabversion, mit `.sha256`) hoch und trägt es in `rpi-imager.json` auf GitHub Pages ein (die letzten 3 Images,
+neuestes zuerst). Im Imager ab 2.0: App-Optionen → Content Repository → eigene URL
+`https://soocc-crypto.github.io/kali-uconsole-cm5/rpi-imager.json` (oder `rpi-imager --repo <URL>`).
+`init_format` ist `none`: Der Imager bietet keine eigenen Voreinstellungen an, das macht die Ersteinrichtung.
+Braucht `gh` (angemeldet) und `python3`; nutzt dieselbe gh-pages-Arbeitskopie wie `repo.sh`.
