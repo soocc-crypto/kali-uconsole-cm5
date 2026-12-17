@@ -57,10 +57,11 @@ ziel_inhalt() {
     fi
 }
 
-# Kopiert das laufende (frische) System auf /dev/$1. $2 = Inhalt für
+# Kopiert das laufende System auf /dev/$1. $3 = LUKS-Passphrase (leer = unverschlüsselt),
+# $4 = „behalten“ behält die machine-id (Umzug aus uconsole-config). $2 = Inhalt für
 # /var/lib/uconsole/firstboot-language auf dem Ziel (optional). Ausgaben = Fortschritt.
 ziel_auf_nvme_installieren() {
-    local disk=$1 sprache=${2:-} luks_pw=${3:-} dev="/dev/$1" p1 p2 quelle t partuuid uuid_root uuid_boot alt_root alt_boot sv root_dev mapper=kali-root
+    local disk=$1 sprache=${2:-} luks_pw=${3:-} kennung=${4:-neu} dev="/dev/$1" p1 p2 quelle t partuuid uuid_root uuid_boot alt_root alt_boot sv root_dev mapper=kali-root kopie
     p1="${dev}p1"; p2="${dev}p2"
     quelle=$(findmnt -n -o SOURCE /); quelle=${quelle%%\[*}
 
@@ -98,9 +99,16 @@ ziel_auf_nvme_installieren() {
     # Quelle: oberste Ebene der SD-Karte, dort liegen @, @home, @log ohne eingehängte Pseudo-Dateisysteme
     mount -o subvolid=5 "$quelle" "$ZIEL_MNT/alt" || { ziel_aushaengen; return 1; }
 
-    echo "==> Kopiere System (dauert ein bis zwei Minuten)"
+    echo "==> Kopiere System (dauert ein bis zwei Minuten, bei vollem System länger)"
+    # Von einer schreibgeschützten Momentaufnahme kopieren: das System läuft dabei weiter
+    # (beim Umzug aus uconsole-config schon lange), so bleibt die Kopie in sich stimmig.
     for sv in @ @home @log; do
-        cp -a "$ZIEL_MNT/alt/$sv/." "$ZIEL_MNT/neu/$sv/" || { ziel_aushaengen; return 1; }
+        kopie="$ZIEL_MNT/alt/.uconsole-umzug-$sv"
+        [ -e "$kopie" ] && btrfs subvolume delete "$kopie" >/dev/null 2>&1
+        btrfs subvolume snapshot -r "$ZIEL_MNT/alt/$sv" "$kopie" >/dev/null || { ziel_aushaengen; return 1; }
+        cp -a "$kopie/." "$ZIEL_MNT/neu/$sv/"; t=$?
+        btrfs subvolume delete "$kopie" >/dev/null 2>&1
+        [ "$t" -eq 0 ] || { ziel_aushaengen; return 1; }
     done
 
     echo "==> Kopiere Boot-Partition"
@@ -120,8 +128,10 @@ ziel_auf_nvme_installieren() {
         sed -i -E "s/root=PARTUUID=[^ ]*/root=PARTUUID=$partuuid/" "$ZIEL_MNT/boot/cmdline.txt"
     fi
     sed -i -e "s/$alt_root/$uuid_root/g" -e "s/$alt_boot/$uuid_boot/g" "$ZIEL_MNT/neu/@/etc/fstab"
-    # eigene Maschinenkennung für das neue System
-    : > "$ZIEL_MNT/neu/@/etc/machine-id"
+    # Frische Ersteinrichtung: eigene Maschinenkennung. Umzug eines eingerichteten Systems
+    # ($4 = behalten): Kennung bleibt – sonst hielte systemd den nächsten Start für den
+    # allerersten und würde u. a. Dienst-Voreinstellungen (Presets) neu anwenden.
+    [ "$kennung" = behalten ] || : > "$ZIEL_MNT/neu/@/etc/machine-id"
     if [ -n "$sprache" ]; then
         mkdir -p "$ZIEL_MNT/neu/@/var/lib/uconsole"
         echo "$sprache" > "$ZIEL_MNT/neu/@/var/lib/uconsole/firstboot-language"

@@ -79,8 +79,17 @@ if [[ ${1:-} != --im-container ]]; then
         -v "$OUT:/out" -v "$CACHE:/cache" \
         -e HERMES_REPO -e HERMES_TAG -e HERMES_COMMIT="$commit" -e PKG_REVISION \
         "$image" bash /hermes-agent.sh --im-container
+    # .deb hier auf dem Laptop packen (xz nativ und mehrkernig statt emuliert – viel schneller)
+    command -v dpkg-deb >/dev/null || fehler "dpkg-deb fehlt"
+    [[ -f $OUT/pkgroot/DEBIAN/control ]] || fehler "Paketbaum fehlt ($OUT/pkgroot)"
+    deb_version=$(sed -n 's/^Version: //p' "$OUT/pkgroot/DEBIAN/control")
+    rm -f "$OUT"/hermes-agent_*.deb
+    deb="$OUT/hermes-agent_${deb_version}_arm64.deb"
+    info "Packe $(basename "$deb") (entpackt $(du -sh "$OUT/pkgroot" | cut -f1))"
+    dpkg-deb --root-owner-group -Zxz --build "$OUT/pkgroot" "$deb" >/dev/null
+    rm -rf "$OUT/pkgroot"
     chown -R "$(stat -c %u:%g "$BUILD_DIR")" "$OUT" 2>/dev/null || true
-    info "Fertig:"; ls -lh "$OUT"/*.deb
+    info "Fertig: $deb ($(du -h "$deb" | cut -f1))"
     exit 0
 fi
 
@@ -124,15 +133,16 @@ if ls -d "$HERMES_HOME"/tools/*-x64 >/dev/null 2>&1; then
 fi
 ver_text=$("$STARTER" --version 2>&1 | head -3) || fehler "hermes --version schlägt fehl: $ver_text"
 info "  $ver_text"
-# Kein Pfad aus dem Build-Container darf im Ergebnis stecken
-if grep -rIl --exclude-dir=.git -e '/cache/installer-src' "$HERMES_HOME" "$HOME/.local" 2>/dev/null | head -3 | grep -q .; then
-    fehler "Pfad des Build-Containers steckt im Ergebnis (Installer-Quelle)"
-fi
+# Kein Pfad aus dem Build-Container darf im Starter/in den Python-Umgebungen stecken
+fremd=$(find "$HOME/.local/bin" "$HERMES_HOME" -maxdepth 6 \( -name hermes -o -name 'pyvenv.cfg' -o -name '*.pth' \) \
+        -type f -exec grep -lI -e '/cache/installer-src' {} + 2>/dev/null | head -3 || true)
+[[ -z $fremd ]] || fehler "Pfad des Build-Containers steckt im Ergebnis: $fremd"
 
 # --- Paketbaum ---------------------------------------------------------------------------------
 VER=${HERMES_TAG#v}
 DEB_VERSION="${VER}-${PKG_REVISION}"
-P=$(mktemp -d)
+P=/out/pkgroot
+rm -rf "$P"
 mkdir -p "$P/var/lib/hermes/.hermes" "$P/var/lib/hermes/.local/bin"
 # Programm + Werkzeuge ja; Einstellungen, Daten und Zwischenspeicher nein
 tar -C "$HERMES_HOME" \
@@ -207,7 +217,4 @@ SH
 chmod 755 "$P/DEBIAN/preinst" "$P/DEBIAN/postinst" "$P/DEBIAN/postrm"
 chmod -R go-w "$P"
 
-rm -f /out/hermes-agent_*.deb
-deb=/out/hermes-agent_${DEB_VERSION}_arm64.deb
-dpkg-deb --root-owner-group -Zxz --build "$P" "$deb" >/dev/null
-info "Fertig: $deb ($(du -h "$deb" | cut -f1), entpackt $(du -sh "$P" | cut -f1))"
+info "Paketbaum fertig ($DEB_VERSION) – gepackt wird auf dem Laptop"

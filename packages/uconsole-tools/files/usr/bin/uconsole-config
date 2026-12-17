@@ -1027,7 +1027,7 @@ nvme_umzug() {   # laufendes SD-System auf die NVMe kopieren (nutzt install-targ
     fi
     frage "$(t nvme_final_q)" 10 || return
     kopf "$(t nvme_move)"
-    if ziel_auf_nvme_installieren "$nvme" "" "$luks_pw"; then
+    if ziel_auf_nvme_installieren "$nvme" "" "$luks_pw" behalten; then
         eeprom_nvme_zuerst || true
         weiter
         frage "$(t nvme_done)\n\n$(t kernel_reboot)" 13 && systemctl reboot

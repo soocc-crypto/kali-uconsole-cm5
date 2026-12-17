@@ -223,7 +223,7 @@ def fenster(titel_de, titel_en, text_de, text_en, ja_de, ja_en):
     ja, nein = (ja_de, "Ablehnen") if deutsch(lang) else (ja_en, "Deny")
     befehl = ["runuser", "-u", name, "--", "env", "-i", f"PATH={SAFE_PATH}"]
     befehl += [f"{k}={v}" for k, v in env.items()]
-    befehl += ["zenity", "--question", "--no-markup", "--no-wrap", "--width=560",
+    befehl += ["zenity", "--question", "--no-markup", "--width=560",
                f"--title={titel}", f"--text={text}", f"--ok-label={ja}", f"--cancel-label={nein}",
                f"--timeout={DIALOG_TIMEOUT}", "--icon=dialog-warning"]
     # Nur ein Fenster gleichzeitig (Freigaben nicht durcheinanderbringen)

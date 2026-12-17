@@ -91,7 +91,7 @@ if ! gh release view "$tag" -R "$GH_REPO" >/dev/null 2>&1; then
     gh release create "$tag" -R "$GH_REPO" --prerelease --title "Image $built" \
         --notes "Kali uConsole CM5 – Image vom $built${kernel:+ (Kernel $kernel)}. Prüfsumme: $name.sha256" >/dev/null
 fi
-if gh release view "$tag" -R "$GH_REPO" --json assets -q '.assets[].name' | grep -qx "$name"; then
+if grep -qx "$name" <<< "$(gh release view "$tag" -R "$GH_REPO" --json assets -q '.assets[].name')"; then
     info "$name liegt schon im Release – nur die Prüfsumme wird erneuert"
     gh release upload "$tag" -R "$GH_REPO" --clobber "$img.sha256"
 else

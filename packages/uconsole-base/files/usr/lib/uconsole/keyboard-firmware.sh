@@ -22,6 +22,9 @@ KBDFW_MIN=1024                                   # Plausibilitätsgrenzen der Da
 KBDFW_MAX=262144
 [ -r /etc/uconsole/keyboard-firmware.conf ] && . /etc/uconsole/keyboard-firmware.conf
 
+# Meldungen in der Sprache des Aufrufers (uconsole-config setzt LANG)
+kbdfw_t() { case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in de*) printf '%s\n' "$1" ;; *) printf '%s\n' "$2" ;; esac; }
+
 KBDFW_RESERVE="$KBDFW_DIR/.reserve.bin"          # versteckt → taucht nicht in der *.bin-Liste auf
 KBDFW_RESERVE_NAME="$KBDFW_DIR/.reserve.name"
 
@@ -109,31 +112,37 @@ PY
 # $1 = Pfad zur *.bin. Prüft, bringt die Tastatur in den Bootloader und schreibt mit dfu-util.
 kbdfw_flashen() {
     local bin=$1 groesse i
-    [ -f "$bin" ] || { echo "Datei nicht gefunden: $bin" >&2; return 1; }
+    [ -f "$bin" ] || { kbdfw_t "Datei nicht gefunden: $bin" "File not found: $bin" >&2; return 1; }
     groesse=$(stat -c %s "$bin" 2>/dev/null || echo 0)
     if [ "$groesse" -lt "$KBDFW_MIN" ] || [ "$groesse" -gt "$KBDFW_MAX" ]; then
-        echo "Die Datei wirkt nicht wie eine Tastatur-Firmware (${groesse} Bytes)." >&2
+        kbdfw_t "Die Datei wirkt nicht wie eine Tastatur-Firmware (${groesse} Bytes)." \
+                "The file does not look like a keyboard firmware (${groesse} bytes)." >&2
         return 1
     fi
-    command -v dfu-util >/dev/null 2>&1 || { echo "dfu-util fehlt (sudo apt install dfu-util)." >&2; return 1; }
+    command -v dfu-util >/dev/null 2>&1 || { kbdfw_t "dfu-util fehlt (sudo apt install dfu-util)." "dfu-util is missing (sudo apt install dfu-util)." >&2; return 1; }
     if ! kbdfw_in_bootloader; then
-        echo "Tastatur in den Bootloader versetzen …"
+        kbdfw_t "Tastatur in den Bootloader versetzen …" "Putting the keyboard into the bootloader …"
         kbdfw_reset_1200
         for i in $(seq 20); do kbdfw_in_bootloader && break; sleep 0.5; done
     fi
     if ! kbdfw_in_bootloader; then
         # Keine serielle Schnittstelle (z. B. QMK läuft) → automatischer Reset geht nicht
-        echo "Automatischer Sprung in den Bootloader ging nicht (keine serielle Schnittstelle – QMK?)."
-        echo "Falls eine QMK-Firmware läuft: die Tastatur jetzt von Hand in den Bootloader bringen"
-        echo "(Reset-/Bootloader-Tastenkombi deiner QMK-Belegung). Warte bis zu 30 s …"
+        kbdfw_t "Automatischer Sprung in den Bootloader ging nicht (keine serielle Schnittstelle – QMK?)." \
+                "Automatic jump into the bootloader failed (no serial port – QMK?)."
+        kbdfw_t "Falls eine QMK-Firmware läuft: die Tastatur jetzt von Hand in den Bootloader bringen" \
+                "If a QMK firmware is running: put the keyboard into the bootloader by hand now"
+        kbdfw_t "(Reset-/Bootloader-Tastenkombi deiner QMK-Belegung). Warte bis zu 30 s …" \
+                "(reset/bootloader key combo of your QMK keymap). Waiting up to 30 s …"
         for i in $(seq 60); do kbdfw_in_bootloader && break; sleep 0.5; done
     fi
     if ! kbdfw_in_bootloader; then
-        echo "Die Tastatur ist nicht im Bootloader (USB-ID $KBDFW_DFU_ID nicht gefunden)." >&2
-        echo "Es wurde nichts geschrieben. Nach einem Neustart erneut versuchen." >&2
+        kbdfw_t "Die Tastatur ist nicht im Bootloader (USB-ID $KBDFW_DFU_ID nicht gefunden)." \
+                "The keyboard is not in the bootloader (USB ID $KBDFW_DFU_ID not found)." >&2
+        kbdfw_t "Es wurde nichts geschrieben. Nach einem Neustart erneut versuchen." \
+                "Nothing was written. Try again after a reboot." >&2
         return 1
     fi
-    echo "Schreibe $bin …"
+    kbdfw_t "Schreibe $bin …" "Writing $bin …"
     dfu-util -d "$KBDFW_DFU_ID" -a 2 -D "$bin" -R
 }
 

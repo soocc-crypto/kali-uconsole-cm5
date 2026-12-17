@@ -2,3 +2,5 @@
 /etc/apt/apt.conf.d/80uconsole
 /etc/apt/apt.conf.d/79uconsole-large
 /etc/uconsole/location
+/etc/uconsole/battery-monitor.conf
+/etc/uconsole/keyboard-firmware.conf

@@ -12,6 +12,9 @@
 #   uconsole-akku-kalibrierung auswerten              # mAh je Zelle aus letzter Messung
 
 set -u
+# Sprache vor dem Umstellen auf C merken (Zahlenformat für awk soll C sein)
+case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in de*) DE=1 ;; *) DE=0 ;; esac
+t() { if [ "$DE" = 1 ]; then printf '%s\n' "$1"; else printf '%s\n' "$2"; fi; }
 export LC_ALL=C
 
 BAT=/sys/class/power_supply/axp20x-battery
@@ -28,7 +31,7 @@ case "$befehl" in
     # Standard 0 Zusatzlast: nur Grundlast (~0,85 A) -> bleibt unter 1 A, kleiner Sag,
     # tiefere/sauberere Messung. Mehr Prozesse nur, wenn ausdruecklich gewuenscht.
     worker=${2:-0}
-    [ -r "$BAT/voltage_now" ] || { echo "Akku-Pfad $BAT fehlt."; exit 1; }
+    [ -r "$BAT/voltage_now" ] || { t "Akku-Pfad $BAT fehlt." "Battery path $BAT missing."; exit 1; }
     mkdir -p "$LOGDIR"
     csv="$LOGDIR/akku-kalibrierung-$(date +%Y%m%d-%H%M).csv"
     setterm -blank 0 -powerdown 0 2>/dev/null || true
@@ -39,9 +42,10 @@ case "$befehl" in
 
     echo "sekunden,spannung_V,strom_A,prozent,entnommen_mAh,status" > "$csv"
     cp -f "$csv" "$LATEST" 2>/dev/null || true
-    echo "Kalibrierung laeuft -> $csv"
-    echo "Akku wird gleichmaessig leergefahren; am Tiefpunkt faehrt die uConsole sauber herunter."
-    echo "NICHT ans Ladegeraet haengen. Abbrechen mit Strg-C."
+    t "Kalibrierung läuft → $csv" "Calibration running → $csv"
+    t "Der Akku wird gleichmäßig leergefahren; am Tiefpunkt fährt die uConsole sauber herunter." \
+      "The battery is drained evenly; at the low point the uConsole shuts down cleanly."
+    t "NICHT ans Ladegerät hängen. Abbrechen mit Strg-C." "Do NOT connect the charger. Cancel with Ctrl-C."
 
     start=$(date +%s); letzte=$start; mah=0
     while :; do
@@ -71,6 +75,6 @@ case "$befehl" in
     ;;
 
   *)
-    echo "Aufruf: $0 start [lastprozesse] | auswerten" >&2
+    echo "Aufruf/usage: $0 start [lastprozesse|load-processes] | auswerten" >&2
     exit 2 ;;
 esac

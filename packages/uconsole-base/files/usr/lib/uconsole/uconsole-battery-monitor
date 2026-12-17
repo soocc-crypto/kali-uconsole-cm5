@@ -28,28 +28,36 @@ WARN_WIEDER=300       # Warnung frühestens alle N Sekunden wiederholen
 #   Ausgabe: ok | warnung | abschalten   (benutzt die Schwellen aus der Konfigdatei)
 if [ "${1:-}" = --selftest ]; then
     mv=${2:-}
-    case $mv in ''|*[!0-9]*) echo "Aufruf: $0 --selftest <millivolt>" >&2; exit 2 ;; esac
+    case $mv in ''|*[!0-9]*) echo "Aufruf/usage: $0 --selftest <millivolt>" >&2; exit 2 ;; esac
     if [ "$mv" -le "$SHUTDOWN_MV" ]; then echo abschalten
     elif [ "$mv" -le "$WARN_MV" ]; then echo warnung
     else echo ok; fi
     exit 0
 fi
 
-[ -r "$BAT/voltage_now" ] || { echo "Akku-Pfad $BAT fehlt – Monitor beendet." >&2; exit 0; }
+[ -r "$BAT/voltage_now" ] || { echo "Akku-Pfad $BAT fehlt – Monitor beendet. / Battery path $BAT missing – monitor stopped." >&2; exit 0; }
 
-# Best-effort-Benachrichtigung: an alle Terminals (wall) und, wenn möglich, als
-# Desktop-Meldung an den grafischen Nutzer.
+# Systemsprache (der Dienst läuft ohne LANG) → Meldungen Deutsch oder Englisch
+SPRACHE=$(sed -n 's/^LANG=\"\{0,1\}\([a-z][a-z]\).*/\1/p' /etc/default/locale 2>/dev/null | head -1)
+t() { if [ "$SPRACHE" = de ]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
+
+# Best-effort-Benachrichtigung: an alle Terminals (wall) und als Desktop-Meldung an den
+# Nutzer der aktiven grafischen Sitzung.
 benachrichtigen() {
-    local text="$1"
-    echo "uConsole-Akku: $text" | wall 2>/dev/null || true
+    local text="$1" sid typ u uid
+    echo "$(t uConsole-Akku "uConsole battery"): $text" | wall 2>/dev/null || true
     logger -t uconsole-battery "$text" 2>/dev/null || true
-    local u uid
-    u=$(loginctl list-users --no-legend 2>/dev/null | awk '$2!="root"{print $2; exit}')
-    [ -n "$u" ] || return 0
-    uid=$(id -u "$u" 2>/dev/null) || return 0
-    sudo -u "$u" DISPLAY=:0 \
-        DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
-        notify-send -u critical "uConsole-Akku" "$text" 2>/dev/null || true
+    for sid in $(loginctl list-sessions --no-legend 2>/dev/null | awk '{print $1}'); do
+        typ=$(loginctl show-session "$sid" -p Type --value 2>/dev/null)
+        [ "$typ" = wayland ] || [ "$typ" = x11 ] || continue
+        [ "$(loginctl show-session "$sid" -p Active --value 2>/dev/null)" = yes ] || continue
+        u=$(loginctl show-session "$sid" -p Name --value 2>/dev/null)
+        uid=$(id -u "$u" 2>/dev/null) || continue
+        runuser -u "$u" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
+            XDG_RUNTIME_DIR="/run/user/$uid" \
+            notify-send -u critical "$(t uConsole-Akku "uConsole battery")" "$text" 2>/dev/null || true
+        break
+    done
 }
 
 unten=0
@@ -69,7 +77,7 @@ while :; do
     if [ "$mv" -le "$SHUTDOWN_MV" ]; then
         unten=$(( unten + 1 ))
         if [ "$unten" -ge "$NACHEINANDER" ]; then
-            benachrichtigen "Akku kritisch (${mv} mV). Die uConsole fährt jetzt herunter."
+            benachrichtigen "$(t "Akku kritisch (${mv} mV). Die uConsole fährt jetzt herunter." "Battery critical (${mv} mV). The uConsole is shutting down now.")"
             sleep 5
             systemctl poweroff
             exit 0
@@ -78,7 +86,7 @@ while :; do
         unten=0
         jetzt=$(date +%s)
         if [ $(( jetzt - letzte_warnung )) -ge "$WARN_WIEDER" ]; then
-            benachrichtigen "Akku niedrig (${mv} mV). Bitte bald laden."
+            benachrichtigen "$(t "Akku niedrig (${mv} mV). Bitte bald laden." "Battery low (${mv} mV). Please charge soon.")"
             letzte_warnung=$jetzt
         fi
     else
