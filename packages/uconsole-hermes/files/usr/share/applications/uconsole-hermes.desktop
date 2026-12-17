@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Hermes Agent
+Comment=AI agent in the terminal – root only with your approval
+Comment[de]=KI-Agent im Terminal – Root nur mit deiner Freigabe
+Exec=hermes
+Icon=utilities-terminal
+Terminal=true
+Categories=Utility;
+Keywords=hermes;ai;ki;agent;llm;

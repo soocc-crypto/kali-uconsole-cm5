@@ -1,0 +1,11 @@
+# uconsole-hermes – Root für Hermes Agent nur über die Freigabe-Prüfung
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Der Agent (Benutzer hermes) darf genau zwei Prüfprogramme als root starten. Beide fragen auf
+# dem Bildschirm nach, wenn ein Befehl nicht zum freigegebenen Auftrag passt.
+hermes ALL=(root) NOPASSWD: /usr/lib/uconsole-hermes/root-run, /usr/lib/uconsole-hermes/mission
+Defaults:hermes !lecture
+
+# Mitglieder von sudo starten Hermes als Benutzer hermes (weniger Rechte, kein Passwort nötig)
+%sudo ALL=(hermes) NOPASSWD: /usr/bin/hermes

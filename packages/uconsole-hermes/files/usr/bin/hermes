@@ -1,0 +1,53 @@
+#!/bin/bash
+# hermes – Starter von uconsole-hermes für Hermes Agent
+#   - läuft immer als Benutzer „hermes“ (ohne sudo; Root nur über hermes-root/hermes-mission)
+#   - Arbeitsordner /var/lib/hermes/work mit den Hinweisen für den Agenten (AGENTS.md)
+#   - „hermes update“ ist umgeleitet: Updates kommen über apt
+#   - beim Beenden des Chats endet ein laufender Auftrag, Root-Befehle werden gestoppt
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+t() { case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in de*) printf '%s\n' "$1" ;; *) printf '%s\n' "$2" ;; esac; }
+
+AGENT=hermes
+HEIM=/var/lib/hermes
+ORIGINAL=$HEIM/.local/bin/hermes
+
+if [[ $(id -un) != "$AGENT" ]]; then
+    # Als Benutzer hermes neu starten (sudo-Regel aus uconsole-hermes, kein Passwort nötig)
+    if ! sudo -n -l -u "$AGENT" /usr/bin/hermes >/dev/null 2>&1; then
+        t "Hermes darf nur von Mitgliedern der Gruppe sudo gestartet werden." \
+          "Hermes can only be started by members of the sudo group." >&2
+        exit 1
+    fi
+    exec sudo -n -u "$AGENT" /usr/bin/hermes "$@"
+fi
+
+case ${1:-} in
+    update|uninstall)
+        t "Hermes wird über apt aktualisiert: sudo apt update && sudo apt full-upgrade" \
+          "Hermes is updated via apt: sudo apt update && sudo apt full-upgrade" >&2
+        exit 1 ;;
+esac
+
+[[ -x $ORIGINAL ]] || { t "Hermes Agent fehlt ($ORIGINAL) – Paket hermes-agent neu installieren." \
+                          "Hermes Agent is missing ($ORIGINAL) – reinstall the hermes-agent package." >&2; exit 1; }
+
+export HOME=$HEIM
+export HERMES_HOME=$HEIM/.hermes
+export PATH="$HEIM/.local/bin:/usr/local/bin:/usr/bin:/bin:/usr/local/sbin:/usr/sbin:/sbin"
+mkdir -p "$HEIM/work"
+# Hinweise für den Agenten bei jedem Start frisch hinlegen (Root-Weg, Auftrag)
+install -m 0644 /usr/share/uconsole-hermes/AGENTS.md "$HEIM/work/AGENTS.md" 2>/dev/null || true
+cd "$HEIM/work" || exit 1
+
+# Unterbefehle (setup, model, config, pm …) direkt weiterreichen
+if [[ $# -gt 0 && $1 != chat ]]; then
+    exec "$ORIGINAL" "$@"
+fi
+
+# Chat: am Ende Auftrag beenden und Root-Befehle stoppen
+aufraeumen() { sudo -n /usr/lib/uconsole-hermes/mission stop --quiet >/dev/null 2>&1 || true; }
+trap aufraeumen EXIT
+trap 'exit 130' INT TERM HUP
+"$ORIGINAL" "$@"

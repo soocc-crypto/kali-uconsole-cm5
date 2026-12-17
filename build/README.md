@@ -49,6 +49,12 @@ URH (Universal Radio Hacker): `./build/urh.sh` baut URH aus einem festen Git-Tag
 (qemu), nur mit RTL-SDR-Treiber → `out/urh/urh_<version>_arm64.deb`. uconsole-sdr-analysis empfiehlt `urh`
 und legt über dpkg-divert den SDR-Verriegelungs-Starter davor. Nach Python-Versionssprung in Kali neu bauen.
 
+Hermes Agent: `./build/hermes-agent.sh` führt den offiziellen Installer von Hermes Agent (Nous Research, MIT)
+auf einem festen Release-Tag (`HERMES_TAG`) unverändert im Kali-arm64-Container (qemu) aus und packt das
+Ergebnis als `out/hermes-agent/hermes-agent_<version>_arm64.deb` (Benutzer `hermes`, `/var/lib/hermes`; ohne
+Browser/Computer-Use/Gateway). Mehrere hundert MB → große Paketquelle. Bedienung und Root-Freigabe macht
+`uconsole-hermes`. Protokoll des Installers: `out/hermes-agent/hermes-install.log`.
+
 Raspberry Pi Imager: `./build/imager.sh` lädt das neueste `out/image/*.img.xz` als GitHub Release `image-DATUM`
 (Vorabversion, mit `.sha256`) hoch und trägt es in `rpi-imager.json` auf GitHub Pages ein (die letzten 3 Images,
 neuestes zuerst). Im Imager ab 2.0: App-Optionen → Content Repository → eigene URL

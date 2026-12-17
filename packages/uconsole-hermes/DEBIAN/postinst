@@ -1,0 +1,17 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+    chmod 0440 /etc/sudoers.d/uconsole-hermes
+    if ! visudo -cf /etc/sudoers.d/uconsole-hermes >/dev/null 2>&1; then
+        # Kaputte sudo-Regel nie aktiv lassen (sudo würde sonst ganz streiken)
+        mv /etc/sudoers.d/uconsole-hermes /etc/sudoers.d/uconsole-hermes.defekt
+        echo "uconsole-hermes: sudo-Regel fehlerhaft, deaktiviert / sudo rule invalid, disabled" >&2
+    fi
+    install -d -m 0700 -o root -g root /var/lib/uconsole-hermes
+    install -d -m 0750 -o root -g adm /var/log/uconsole-hermes
+    touch /var/log/uconsole-hermes/commands.log
+    chown root:adm /var/log/uconsole-hermes/commands.log
+    chmod 0640 /var/log/uconsole-hermes/commands.log
+    install -d -m 0750 -o hermes -g hermes /var/lib/hermes/work
+fi
+exit 0

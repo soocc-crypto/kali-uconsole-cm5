@@ -1,0 +1,17 @@
+Package: uconsole-hermes
+Version: @VERSION@
+Architecture: all
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Section: utils
+Priority: optional
+Depends: uconsole-base (>= @VERSION@), hermes-agent, sudo, zenity, nftables, systemd, python3, util-linux, coreutils
+Description: Hermes Agent mit Root-Freigabe (ClockworkPi uConsole)
+ Startet Hermes Agent (Nous Research) im Terminal als eigener Benutzer
+ hermes ohne sudo. Root gibt es für den Agenten nur über hermes-root:
+ .
+ Er meldet einen Auftrag an (Ziele, Werkzeuge, Dauer, Zweck), du gibst ihn
+ einmal per Fenster auf dem uConsole-Bildschirm frei. Im Auftrag laufen die
+ Werkzeuge ohne weitere Rückfrage und erreichen per Firewall nur die
+ freigegebenen Ziele; alles andere fragt einzeln nach, ohne Antwort wird
+ abgelehnt. Alle Root-Befehle stehen in /var/log/uconsole-hermes/commands.log.
+ Schließt du Hermes, endet der Auftrag. Updates kommen über apt.

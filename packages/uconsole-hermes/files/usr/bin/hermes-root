@@ -1,0 +1,5 @@
+#!/bin/sh
+# hermes-root – Befehl als root für Hermes Agent (Prüfung + Freigabe: /usr/lib/uconsole-hermes)
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+exec sudo -n /usr/lib/uconsole-hermes/root-run "$@"

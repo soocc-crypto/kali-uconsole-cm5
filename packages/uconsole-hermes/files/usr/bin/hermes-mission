@@ -1,0 +1,5 @@
+#!/bin/sh
+# hermes-mission – Auftrag für Root-Befehle von Hermes Agent anmelden/zeigen/beenden
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+exec sudo -n /usr/lib/uconsole-hermes/mission "$@"

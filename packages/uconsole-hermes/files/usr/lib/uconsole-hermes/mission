@@ -1,0 +1,9 @@
+#!/usr/bin/python3 -I
+# mission – Teil von uconsole-hermes (siehe hermes_guard.py); läuft als root
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+import sys
+sys.dont_write_bytecode = True
+sys.path.insert(0, "/usr/lib/uconsole-hermes")
+import hermes_guard  # noqa: E402
+sys.exit(hermes_guard.mission_main(sys.argv[1:]))

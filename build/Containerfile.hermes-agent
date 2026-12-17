@@ -1,0 +1,10 @@
+# Build-Umgebung für build/hermes-agent.sh: Kali arm64 (läuft auf dem Laptop über qemu),
+# damit der offizielle Hermes-Installer genau die arm64-Werkzeuge (Python, uv, Node, ripgrep,
+# ffmpeg) holt, die auf der uConsole laufen. Wird von hermes-agent.sh automatisch gebaut.
+FROM docker.io/kalilinux/kali-rolling
+
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      ca-certificates curl git xz-utils tar gzip unzip file dpkg-dev \
+      build-essential pkg-config \
+ && rm -rf /var/lib/apt/lists/*

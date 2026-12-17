@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+if [ "$1" = remove ]; then
+    # Laufenden Auftrag beenden, Root-Befehle des Agenten stoppen, Firewall-Regel entfernen
+    rm -f /var/lib/uconsole-hermes/mission.json
+    systemctl stop hermesroot.slice hermesfree.slice >/dev/null 2>&1 || true
+    nft delete table inet uconsole_hermes >/dev/null 2>&1 || true
+fi
+exit 0
