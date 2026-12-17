@@ -1,0 +1,14 @@
+# uconsole-base: Akkuspannung überwachen, bei Unterspannung sauber herunterfahren
+# (bevor der AXP-Chip hart abschaltet). Schwellen: /etc/uconsole/battery-monitor.conf
+[Unit]
+Description=uConsole Akku-Überwachung (Warnung + sauberes Herunterfahren bei Unterspannung)
+After=multi-user.target
+
+[Service]
+Type=simple
+ExecStart=/usr/lib/uconsole/uconsole-battery-monitor
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target

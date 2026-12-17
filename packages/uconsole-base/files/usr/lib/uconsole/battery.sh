@@ -44,3 +44,40 @@ akku_setzen() {
     done
     sync
 }
+
+# --- Spannungsüberwachung (uconsole-battery-monitor) --------------------------------------
+# Warnt und fährt bei Unterspannung sauber herunter, bevor der AXP-Chip hart abschaltet.
+AKKU_MONITOR_CONF=${AKKU_MONITOR_CONF:-/etc/uconsole/battery-monitor.conf}
+AKKU_BAT=${AKKU_BAT:-/sys/class/power_supply/axp20x-battery}
+AKKU_SCHWELLE_MIN=3350      # nicht tiefer – Hardware schaltet bei ~3300 mV ab
+AKKU_SCHWELLE_MAX=3900
+
+# Aktuelle Klemmenspannung in mV (leer, falls nicht lesbar)
+akku_spannung_mv() {
+    local uv
+    uv=$(cat "$AKKU_BAT/voltage_now" 2>/dev/null) || return 1
+    echo $(( uv / 1000 ))
+}
+
+# Eine Schwelle aus der Konfig lesen. $1 = WARN_MV oder SHUTDOWN_MV
+akku_schwelle_lesen() {
+    sed -n "s/^[[:space:]]*$1=\([0-9]\+\).*/\1/p" "$AKKU_MONITOR_CONF" 2>/dev/null | head -1
+}
+
+# Gültige Schwelle? (ganze Zahl im erlaubten Bereich)
+akku_schwelle_gueltig() {
+    [[ $1 =~ ^[0-9]+$ ]] && [ "$1" -ge "$AKKU_SCHWELLE_MIN" ] && [ "$1" -le "$AKKU_SCHWELLE_MAX" ]
+}
+
+# Eine Schwelle setzen und den Monitor neu starten. $1 = WARN_MV|SHUTDOWN_MV, $2 = mV
+akku_schwelle_setzen() {
+    local key=$1 wert=$2
+    akku_schwelle_gueltig "$wert" || return 1
+    [ -f "$AKKU_MONITOR_CONF" ] || { mkdir -p "$(dirname "$AKKU_MONITOR_CONF")"; : > "$AKKU_MONITOR_CONF"; }
+    if grep -q "^[[:space:]]*$key=" "$AKKU_MONITOR_CONF"; then
+        sed -i -E "s/^[[:space:]]*$key=.*/$key=$wert/" "$AKKU_MONITOR_CONF"
+    else
+        echo "$key=$wert" >> "$AKKU_MONITOR_CONF"
+    fi
+    systemctl restart uconsole-battery-monitor.service >/dev/null 2>&1 || true
+}

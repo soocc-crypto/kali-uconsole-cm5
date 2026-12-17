@@ -84,6 +84,20 @@ battery_question=Kapazität EINER Zelle in mAh (%s–%s).\nDie uConsole hat %s Z
 battery_invalid=Bitte eine Zahl zwischen %s und %s eingeben.
 battery_failed=Konnte die config.txt nicht ändern.
 battery_done=Gespeichert. Wirksam nach dem nächsten Neustart.
+battery_voltage=aktuell %s
+battery_capacity=Kapazität je Zelle
+battery_warn=Warnschwelle
+battery_shutdown=Abschaltschwelle
+battery_mv_question=Schwelle in mV (%s–%s).\n\nDie Hardware schaltet bei ~3300 mV hart ab – mit Abstand darüber bleiben. Empfehlung: Warnung 3550, Abschalten 3450.
+battery_mv_invalid=Bitte eine Zahl zwischen %s und %s (mV) eingeben.
+battery_mv_done=Gespeichert. Die Überwachung läuft mit dem neuen Wert.
+battery_mv_order=Die Warnschwelle muss über der Abschaltschwelle liegen.
+battery_calibrate=Akku kalibrieren (einmal leerfahren)
+battery_apply=Messung übernehmen
+battery_cal_q=Akku jetzt kalibrieren?\n\nDie uConsole fährt den Akku mit geringer, gleichmäßiger Last (unter 1 A) leer und protokolliert dabei. Am Tiefpunkt fährt sie automatisch sauber herunter – das dauert einige Stunden.\n\nVorher VOLL laden und das Ladegerät abziehen. Danach wieder laden und „Messung übernehmen" wählen.
+battery_cal_run=Kalibrierung läuft – der Akku wird leergefahren. Nicht ans Ladegerät hängen. Die uConsole fährt am Ende selbst herunter. Abbrechen mit Strg-C.
+battery_cal_none=Keine Kalibrier-Messung gefunden. Erst „Akku kalibrieren" laufen lassen.
+battery_cal_result=Gemessene Kapazität: %s mAh je Zelle.\n\nÜbernehmen oder anpassen:
 
 # Software → LoRa-Mesh
 software_select=Programme auswählen (installieren/entfernen)

@@ -1,0 +1,76 @@
+#!/bin/bash
+# uconsole-akku-kalibrierung – misst die echte Akkukapazität per Coulomb-Zählung.
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Jeder Akku ist etwas anders, darum fährt jeder Nutzer seinen einmal leer: das hier
+# legt eine gleichmäßige Last an und protokolliert Spannung/Strom; der Akku-Monitor
+# (uconsole-battery-monitor) fährt am Tiefpunkt sauber herunter. Danach rechnet
+# "auswerten" aus dem Protokoll die Vollkapazität je Zelle für batt_uah aus.
+#
+#   uconsole-akku-kalibrierung start [lastprozesse]   # leerfahren + protokollieren
+#   uconsole-akku-kalibrierung auswerten              # mAh je Zelle aus letzter Messung
+
+set -u
+export LC_ALL=C
+
+BAT=/sys/class/power_supply/axp20x-battery
+LOGDIR=/var/log/uconsole
+LATEST="$LOGDIR/akku-kalibrierung-latest.csv"
+INTERVALL=20
+# Annahme: am ausgewogenen Abschaltpunkt (~3,45 V) sind noch ~15 % Rest, Start nahe voll.
+RESERVE=0.85
+ZELLEN=2
+
+befehl=${1:-}
+case "$befehl" in
+  start)
+    # Standard 0 Zusatzlast: nur Grundlast (~0,85 A) -> bleibt unter 1 A, kleiner Sag,
+    # tiefere/sauberere Messung. Mehr Prozesse nur, wenn ausdruecklich gewuenscht.
+    worker=${2:-0}
+    [ -r "$BAT/voltage_now" ] || { echo "Akku-Pfad $BAT fehlt."; exit 1; }
+    mkdir -p "$LOGDIR"
+    csv="$LOGDIR/akku-kalibrierung-$(date +%Y%m%d-%H%M).csv"
+    setterm -blank 0 -powerdown 0 2>/dev/null || true
+
+    pids=""; i=0
+    while [ "$i" -lt "$worker" ]; do ( while :; do :; done ) & pids="$pids $!"; i=$((i+1)); done
+    trap 'kill $pids 2>/dev/null' EXIT INT TERM
+
+    echo "sekunden,spannung_V,strom_A,prozent,entnommen_mAh,status" > "$csv"
+    cp -f "$csv" "$LATEST" 2>/dev/null || true
+    echo "Kalibrierung laeuft -> $csv"
+    echo "Akku wird gleichmaessig leergefahren; am Tiefpunkt faehrt die uConsole sauber herunter."
+    echo "NICHT ans Ladegeraet haengen. Abbrechen mit Strg-C."
+
+    start=$(date +%s); letzte=$start; mah=0
+    while :; do
+        sleep "$INTERVALL"
+        uv=$(cat "$BAT/voltage_now" 2>/dev/null) || break
+        iu=$(cat "$BAT/current_now" 2>/dev/null) || break
+        st=$(cat "$BAT/status" 2>/dev/null)
+        cap=$(cat "$BAT/capacity" 2>/dev/null)
+        now=$(date +%s)
+        V=$(awk "BEGIN{printf \"%.3f\", $uv/1000000}")
+        A=$(awk "BEGIN{a=$iu/1000000; if(a<0)a=-a; printf \"%.3f\", a}")
+        dt=$((now - letzte)); letzte=$now
+        # Nur im Akkubetrieb zur entnommenen Menge zaehlen.
+        [ "$st" = Discharging ] && mah=$(awk "BEGIN{printf \"%.1f\", $mah + $A*1000*$dt/3600}")
+        echo "$((now - start)),$V,$A,$cap,$mah,$st" >> "$csv"
+        cp -f "$csv" "$LATEST" 2>/dev/null || true
+        sync
+    done
+    ;;
+
+  auswerten)
+    [ -f "$LATEST" ] || { echo ""; exit 1; }
+    last=$(awk -F, 'END{print $5}' "$LATEST" 2>/dev/null)
+    case "$last" in ''|*[!0-9.]*) echo ""; exit 1 ;; esac
+    # Vollkapazitaet je Zelle = entnommen / Reserve / Zellen
+    awk -v m="$last" -v r="$RESERVE" -v z="$ZELLEN" 'BEGIN{ printf "%d\n", int((m/r)/z + 0.5) }'
+    ;;
+
+  *)
+    echo "Aufruf: $0 start [lastprozesse] | auswerten" >&2
+    exit 2 ;;
+esac

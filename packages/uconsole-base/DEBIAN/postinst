@@ -37,6 +37,10 @@ if [ "$1" = configure ]; then
     # Übernahme neuer Kernel nach dem Probestart immer aktiv
     systemctl enable uconsole-kernel-commit.service >/dev/null 2>&1 || true
 
+    # Akku-Überwachung (Warnung + sauberes Herunterfahren bei Unterspannung) aktiv
+    systemctl enable uconsole-battery-monitor.service >/dev/null 2>&1 || true
+    systemctl start uconsole-battery-monitor.service >/dev/null 2>&1 || true
+
     if [ -d /run/systemd/system ]; then
         systemctl daemon-reload || true
         udevadm control --reload 2>/dev/null || true

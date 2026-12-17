@@ -84,6 +84,20 @@ battery_question=Capacity of ONE cell in mAh (%s–%s).\nThe uConsole has %s cel
 battery_invalid=Please enter a number between %s and %s.
 battery_failed=Could not change config.txt.
 battery_done=Saved. Takes effect after the next restart.
+battery_voltage=now %s
+battery_capacity=Capacity per cell
+battery_warn=Warning threshold
+battery_shutdown=Shutdown threshold
+battery_mv_question=Threshold in mV (%s–%s).\n\nThe hardware cuts off hard at ~3300 mV – keep a margin above it. Recommended: warning 3550, shutdown 3450.
+battery_mv_invalid=Please enter a number between %s and %s (mV).
+battery_mv_done=Saved. The monitor is now using the new value.
+battery_mv_order=The warning threshold must be above the shutdown threshold.
+battery_calibrate=Calibrate battery (run down once)
+battery_apply=Apply measurement
+battery_cal_q=Calibrate the battery now?\n\nThe uConsole runs the battery down under a low, steady load (under 1 A) and logs it. At the low point it shuts down cleanly on its own – this takes a few hours.\n\nCharge FULL first and unplug the charger. Afterwards charge again and choose "Apply measurement".
+battery_cal_run=Calibration running – the battery is being drained. Do not plug in the charger. The uConsole shuts down on its own at the end. Cancel with Ctrl-C.
+battery_cal_none=No calibration measurement found. Run "Calibrate battery" first.
+battery_cal_result=Measured capacity: %s mAh per cell.\n\nApply or adjust:
 
 # Software → LoRa mesh
 software_select=Select programs (install/remove)

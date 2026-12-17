@@ -1,0 +1,75 @@
+#!/bin/bash
+# uconsole-battery-monitor – überwacht die Akkuspannung und fährt bei Unterspannung
+# sauber herunter, bevor der AXP-Chip hart abschaltet.
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Warum über die Spannung und nicht über Prozent: der AXP228-Gauge ist träge und zeigt
+# zu lange 100 %. Die KLEMMENSPANNUNG dagegen sackt unter Last sofort ab – so fahren wir
+# unter hoher Last früher herunter (wenn die Absturzgefahr groß ist) und unter leichter
+# Last erst später. Die Hardware schaltet bei ~3,30 V hart ab; wir halten Abstand.
+#
+# Schwellen und Takt stehen in /etc/uconsole/battery-monitor.conf.
+
+BAT=/sys/class/power_supply/axp20x-battery
+CONF=/etc/uconsole/battery-monitor.conf
+
+# Standardwerte (werden von der Konfigdatei überschrieben)
+WARN_MV=3550          # Warnung ab dieser Klemmenspannung
+SHUTDOWN_MV=3450      # sauberes Herunterfahren ab dieser Klemmenspannung
+INTERVALL=20          # Sekunden zwischen Messungen
+NACHEINANDER=2        # so viele Messungen unter der Schwelle vor dem Abschalten (gegen Spitzen)
+WARN_WIEDER=300       # Warnung frühestens alle N Sekunden wiederholen
+
+[ -r "$CONF" ] && . "$CONF"
+
+[ -r "$BAT/voltage_now" ] || { echo "Akku-Pfad $BAT fehlt – Monitor beendet." >&2; exit 0; }
+
+# Best-effort-Benachrichtigung: an alle Terminals (wall) und, wenn möglich, als
+# Desktop-Meldung an den grafischen Nutzer.
+benachrichtigen() {
+    local text="$1"
+    echo "uConsole-Akku: $text" | wall 2>/dev/null || true
+    logger -t uconsole-battery "$text" 2>/dev/null || true
+    local u uid
+    u=$(loginctl list-users --no-legend 2>/dev/null | awk '$2!="root"{print $2; exit}')
+    [ -n "$u" ] || return 0
+    uid=$(id -u "$u" 2>/dev/null) || return 0
+    sudo -u "$u" DISPLAY=:0 \
+        DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
+        notify-send -u critical "uConsole-Akku" "$text" 2>/dev/null || true
+}
+
+unten=0
+letzte_warnung=0
+while :; do
+    sleep "$INTERVALL"
+    [ -r "$BAT/voltage_now" ] || continue
+    status=$(cat "$BAT/status" 2>/dev/null)
+    # Am Netz/beim Laden nichts tun.
+    if [ "$status" != Discharging ]; then
+        unten=0
+        continue
+    fi
+    uv=$(cat "$BAT/voltage_now" 2>/dev/null) || continue
+    mv=$(( uv / 1000 ))
+
+    if [ "$mv" -le "$SHUTDOWN_MV" ]; then
+        unten=$(( unten + 1 ))
+        if [ "$unten" -ge "$NACHEINANDER" ]; then
+            benachrichtigen "Akku kritisch (${mv} mV). Die uConsole fährt jetzt herunter."
+            sleep 5
+            systemctl poweroff
+            exit 0
+        fi
+    elif [ "$mv" -le "$WARN_MV" ]; then
+        unten=0
+        jetzt=$(date +%s)
+        if [ $(( jetzt - letzte_warnung )) -ge "$WARN_WIEDER" ]; then
+            benachrichtigen "Akku niedrig (${mv} mV). Bitte bald laden."
+            letzte_warnung=$jetzt
+        fi
+    else
+        unten=0
+    fi
+done

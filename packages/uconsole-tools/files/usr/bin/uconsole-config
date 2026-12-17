@@ -645,23 +645,60 @@ akku_anzeige() {
     else printf '%s × %s mAh (%s)' "$AKKU_ZELLEN" "$AKKU_STANDARD_MAH" "$(t default)"; fi
 }
 
-akku() {   # Kapazität je Zelle eingeben oder Standard; wirkt nach dem Neustart
-    local w wert jetzt
-    jetzt=$(akku_lesen)
-    w=$(wt --menu "$(t battery): $(akku_anzeige)\n\n$(t battery_info)" 15 $M 2 \
-        eingeben "$(t battery_enter)" \
-        standard "$(tf battery_default "$AKKU_STANDARD_MAH")") || return
-    if [ "$w" = eingeben ]; then
-        while true; do
-            wert=$(wt --inputbox "$(tf battery_question "$AKKU_MIN_MAH" "$AKKU_MAX_MAH" "$AKKU_ZELLEN")" 11 $M "${jetzt:-}") || return
-            akku_gueltig "$wert" && break
-            nachricht "$(tf battery_invalid "$AKKU_MIN_MAH" "$AKKU_MAX_MAH")" 8
-        done
-    else
-        wert=standard
-    fi
-    akku_setzen "$wert" || { nachricht "$(t battery_failed)" 8; return; }
-    frage "$(t battery_done)\n\n$(t kernel_reboot)" 10 && systemctl reboot
+akku() {   # Kapazität je Zelle, Spannungsschwellen für Warnung/Abschaltung
+    local w wert jetzt spg warn sd key cur
+    while true; do
+        jetzt=$(akku_lesen)
+        spg=$(akku_spannung_mv); [ -n "$spg" ] && spg="${spg} mV" || spg="—"
+        warn=$(akku_schwelle_lesen WARN_MV)
+        sd=$(akku_schwelle_lesen SHUTDOWN_MV)
+        w=$(wt --menu "$(t battery): $(akku_anzeige)   ($(tf battery_voltage "$spg"))\n\n$(t battery_info)" 20 $M 6 \
+            kapazitaet  "$(t battery_capacity): $(akku_anzeige)" \
+            kalibrieren "$(t battery_calibrate)" \
+            uebernehmen "$(t battery_apply)" \
+            warn        "$(t battery_warn): ${warn:-?} mV" \
+            shutdown    "$(t battery_shutdown): ${sd:-?} mV" \
+            standard    "$(tf battery_default "$AKKU_STANDARD_MAH")") || return
+        case "$w" in
+          kapazitaet)
+            while true; do
+                wert=$(wt --inputbox "$(tf battery_question "$AKKU_MIN_MAH" "$AKKU_MAX_MAH" "$AKKU_ZELLEN")" 11 $M "${jetzt:-}") || break
+                akku_gueltig "$wert" || { nachricht "$(tf battery_invalid "$AKKU_MIN_MAH" "$AKKU_MAX_MAH")" 8; continue; }
+                akku_setzen "$wert" || { nachricht "$(t battery_failed)" 8; break; }
+                frage "$(t battery_done)\n\n$(t kernel_reboot)" 10 && systemctl reboot
+                break
+            done ;;
+          kalibrieren)
+            frage "$(t battery_cal_q)" 18 || continue
+            clear
+            echo "$(t battery_cal_run)"; echo
+            /usr/lib/uconsole/uconsole-akku-kalibrierung start ;;
+          uebernehmen)
+            wert=$(/usr/lib/uconsole/uconsole-akku-kalibrierung auswerten)
+            [ -n "$wert" ] || { nachricht "$(t battery_cal_none)" 8; continue; }
+            while true; do
+                wert=$(wt --inputbox "$(tf battery_cal_result "$wert")" 12 $M "$wert") || break
+                akku_gueltig "$wert" || { nachricht "$(tf battery_invalid "$AKKU_MIN_MAH" "$AKKU_MAX_MAH")" 8; continue; }
+                akku_setzen "$wert" || { nachricht "$(t battery_failed)" 8; break; }
+                frage "$(t battery_done)\n\n$(t kernel_reboot)" 10 && systemctl reboot
+                break
+            done ;;
+          warn|shutdown)
+            [ "$w" = warn ] && { key=WARN_MV; cur=$warn; } || { key=SHUTDOWN_MV; cur=$sd; }
+            while true; do
+                wert=$(wt --inputbox "$(tf battery_mv_question "$AKKU_SCHWELLE_MIN" "$AKKU_SCHWELLE_MAX")" 12 $M "${cur:-}") || break
+                akku_schwelle_gueltig "$wert" || { nachricht "$(tf battery_mv_invalid "$AKKU_SCHWELLE_MIN" "$AKKU_SCHWELLE_MAX")" 8; continue; }
+                if [ "$key" = WARN_MV ] && [ -n "$sd" ] && [ "$wert" -le "$sd" ]; then
+                    nachricht "$(t battery_mv_order)" 8; continue; fi
+                if [ "$key" = SHUTDOWN_MV ] && [ -n "$warn" ] && [ "$wert" -ge "$warn" ]; then
+                    nachricht "$(t battery_mv_order)" 8; continue; fi
+                akku_schwelle_setzen "$key" "$wert" && nachricht "$(t battery_mv_done)" 8 || nachricht "$(t battery_failed)" 8
+                break
+            done ;;
+          standard)
+            akku_setzen standard && { frage "$(t battery_done)\n\n$(t kernel_reboot)" 10 && systemctl reboot; } || nachricht "$(t battery_failed)" 8 ;;
+        esac
+    done
 }
 
 standort() {   # Heimatposition für Flugradar, gpredict … (GPS hat Vorrang, dies ist der Rückfall)
