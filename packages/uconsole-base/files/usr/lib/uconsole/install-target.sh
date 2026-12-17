@@ -161,7 +161,13 @@ ziel_verschluesseln_einrichten() {
     mount --bind /sys  "$wurzel/sys"
     mount --bind /dev  "$wurzel/dev"
     mount --bind /dev/pts "$wurzel/dev/pts"
-    chroot "$wurzel" update-initramfs -c -k "$ver"; rc=$?
+    # -c scheitert, wenn das kopierte System schon ein initrd dieser Version mitbringt
+    # (z. B. weil auf der Quelle die Fernentsperrung eingerichtet war) -> dann -u.
+    if [ -f "$wurzel/boot/initrd.img-$ver" ]; then
+        chroot "$wurzel" update-initramfs -u -k "$ver"; rc=$?
+    else
+        chroot "$wurzel" update-initramfs -c -k "$ver"; rc=$?
+    fi
     umount "$wurzel/dev/pts" "$wurzel/dev" "$wurzel/sys" "$wurzel/proc" 2>/dev/null
     [ $rc -eq 0 ] && [ -f "$wurzel/boot/initrd.img-$ver" ] || { echo "initramfs-Bau im Ziel fehlgeschlagen" >&2; return 1; }
     cp "$wurzel/boot/initrd.img-$ver" "$ZIEL_MNT/boot/initramfs_2712" || return 1
