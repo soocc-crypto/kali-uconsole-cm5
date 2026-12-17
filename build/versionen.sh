@@ -16,13 +16,18 @@ set -uo pipefail
 export LC_ALL=C
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-MD=0; [[ ${1:-} == --markdown ]] && MD=1
+MD=0; JSON=0
+case ${1:-} in
+    --markdown) MD=1 ;;
+    --neu)      JSON=1 ;;   # nur die neuen, als JSON (für die Matrix in GitHub Actions)
+esac
 
 # Tags, die kein Versionsstand sind (Datums-Tags, Vorabversionen, Hilfs-Tags)
 AUSSCHLUSS='^v?20[0-9][0-9][0-9.]|(^|[-.])(rc|alpha|beta|pre|preview|nightly|waived)'
 
 neues=0; fehler=0
 zeilen=()
+neu_json=()   # je Eintrag: Skriptname, Variable, neue Version
 
 # Neuesten brauchbaren Tag eines Repos holen
 neuester_tag() {
@@ -51,6 +56,7 @@ pruefe_tag() {   # Anzeigename Skript Variable [Tag-Muster]
         zeilen+=("$name|$ist|$soll|aktuell")
     else
         zeilen+=("$name|$ist|$soll|**NEU**"); neues=1
+        neu_json+=("{\"skript\":\"${skript%.sh}\",\"variable\":\"$var\",\"version\":\"$soll\"}")
     fi
 }
 
@@ -68,6 +74,7 @@ pruefe_commit() {   # Anzeigename Skript Variable
         zeilen+=("$name|${ist:0:10}|${soll:0:10}|aktuell")
     else
         zeilen+=("$name|${ist:0:10}|${soll:0:10}|**NEU** (fester Commit)"); neues=1
+        neu_json+=("{\"skript\":\"${skript%.sh}\",\"variable\":\"$var\",\"version\":\"$soll\"}")
     fi
 }
 
@@ -90,6 +97,11 @@ pruefe_tag    "ZephCore"       zephcore.sh     ZEPHCORE_TAG '^v20[0-9]{6}\.[0-9]
 pruefe_commit "SDR++Brown"     sdrpp-brown.sh  BROWN_COMMIT
 pruefe_commit "Tempest-SDR"    tempest-sdr.sh  TEMPEST_COMMIT
 pruefe_zweig
+
+if (( JSON )); then
+    printf '['; (IFS=,; printf '%s' "${neu_json[*]:-}"); printf ']\n'
+    exit $(( neues ? 1 : 0 ))
+fi
 
 if (( MD )); then
     echo "| Programm | eingebaut | beim Hersteller | Stand |"

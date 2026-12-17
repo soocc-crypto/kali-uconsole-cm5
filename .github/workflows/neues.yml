@@ -1,0 +1,106 @@
+# Ein Knopf für alles, was beim Hersteller neuer ist: prüft zuerst, baut dann jedes betroffene
+# Programm parallel – mit der NEUEN Version, ohne dass vorher eine Datei geändert werden muss.
+# Die .debs hängen danach am Vorab-Release "ci-bau". Signiert wird auf dem Laptop.
+name: Alles Neue bauen
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: neues
+  cancel-in-progress: false
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    outputs:
+      liste: ${{ steps.p.outputs.liste }}
+      anzahl: ${{ steps.p.outputs.anzahl }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          set +e
+          liste=$(./build/versionen.sh --neu)
+          echo "liste=$liste" >> "$GITHUB_OUTPUT"
+          echo "anzahl=$(grep -o '"skript"' <<< "$liste" | wc -l)" >> "$GITHUB_OUTPUT"
+          ./build/versionen.sh >> "$GITHUB_STEP_SUMMARY"
+
+  bauen:
+    needs: pruefen
+    if: needs.pruefen.outputs.anzahl != '0'
+    runs-on: ubuntu-24.04-arm        # nativ arm64, kein qemu
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false               # ein kaputtes Programm hält die anderen nicht auf
+      max-parallel: 3
+      matrix:
+        programm: ${{ fromJSON(needs.pruefen.outputs.liste) }}
+    name: ${{ matrix.programm.skript }} ${{ matrix.programm.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Platz schaffen
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup
+          df -h /
+
+      - name: podman einrichten
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends podman uidmap xz-utils
+          grep -q "^$USER:" /etc/subuid || echo "$USER:200000:65536" | sudo tee -a /etc/subuid
+          grep -q "^$USER:" /etc/subgid || echo "$USER:200000:65536" | sudo tee -a /etc/subgid
+          podman system migrate
+          podman info >/dev/null
+
+      - name: Bauen mit der neuen Version
+        env:
+          VARIABLE: ${{ matrix.programm.variable }}
+          VERSION: ${{ matrix.programm.version }}
+          SKRIPT: ${{ matrix.programm.skript }}
+        run: |
+          export BUILD_DIR="$GITHUB_WORKSPACE/build-platte"
+          mkdir -p "$BUILD_DIR"
+          # Die Build-Skripte nehmen die Version aus der Umgebung (${HERMES_TAG:-…} usw.),
+          # darum muss im Repo nichts geändert werden, um eine neue Version zu probieren.
+          export "$VARIABLE=$VERSION"
+          echo "Baue $SKRIPT mit $VARIABLE=$VERSION"
+          "./build/$SKRIPT.sh"
+
+      - name: Ergebnis anhängen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$GITHUB_WORKSPACE/build-platte/out"
+          dateien=$(find . -name '*.deb' -newermt '-12 hours')
+          [ -n "$dateien" ] || { echo 'Keine .deb gebaut'; exit 1; }
+          ls -lh $dateien
+          gh release view ci-bau >/dev/null 2>&1 || gh release create ci-bau \
+              --prerelease --title 'Bauergebnisse (Actions)' \
+              --notes 'Von GitHub Actions gebaute Pakete. Signiert und veröffentlicht wird auf dem Laptop mit build/repo.sh.'
+          gh release upload ci-bau --clobber $dateien
+          gross=$(find $dateien -size +95M)
+          if [ -n "$gross" ]; then
+              gh release view large-dev >/dev/null 2>&1 || gh release create large-dev \
+                  --prerelease --title 'apt: große Pakete (dev)' --notes 'Große Pakete für apt.'
+              gh release upload large-dev --clobber $gross
+          fi
+
+      - name: Zusammenfassung
+        if: always()
+        run: |
+          echo "### ${{ matrix.programm.skript }} ${{ matrix.programm.version }}" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          ls -lh "$GITHUB_WORKSPACE"/build-platte/out/*/*.deb 2>/dev/null >> "$GITHUB_STEP_SUMMARY" || echo 'nichts gebaut' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+  nichts:
+    needs: pruefen
+    if: needs.pruefen.outputs.anzahl == '0'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo 'Alles aktuell – nichts zu bauen.' >> "$GITHUB_STEP_SUMMARY"
