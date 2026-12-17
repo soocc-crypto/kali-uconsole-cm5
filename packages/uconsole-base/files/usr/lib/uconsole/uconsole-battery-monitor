@@ -23,6 +23,18 @@ WARN_WIEDER=300       # Warnung frühestens alle N Sekunden wiederholen
 
 [ -r "$CONF" ] && . "$CONF"
 
+# Selbsttest: zu einer vorgegebenen Klemmenspannung nur die Entscheidung ausgeben,
+# ohne zu handeln. Aufruf:  uconsole-battery-monitor --selftest <millivolt>
+#   Ausgabe: ok | warnung | abschalten   (benutzt die Schwellen aus der Konfigdatei)
+if [ "${1:-}" = --selftest ]; then
+    mv=${2:-}
+    case $mv in ''|*[!0-9]*) echo "Aufruf: $0 --selftest <millivolt>" >&2; exit 2 ;; esac
+    if [ "$mv" -le "$SHUTDOWN_MV" ]; then echo abschalten
+    elif [ "$mv" -le "$WARN_MV" ]; then echo warnung
+    else echo ok; fi
+    exit 0
+fi
+
 [ -r "$BAT/voltage_now" ] || { echo "Akku-Pfad $BAT fehlt – Monitor beendet." >&2; exit 0; }
 
 # Best-effort-Benachrichtigung: an alle Terminals (wall) und, wenn möglich, als
