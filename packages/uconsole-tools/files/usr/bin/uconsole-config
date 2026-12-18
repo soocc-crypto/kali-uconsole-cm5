@@ -660,7 +660,14 @@ akku() {   # Kapazität je Zelle, Spannungsschwellen für Warnung/Abschaltung
     local w wert jetzt spg warn sd key cur
     while true; do
         jetzt=$(akku_lesen)
-        spg=$(akku_spannung_mv); [ -n "$spg" ] && spg="${spg} mV" || spg="—"
+        # Klemmenspannung in Volt, Dezimalzeichen nach Menüsprache (4,22 V bzw. 4.22 V)
+        spg=$(akku_spannung_mv)
+        if [ -n "$spg" ]; then
+            spg=$(LC_ALL=C awk -v mv="$spg" -v de="$([ "$SPRACHE" = de ] && echo 1 || echo 0)" \
+                  'BEGIN { s = sprintf("%.2f", mv / 1000); if (de) sub(/\./, ",", s); printf "%s V", s }')
+        else
+            spg="—"
+        fi
         warn=$(akku_schwelle_lesen WARN_MV)
         sd=$(akku_schwelle_lesen SHUTDOWN_MV)
         w=$(wt --menu "$(t battery): $(akku_anzeige)   ($(tf battery_voltage "$spg"))" 17 $M 6 \
