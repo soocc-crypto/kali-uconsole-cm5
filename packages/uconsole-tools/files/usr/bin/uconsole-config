@@ -1059,7 +1059,7 @@ tastatur_firmware() {
         menu+=(reserve "$(t keyboard_fw_reserve): $res")
         kbdfw_reserve_vorhanden && menu+=(restore "$(t keyboard_fw_restore)")
         menu+=(ordner "$(t keyboard_fw_folder)")
-        w=$(wt --menu "$(t keyboard_fw): $(kbdfw_status_text)\n\n$(t keyboard_fw_info)" 20 $M $(( ${#dateien[@]} + 4 )) "${menu[@]}") || return
+        w=$(wt --menu "$(t keyboard_fw): $(kbdfw_status_text)\n\n$(tf keyboard_fw_info "$(kbdfw_verzeichnis)")" 20 $M $(( ${#dateien[@]} + 4 )) "${menu[@]}") || return
         case "$w" in
             current) kbd_info ;;
             ordner)  nachricht "$(tf keyboard_fw_folder_msg "$(kbdfw_verzeichnis)")" 14 ;;

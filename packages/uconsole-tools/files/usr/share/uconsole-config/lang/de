@@ -201,7 +201,7 @@ funlock_apply_ok=Fertig. Beim nächsten Start ist die Fernentsperrung aktiv.\n\n
 funlock_apply_err=Das initramfs konnte nicht neu gebaut werden. Bitte das Protokoll prüfen.
 # Tastatur-Firmware
 keyboard_fw=Tastatur-Firmware
-keyboard_fw_info=Lege eine Firmware-Datei (*.bin) in den Ordner und eine davon als Reserve fest. Nach dem Aufspielen testest du die Tastatur per Tastendruck; reagiert sie nicht, wird die Reserve automatisch zurückgespielt.
+keyboard_fw_info=Lege eine Firmware-Datei (*.bin) in den Ordner %s und eine davon als Reserve fest. Nach dem Aufspielen testest du die Tastatur per Tastendruck; reagiert sie nicht, wird die Reserve automatisch zurückgespielt.
 keyboard_fw_flash=Aufspielen: %s
 keyboard_fw_current=Aktuelle Firmware anzeigen
 keyboard_fw_art_stock=Vermutlich die Original-Firmware (Arduino) – die serielle Schnittstelle ist vorhanden.

@@ -201,7 +201,7 @@ funlock_apply_ok=Done. Remote unlock is active from the next boot.\n\n  ssh -p 2
 funlock_apply_err=The initramfs could not be rebuilt. Please check the log.
 # Keyboard firmware
 keyboard_fw=Keyboard firmware
-keyboard_fw_info=Put a firmware file (*.bin) into the folder and set one as the reserve. After flashing you test the keyboard by pressing keys; if it does not respond, the reserve is restored automatically.
+keyboard_fw_info=Put a firmware file (*.bin) into the folder %s and set one as the reserve. After flashing you test the keyboard by pressing keys; if it does not respond, the reserve is restored automatically.
 keyboard_fw_flash=Flash: %s
 keyboard_fw_current=Show current firmware
 keyboard_fw_art_stock=Most likely the stock firmware (Arduino) – the serial interface is present.
