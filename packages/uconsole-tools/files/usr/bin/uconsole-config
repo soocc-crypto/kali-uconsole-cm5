@@ -89,11 +89,12 @@ eintraege() {
 # =============================================================================================
 declare -A NEU=() WEG=()   # id -> "pakete|einrichtung"
 
-# Kali-Listen: hier zeigen wir den echten Paketnamen (immer englisch, danach sucht man auch
-# im Netz) und darunter die Beschreibung des markierten Eintrags in der Menüsprache. Das kann
-# nur dialog (--item-help); whiptail schneidet alles nach einem Zeilenumbruch ab, und beides in
-# eine Zeile passt nicht in 76 Spalten.
-kategorie_auswahl_kali() {   # $1 = Kategorie, $2 = Überschrift
+# Alle Auswahllisten (Kali-Werkzeuge und eigene Software): in der Liste steht der echte
+# Paketname (immer englisch, danach sucht man auch im Netz), darunter die Beschreibung des
+# markierten Eintrags in der Menüsprache. Das kann nur dialog (--item-help); whiptail
+# schneidet alles nach einem Zeilenumbruch ab, und beides in eine Zeile passt nicht in 76
+# Spalten.
+kategorie_auswahl() {   # $1 = Kategorie, $2 = Überschrift
     local zeilen=() id pakete setup text liste=() max=0 h w zeilenzahl kopf wahl
     mapfile -t zeilen < <(eintraege "$1")
     [ ${#zeilen[@]} -gt 0 ] || { nachricht "$(t empty_category)" 8; return; }
@@ -127,39 +128,6 @@ kategorie_auswahl_kali() {   # $1 = Kategorie, $2 = Überschrift
     done
 }
 
-kategorie_auswahl() {   # $1 = Kategorie, $2 = Überschrift
-    local zeilen=() id pakete setup text wahl
-    mapfile -t zeilen < <(eintraege "$1")
-    [ ${#zeilen[@]} -gt 0 ] || { nachricht "$(t empty_category)" 8; return; }
-    local liste=() max=0
-    for z in "${zeilen[@]}"; do
-        IFS='|' read -r id pakete setup text <<< "$z"
-        [ ${#text} -gt $max ] && max=${#text}
-    done
-    for z in "${zeilen[@]}"; do
-        IFS='|' read -r id pakete setup text <<< "$z"
-        local an=OFF
-        if [ -n "${NEU[$id]:-}" ]; then an=ON
-        elif [ -n "${WEG[$id]:-}" ]; then an=OFF
-        elif eintrag_da "$pakete"; then an=ON; fi
-        liste+=("$id" "$text" "$an")
-    done
-    # Fenster so breit wie der Text (Rahmen + Kästchen + Abstand); der Paketname steht nicht
-    # mehr in der Liste – er machte die Zeilen zu breit und half dem Nutzer nicht.
-    local h=$(( ${#zeilen[@]} + 9 )) w=$(( max + 13 )) kopf
-    kopf=$(t checklist_help); [ $(( ${#kopf} + 6 )) -gt $w ] && w=$(( ${#kopf} + 6 ))
-    [ $h -gt 24 ] && h=24; [ $w -gt "$B" ] && w=$B
-    wahl=$(wt --checklist "$2\n$kopf" $h $w $(( h - 9 )) "${liste[@]}") || return
-    for z in "${zeilen[@]}"; do
-        IFS='|' read -r id pakete setup text <<< "$z"
-        unset "NEU[$id]" "WEG[$id]"
-        if [[ $wahl == *"\"$id\""* ]]; then
-            eintrag_da "$pakete" || NEU[$id]="$pakete|$setup|$1"
-        else
-            eintrag_da "$pakete" && WEG[$id]="$pakete|$setup|$1"
-        fi
-    done
-}
 
 vorgemerkt() { printf '%s: +%d / -%d' "$(t selected)" "${#NEU[@]}" "${#WEG[@]}"; }
 
@@ -223,7 +191,7 @@ menue_kali() {
             los         "$(t apply)") || return
         case "$w" in
             los) ausfuehren && return ;;
-            *)   kategorie_auswahl_kali "$w" "$(t "cat_${w#kali-}")" ;;
+            *)   kategorie_auswahl "$w" "$(t "cat_${w#kali-}")" ;;
         esac
     done
 }
