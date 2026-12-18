@@ -116,7 +116,9 @@ kategorie_auswahl() {   # $1 = Kategorie, $2 = Überschrift
     kopf=$(t checklist_help); [ $(( ${#kopf} + 6 )) -gt $w ] && w=$(( ${#kopf} + 6 ))
     [ $h -gt 24 ] && h=24; [ $w -gt "$B" ] && w=$B
     zeilenzahl=$(( h - 9 ))
-    wahl=$(dialog --stdout --separate-output --no-tags --item-help \
+    # --no-hot-list: ohne das färbt dialog den ersten Buchstaben jedes Eintrags als Sprungtaste
+    # ein, die Namen wären dann zweifarbig.
+    wahl=$(dialog --stdout --separate-output --no-tags --no-hot-list --item-help \
                   --title "$TITEL" --checklist "$2\n$kopf" "$h" "$w" "$zeilenzahl" "${liste[@]}") || return
     for z in "${zeilen[@]}"; do
         IFS='|' read -r id pakete setup name text <<< "$z"
