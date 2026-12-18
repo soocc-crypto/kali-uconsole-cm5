@@ -870,6 +870,35 @@ CONF
     fi
 }
 
+# --- Startreihenfolge: Standard ist SD-Karte zuerst (Karte raus = NVMe startet). Wer die
+#     Karte stecken lassen und trotzdem von der NVMe starten will, dreht es hier um. ------
+bootorder_text() {
+    case "$(eeprom_bootreihenfolge 2>/dev/null)" in
+        "$EEPROM_NVME_ZUERST") t bootorder_nvme ;;
+        "$EEPROM_SD_ZUERST")   t bootorder_sd ;;
+        "")                    t bootorder_unknown ;;
+        *)                     eeprom_bootreihenfolge ;;
+    esac
+}
+
+bootorder_umschalten() {
+    local jetzt ziel
+    jetzt=$(eeprom_bootreihenfolge 2>/dev/null)
+    [ -n "$jetzt" ] || { nachricht "$(t bootorder_noread)" 9; return; }
+    if [ "$jetzt" = "$EEPROM_NVME_ZUERST" ]; then
+        frage "$(t bootorder_sd_q)" 14 || return
+        ziel=$EEPROM_SD_ZUERST
+    else
+        frage "$(t bootorder_nvme_q)" 14 || return
+        ziel=$EEPROM_NVME_ZUERST
+    fi
+    if eeprom_bootreihenfolge_setzen "$ziel"; then
+        nachricht "$(t bootorder_done)" 9
+    else
+        nachricht "$(t bootorder_fail)" 9
+    fi
+}
+
 # --- Update-Benachrichtigung: kurz nach dem Start einmal nachsehen, ob Aktualisierungen
 #     bereitstehen, und melden. Kali meldet das von sich aus nicht. ------------------------
 UPDATE_TIMER=uconsole-update-check.timer
@@ -1046,9 +1075,8 @@ nvme_umzug() {   # laufendes SD-System auf die NVMe kopieren (nutzt install-targ
     frage "$(t nvme_final_q)" 10 || return
     kopf "$(t nvme_move)"
     if ziel_auf_nvme_installieren "$nvme" "" "$luks_pw" behalten; then
-        eeprom_nvme_zuerst || true
         weiter
-        frage "$(t nvme_done)\n\n$(t kernel_reboot)" 13 && systemctl reboot
+        frage "$(t nvme_done)\n\n$(t nvme_poweroff_q)" 14 && systemctl poweroff
     else
         weiter; nachricht "$(t nvme_fail)" 10
     fi
@@ -1073,6 +1101,7 @@ menue_system() {
             hack      "$(t hack): $(hack_text)" \
             macrand   "$(t macrand): $(macrand_text)" \
             updates   "$(t updates): $(updates_text)" \
+            bootorder "$(t bootorder): $(bootorder_text)" \
             "${extra[@]}") || return
         case "$w" in
             snapshots) schnappschuesse ;;
@@ -1087,6 +1116,7 @@ menue_system() {
             hack)      hack_umschalten ;;
             macrand)   macrand_umschalten ;;
             updates)   updates_umschalten ;;
+            bootorder) bootorder_umschalten ;;
             funlock)   fernentsperrung ;;
             nvme)      nvme_umzug ;;
         esac

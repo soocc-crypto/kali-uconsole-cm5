@@ -181,16 +181,34 @@ ziel_aushaengen() {
     return 0
 }
 
-# Startreihenfolge im EEPROM: NVMe zuerst, dann SD-Karte, dann USB (0xf416).
+# Startreihenfolge im EEPROM. Die Ziffern werden von rechts gelesen:
+#   1 = SD-Karte, 4 = USB, 6 = NVMe, f = von vorn versuchen
+#
+# Standard ist SD-Karte ZUERST (0xf461): Steckt keine startfähige SD-Karte, startet die NVMe –
+# man nimmt die Karte also einfach heraus. Steckt eine mit Image, will man meist genau davon
+# starten (Notfall, Neuinstallation); eine reine Daten-SD-Karte startet ohnehin nicht.
+# Umstellen nur im Menü (uconsole-config → System → Startreihenfolge); weder die
+# Ersteinrichtung noch der NVMe-Umzug ändern sie von sich aus.
+EEPROM_SD_ZUERST=0xf461
+EEPROM_NVME_ZUERST=0xf416
+
+# Aktuelle Startreihenfolge ausgeben (leer, wenn nicht lesbar)
+eeprom_bootreihenfolge() {
+    command -v rpi-eeprom-config >/dev/null || return 1
+    rpi-eeprom-config 2>/dev/null | sed -n 's/^BOOT_ORDER=//p' | head -1
+}
+
+# Startreihenfolge setzen. $1 = Wert, z. B. $EEPROM_SD_ZUERST
 # Rückgabe: 0 = gesetzt (wirkt beim nächsten Start), 1 = Werkzeug fehlt, 2 = fehlgeschlagen
-eeprom_nvme_zuerst() {
+eeprom_bootreihenfolge_setzen() {
+    local wert=$1
     command -v rpi-eeprom-config >/dev/null || return 1
     local tmp; tmp=$(mktemp)
     rpi-eeprom-config > "$tmp" 2>/dev/null || { rm -f "$tmp"; return 2; }
     if grep -q '^BOOT_ORDER=' "$tmp"; then
-        sed -i 's/^BOOT_ORDER=.*/BOOT_ORDER=0xf416/' "$tmp"
+        sed -i "s/^BOOT_ORDER=.*/BOOT_ORDER=$wert/" "$tmp"
     else
-        echo "BOOT_ORDER=0xf416" >> "$tmp"
+        echo "BOOT_ORDER=$wert" >> "$tmp"
     fi
     rpi-eeprom-config --apply "$tmp" >/dev/null 2>&1 || { rm -f "$tmp"; return 2; }
     rm -f "$tmp"

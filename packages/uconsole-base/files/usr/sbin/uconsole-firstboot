@@ -158,23 +158,16 @@ frage_ziel() {
         ZIEL=sd; return 0
     fi
 
-    local eeprom text
-    eeprom_nvme_zuerst; eeprom=$?
-    log "EEPROM NVMe zuerst: $eeprom"
-    case $eeprom in
-        0) text=$(t "Die uConsole startet ab jetzt von der NVMe. Die SD-Karte kann stecken bleiben – sie wird nur genutzt, wenn die NVMe nicht startet." \
-                    "From now on the uConsole starts from the NVMe. The SD card can stay inserted – it is only used if the NVMe does not start.") ;;
-        *) text=$(t "Die Startreihenfolge konnte nicht umgestellt werden.\n\nBitte nach dem Ausschalten die SD-Karte herausnehmen, dann startet die uConsole von der NVMe." \
-                    "The boot order could not be changed.\n\nPlease remove the SD card after powering off, then the uConsole starts from the NVMe.") ;;
-    esac
+    # Die Startreihenfolge bleibt, wie sie ist: SD-Karte zuerst, NVMe danach. Man nimmt die
+    # Karte heraus, dann startet die NVMe. Umstellen geht im Menü
+    # (uconsole-config → System → Startreihenfolge).
+    local text
+    text=$(t "Bitte jetzt die SD-Karte herausnehmen. Danach startet die uConsole von der NVMe und die Einrichtung geht dort weiter.\n\nDie SD-Karte bleibt als Notfall- und Installationskarte unverändert: Steckt sie wieder, startet die uConsole wieder von ihr." \
+             "Please remove the SD card now. The uConsole then starts from the NVMe and setup continues there.\n\nThe SD card stays unchanged as a rescue and install card: insert it again and the uConsole boots from it again.")
+    log "Startreihenfolge unveraendert gelassen (SD zuerst)"
     sync
-    if [ "$eeprom" = 0 ]; then
-        meldung "$(t "Installation auf die NVMe fertig." "Installation to the NVMe done.")\n\n$text\n\n$(t "Neustart …" "Restarting …")"
-        systemctl reboot
-    else
-        meldung "$(t "Installation auf die NVMe fertig." "Installation to the NVMe done.")\n\n$text\n\n$(t "Die uConsole schaltet sich jetzt aus." "The uConsole will now power off.")"
-        systemctl poweroff
-    fi
+    meldung "$(t "Installation auf die NVMe fertig." "Installation to the NVMe done.")\n\n$text\n\n$(t "Die uConsole schaltet sich jetzt aus." "The uConsole will now power off.")"
+    systemctl poweroff
     exit 0
 }
 
