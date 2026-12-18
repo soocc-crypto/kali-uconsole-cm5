@@ -89,6 +89,44 @@ eintraege() {
 # =============================================================================================
 declare -A NEU=() WEG=()   # id -> "pakete|einrichtung"
 
+# Kali-Listen: hier zeigen wir den echten Paketnamen (immer englisch, danach sucht man auch
+# im Netz) und darunter die Beschreibung des markierten Eintrags in der Menüsprache. Das kann
+# nur dialog (--item-help); whiptail schneidet alles nach einem Zeilenumbruch ab, und beides in
+# eine Zeile passt nicht in 76 Spalten.
+kategorie_auswahl_kali() {   # $1 = Kategorie, $2 = Überschrift
+    local zeilen=() id pakete setup text liste=() max=0 h w zeilenzahl kopf wahl
+    mapfile -t zeilen < <(eintraege "$1")
+    [ ${#zeilen[@]} -gt 0 ] || { nachricht "$(t empty_category)" 8; return; }
+    for z in "${zeilen[@]}"; do
+        IFS='|' read -r id pakete setup text <<< "$z"
+        [ ${#pakete} -gt $max ] && max=${#pakete}
+    done
+    for z in "${zeilen[@]}"; do
+        IFS='|' read -r id pakete setup text <<< "$z"
+        local an=off
+        if [ -n "${NEU[$id]:-}" ]; then an=on
+        elif [ -n "${WEG[$id]:-}" ]; then an=off
+        elif eintrag_da "$pakete"; then an=on; fi
+        # Kennung (unsichtbar) | Paketname (sichtbar) | Haken | Beschreibung (Hilfezeile)
+        liste+=("$id" "$pakete" "$an" "$text")
+    done
+    h=$(( ${#zeilen[@]} + 9 )); w=$(( max + 13 ))
+    kopf=$(t checklist_help); [ $(( ${#kopf} + 6 )) -gt $w ] && w=$(( ${#kopf} + 6 ))
+    [ $h -gt 24 ] && h=24; [ $w -gt "$B" ] && w=$B
+    zeilenzahl=$(( h - 9 ))
+    wahl=$(dialog --stdout --separate-output --no-tags --item-help \
+                  --title "$TITEL" --checklist "$2\n$kopf" "$h" "$w" "$zeilenzahl" "${liste[@]}") || return
+    for z in "${zeilen[@]}"; do
+        IFS='|' read -r id pakete setup text <<< "$z"
+        unset "NEU[$id]" "WEG[$id]"
+        if grep -qxF -- "$id" <<< "$wahl"; then
+            eintrag_da "$pakete" || NEU[$id]="$pakete|$setup|$1"
+        else
+            eintrag_da "$pakete" && WEG[$id]="$pakete|$setup|$1"
+        fi
+    done
+}
+
 kategorie_auswahl() {   # $1 = Kategorie, $2 = Überschrift
     local zeilen=() id pakete setup text wahl
     mapfile -t zeilen < <(eintraege "$1")
@@ -185,7 +223,7 @@ menue_kali() {
             los         "$(t apply)") || return
         case "$w" in
             los) ausfuehren && return ;;
-            *)   kategorie_auswahl "$w" "$(t "cat_${w#kali-}")" ;;
+            *)   kategorie_auswahl_kali "$w" "$(t "cat_${w#kali-}")" ;;
         esac
     done
 }
