@@ -16,6 +16,8 @@ set -uo pipefail
 export LC_ALL=C
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PAGES_URL="${PAGES_URL:-https://soocc-crypto.github.io/kali-uconsole-cm5}"
+KANAL="${KANAL:-dev}"            # Kanal, aus dem die eingebaute Kernelversion gelesen wird
 MD=0; JSON=0
 case ${1:-} in
     --markdown) MD=1 ;;
@@ -78,13 +80,35 @@ pruefe_commit() {   # Anzeigename Skript Variable
     fi
 }
 
-pruefe_zweig() {   # Kernel: nur zur Ansicht, der Zweig bekommt laufend neue Commits
-    local repo zweig kopf
+# Kernel: es gibt keinen festen Tag, sondern einen Zweig. Verglichen wird darum die
+# Kernelversion, die zuletzt in die Paketquelle veröffentlicht wurde, mit der Version
+# am Kopf des Zweigs (steht im Makefile). Gebaut wird der Kernel mit "Kernel bauen",
+# nicht mit "Alles Neue bauen" - deshalb kommt er nicht in neu_json.
+pruefe_zweig() {
+    local repo zweig roh ist soll
     local datei="$REPO_DIR/build/kernel.sh"
     repo=$(sed -n 's/^KERNEL_REPO="${KERNEL_REPO:-\([^}"]*\)}".*/\1/p' "$datei" | head -1)
     zweig=$(sed -n 's/^KERNEL_BRANCH="${KERNEL_BRANCH:-\([^}"]*\)}".*/\1/p' "$datei" | head -1)
-    kopf=$(git ls-remote --heads "$repo" "$zweig" 2>/dev/null | awk '{print $1}')
-    zeilen+=("Kernel ($zweig)|-|${kopf:0:10}|Stand des Zweigs")
+    [[ -n $repo && -n $zweig ]] || { zeilen+=("Kernel|?|?|Angaben nicht gefunden"); fehler=1; return; }
+
+    # Was liegt in der Paketquelle? Jeder Build geht zuerst nach dev.
+    ist=$(curl -fsSL --max-time 30 "$PAGES_URL/dists/$KANAL/main/binary-arm64/Packages" 2>/dev/null \
+            | sed -n 's/^Package: linux-image-\([0-9][^ ]*\)-uconsole$/\1/p' | sort -V | tail -1)
+
+    # Welche Version steht am Kopf des Zweigs?
+    roh=${repo%.git}; roh=${roh/github.com/raw.githubusercontent.com}
+    soll=$(curl -fsSL --max-time 30 "$roh/$zweig/Makefile" 2>/dev/null \
+            | awk -F' *= *' '/^VERSION/{v=$2} /^PATCHLEVEL/{p=$2} /^SUBLEVEL/{s=$2; print v"."p"."s; exit}')
+
+    if [[ -z $soll ]]; then
+        zeilen+=("Kernel ($zweig)|${ist:--}|?|Abfrage fehlgeschlagen"); fehler=1
+    elif [[ -z $ist ]]; then
+        zeilen+=("Kernel ($zweig)|-|$soll|noch nichts veröffentlicht")
+    elif [[ $ist == "$soll" ]]; then
+        zeilen+=("Kernel ($zweig)|$ist|$soll|aktuell")
+    else
+        zeilen+=("Kernel ($zweig)|$ist|$soll|**NEU** (Kernel bauen)")
+    fi
 }
 
 # Hermes hat neben den Releases (vX.Y.Z) auch Datums-Tags (v2026.9.24) -> Hauptnummer max. 3-stellig
