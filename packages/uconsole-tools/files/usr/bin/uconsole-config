@@ -765,10 +765,23 @@ bericht() {   # erst anzeigen, dann speichern
 # =============================================================================================
 # Einstellungen
 # =============================================================================================
-sprache_setzen() {
-    local w loc
-    w=$(wt --menu "$(t language)" 12 $M 2 de Deutsch en English) || return
-    case "$w" in de) loc=de_DE.UTF-8 ;; *) loc=en_US.UTF-8 ;; esac
+sprache_setzen() {   # stellt die Systemsprache um; das Menü selbst gibt es nur de/en
+    local w loc liste=() l
+    w=$(wt --menu "$(t language)" 13 $M 3 \
+        de     Deutsch \
+        en     English \
+        andere "$(t language_other)") || return
+    case "$w" in
+        de) loc=de_DE.UTF-8 ;;
+        en) loc=en_US.UTF-8 ;;
+        *)  # alle UTF-8-Locales des Systems, wie in der Ersteinrichtung
+            while read -r l _; do
+                case $l in *.UTF-8) liste+=("$l" "$l") ;; esac
+            done < /usr/share/i18n/SUPPORTED
+            [ ${#liste[@]} -gt 0 ] || { nachricht "$(t language_none)" 8; return; }
+            loc=$(wt --menu "$(t language)" 22 $M 14 "${liste[@]}") || return
+            nachricht "$(t language_other_info)" 10 ;;
+    esac
     sed -i "s/^# *\($loc \)/\1/" /etc/locale.gen
     locale-gen >/dev/null
     update-locale "LANG=$loc"
