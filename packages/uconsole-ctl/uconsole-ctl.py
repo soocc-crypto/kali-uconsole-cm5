@@ -832,7 +832,7 @@ def cli(argumente):
     elif befehl == "status":
         status_ausgeben()
 
-    elif befehl in ("monitor", "hack", "hacking"):   # alte Namen bleiben gültig
+    elif befehl == "monitor":
         benutzung = "uconsole-ctl monitor on|off|status"
         if rest in ([], ["status"]):
             print(f"Monitor-Mode: {'an' if monitor_aktiv() else 'aus'}")
