@@ -1153,8 +1153,14 @@ menue_system() {
 }
 
 # =============================================================================================
-hilfe() {   # dieselbe Seite wie „man uconsole“, als blätterbarer Text
-    local tmp; tmp=$(mktemp)
+hilfe() {   # Hilfeseite in der Menüsprache, blätterbar. Rückfall: Englisch, dann man uconsole
+    local datei=$DATEN/help/$SPRACHE.txt tmp
+    [ -r "$datei" ] || datei=$DATEN/help/en.txt
+    if [ -r "$datei" ]; then
+        whiptail --title "$(t help)" --scrolltext --textbox "$datei" 24 "$M"
+        return
+    fi
+    tmp=$(mktemp)
     MANWIDTH=$(( M - 6 )) man uconsole 2>/dev/null | col -b > "$tmp"
     [ -s "$tmp" ] || t help_missing > "$tmp"
     whiptail --title "$(t help)" --scrolltext --textbox "$tmp" 24 "$M"

@@ -1,0 +1,396 @@
+uConsole-config – Help
+======================
+
+The central settings program of the uConsole. It installs Kali tools
+and the uConsole's own programs and manages snapshots, kernel,
+battery and radio modules – all through menus, so you do not have to
+remember commands.
+
+
+STARTING IT
+-----------
+From the start menu as "uConsole-config", or in a terminal:
+uconsole-config
+
+The program needs root and restarts itself with sudo, so you only
+have to type your password.
+
+
+KEYS
+----
+  Arrow keys    move through the list
+  Space         tick and untick in selection lists
+  Enter         confirm
+  Tab           switch between the list and the buttons below
+  Esc           one level back
+
+In the selection lists a tick means "installed". You tick what should
+be added and untick what should go; confirming does both at once.
+Below the window you see an explanation of the entry you are on.
+
+Longer jobs (installing, switching the kernel, moving to NVMe) write
+a log to /var/log/uconsole/config-DATE_TIME.log
+
+
+===========================================================
+1. KALI TOOLS
+===========================================================
+
+Kali's metapackages, grouped as on kali.org. The list shows the real
+package name – English in every menu language, because that is what
+you search for online. The description below it is translated.
+
+  * System
+    base sets: kali-linux-headless, kali-linux-default,
+    kali-linux-arm
+
+  * Tools
+    by hardware and purpose: hardware, crypto/stego, fuzzing, 802.11,
+    Bluetooth, RFID, SDR, VoIP, Windows resources, practice labs
+
+  * Menu
+    like the Kali menu: information gathering, vulnerabilities, web,
+    databases, passwords, wireless, reverse engineering, exploitation,
+    social engineering, sniffing, post exploitation, forensics,
+    reporting
+
+  * Others
+    kali-linux-large (the previous default set) and
+    kali-linux-everything (all of it)
+
+  * Apply
+    carries out what you ticked and unticked in the four lists
+
+Recommended: kali-linux-default. That is what the normal Kali images
+ship with.
+
+These packages are installed WITH recommends, so the metapackages
+really bring their tools along. kali-linux-everything is very large;
+apt checks the free space itself and stops if it is not enough.
+
+
+===========================================================
+2. SOFTWARE
+===========================================================
+
+PROGRAMS
+--------
+The uConsole's own packages. Here the list shows the program name,
+with the description below it.
+
+  GPSD            gpsd reads the GPS module and shares it with
+                  several programs, plus GPS time
+  APRS            APRS reception on 144.800 MHz with Direwolf and
+                  Xastir, with map and GPS
+  gpredict        track satellites, location from GPS
+  Kismet          Wi-Fi wardriving with the AC1200, web interface,
+                  GPS
+  Meshtastic      LoRa mesh, operated through the built-in MUI,
+                  phone app via TCP or Bluetooth
+  MeshCore        LoRa mesh with Meshy as the client, phone app via
+                  TCP or Bluetooth
+  DAB+ radio      digital radio with welle.io through the RTL-SDR
+  SDR++Brown      receiver for many services – the tool for just
+                  browsing the spectrum
+  SDRangel        full-featured SDR program with many demodulators
+  SatDump         receive weather satellites and decode images
+  Tempest-SDR     make screen emissions visible
+  Flight radar    aircraft via ADS-B, with a map in the browser
+  PyGPSClient     satellites, position and map from the GPS
+  Radio sensors   radio sensors on 433 and 868 MHz (weather,
+                  thermometers)
+  Radio analysis  GQRX, URH, Inspectrum, multimon-ng
+  OnAir           decoder for many radio services
+  Ship radar      ships via AIS, with a map in the browser
+  ACARS/VDL2      aircraft text messages
+  wM-Bus          read utility meters on 868 MHz
+  OpenWebRX+      receiver in the browser, many decoders, also from
+                  your phone
+  Hermes Agent    AI agent in the terminal, root only with your
+                  approval
+
+These packages are installed WITHOUT recommends.
+
+There is only one RTL-SDR. If you start a second radio program while
+one is running, it is refused and tells you who has the receiver.
+The same goes for the LoRa chip: Meshtastic OR MeshCore, never both.
+
+
+LORA MESH
+---------
+Only appears if Meshtastic or MeshCore is installed.
+
+  * Mode
+    Meshtastic, MeshCore or off. The chosen node runs permanently,
+    also after a reboot
+
+  * Connection to the phone
+    Wi-Fi (TCP in the hotspot) or Bluetooth
+
+  * Phone
+    which hotspot is used for the Wi-Fi connection
+
+  * Pair a phone
+    Bluetooth only: opens a pairing window and shows the PIN
+
+  * Paired phones
+    Bluetooth only: list of allowed devices, removable one by one
+
+
+===========================================================
+3. SYSTEM
+===========================================================
+
+SNAPSHOTS
+---------
+Btrfs snapshots through Snapper. One is created automatically before
+and after every apt action.
+
+  * Show           list with date and description, newest first
+  * Create         your own snapshot with a free text
+  * Restore        a snapshot is restored; the program creates one
+                   of its own beforehand
+  * Delete         one snapshot; its matching "after" snapshot goes
+                   with it
+  * Clean up       remove old snapshots by the rules below
+  * Settings       how many to keep, minimum free space, timed
+                   snapshots on/off
+
+After restoring, a reboot is needed; the program offers it.
+
+
+KERNEL
+------
+Shows the active kernel and the reserve kernel at the top.
+
+  * Kernel branch
+    stable = LTS kernel 6.18, testing = 7.x. Switching rewrites the
+    package source and installs the matching kernel
+
+  * Back to the reserve kernel
+    restores the previous kernel without apt – the emergency brake
+
+Trial boot: a new kernel never just becomes active. It is started
+once on trial. If it does not come up, the old one runs again after
+switching off and on. Only when it starts cleanly is it taken over,
+and the previous one moves to the reserve.
+
+
+BATTERY
+-------
+The top line shows the configured capacity and the current terminal
+voltage.
+
+  * Capacity per cell
+    the value printed on the cell. The uConsole has two cells in
+    parallel
+
+  * Calibrate the battery
+    runs the battery down under a steady base load and logs it.
+    Switch off sleep and set the lowest brightness.
+
+  * Apply the measurement
+    works out the real capacity from the log and enters it
+
+  * Warning threshold
+    a warning appears from this terminal voltage
+
+  * Shutdown threshold
+    from this terminal voltage the uConsole shuts down cleanly
+    (at 3.3 V the uConsole cuts out hard)
+
+  * Use the default
+    back to the default value
+
+How a calibration goes: charge fully -> unplug the charger ->
+"Calibrate the battery" -> the uConsole runs for hours until it shuts
+down cleanly at the shutdown threshold -> charge again -> "Apply the
+measurement". Do not let it go to sleep in between, or the load
+becomes uneven and the measurement is off.
+
+Why voltage and not percent: the terminal voltage drops immediately
+under load – so under heavy load the system shuts down earlier, when
+the risk of a crash is high. That prevents a brownout.
+
+Capacity and the default take effect after a reboot, the two
+thresholds right away.
+
+
+KEYBOARD FIRMWARE
+-----------------
+Shows which firmware is running and flashes *.bin files you put in
+the folder.
+
+  * Show the current firmware
+    original (with serial interface) or QMK/custom
+  * Flash: FILE
+    one line per file in the firmware folder
+  * Reserve
+    which file is restored if flashing fails
+  * Restore the reserve
+    go back to the reserve by hand
+  * Folder
+    shows the path the files belong in
+
+The firmware files live in /var/lib/uconsole/keyboard-firmware
+Different firmwares are possible (stock, QMK and so on). You have to
+download them yourself. As the licensing is unclear, I cannot ship
+them. Always use the original one from ClockworkPi as the reserve.
+
+After flashing you are asked to press a key; if no key arrives, the
+reserve is restored automatically.
+
+
+LOCATION
+--------
+For the flight radar, ship radar, gpredict and other programs. GPS
+always comes first; the home location entered here is the fallback
+when no GPS is available.
+
+  * Enter              latitude and longitude by hand
+  * Take it from GPS   waits for a fix and stores the position
+  * Clear              use GPS only
+
+
+SYSTEM REPORT
+-------------
+Collects the hardware and software state into a text file – for
+troubleshooting and forum questions. The report contains no personal
+data: no user name, no IP, no MAC.
+Still, look through it once to be sure.
+
+
+LANGUAGE
+--------
+Changes the system language. Besides German and English there is
+"Other language …" with all the UTF-8 languages of the system.
+
+The menu itself exists only in German and English. With any other
+language the system is switched over, but the menu carries on in
+English.
+
+
+TIME ZONE
+---------
+First the region, then the city.
+
+
+DESKTOP
+-------
+Switches the desktop environment. KDE, GNOME, Xfce, MATE, LXDE, i3
+and Enlightenment are available, plus "console only". The new desktop
+is installed and the old one removed; a reboot is needed afterwards.
+The program creates a snapshot beforehand.
+
+
+MONITOR MODE
+------------
+Frees the AC1200 for audit tools.
+
+In everyday use the AC1200 has priority for Wi-Fi and Bluetooth comes
+from the CM5. In monitor mode the NetworkManager releases the card,
+it gets no IP, the built-in Wi-Fi of the CM5 takes over the
+connection, and the Bluetooth of the AC1200 is switched on. An
+existing SSH connection over the CM5 Wi-Fi stays up.
+
+Kismet and wifite switch it on themselves and off again when they
+finish. After a reboot it is always off.
+
+On the command line:  uconsole-ctl monitor on|off|status
+
+
+RANDOM MAC ADDRESS
+------------------
+Kali picks a random Wi-Fi MAC per network. That is good for privacy
+but breaks fixed IP reservations on the router. Here you can switch
+it off, then the cards use their real MAC.
+
+Takes effect on the next connection.
+
+
+UPDATE NOTIFICATION
+-------------------
+Kali does not tell you by itself that updates are available. With the
+switch on, it checks once five minutes after every start and shows a
+message if something is waiting.
+
+Nothing is installed. You do that yourself as usual:
+
+  sudo apt update && sudo apt full-upgrade
+
+
+BOOT ORDER
+----------
+The default is SD card first, then NVMe. Take the card out and the
+NVMe starts.
+
+Here you can switch to NVMe first. The uConsole then always starts
+from the NVMe, even with a card inserted; to boot from SD you have to
+switch back first.
+
+Neither the first-time setup nor the move to NVMe changes the order
+by itself.
+
+
+REMOTE UNLOCK
+-------------
+Only appears with an encrypted NVMe. Sets up unlocking over SSH so
+you do not have to type the passphrase on the device.
+
+  * Key            store the public SSH key you may unlock with
+  * Wi-Fi          networks the device connects to while unlocking
+  * Clear Wi-Fi    remove all stored networks
+  * Apply          rebuilds the initramfs; only then does it count
+
+
+MOVE TO NVME
+------------
+Only appears if the system runs from the SD card and an NVMe is
+detected.
+
+Copies the running system to the NVMe, encrypted if you want. The
+NVMe is erased in the process. The copy is made from a read-only
+snapshot, so the system may keep running.
+
+Then power off and take the SD card out – the uConsole starts from
+the NVMe. The card stays unchanged as a rescue and install card.
+
+
+===========================================================
+4. HELP
+===========================================================
+
+This page. The manual page is also available in a terminal with
+"man uconsole".
+
+
+===========================================================
+APPENDIX
+===========================================================
+
+IMPORTANT PATHS
+---------------
+  /etc/apt/sources.list.d/uconsole.sources
+      own package source, the channel is set here
+  /etc/uconsole/battery-monitor.conf
+      warning and shutdown threshold
+  /etc/uconsole/location
+      home location
+  /var/lib/uconsole/keyboard-firmware
+      keyboard firmware files
+  /var/log/uconsole/
+      logs and calibration measurements
+  /boot/firmware/config.txt
+      overlay settings, among them the battery capacity
+
+
+COMMAND LINE
+------------
+  uconsole-ctl status                   state of all modules
+  uconsole-ctl gps|lora|sdr|usb on|off  switch a module
+  uconsole-ctl monitor on|off|status    monitor mode
+  sudo uconsole-kernel status|try|commit|rollback
+                                        kernel trial boot and reserve
+  sudo uconsole-report                  system report
+  sudo uconsole-restore                 restore a snapshot
+  man uconsole                          manual page

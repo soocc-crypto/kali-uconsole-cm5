@@ -1,0 +1,404 @@
+uConsole-config – Hilfe
+=======================
+
+Das zentrale Einstellungsprogramm der uConsole. Es installiert Kali-
+Werkzeuge und die eigenen Programme, verwaltet Schnappschüsse, Kernel,
+Akku und Funkmodule – alles über Menüs, ohne dass du dir Befehle
+merken musst.
+
+
+AUFRUFEN
+--------
+Im Startmenü "uConsole-config", oder im Terminal:  uconsole-config
+
+Das Programm braucht root und startet sich selbst mit sudo neu, du
+musst also nur dein Passwort eingeben.
+
+
+BEDIENEN
+--------
+  Pfeiltasten   in der Liste bewegen
+  Leertaste     in Auswahllisten an- und abhaken
+  Enter         bestätigen
+  Tab           zwischen Liste und den Knöpfen unten wechseln
+  Esc           eine Ebene zurück
+
+In den Auswahllisten bedeutet ein Haken "installiert". Du hakst an,
+was dazukommen soll, und ab, was weg soll; beim Bestätigen wird beides
+zusammen erledigt. Unter dem Fenster steht eine Erklärung zum gerade
+markierten Eintrag.
+
+Längere Arbeiten (installieren, Kernel wechseln, umziehen) schreiben
+ein Protokoll nach /var/log/uconsole/config-DATUM_ZEIT.log
+
+
+===========================================================
+1. KALI-WERKZEUGE
+===========================================================
+
+Die Metapakete von Kali, gegliedert wie auf kali.org. In der Liste
+steht der echte Paketname – in jeder Menüsprache englisch, denn danach
+suchst du auch im Netz. Die Beschreibung darunter ist übersetzt.
+
+  * System
+    Grundausstattungen: kali-linux-headless, kali-linux-default,
+    kali-linux-arm
+
+  * Tools
+    nach Hardware und Einsatz: Hardware, Krypto/Stego, Fuzzing,
+    802.11, Bluetooth, RFID, SDR, VoIP, Windows-Ressourcen,
+    Übungsumgebungen
+
+  * Menu
+    wie das Kali-Menü: Informationen sammeln, Schwachstellen, Web,
+    Datenbanken, Passwörter, Funk, Reverse Engineering, Exploits,
+    Social Engineering, Mitschneiden, Post-Exploitation, Forensik,
+    Berichte
+
+  * Others
+    kali-linux-large (frühere Standardauswahl) und
+    kali-linux-everything (alles)
+
+  * Anwenden
+    führt aus, was du in den vier Listen angehakt und abgehakt hast
+
+Empfehlung: kali-linux-default. Das ist die Zusammenstellung der
+normalen Kali-Images.
+
+Diese Pakete werden MIT Recommends installiert, damit die Metapakete
+ihre Werkzeuge wirklich mitbringen. kali-linux-everything ist sehr
+groß; apt prüft vorher selbst, ob der Platz reicht, und bricht sonst
+ab.
+
+
+===========================================================
+2. SOFTWARE
+===========================================================
+
+PROGRAMME
+---------
+Die eigenen Pakete der uConsole. Hier steht der Programmname in der
+Liste, die Beschreibung darunter.
+
+  GPSD            gpsd liest das GPS-Modul und verteilt es an mehrere
+                  Programme, dazu GPS-Zeit
+  APRS            APRS-Empfang auf 144,800 MHz mit Direwolf und
+                  Xastir, mit Karte und GPS
+  gpredict        Satelliten verfolgen, Standort vom GPS
+  Kismet          WLAN-Wardriving mit der AC1200, Weboberfläche, GPS
+  Meshtastic      LoRa-Mesh, Bedienung über die eingebaute MUI,
+                  Handy-App über TCP oder Bluetooth
+  MeshCore        LoRa-Mesh mit Meshy als Client, Handy-App über TCP
+                  oder Bluetooth
+  DAB+ radio      Digitalradio mit welle.io über den RTL-SDR
+  SDR++Brown      Empfänger für viele Funkdienste – das Werkzeug zum
+                  freien Stöbern
+  SDRangel        umfangreiches SDR-Programm mit vielen Demodulatoren
+  SatDump         Wettersatelliten empfangen und Bilder dekodieren
+  Tempest-SDR     Bildschirm-Abstrahlung sichtbar machen
+  Flight radar    Flugzeuge per ADS-B, mit Karte im Browser
+  PyGPSClient     Satelliten, Position und Karte vom GPS
+  Radio sensors   Funksensoren auf 433 und 868 MHz (Wetter,
+                  Thermometer)
+  Radio analysis  GQRX, URH, Inspectrum, multimon-ng
+  OnAir           Dekoder für viele Funkdienste
+  Ship radar      Schiffe per AIS, mit Karte im Browser
+  ACARS/VDL2      Flugfunk-Textnachrichten
+  wM-Bus          Verbrauchszähler auf 868 MHz lesen
+  OpenWebRX+      Empfänger im Browser, viele Decoder, auch vom Handy
+  Hermes Agent    KI-Agent im Terminal, Root nur mit deiner Freigabe
+
+Diese Pakete werden OHNE Recommends installiert.
+
+Es gibt nur einen RTL-SDR. Startest du ein zweites Funkprogramm,
+während eines läuft, wird es abgewiesen und sagt dir, wer den
+Empfänger gerade hat. Dasselbe gilt für den LoRa-Chip: Meshtastic
+ODER MeshCore, nie beide.
+
+
+LORA-MESH
+---------
+Erscheint nur, wenn Meshtastic oder MeshCore installiert ist.
+
+  * Betrieb
+    Meshtastic, MeshCore oder aus. Der gewählte Knoten läuft
+    dauerhaft, auch nach dem Neustart
+
+  * Verbindung zum Handy
+    WLAN (TCP im Hotspot) oder Bluetooth
+
+  * Handy
+    welcher Hotspot für die WLAN-Verbindung benutzt wird
+
+  * Handy koppeln
+    nur bei Bluetooth: öffnet ein Kopplungsfenster und zeigt die PIN
+
+  * Gekoppelte Handys
+    nur bei Bluetooth: Liste der erlaubten Geräte, einzeln entfernbar
+
+
+===========================================================
+3. SYSTEM
+===========================================================
+
+SCHNAPPSCHÜSSE
+--------------
+Btrfs-Schnappschüsse über Snapper. Vor und nach jeder apt-Aktion
+entsteht automatisch einer.
+
+  * Anzeigen       Liste mit Datum und Beschreibung, neueste zuerst
+  * Anlegen        eigener Schnappschuss mit frei wählbarem Text
+  * Zurückspielen  ein Schnappschuss wird wiederhergestellt; vorher
+                   legt das Programm selbst einen an
+  * Löschen        ein Schnappschuss; der zugehörige "danach"-
+                   Schnappschuss geht mit
+  * Aufräumen      alte Schnappschüsse nach den Regeln unten
+                   entfernen
+  * Einstellungen  Anzahl behalten, Mindest-Freiplatz,
+                   zeitgesteuerte Schnappschüsse an/aus
+
+Nach dem Zurückspielen ist ein Neustart nötig, das Programm bietet
+ihn an.
+
+
+KERNEL
+------
+Zeigt oben den aktiven Kernel und den Reserve-Kernel.
+
+  * Kernel-Zweig
+    stable = LTS-Kernel 6.18, testing = 7.x. Wechseln schreibt die
+    Paketquelle um und installiert den passenden Kernel
+
+  * Zurück auf Reserve-Kernel
+    spielt den vorherigen Kernel zurück, ohne apt – die Notbremse
+
+Probestart: Ein neuer Kernel wird nie einfach aktiv. Er wird einmal
+auf Probe gestartet. Kommt er nicht hoch, läuft nach dem Aus- und
+Einschalten wieder der alte. Erst wenn er sauber startet, wird er
+übernommen, und der bisherige wandert in die Reserve.
+
+
+AKKU
+----
+Oben stehen die eingestellte Kapazität und die aktuelle
+Klemmenspannung.
+
+  * Kapazität je Zelle
+    der Wert vom Aufdruck der Zelle. Die uConsole hat zwei parallel
+    geschaltete Zellen
+
+  * Akku kalibrieren
+    fährt den Akku mit gleichmäßiger Grundlast leer und protokolliert
+    mit. Ruhezustand ausschalten und geringste Helligkeit einstellen.
+
+  * Messung übernehmen
+    rechnet aus dem Protokoll die echte Kapazität aus und trägt sie
+    ein
+
+  * Warnschwelle
+    ab dieser Klemmenspannung kommt eine Warnung
+
+  * Abschaltschwelle
+    ab dieser Klemmenspannung fährt die uConsole sauber herunter
+    (bei 3,3 V schaltet die uConsole hart aus)
+
+  * Standard verwenden
+    zurück auf den Vorgabewert
+
+Ablauf einer Kalibrierung: voll laden -> Ladegerät abziehen ->
+"Akku kalibrieren" -> die uConsole läuft Stunden, bis sie an der
+Abschaltschwelle sauber herunterfährt -> wieder laden ->
+"Messung übernehmen". Dabei nicht in den Ruhezustand gehen lassen,
+sonst wird die Last ungleich und die Messung krumm.
+
+Warum über die Spannung und nicht über Prozent: Die Klemmenspannung
+sackt unter Last sofort ab – so wird unter hoher Last früher
+heruntergefahren, wenn die Absturzgefahr groß ist. Das verhindert
+einen "Brownout".
+
+Kapazität und Standardwert wirken erst nach einem Neustart, die
+beiden Schwellen sofort.
+
+
+TASTATUR-FIRMWARE
+-----------------
+Zeigt oben, welche Firmware läuft, und spielt abgelegte *.bin auf.
+
+  * Aktuelle Firmware anzeigen
+    Original (mit serieller Schnittstelle) oder QMK/Custom
+  * Aufspielen: DATEI
+    je eine Zeile für jede Datei im Firmware-Ordner
+  * Reserve
+    welche Datei bei einem Fehlschlag zurückgespielt wird
+  * Reserve zurückspielen
+    von Hand zurück auf die Reserve
+  * Ordner
+    zeigt den Pfad, in den die Dateien gehören
+
+Die Firmware-Dateien liegen in /var/lib/uconsole/keyboard-firmware
+Es sind verschiedene Firmwares möglich (stock, QMK usw.). Diese müssen
+selber heruntergeladen werden. Da die Lizensierung unklar ist, kann
+ich sie nicht bereitstellen. Als Reserve immer die originale von
+ClockworkPi nehmen.
+
+Nach dem Aufspielen wirst du zu einem Tastendruck aufgefordert; kommt
+keine Taste an, wird die Reserve automatisch zurückgespielt.
+
+
+STANDORT
+--------
+Für Flugradar, Schiffsradar, gpredict und andere Programme. GPS hat
+immer Vorrang; der hier eingetragene Heimatstandort ist der Rückfall,
+wenn kein GPS zur Verfügung steht.
+
+  * Eingeben             Breite und Länge von Hand
+  * Vom GPS übernehmen   wartet auf einen Fix und speichert die
+                         Position
+  * Löschen              nur noch GPS verwenden
+
+
+SYSTEMBERICHT
+-------------
+Sammelt Hardware- und Softwarezustand in eine Textdatei – für
+Fehlersuche und Forenfragen. Der Bericht enthält keine persönlichen
+Daten: kein Benutzername, keine IP, keine MAC.
+Trotzdem einmal durchschauen, ob alles passt!
+
+
+SPRACHE
+-------
+Stellt die Systemsprache um. Neben Deutsch und Englisch gibt es
+"Andere Sprache …" mit allen UTF-8-Sprachen des Systems.
+
+Das Menü selbst gibt es nur auf Deutsch und Englisch. Bei jeder
+anderen Sprache ist das System umgestellt, das Menü läuft aber auf
+Englisch weiter.
+
+
+ZEITZONE
+--------
+Erst die Region, dann die Stadt.
+
+
+DESKTOP
+-------
+Wechselt die Arbeitsoberfläche. Zur Wahl stehen KDE, GNOME, Xfce,
+MATE, LXDE, i3 und Enlightenment, dazu "nur Konsole". Der neue Desktop
+wird installiert, der alte entfernt; danach ist ein Neustart nötig.
+Vorher legt das Programm einen Schnappschuss an.
+
+
+MONITOR-MODE
+------------
+Gibt die AC1200 für Audit-Werkzeuge frei.
+
+Im Alltag hat die AC1200 Vorrang fürs WLAN, das Bluetooth kommt vom
+CM5. Im Monitor-Mode löst der NetworkManager die Karte, sie bekommt
+keine IP, das eingebaute WLAN des CM5 übernimmt die Verbindung, und
+das Bluetooth der AC1200 geht an. Eine bestehende SSH-Verbindung über
+das CM5-WLAN bleibt bestehen.
+
+Kismet und wifite schalten ihn selbst ein und beim Beenden wieder aus.
+Nach einem Neustart ist er immer aus.
+
+Auf der Kommandozeile:  uconsole-ctl monitor on|off|status
+
+
+MAC-ZUFALLSADRESSE
+------------------
+Kali wählt die WLAN-MAC je Netz zufällig. Das ist gut für die
+Privatsphäre, bricht aber feste IP-Reservierungen im Router. Hier
+schaltest du es ab, dann nutzen die Karten ihre echte MAC.
+
+Wirkt beim nächsten Verbinden.
+
+
+UPDATE-BENACHRICHTIGUNG
+-----------------------
+Kali meldet von sich aus nicht, dass Aktualisierungen bereitstehen.
+Ist der Schalter an, wird fünf Minuten nach jedem Start einmal
+nachgesehen und eine Meldung angezeigt, wenn etwas bereitsteht.
+
+Eingespielt wird nichts. Das machst du wie gewohnt selbst:
+
+  sudo apt update && sudo apt full-upgrade
+
+
+STARTREIHENFOLGE
+----------------
+Standard ist SD-Karte zuerst, dann NVMe. Nimmst du die Karte heraus,
+startet die NVMe.
+
+Hier kannst du auf NVMe zuerst umstellen. Dann startet die uConsole
+immer von der NVMe, auch mit gesteckter Karte; um von SD zu starten,
+musst du erst wieder zurückstellen.
+
+Weder die Ersteinrichtung noch der NVMe-Umzug ändern die Reihenfolge
+von selbst.
+
+
+FERNENTSPERRUNG
+---------------
+Erscheint nur bei verschlüsselter NVMe. Richtet das Entsperren über
+SSH ein, damit du die Passphrase nicht am Gerät eintippen musst.
+
+  * Schlüssel      öffentlichen SSH-Schlüssel hinterlegen, mit dem du
+                   entsperren darfst
+  * WLAN           Netze, mit denen sich das Gerät schon beim
+                   Entsperren verbindet
+  * WLAN löschen   alle hinterlegten Netze entfernen
+  * Übernehmen     baut das initramfs neu, erst danach gilt alles
+
+
+AUF NVME UMZIEHEN
+-----------------
+Erscheint nur, wenn das System von SD-Karte läuft und eine NVMe
+erkannt wird.
+
+Kopiert das laufende System auf die NVMe, auf Wunsch verschlüsselt.
+Die NVMe wird dabei gelöscht. Kopiert wird aus einer
+schreibgeschützten Momentaufnahme, das System darf also weiterlaufen.
+
+Danach ausschalten und die SD-Karte herausnehmen – dann startet die
+uConsole von der NVMe. Die Karte bleibt unverändert als Notfall- und
+Installationskarte.
+
+
+===========================================================
+4. HILFE
+===========================================================
+
+Diese Seite. Die Handbuchseite gibt es zusätzlich im Terminal mit
+"man uconsole".
+
+
+===========================================================
+ANHANG
+===========================================================
+
+WICHTIGE PFADE
+--------------
+  /etc/apt/sources.list.d/uconsole.sources
+      eigene Paketquelle, hier steht der Kanal
+  /etc/uconsole/battery-monitor.conf
+      Warn- und Abschaltschwelle
+  /etc/uconsole/location
+      Heimatstandort
+  /var/lib/uconsole/keyboard-firmware
+      Firmware-Dateien der Tastatur
+  /var/log/uconsole/
+      Protokolle und Kalibrier-Messungen
+  /boot/firmware/config.txt
+      Overlay-Einstellungen, darunter die Akkukapazität
+
+
+BEFEHLE FÜR DIE KOMMANDOZEILE
+-----------------------------
+  uconsole-ctl status                   Zustand aller Module
+  uconsole-ctl gps|lora|sdr|usb on|off  Modul schalten
+  uconsole-ctl monitor on|off|status    Monitor-Mode
+  sudo uconsole-kernel status|try|commit|rollback
+                                        Kernel-Probestart und Reserve
+  sudo uconsole-report                  Systembericht
+  sudo uconsole-restore                 Schnappschuss zurückspielen
+  man uconsole                          Handbuchseite
