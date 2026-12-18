@@ -77,7 +77,6 @@ kernel_branch_try=Der neue Kernel ist installiert.\n\nJetzt neu starten und auf 
 kernel_branch_later=Der neue Kernel wartet auf den Probestart.\n\nSpäter im Terminal: sudo uconsole-kernel try
 kernel_branch_nosource=Paketquelle /etc/apt/sources.list.d/uconsole.sources fehlt.
 battery=Akku
-battery_info=Die Kapazität steht meist auf der Zelle (z. B. 3500mAh). Sie wird für die Restlaufzeit gebraucht.
 battery_enter=Kapazität einer Zelle eingeben
 battery_default=Standard verwenden (%s mAh je Zelle)
 battery_question=Kapazität EINER Zelle in mAh (%s–%s).\nDie uConsole hat %s Zellen, beide sollten gleich sein.

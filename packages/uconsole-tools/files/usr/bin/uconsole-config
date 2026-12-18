@@ -663,7 +663,7 @@ akku() {   # Kapazität je Zelle, Spannungsschwellen für Warnung/Abschaltung
         spg=$(akku_spannung_mv); [ -n "$spg" ] && spg="${spg} mV" || spg="—"
         warn=$(akku_schwelle_lesen WARN_MV)
         sd=$(akku_schwelle_lesen SHUTDOWN_MV)
-        w=$(wt --menu "$(t battery): $(akku_anzeige)   ($(tf battery_voltage "$spg"))\n\n$(t battery_info)" 20 $M 6 \
+        w=$(wt --menu "$(t battery): $(akku_anzeige)   ($(tf battery_voltage "$spg"))" 17 $M 6 \
             kapazitaet  "$(t battery_capacity): $(akku_anzeige)" \
             kalibrieren "$(t battery_calibrate)" \
             uebernehmen "$(t battery_apply)" \
