@@ -47,7 +47,7 @@ sprache_laden
 . /usr/lib/uconsole/keyboard-firmware.sh
 . /usr/lib/uconsole/install-target.sh
 
-TITEL="uConsole"
+TITEL="uConsole-config"
 
 # Dialogbreite nach Terminal: möglichst breit, höchstens 120 Zeichen
 B=$(( $(tput cols 2>/dev/null || echo 80) - 4 ))
@@ -56,7 +56,7 @@ B=$(( $(tput cols 2>/dev/null || echo 80) - 4 ))
 M=$(( B < 76 ? B : 76 ))   # Menüs und Meldungen: feste, ruhige Breite
 
 # --- Hilfen ------------------------------------------------------------------------------------
-wt()        { whiptail --title "$TITEL" --notags --backtitle "$(t backtitle)" "$@" 3>&1 1>&2 2>&3; }
+wt()        { whiptail --title "$TITEL" --notags "$@" 3>&1 1>&2 2>&3; }
 nachricht() { whiptail --title "$TITEL" --msgbox "$1" "${2:-10}" "$M"; }
 frage()     { whiptail --title "$TITEL" --yesno "$1" "${2:-10}" "$M"; }
 weiter()    { echo; read -r -p "$(t enter_back) " _; }
@@ -1135,7 +1135,7 @@ hilfe() {   # dieselbe Seite wie „man uconsole“, als blätterbarer Text
 hauptmenue() {
     local w
     while true; do
-        w=$(wt --menu "$(. /etc/uconsole-release 2>/dev/null; echo "${NAME:-uConsole} ${VERSION:-}")" 15 $M 4 \
+        w=$(wt --menu "$(t keys)" 15 $M 4 \
             kali     "$(t kali_tools)" \
             software "$(t cat_software)" \
             system   "$(t system)" \

@@ -1,5 +1,5 @@
 # Texte für uconsole-config – Deutsch (Schlüssel=Text, \n = Zeilenumbruch, %s = Platzhalter)
-backtitle=Kali auf dem ClockworkPi uConsole – Pfeiltasten, Leertaste, Enter, Esc = zurück
+keys=Pfeiltasten, Leertaste, Enter, Esc = zurück
 enter_back=[Enter] zurück zum Menü
 empty_category=In dieser Kategorie gibt es noch keine Einträge.
 checklist_help=Angehakt = installiert. Leertaste = an/aus, Enter = übernehmen.

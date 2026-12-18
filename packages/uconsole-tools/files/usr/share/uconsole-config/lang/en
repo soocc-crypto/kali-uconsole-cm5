@@ -1,5 +1,5 @@
 # Texts for uconsole-config – English (key=text, \n = line break, %s = placeholder)
-backtitle=Kali on the ClockworkPi uConsole – arrow keys, space, Enter, Esc = back
+keys=Arrow keys, space, Enter, Esc = back
 enter_back=[Enter] back to menu
 empty_category=There are no entries in this category yet.
 checklist_help=Checked = installed. Space = select, Enter = apply.
