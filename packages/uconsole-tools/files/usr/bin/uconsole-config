@@ -118,7 +118,7 @@ kategorie_auswahl() {   # $1 = Kategorie, $2 = Überschrift
     zeilenzahl=$(( h - 9 ))
     # --no-hot-list: ohne das färbt dialog den ersten Buchstaben jedes Eintrags als Sprungtaste
     # ein, die Namen wären dann zweifarbig.
-    wahl=$(dialog --stdout --separate-output --no-tags --no-hot-list --item-help \
+    wahl=$(DIALOGRC=$DATEN/dialogrc dialog --stdout --separate-output --no-tags --no-hot-list --item-help \
                   --title "$TITEL" --checklist "$2\n$kopf" "$h" "$w" "$zeilenzahl" "${liste[@]}") || return
     for z in "${zeilen[@]}"; do
         IFS='|' read -r id pakete setup name text <<< "$z"

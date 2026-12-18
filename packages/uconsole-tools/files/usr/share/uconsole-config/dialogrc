@@ -1,0 +1,31 @@
+# uconsole-config: dialog soll aussehen wie die übrigen Fenster (whiptail/newt).
+# Ohne diese Datei schreibt dialog die Einträge blau mit rotem Anfangsbuchstaben.
+# Wichtig: mit --no-tags färbt dialog den sichtbaren Text über die tag_*-Farben.
+use_colors = ON
+use_shadow = ON
+
+title_color = (RED,WHITE,ON)
+
+# Einträge: schwarz auf hell, markierte Zeile weiß auf rot
+tag_color = (BLACK,WHITE,OFF)
+tag_key_color = (BLACK,WHITE,OFF)
+tag_selected_color = (WHITE,RED,ON)
+tag_key_selected_color = (WHITE,RED,ON)
+item_color = (BLACK,WHITE,OFF)
+item_selected_color = (WHITE,RED,ON)
+check_color = (BLACK,WHITE,OFF)
+check_selected_color = (WHITE,RED,ON)
+
+# Knöpfe wie im übrigen Menü
+button_active_color = (WHITE,RED,ON)
+button_label_active_color = (WHITE,RED,ON)
+button_key_active_color = (WHITE,RED,ON)
+button_inactive_color = (BLACK,WHITE,OFF)
+button_label_inactive_color = (BLACK,WHITE,OFF)
+button_key_inactive_color = (BLACK,WHITE,OFF)
+
+# Blätter-Pfeile und Anzeige unauffällig, Beschreibung unten auf dem blauen Grund
+uarrow_color = (BLACK,WHITE,ON)
+darrow_color = (BLACK,WHITE,ON)
+position_indicator_color = (BLACK,WHITE,ON)
+itemhelp_color = (WHITE,BLUE,ON)
