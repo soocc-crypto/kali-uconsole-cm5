@@ -1,6 +1,6 @@
 #!/bin/bash
 # kismet – Starter von uconsole-kismet (das Original liegt unverändert als /usr/bin/kismet.real)
-#   - schaltet den Hacking-Mode an (AC1200 frei für Kismet, CM5-WLAN bleibt fürs Internet)
+#   - schaltet den Monitor-Mode an (AC1200 frei für Kismet, CM5-WLAN bleibt fürs Internet)
 #     und am Ende wieder in den vorherigen Zustand
 #   - nimmt die AC1200 als WLAN-Quelle, wenn beim Aufruf keine Quelle (-c) angegeben ist
 #   - speichert Aufzeichnungen in ~/kismet
@@ -29,13 +29,13 @@ ac1200() {
     return 1
 }
 
-# Hacking-Mode: AC1200 vom NetworkManager lösen (sonst Kampf um die Karte beim Monitor-Modus)
+# Monitor-Mode: AC1200 vom NetworkManager lösen (sonst Kampf um die Karte beim Monitor-Modus)
 gestartet=0
-if ! systemctl is-active -q uconsole-hackmode.service; then
-    echo "$(t "Hacking-Mode wird eingeschaltet (AC1200) …" "Switching on hacking mode (AC1200) …")"
-    systemctl start uconsole-hackmode.service && gestartet=1
+if ! systemctl is-active -q uconsole-monitormode.service; then
+    echo "$(t "Monitor-Mode wird eingeschaltet (AC1200) …" "Switching on monitor mode (AC1200) …")"
+    systemctl start uconsole-monitormode.service && gestartet=1
 fi
-aufraeumen() { (( gestartet )) && systemctl stop uconsole-hackmode.service >/dev/null 2>&1; }
+aufraeumen() { (( gestartet )) && systemctl stop uconsole-monitormode.service >/dev/null 2>&1; }
 trap aufraeumen EXIT
 
 # Quelle nur ergänzen, wenn keine angegeben ist

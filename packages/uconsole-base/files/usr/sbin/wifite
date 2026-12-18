@@ -1,11 +1,11 @@
 #!/bin/bash
 # wifite – Starter von uconsole-base (das Original liegt unverändert als /usr/sbin/wifite.real)
-#   - schaltet den Hacking-Mode an (AC1200 frei für Audit-Werkzeuge, CM5-WLAN bleibt fürs Internet)
+#   - schaltet den Monitor-Mode an (AC1200 frei für Audit-Werkzeuge, CM5-WLAN bleibt fürs Internet)
 #   - legt der AC1200 eine eigene Monitor-Schnittstelle an (wlan1mon, airmon-ng-VIF) und startet
 #     wifite darauf. wifites „native“ Scanner setzt die Karte in-place auf Monitor und verschluckt
 #     dabei die mt7921 (promisc readback mismatch → 0 Netze); der VIF-Weg umgeht das (so machen es
 #     auch neuere wifite-Versionen).
-#   - beim Beenden (auch Strg-C/kill) wird die Monitor-Schnittstelle entfernt und der Hacking-Mode
+#   - beim Beenden (auch Strg-C/kill) wird die Monitor-Schnittstelle entfernt und der Monitor-Mode
 #     abgeschaltet – die Karte geht sauber zurück auf „managed“ und ins WLAN.
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
@@ -38,22 +38,22 @@ esac
 [[ $EUID -eq 0 ]] || exec sudo "$0" "$@"
 
 gestartet=0
-if ! systemctl is-active -q uconsole-hackmode.service; then
-    t "Hacking-Mode wird eingeschaltet (AC1200) …" "Switching on hacking mode (AC1200) …"
-    systemctl start uconsole-hackmode.service && gestartet=1
+if ! systemctl is-active -q uconsole-monitormode.service; then
+    t "Monitor-Mode wird eingeschaltet (AC1200) …" "Switching on monitor mode (AC1200) …"
+    systemctl start uconsole-monitormode.service && gestartet=1
 fi
 
 mon=
 aufgeraeumt=0
 # Beim Beenden – auch per Strg-C oder kill – die Monitor-Schnittstelle wieder entfernen
-# (airmon-ng stop holt die Karte zuverlässig zurück auf „managed“) und den Hacking-Mode abschalten.
+# (airmon-ng stop holt die Karte zuverlässig zurück auf „managed“) und den Monitor-Mode abschalten.
 aufraeumen() {
     (( aufgeraeumt )) && return; aufgeraeumt=1
     [[ -n $mon ]] && airmon-ng stop "$mon" >/dev/null 2>&1
     if (( gestartet )); then
-        t "Hacking-Mode wird abgeschaltet (Monitor-Modus beenden, WLAN zurück) …" \
-          "Switching off hacking mode (ending monitor mode, Wi-Fi back) …"
-        systemctl stop uconsole-hackmode.service
+        t "Monitor-Mode wird abgeschaltet (Monitor-Modus beenden, WLAN zurück) …" \
+          "Switching off monitor mode (ending monitor mode, Wi-Fi back) …"
+        systemctl stop uconsole-monitormode.service
     fi
 }
 trap aufraeumen EXIT

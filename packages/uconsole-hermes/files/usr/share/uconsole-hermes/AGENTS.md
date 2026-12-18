@@ -45,8 +45,8 @@ them in one mission instead of many small ones.
 ## Device notes
 
 - Wi-Fi auditing uses the AC1200 card (MediaTek MT7921, interface usually `wlan1`).
-  Switch it for audit tools with `hermes-root uconsole-ctl hack on` and back with
-  `hermes-root uconsole-ctl hack off`. The built-in Wi-Fi (`wlan0`) keeps the internet
+  Switch it for audit tools with `hermes-root uconsole-ctl monitor on` and back with
+  `hermes-root uconsole-ctl monitor off`. The built-in Wi-Fi (`wlan0`) keeps the internet
   connection – never put `wlan0` into monitor mode.
 - The RTL-SDR, LoRa and GPS modules belong to other programs on this device; leave them alone
   unless the owner asks.

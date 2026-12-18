@@ -1,6 +1,6 @@
 #!/bin/sh
 # preinst – uconsole-base
-# Kalis /usr/sbin/wifite wird durch einen Starter ersetzt (Hacking-Mode, AC1200 als Schnittstelle).
+# Kalis /usr/sbin/wifite wird durch einen Starter ersetzt (Monitor-Mode, AC1200 als Schnittstelle).
 # Das Original bleibt unverändert als /usr/sbin/wifite.real.
 set -e
 if [ "$1" = install ] || [ "$1" = upgrade ]; then

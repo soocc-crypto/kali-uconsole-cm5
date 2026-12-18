@@ -1,5 +1,5 @@
 #!/bin/bash
-# ac1200 – AC1200 (MediaTek MT7921AUN am internen USB) einrichten und Hacking-Mode
+# ac1200 – AC1200 (MediaTek MT7921AUN am internen USB) einrichten und Monitor-Mode
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
@@ -7,11 +7,11 @@
 #                     prüft, ob WLAN und Bluetooth der Karte da sind; die MT7921 bricht beim
 #                     ersten Einschalten manchmal das Laden der Firmware ab (wmt -110) →
 #                     dann bis zu zweimal aus- und wieder einschalten.
-#                     Bluetooth der AC1200: nur im Hacking-Mode an (Alltag = CM5-Bluetooth).
-#   ac1200 hack-on    Hacking-Mode an (uconsole-hackmode.service): AC1200 einschalten falls
+#                     Bluetooth der AC1200: nur im Monitor-Mode an (Alltag = CM5-Bluetooth).
+#   ac1200 monitor-on    Monitor-Mode an (uconsole-monitormode.service): AC1200 einschalten falls
 #                     nötig, vom NetworkManager lösen (CM5-WLAN übernimmt), Bluetooth an.
-#   ac1200 hack-off   Hacking-Mode aus: Monitor-Schnittstellen entfernen, Karte zurück an den
-#                     NetworkManager, Bluetooth aus; AC1200 aus, falls der Hacking-Mode sie
+#   ac1200 monitor-off   Monitor-Mode aus: Monitor-Schnittstellen entfernen, Karte zurück an den
+#                     NetworkManager, Bluetooth aus; AC1200 aus, falls der Monitor-Mode sie
 #                     eingeschaltet hat.
 #   ac1200 status     Zustand anzeigen
 #
@@ -19,10 +19,10 @@
 # Einstellung 90-uconsole-ac1200.conf), das CM5-WLAN bleibt als Rückfall verbunden.
 
 set -u
-# uconsole-ctl soll beim Aus-/Einschalten von hier den Hacking-Mode nicht selbst beenden
+# uconsole-ctl soll beim Aus-/Einschalten von hier den Monitor-Mode nicht selbst beenden
 export UCONSOLE_AC1200_INTERN=1
-HACK=/run/uconsole-hackmode          # vorhanden = Hacking-Mode an
-HACK_USB=/run/uconsole-hackmode.usb  # vorhanden = Hacking-Mode hat die AC1200 eingeschaltet
+MONITOR=/run/uconsole-monitormode          # vorhanden = Monitor-Mode an
+MONITOR_USB=/run/uconsole-monitormode.usb  # vorhanden = Monitor-Mode hat die AC1200 eingeschaltet
 TREIBER=mt7921u
 
 t() { case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in de*) printf '%s\n' "$1" ;; *) printf '%s\n' "$2" ;; esac; }
@@ -66,7 +66,7 @@ bt_strom() {   # on|off
 }
 
 bt_einstellen() {
-    if [[ -e $HACK ]]; then bt_strom on; else bt_strom off; fi
+    if [[ -e $MONITOR ]]; then bt_strom on; else bt_strom off; fi
 }
 
 # warten, bis WLAN und Bluetooth der Karte da sind (höchstens $1 Sekunden)
@@ -98,8 +98,8 @@ check() {
     bt_einstellen
     sleep 3
     bt_einstellen
-    # im Hacking-Mode bleibt die Karte vom NetworkManager getrennt (z. B. nach Neustart der Karte)
-    if [[ -e $HACK ]]; then
+    # im Monitor-Mode bleibt die Karte vom NetworkManager getrennt (z. B. nach Neustart der Karte)
+    if [[ -e $MONITOR ]]; then
         local i; for i in $(schnittstellen); do freigeben "$i"; done
     fi
     return 0
@@ -115,10 +115,10 @@ freigeben() {
     ip link set "$1" down 2>/dev/null
 }
 
-hack_on() {
-    : > "$HACK"
+monitor_on() {
+    : > "$MONITOR"
     if ! usb_an; then
-        : > "$HACK_USB"
+        : > "$MONITOR_USB"
         uconsole-ctl usb on >/dev/null 2>&1
     fi
     # uconsole-ac1200.service (udev) erledigt Wiederholversuche – hier nur warten
@@ -141,26 +141,26 @@ hack_on() {
     done
     sleep 2
     if [[ -z $(schnittstellen) ]]; then
-        log "$(t "Hacking-Mode an – AC1200-WLAN nicht gefunden" "Hacking mode on – AC1200 Wi-Fi not found")"
+        log "$(t "Monitor-Mode an – AC1200-WLAN nicht gefunden" "Monitor mode on – AC1200 Wi-Fi not found")"
     else
-        log "$(t "Hacking-Mode an: $(schnittstellen | xargs) frei für Audit-Werkzeuge" "Hacking mode on: $(schnittstellen | xargs) free for audit tools")"
+        log "$(t "Monitor-Mode an: $(schnittstellen | xargs) frei für Audit-Werkzeuge" "Monitor mode on: $(schnittstellen | xargs) free for audit tools")"
     fi
 }
 
-hack_off() {
-    rm -f "$HACK"
+monitor_off() {
+    rm -f "$MONITOR"
     local i p name s j
     # Monitor-Schnittstellen (airmon-ng, Kismet, wifite) entfernen
     for i in $(schnittstellen); do
         [[ $(typ "$i") == monitor ]] && iw dev "$i" del 2>/dev/null
     done
-    # Hatte der Hacking-Mode die AC1200 selbst eingeschaltet, wird sie jetzt wieder
+    # Hatte der Monitor-Mode die AC1200 selbst eingeschaltet, wird sie jetzt wieder
     # abgeschaltet – dann lohnt kein Wiederverbinden (die Karte ist gleich stromlos).
-    if [[ -e $HACK_USB ]]; then
+    if [[ -e $MONITOR_USB ]]; then
         bt_strom off
-        rm -f "$HACK_USB"
+        rm -f "$MONITOR_USB"
         uconsole-ctl usb off >/dev/null 2>&1
-        log "$(t "Hacking-Mode aus (AC1200 wieder abgeschaltet)" "Hacking mode off (AC1200 switched off again)")"
+        log "$(t "Monitor-Mode aus (AC1200 wieder abgeschaltet)" "Monitor mode off (AC1200 switched off again)")"
         return
     fi
     # Station-Schnittstelle wiederherstellen, falls ein Werkzeug sie gelöscht hat
@@ -192,13 +192,13 @@ hack_off() {
         done
     done
     bt_strom off
-    log "$(t "Hacking-Mode aus" "Hacking mode off")"
+    log "$(t "Monitor-Mode aus" "Monitor mode off")"
 }
 
 status() {
     local i
     if usb_an; then echo "AC1200:       $(t an on)"; else echo "AC1200:       $(t aus off)"; fi
-    if [[ -e $HACK ]]; then echo "Hacking-Mode: $(t an on)"; else echo "Hacking-Mode: $(t aus off)"; fi
+    if [[ -e $MONITOR ]]; then echo "Monitor-Mode: $(t an on)"; else echo "Monitor-Mode: $(t aus off)"; fi
     local art nm ip
     for i in $(schnittstellen); do
         # iw-Betriebsart (managed = normale Station, monitor = Mitschnitt) ≠ NetworkManager
@@ -223,8 +223,8 @@ status() {
 
 case "${1:-}" in
     check)    check ;;
-    hack-on)  hack_on ;;
-    hack-off) hack_off ;;
+    monitor-on)  monitor_on ;;
+    monitor-off) monitor_off ;;
     status)   status ;;
-    *)        echo "Benutzung: $0 check|hack-on|hack-off|status" >&2; exit 2 ;;
+    *)        echo "Benutzung: $0 check|monitor-on|monitor-off|status" >&2; exit 2 ;;
 esac

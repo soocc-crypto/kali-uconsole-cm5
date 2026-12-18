@@ -48,6 +48,9 @@ if [ "$1" = configure ]; then
     esac
 
     if [ -d /run/systemd/system ]; then
+        # Hacking-Mode heißt seit 18.12.2026 Monitor-Mode: alte Unit stoppen, sonst bliebe
+        # sie als Karteileiche laufen, während der neue Name schon benutzt wird.
+        systemctl stop uconsole-hackmode.service >/dev/null 2>&1 || true
         systemctl daemon-reload || true
         # erst nach daemon-reload (neue/geänderte Unit), restart übernimmt neue Schwellen
         systemctl restart uconsole-battery-monitor.service >/dev/null 2>&1 || true

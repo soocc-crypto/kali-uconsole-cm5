@@ -853,21 +853,21 @@ desktop_wechseln() {
     fi
 }
 
-# --- Hacking-Mode: AC1200 für Audit-Werkzeuge freigeben (uconsole-hackmode.service) ----------
-hack_text() { [ -e /run/uconsole-hackmode ] && t lora_on || t lora_off; }
+# --- Monitor-Mode: AC1200 für Audit-Werkzeuge freigeben (uconsole-monitormode.service) ----------
+monitor_text() { [ -e /run/uconsole-monitormode ] && t lora_on || t lora_off; }
 
-hack_umschalten() {
-    if [ -e /run/uconsole-hackmode ]; then
-        frage "$(t hack_off_q)" 10 || return
-        kopf "$(t hack)"
-        systemctl stop uconsole-hackmode.service && nachricht "$(t hack_off_done)" 9
+monitor_umschalten() {
+    if [ -e /run/uconsole-monitormode ]; then
+        frage "$(t monitor_off_q)" 10 || return
+        kopf "$(t monitor)"
+        systemctl stop uconsole-monitormode.service && nachricht "$(t monitor_off_done)" 9
     else
-        frage "$(t hack_on_q)" 14 || return
-        kopf "$(t hack)"; t hack_wait; echo
-        if systemctl start uconsole-hackmode.service; then
-            nachricht "$(t hack_on_done)\n\n$(/usr/lib/uconsole/ac1200 status)" 14
+        frage "$(t monitor_on_q)" 14 || return
+        kopf "$(t monitor)"; t monitor_wait; echo
+        if systemctl start uconsole-monitormode.service; then
+            nachricht "$(t monitor_on_done)\n\n$(/usr/lib/uconsole/ac1200 status)" 14
         else
-            nachricht "$(t hack_failed)" 10
+            nachricht "$(t monitor_failed)" 10
         fi
     fi
 }
@@ -1127,7 +1127,7 @@ menue_system() {
             sprache   "$(t language): $([ "$SPRACHE" = de ] && echo Deutsch || echo English)" \
             zeit      "$(t timezone): $(timedatectl show -p Timezone --value)" \
             desktop   "$(t desktop): $(desktop_name "$(desktop_aktuell)")" \
-            hack      "$(t hack): $(hack_text)" \
+            monitor      "$(t monitor): $(monitor_text)" \
             macrand   "$(t macrand): $(macrand_text)" \
             updates   "$(t updates): $(updates_text)" \
             bootorder "$(t bootorder): $(bootorder_text)" \
@@ -1142,7 +1142,7 @@ menue_system() {
             sprache)   sprache_setzen ;;
             zeit)      zeitzone_setzen ;;
             desktop)   desktop_wechseln ;;
-            hack)      hack_umschalten ;;
+            monitor)      monitor_umschalten ;;
             macrand)   macrand_umschalten ;;
             updates)   updates_umschalten ;;
             bootorder) bootorder_umschalten ;;
