@@ -75,11 +75,13 @@ eintrag_da() { local p; for p in $1; do paket_da "$p" || return 1; done; }
 
 # Einträge einer Kategorie: Zeilen „id|pakete|einrichtung|text“
 eintraege() {
-    local id kat pakete setup de en
-    while IFS='|' read -r id kat pakete setup de en; do
+    local id kat pakete setup name de en
+    while IFS='|' read -r id kat pakete setup name de en; do
         [[ -z $id || $id == \#* ]] && continue
         [ "$kat" = "$1" ] || continue
-        printf '%s|%s|%s|%s\n' "$id" "$pakete" "$setup" "$([ "$SPRACHE" = de ] && echo "$de" || echo "$en")"
+        # Name leer = der Paketname steht in der Liste (so bei den Kali-Metapaketen)
+        printf '%s|%s|%s|%s|%s\n' "$id" "$pakete" "$setup" "${name:-$pakete}" \
+            "$([ "$SPRACHE" = de ] && echo "$de" || echo "$en")"
     done < "$EINTRAEGE"
 }
 
@@ -93,22 +95,22 @@ declare -A NEU=() WEG=()   # id -> "pakete|einrichtung"
 # im Netz) und darunter die Beschreibung des markierten Eintrags in der Menüsprache. Das kann
 # nur dialog (--item-help); whiptail schneidet alles nach einem Zeilenumbruch ab, und beides in
 # eine Zeile passt nicht in 76 Spalten.
-kategorie_auswahl_kali() {   # $1 = Kategorie, $2 = Überschrift
-    local zeilen=() id pakete setup text liste=() max=0 h w zeilenzahl kopf wahl
+kategorie_auswahl() {   # $1 = Kategorie, $2 = Überschrift
+    local zeilen=() id pakete setup name text liste=() max=0 h w zeilenzahl kopf wahl
     mapfile -t zeilen < <(eintraege "$1")
     [ ${#zeilen[@]} -gt 0 ] || { nachricht "$(t empty_category)" 8; return; }
     for z in "${zeilen[@]}"; do
-        IFS='|' read -r id pakete setup text <<< "$z"
-        [ ${#pakete} -gt $max ] && max=${#pakete}
+        IFS='|' read -r id pakete setup name text <<< "$z"
+        [ ${#name} -gt $max ] && max=${#name}
     done
     for z in "${zeilen[@]}"; do
-        IFS='|' read -r id pakete setup text <<< "$z"
+        IFS='|' read -r id pakete setup name text <<< "$z"
         local an=off
         if [ -n "${NEU[$id]:-}" ]; then an=on
         elif [ -n "${WEG[$id]:-}" ]; then an=off
         elif eintrag_da "$pakete"; then an=on; fi
-        # Kennung (unsichtbar) | Paketname (sichtbar) | Haken | Beschreibung (Hilfezeile)
-        liste+=("$id" "$pakete" "$an" "$text")
+        # Kennung (unsichtbar) | Name (sichtbar) | Haken | Beschreibung (Hilfezeile)
+        liste+=("$id" "$name" "$an" "$text")
     done
     h=$(( ${#zeilen[@]} + 9 )); w=$(( max + 13 ))
     kopf=$(t checklist_help); [ $(( ${#kopf} + 6 )) -gt $w ] && w=$(( ${#kopf} + 6 ))
@@ -117,7 +119,7 @@ kategorie_auswahl_kali() {   # $1 = Kategorie, $2 = Überschrift
     wahl=$(dialog --stdout --separate-output --no-tags --item-help \
                   --title "$TITEL" --checklist "$2\n$kopf" "$h" "$w" "$zeilenzahl" "${liste[@]}") || return
     for z in "${zeilen[@]}"; do
-        IFS='|' read -r id pakete setup text <<< "$z"
+        IFS='|' read -r id pakete setup name text <<< "$z"
         unset "NEU[$id]" "WEG[$id]"
         if grep -qxF -- "$id" <<< "$wahl"; then
             eintrag_da "$pakete" || NEU[$id]="$pakete|$setup|$1"
@@ -127,39 +129,6 @@ kategorie_auswahl_kali() {   # $1 = Kategorie, $2 = Überschrift
     done
 }
 
-kategorie_auswahl() {   # $1 = Kategorie, $2 = Überschrift
-    local zeilen=() id pakete setup text wahl
-    mapfile -t zeilen < <(eintraege "$1")
-    [ ${#zeilen[@]} -gt 0 ] || { nachricht "$(t empty_category)" 8; return; }
-    local liste=() max=0
-    for z in "${zeilen[@]}"; do
-        IFS='|' read -r id pakete setup text <<< "$z"
-        [ ${#text} -gt $max ] && max=${#text}
-    done
-    for z in "${zeilen[@]}"; do
-        IFS='|' read -r id pakete setup text <<< "$z"
-        local an=OFF
-        if [ -n "${NEU[$id]:-}" ]; then an=ON
-        elif [ -n "${WEG[$id]:-}" ]; then an=OFF
-        elif eintrag_da "$pakete"; then an=ON; fi
-        liste+=("$id" "$text" "$an")
-    done
-    # Fenster so breit wie der Text (Rahmen + Kästchen + Abstand); der Paketname steht nicht
-    # mehr in der Liste – er machte die Zeilen zu breit und half dem Nutzer nicht.
-    local h=$(( ${#zeilen[@]} + 9 )) w=$(( max + 13 )) kopf
-    kopf=$(t checklist_help); [ $(( ${#kopf} + 6 )) -gt $w ] && w=$(( ${#kopf} + 6 ))
-    [ $h -gt 24 ] && h=24; [ $w -gt "$B" ] && w=$B
-    wahl=$(wt --checklist "$2\n$kopf" $h $w $(( h - 9 )) "${liste[@]}") || return
-    for z in "${zeilen[@]}"; do
-        IFS='|' read -r id pakete setup text <<< "$z"
-        unset "NEU[$id]" "WEG[$id]"
-        if [[ $wahl == *"\"$id\""* ]]; then
-            eintrag_da "$pakete" || NEU[$id]="$pakete|$setup|$1"
-        else
-            eintrag_da "$pakete" && WEG[$id]="$pakete|$setup|$1"
-        fi
-    done
-}
 
 vorgemerkt() { printf '%s: +%d / -%d' "$(t selected)" "${#NEU[@]}" "${#WEG[@]}"; }
 
@@ -223,7 +192,7 @@ menue_kali() {
             los         "$(t apply)") || return
         case "$w" in
             los) ausfuehren && return ;;
-            *)   kategorie_auswahl_kali "$w" "$(t "cat_${w#kali-}")" ;;
+            *)   kategorie_auswahl "$w" "$(t "cat_${w#kali-}")" ;;
         esac
     done
 }
