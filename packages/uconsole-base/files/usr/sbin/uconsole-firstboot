@@ -455,7 +455,8 @@ snapper_einrichten() {
     log "Snapper eingerichtet"
 }
 
-schnappschuss() {   # $1 = Beschreibung
+schnappschuss() {   # $1 = Beschreibung, sprachneutral als "uconsole:<schluessel>[:<zusatz>]"
+                    # (snapshot-list übersetzt das beim Anzeigen in die Menüsprache)
     [ -x /usr/bin/snapper ] && snapper -c root create -c number -d "$1" --userdata important=yes >&3 2>&1
 }
 
@@ -463,7 +464,7 @@ einrichten_desktop() {   # Rückgabe 0 = gut
     local paket dm
     [ "$DESKTOP" = konsole ] && return 0
     read -r paket dm <<< "$(desktop_paket "$DESKTOP")"
-    schnappschuss "vor Desktop-Installation ($DESKTOP)"
+    schnappschuss "uconsole:desktop-install:$DESKTOP"
 
     clear
     echo "$(t "Installiere $paket – das dauert eine Weile …" "Installing $paket – this takes a while …")"
@@ -497,7 +498,7 @@ uconsole_ctl_einrichten() {   # Tray-Programm beim Anmelden starten
 abschluss() {
     touch "$FERTIG"
     rm -f "$SPRACHE_UEBERNEHMEN"
-    schnappschuss "frisch eingerichtet"
+    schnappschuss "uconsole:setup"
     systemctl disable uconsole-firstboot.service >&3 2>&1
     sync
     meldung "$(t "Fertig! Die uConsole startet jetzt neu.\n\nProtokoll: $LOG" "Done! The uConsole will now restart.\n\nLog: $LOG")"

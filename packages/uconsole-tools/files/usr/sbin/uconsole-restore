@@ -87,7 +87,7 @@ zurueckspielen() {
     fi
 
     # Vorher noch den jetzigen Stand festhalten (falls man doch zurück will)
-    snapper -c root create -c number -d "vor Zurückspielen auf #$nr" --userdata important=yes || true
+    snapper -c root create -c number -d "uconsole:restore:$nr" --userdata important=yes || true
 
     alt="@alt-$(date +%Y%m%d-%H%M%S)"
     info "$(t 'Laufendes System' 'Running system') → $alt"

@@ -11,6 +11,7 @@
 import glob
 import gzip
 import os
+import re
 import subprocess
 import sys
 from datetime import datetime, timedelta
@@ -22,6 +23,43 @@ TXT = {
     "update": "vor Update" if DE else "before update",
     "apt": "vor Paketänderung" if DE else "before package change",
 }
+
+# Eigene Schnappschüsse werden sprachneutral als "uconsole:<schluessel>[:<zusatz>]" abgelegt
+# und erst hier übersetzt – sonst stünde im englischen Menü deutscher Text (und umgekehrt).
+EIGENE = {
+    "setup": ("Frisch eingerichtet", "Freshly set up"),
+    "desktop-install": ("vor Desktop-Installation ({0})", "before installing the desktop ({0})"),
+    "desktop-change": ("vor Desktopwechsel ({0})", "before switching the desktop ({0})"),
+    "restore": ("vor Zurückspielen auf #{0}", "before restoring to #{0}"),
+}
+
+# Vor dem 18.12.2026 angelegte Schnappschüsse tragen den deutschen Text fest in sich.
+# Damit sie im englischen Menü nicht deutsch bleiben, werden sie hier erkannt.
+ALT = [
+    (re.compile(r"^frisch eingerichtet$", re.I), "setup"),
+    (re.compile(r"^vor Desktop-Installation \((.*)\)$", re.I), "desktop-install"),
+    (re.compile(r"^vor Desktopwechsel \((.*)\)$", re.I), "desktop-change"),
+    (re.compile(r"^vor Zurückspielen auf #(.*)$", re.I), "restore"),
+]
+
+
+def eigener_text(text):
+    """Eigenen Schnappschuss in die Menüsprache bringen; sonst den Text unverändert lassen."""
+    schluessel = zusatz = None
+    if text.startswith("uconsole:"):
+        teile = text.split(":", 2)
+        schluessel = teile[1] if len(teile) > 1 else ""
+        zusatz = teile[2] if len(teile) > 2 else ""
+    else:
+        for muster, k in ALT:
+            treffer = muster.match(text)
+            if treffer:
+                schluessel = k
+                zusatz = treffer.group(1) if treffer.groups() else ""
+                break
+    if schluessel is None or schluessel not in EIGENE:
+        return text
+    return EIGENE[schluessel][0 if DE else 1].format(zusatz or "?")
 
 
 def snapper_liste():
@@ -97,6 +135,8 @@ def main():
                 text = beschreibung(passend[0])
             else:
                 text = TXT["apt"]
+        else:
+            text = eigener_text(text)
         stern = "*" if "important=yes" in s.get("userdata", "") else ""
         datum = t.strftime("%d.%m.%y %H:%M") if t else "?"
         text = text[:1].upper() + text[1:] if text and not text.startswith(("vor ", "before ")) else text

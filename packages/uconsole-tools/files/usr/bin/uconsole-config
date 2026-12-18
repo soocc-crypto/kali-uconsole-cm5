@@ -801,7 +801,7 @@ desktop_wechseln() {
 
     protokoll_start
     kopf "$(t desktop_change): $(desktop_name "$neu")"
-    snapper -c root create -c number -d "vor Desktopwechsel ($alt → $neu)" --userdata important=yes 2>/dev/null || true
+    snapper -c root create -c number -d "uconsole:desktop-change:$alt → $neu" --userdata important=yes 2>/dev/null || true
     echo "$dm shared/default-x-display-manager select $dm" | debconf-set-selections
     local ok=1
     apt-get update || ok=0
