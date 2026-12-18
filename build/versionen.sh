@@ -92,8 +92,9 @@ pruefe_tag    "Hermes Agent"   hermes-agent.sh HERMES_TAG   '^v[0-9]{1,3}\.[0-9]
 pruefe_tag    "SatDump"        satdump.sh      SATDUMP_TAG
 pruefe_tag    "URH"            urh.sh          URH_TAG
 pruefe_tag    "AIS-catcher"    ais-catcher.sh  AIS_TAG
-# ZephCore benennt seine Tags inzwischen nach Datum (vJJJJMMTT.HHMMSS)
-pruefe_tag    "ZephCore"       zephcore.sh     ZEPHCORE_TAG '^v20[0-9]{6}\.[0-9]{6}$'
+# ZephCore: die Datums-Tags (vJJJJMMTT.HHMMSS) sind alt und enden im Juli 2026,
+# seitdem wird nach Version getaggt (x.y.z-zephcore, gelegentlich mit Buchstabe)
+pruefe_tag    "ZephCore"       zephcore.sh     ZEPHCORE_TAG '^[0-9]+\.[0-9]+\.[0-9]+[a-z]?-zephcore$'
 pruefe_commit "SDR++Brown"     sdrpp-brown.sh  BROWN_COMMIT
 pruefe_commit "Tempest-SDR"    tempest-sdr.sh  TEMPEST_COMMIT
 pruefe_zweig
