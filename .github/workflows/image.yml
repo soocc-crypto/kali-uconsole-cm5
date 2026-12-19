@@ -1,0 +1,105 @@
+# Baut das fertige Kali-Image nativ auf arm64 und hängt es als Vorabversion „image-DATUM“
+# an GitHub. Der Eintrag in den Raspberry-Pi-Imager-Katalog passiert nur auf Wunsch.
+name: Image bauen
+
+on:
+  workflow_dispatch:
+    inputs:
+      katalog:
+        description: 'Danach in den Imager-Katalog eintragen'
+        type: choice
+        default: 'nein'
+        options: ['nein', 'ja']
+      grundsystem:
+        description: 'Grundsystem neu installieren (sonst aus dem Zwischenspeicher)'
+        type: choice
+        default: 'neu'
+        options: ['neu', 'zwischenspeicher']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: image
+  cancel-in-progress: false
+
+jobs:
+  bauen:
+    runs-on: ubuntu-24.04-arm      # nativ arm64: kein qemu, das Image ist arm64
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Platz schaffen
+        run: df -h /
+
+      - name: podman einrichten
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends podman uidmap xz-utils
+          grep -q "^$USER:" /etc/subuid || echo "$USER:200000:65536" | sudo tee -a /etc/subuid
+          grep -q "^$USER:" /etc/subgid || echo "$USER:200000:65536" | sudo tee -a /etc/subgid
+          podman system migrate
+          podman info >/dev/null
+
+      - name: Eigene Pakete bauen
+        run: |
+          export BUILD_DIR="$GITHUB_WORKSPACE/build-platte"
+          mkdir -p "$BUILD_DIR"
+          ./build/packages.sh
+
+      # Der Kernel kommt aus dem Kanal stable – denselben trägt das Image als Paketquelle ein.
+      - name: Kernel holen
+        run: |
+          export BUILD_DIR="$GITHUB_WORKSPACE/build-platte"
+          mkdir -p "$BUILD_DIR/out/kernel"
+          basis=https://soocc-crypto.github.io/kali-uconsole-cm5
+          pfad=$(curl -fsSL "$basis/dists/stable/main/binary-arm64/Packages" \
+                  | awk '/^Package: linux-image-[0-9]/{p=1; next} /^Filename: /{if(p){print $2; p=0}}' \
+                  | sort -V | tail -1)
+          [ -n "$pfad" ] || { echo 'Kein Kernel im Kanal stable'; exit 1; }
+          echo "Hole $pfad"
+          curl -fsSL -o "$BUILD_DIR/out/kernel/$(basename "$pfad")" "$basis/$pfad"
+          ls -lh "$BUILD_DIR/out/kernel/"
+
+      - name: Image bauen
+        env:
+          NEU: ${{ inputs.grundsystem }}
+        run: |
+          export BUILD_DIR="$GITHUB_WORKSPACE/build-platte"
+          [ "$NEU" = neu ] && satz=--neu || satz=
+          ./build/image.sh $satz
+          ls -lh "$BUILD_DIR"/out/image/
+
+      - name: Hochladen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KATALOG: ${{ inputs.katalog }}
+        run: |
+          export BUILD_DIR="$GITHUB_WORKSPACE/build-platte"
+          img=$(ls -t "$BUILD_DIR"/out/image/*.img.xz | head -1)
+          groesse=$(stat -c %s "$img")
+          echo "$(basename "$img"): $(( groesse / 1024 / 1024 )) MB"
+          if [ "$KATALOG" = ja ]; then
+              # imager.sh legt sich eine Arbeitskopie von gh-pages als worktree an –
+              # dafür muss der Zweig lokal bekannt sein, der Checkout holt nur main.
+              git fetch -q origin gh-pages:gh-pages
+              # imager.sh lädt hoch und trägt in rpi-imager.json auf gh-pages ein
+              ./build/imager.sh "$img"
+          else
+              tag="image-$(basename "$img" | sed -n 's/.*-\([0-9]\{8\}\)\.img\.xz/\1/p')"
+              [ -n "$tag" ] && [ "$tag" != image- ] || tag="image-$(date -u +%Y%m%d)"
+              gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" \
+                  --prerelease --title "Image ${tag#image-}" \
+                  --notes 'Von GitHub Actions gebaut. Noch nicht im Imager-Katalog.'
+              gh release upload "$tag" --clobber "$img" "$img.sha256"
+              echo "Hochgeladen als $tag – in den Katalog kommt es mit ./build/imager.sh"
+          fi
+
+      - name: Zusammenfassung
+        if: always()
+        run: |
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          ls -lh "$GITHUB_WORKSPACE"/build-platte/out/image/ 2>/dev/null >> "$GITHUB_STEP_SUMMARY" \
+              || echo 'kein Image gebaut' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"

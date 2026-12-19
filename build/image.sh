@@ -62,8 +62,9 @@ host_main() {
         grep -q '^flags:.*F' "$bf" || fehler "arm64-Emulation ohne F-Flag – funktioniert nicht im Container. Bitte qemu-user-binfmt/qemu-user-static installieren."
     fi
 
-    # Build-Platte: eigener Datenträger, per fstab unter $BUILD_DIR (siehe build/README.md)
-    if ! mountpoint -q "$BUILD_DIR"; then
+    # Build-Platte: eigener Datenträger, per fstab unter $BUILD_DIR (siehe build/README.md).
+    # In GitHub Actions gibt es keine: dort wird im Arbeitsverzeichnis gebaut.
+    if [[ -z ${GITHUB_ACTIONS:-} ]] && ! mountpoint -q "$BUILD_DIR"; then
         info "Hänge Build-Platte unter $BUILD_DIR ein"
         sudo mount "$BUILD_DIR" 2>/dev/null \
             || fehler "Build-Platte nicht eingehängt: $BUILD_DIR ist kein Mountpoint (Platte angesteckt? fstab-Eintrag?)"

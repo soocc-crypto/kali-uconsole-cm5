@@ -73,6 +73,7 @@ Die fertigen .debs hängen am Vorab-Release `ci-bau`.
 | Alles Neue bauen | von Hand, ein Knopf | **arm64 nativ** | prüft erst, baut dann alles Veraltete parallel mit der neuen Version und trägt sie danach ein |
 | Software bauen | von Hand | **arm64 nativ** | ein Programm (Auswahlliste), wahlweise mit anderer Version als der eingetragenen; .debs nach `ci-bau`, Pakete über 95 MB zusätzlich nach `large-dev` |
 | Kernel bauen | von Hand | x86-64 (Cross-Compile) | Kernel-.debs nach `ci-bau` |
+| Image bauen | von Hand | **arm64 nativ** | baut das fertige Image, hängt es als Vorabversion `image-DATUM` an; Imager-Katalog nur auf Wunsch |
 | Versionen prüfen | montags | x86-64 | meldet neue Hersteller-Versionen als Issue |
 
 Ablauf auf dem Laptop:
