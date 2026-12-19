@@ -23,7 +23,7 @@
 set -euo pipefail
 
 AIS_REPO="${AIS_REPO:-https://github.com/jvde-github/AIS-catcher}"
-AIS_TAG="${AIS_TAG:-v0.61}"
+AIS_TAG="${AIS_TAG:-v0.71}"
 PKG_REVISION="${PKG_REVISION:-$(date -u +%Y%m%d%H%M)}"
 JOBS="${JOBS:-$(nproc)}"
 
