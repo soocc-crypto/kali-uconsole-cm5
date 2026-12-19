@@ -23,6 +23,7 @@
 #   ./build/zephcore.sh
 #   ZEPHCORE_TAG=1.18.4-zephcore ./build/zephcore.sh      andere Version
 #   ZEPHYR_PROJECT_FILTER= ./build/zephcore.sh            alle Zephyr-Module holen
+#   SYSROOT_DIR=/pfad ./build/zephcore.sh                 Sysroot vorgeben (sonst automatisch)
 #   ZEPHCORE_DEBUG=1 ./build/zephcore.sh                  Fehlersuche: ausführliches Funk-Protokoll,
 #        nur das Programm nach out/zephcore/debug/zephcore (kein Paket, nicht in der Paketquelle)
 
@@ -75,6 +76,7 @@ if [[ ${1:-} != --im-container ]]; then
         -v "$PRESET_DIR:/preset:ro" \
         -v "$OUT:/out" -v "$CACHE:/cache" \
         -e ZEPHCORE_REPO -e ZEPHCORE_TAG -e PRESET_NAME -e ZEPHYR_PROJECT_FILTER -e PKG_REVISION -e ZEPHCORE_DEBUG \
+        -e SYSROOT_DIR \
         "$image" bash /zephcore.sh --im-container
     if [[ $ZEPHCORE_DEBUG == 1 ]]; then info "Fertig (Debug):"; ls -1 "$OUT/debug/zephcore"
     else info "Fertig:"; ls -1 "$OUT"/*.deb; fi
@@ -146,12 +148,25 @@ if [[ $ZEPHCORE_DEBUG == 1 ]]; then
     confs+=";/cache/lora-dbg.conf"
     info "Debug-Build: ausführliches Funk-Protokoll"
 fi
-info "Baue (native_sim/native/64, aarch64)"
+# Sysroot: Zephyr sucht es sich sonst selbst, indem es unter /usr nach libc.a stöbert.
+# Es findet dann /usr/lib/aarch64-linux-gnu, und dort liegen keine Header - der Build
+# bricht bei der ersten Datei ab, die stdint.h oder string.h braucht. Also vorgeben.
+if [[ -z ${SYSROOT_DIR:-} ]]; then
+    if [[ -f /usr/aarch64-linux-gnu/include/stdint.h ]]; then
+        SYSROOT_DIR=/usr/aarch64-linux-gnu      # amd64-Container: echter Cross-Compiler
+    elif [[ -f /usr/include/stdint.h && $(dpkg --print-architecture) == arm64 ]]; then
+        SYSROOT_DIR=/                           # arm64-Container: der Compiler baut nativ
+    else
+        fehler "Keine C-Header für aarch64 gefunden (libc6-dev-arm64-cross?)"
+    fi
+fi
+info "Baue (native_sim/native/64, aarch64, Sysroot $SYSROOT_DIR)"
 rm -rf /cache/build
 west build -b native_sim/native/64 zephcore -d /cache/build -- \
     -DZEPHYR_TOOLCHAIN_VARIANT=cross-compile \
     -DNATIVE_TARGET_HOST=aarch64 \
     -DCROSS_COMPILE=/usr/bin/aarch64-linux-gnu- \
+    -DSYSROOT_DIR="$SYSROOT_DIR" \
     -DEXTRA_CONF_FILE="$confs"
 BIN="/cache/build/zephyr/zephcore_native_linux.exe"
 [[ -f $BIN ]] || fehler "Programm wurde nicht gebaut: $BIN"
