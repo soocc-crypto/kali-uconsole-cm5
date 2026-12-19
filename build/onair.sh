@@ -16,7 +16,7 @@
 
 set -euo pipefail
 
-ONAIR_VERSION="${ONAIR_VERSION:-5.1}"                       # 06.12.2026
+ONAIR_VERSION="${ONAIR_VERSION:-5.3}"                       # 06.12.2026
 ONAIR_REPO="${ONAIR_REPO:-https://github.com/adswill/OnAir}"
 ONAIR_RELEASES="${ONAIR_RELEASES:-$ONAIR_REPO/releases/download}"
 DEB="onair_${ONAIR_VERSION}_arm64.deb"
