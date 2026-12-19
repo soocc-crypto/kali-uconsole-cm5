@@ -25,19 +25,24 @@ jobs:
           echo "rc=$?" >> "$GITHUB_OUTPUT"
           cat bericht.md
 
+      # Immer schreiben, auch wenn alles aktuell ist: sonst steht im Issue - und damit auf
+      # der Bau-Seite - weiter der alte Stand mit seinen NEU-Meldungen.
       - name: Issue schreiben oder aktualisieren
-        if: steps.pruefung.outputs.rc != '0'
         env:
           GH_TOKEN: ${{ github.token }}
+          RC: ${{ steps.pruefung.outputs.rc }}
         run: |
           titel="Neue Versionen bei den Herstellern"
           {
             echo "Stand: $(date -u '+%d.%m.%Y %H:%M') UTC (automatische Prüfung)"
             echo
             cat bericht.md
-            echo
-            echo "Bauen: Actions → \"Software bauen\" mit dem passenden Skript starten,"
-            echo "vorher die Version im Build-Skript hochsetzen."
+            if [ "$RC" != 0 ]; then
+                echo
+                echo "Bauen: \"Alles Neue bauen\" baut alles Veraltete mit der neuen Version und"
+                echo "trägt sie danach ins Build-Skript ein. Einzeln geht es mit \"Software bauen\","
+                echo "dort kann die Version im Feld daneben angegeben werden."
+            fi
           } > text.md
           nr=$(gh issue list --state open --search "$titel in:title" --json number -q '.[0].number')
           if [ -n "$nr" ]; then
