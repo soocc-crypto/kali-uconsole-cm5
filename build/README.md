@@ -64,6 +64,8 @@ Braucht `gh` (angemeldet) und `python3`; nutzt dieselbe gh-pages-Arbeitskopie wi
 
 ## GitHub Actions
 
+Der Ablauf von Hand, mit der Bau-Seite und den Knöpfen: [`../docs/build-and-release.md`](../docs/build-and-release.md).
+
 Actions **baut**, veröffentlicht aber nicht – der GPG-Schlüssel bleibt auf dem Laptop.
 Die fertigen .debs hängen am Vorab-Release `ci-bau`.
 
