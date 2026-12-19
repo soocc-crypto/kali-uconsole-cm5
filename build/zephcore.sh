@@ -30,7 +30,7 @@
 set -euo pipefail
 
 ZEPHCORE_REPO="${ZEPHCORE_REPO:-https://github.com/liquidraver/ZephCore}"
-ZEPHCORE_TAG="${ZEPHCORE_TAG:-1.18.3-zephcore}"
+ZEPHCORE_TAG="${ZEPHCORE_TAG:-1.19.1-zephcore}"
 PRESET_NAME="${PRESET_NAME:-uconsole-aio-v2}"
 # Für native_sim unnötige, große Zephyr-Module weglassen (west manifest.project-filter)
 ZEPHYR_PROJECT_FILTER="${ZEPHYR_PROJECT_FILTER--hal_.*,-nrf_hw_models,-nrf_wifi,-babblesim_.*,-trusted-firmware-.*,-tflite-micro,-openthread}"
