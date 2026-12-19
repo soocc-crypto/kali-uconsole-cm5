@@ -44,14 +44,17 @@ neuester_tag() {
     fi
 }
 
-pruefe_tag() {   # Anzeigename Skript Variable [Tag-Muster]
-    local name=$1 skript=$2 var=$3 muster=${4:-} repo ist soll
+pruefe_tag() {   # Anzeigename Skript Variable [Tag-Muster] [Präfix, das der Tag mehr hat]
+    local name=$1 skript=$2 var=$3 muster=${4:-} schnitt=${5:-} repo ist soll
     local datei="$REPO_DIR/build/$skript"
     [[ -f $datei ]] || return
     repo=$(sed -n "s/^[A-Z_]*_REPO=\"\${[A-Z_]*:-\(https:\/\/[^}\"]*\)}\".*/\1/p" "$datei" | head -1)
     ist=$(sed -n "s/^$var=\"\${$var:-\([^}\"]*\)}\".*/\1/p" "$datei" | head -1)
     [[ -n $repo && -n $ist ]] || { zeilen+=("$name|?|?|Angaben nicht gefunden"); fehler=1; return; }
     soll=$(neuester_tag "$repo" ${muster:+"$muster"})
+    # Manche tragen den Tag mit v ein, die Version im Skript steht ohne (OnAir: Tag v5.3,
+    # ONAIR_VERSION=5.3). Dann hier abschneiden, sonst meldet es dauerhaft etwas Neues.
+    [[ -n $schnitt && -n $soll ]] && soll=${soll#"$schnitt"}
     if [[ -z $soll ]]; then
         zeilen+=("$name|$ist|?|Abfrage fehlgeschlagen"); fehler=1
     elif [[ $soll == "$ist" ]]; then
@@ -131,6 +134,7 @@ pruefe_tag    "AIS-catcher"    ais-catcher.sh  AIS_TAG
 # ZephCore: die Datums-Tags (vJJJJMMTT.HHMMSS) sind alt und enden im Juli 2026,
 # seitdem wird nach Version getaggt (x.y.z-zephcore, gelegentlich mit Buchstabe)
 pruefe_tag    "ZephCore"       zephcore.sh     ZEPHCORE_TAG '^[0-9]+\.[0-9]+\.[0-9]+[a-z]?-zephcore$'
+pruefe_tag    "OnAir"          onair.sh        ONAIR_VERSION '^v[0-9]+\.[0-9]+$' v
 pruefe_commit "SDR++Brown"     sdrpp-brown.sh  BROWN_COMMIT
 pruefe_commit "Tempest-SDR"    tempest-sdr.sh  TEMPEST_COMMIT
 pruefe_zweige

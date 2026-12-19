@@ -17,7 +17,8 @@
 set -euo pipefail
 
 ONAIR_VERSION="${ONAIR_VERSION:-5.1}"                       # 06.12.2026
-ONAIR_RELEASES="${ONAIR_RELEASES:-https://github.com/adswill/OnAir/releases/download}"
+ONAIR_REPO="${ONAIR_REPO:-https://github.com/adswill/OnAir}"
+ONAIR_RELEASES="${ONAIR_RELEASES:-$ONAIR_REPO/releases/download}"
 DEB="onair_${ONAIR_VERSION}_arm64.deb"
 
 BUILD_DIR="${BUILD_DIR:-/srv/uconsole-build}"
