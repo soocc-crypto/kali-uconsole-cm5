@@ -83,6 +83,10 @@ Ablauf auf dem Laptop:
 ./build/repo.sh dev     # signiert und veröffentlicht
 ```
 
+Bequemer führt `./build/freigabe.sh` durch beides: es zeigt, was bei GitHub fertig ist und was
+eine Freigabe ändern würde, holt und veröffentlicht nach `dev` und – nach dem Test auf dem Gerät –
+nach `stable` oder `testing`. Ein Menü, kein Merken der einzelnen Befehle.
+
 `./build/versionen.sh` zeigt dasselbe wie der wöchentliche Lauf auch lokal an. In der Tabelle steht
 jedes Programm: die mit festgenagelter Version im Vergleich zum Hersteller-Tag, die ohne (tar1090,
 PyGPSClient, OpenWebRX) im Vergleich der veröffentlichten Version mit der Quelldatei beim Hersteller,
