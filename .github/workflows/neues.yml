@@ -69,8 +69,13 @@ jobs:
           mkdir -p "$BUILD_DIR"
           # Die Build-Skripte nehmen die Version aus der Umgebung (${HERMES_TAG:-…} usw.),
           # darum muss im Repo nichts geändert werden, um eine neue Version zu probieren.
-          export "$VARIABLE=$VERSION"
-          echo "Baue $SKRIPT mit $VARIABLE=$VERSION"
+          # Programme ohne festgenagelte Version haben keine: die bauen von sich aus das Neueste.
+          if [ -n "$VARIABLE" ]; then
+              export "$VARIABLE=$VERSION"
+              echo "Baue $SKRIPT mit $VARIABLE=$VERSION"
+          else
+              echo "Baue $SKRIPT (ohne feste Version, nimmt den neuesten Stand)"
+          fi
           "./build/$SKRIPT.sh"
 
       - name: Ergebnis anhängen
@@ -95,6 +100,7 @@ jobs:
       # Erst wenn das Paket wirklich gebaut und hochgeladen ist, wird die neue Version
       # im Build-Skript eingetragen - sonst meldet versionen.sh sie weiter als neu.
       - name: Version eintragen
+        if: matrix.programm.variable != ''
         env:
           SKRIPT: ${{ matrix.programm.skript }}
           VERSION: ${{ matrix.programm.version }}

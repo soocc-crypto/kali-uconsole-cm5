@@ -29,6 +29,10 @@ AUSSCHLUSS='^v?20[0-9][0-9][0-9.]|(^|[-.])(rc|alpha|beta|pre|preview|nightly|wai
 
 neues=0; fehler=0
 zeilen=()
+
+# Die Paketliste des Kanals wird mehrfach gebraucht (Kernel, Programme ohne feste Version):
+# einmal holen, dann daraus lesen.
+PAKETLISTE=$(curl -fsSL --max-time 30 "$PAGES_URL/dists/$KANAL/main/binary-arm64/Packages" 2>/dev/null || true)
 neu_json=()   # je Eintrag: Skriptname, Variable, neue Version
 
 # Neuesten brauchbaren Tag eines Repos holen
@@ -62,6 +66,32 @@ pruefe_tag() {   # Anzeigename Skript Variable [Tag-Muster] [Präfix, das der Ta
     else
         zeilen+=("$name|$ist|$soll|**NEU**"); neues=1
         neu_json+=("{\"skript\":\"${skript%.sh}\",\"variable\":\"$var\",\"version\":\"$soll\"}")
+    fi
+}
+
+# Programme ohne festgenagelte Version: die bauen immer den neuesten Stand. „Eingebaut“ ist
+# darum das, was in der Paketquelle liegt; „beim Hersteller“ die Version in der Quelldatei,
+# aus der auch der Build sie nimmt. Gebaut werden sie ohne Versionsangabe, deshalb steht in
+# der Bauliste eine leere Variable.
+pruefe_quelle() {   # Anzeigename Skript Paketname Pfad-beim-Hersteller sed-Ausdruck
+    local name=$1 skript=$2 paket=$3 pfad=$4 ausdruck=$5 ist soll
+    ist=$(awk -v p="$paket" '
+            /^Package: /{treffer = ($2 == p)}
+            /^Version: /{if (treffer) {print $2; treffer=0}}' <<< "$PAKETLISTE" | sort -V | tail -1)
+    ist=${ist%%+*}          # 3.14.1827+git20261121.9e1b6a4 -> 3.14.1827
+    ist=${ist%-[0-9]*}      # 1.8.1-202612061602            -> 1.8.1
+    soll=$(curl -fsSL --max-time 30 "https://raw.githubusercontent.com/$pfad" 2>/dev/null \
+            | sed -n "$ausdruck" | head -1 | tr -d '[:space:]')
+    if [[ -z $soll ]]; then
+        zeilen+=("$name|${ist:--}|?|Abfrage fehlgeschlagen"); fehler=1
+    elif [[ -z $ist ]]; then
+        zeilen+=("$name|-|$soll|noch nichts veröffentlicht")
+        neu_json+=("{\"skript\":\"${skript%.sh}\",\"variable\":\"\",\"version\":\"$soll\"}"); neues=1
+    elif [[ $ist == "$soll" ]]; then
+        zeilen+=("$name|$ist|$soll|aktuell")
+    else
+        zeilen+=("$name|$ist|$soll|**NEU**"); neues=1
+        neu_json+=("{\"skript\":\"${skript%.sh}\",\"variable\":\"\",\"version\":\"$soll\"}")
     fi
 }
 
@@ -99,17 +129,14 @@ kernel_zweige() {
 }
 
 pruefe_zweige() {
-    local datei="$REPO_DIR/build/kernel.sh" repo roh pakete zweig serie ist soll
+    local datei="$REPO_DIR/build/kernel.sh" repo roh zweig serie ist soll
     repo=$(sed -n 's/^KERNEL_REPO="${KERNEL_REPO:-\([^}"]*\)}".*/\1/p' "$datei" | head -1)
     [[ -n $repo ]] || { zeilen+=("Kernel|?|?|Angaben nicht gefunden"); fehler=1; return; }
     roh=${repo%.git}; roh=${roh/github.com/raw.githubusercontent.com}
 
-    # Die Paketliste einmal holen, beide Zweige lesen daraus
-    pakete=$(curl -fsSL --max-time 30 "$PAGES_URL/dists/$KANAL/main/binary-arm64/Packages" 2>/dev/null)
-
     for zweig in $(kernel_zweige); do
         serie=${zweig#rpi-}; serie=${serie%.y}
-        ist=$(sed -n "s/^Package: linux-image-\(${serie//./\\.}[^ ]*\)-uconsole$/\1/p" <<< "$pakete" \
+        ist=$(sed -n "s/^Package: linux-image-\(${serie//./\\.}[^ ]*\)-uconsole$/\1/p" <<< "$PAKETLISTE" \
                 | sort -V | tail -1)
         soll=$(curl -fsSL --max-time 30 "$roh/$zweig/Makefile" 2>/dev/null \
                 | awk -F' *= *' '/^VERSION/{v=$2} /^PATCHLEVEL/{p=$2} /^SUBLEVEL/{print v"."p"."$2; exit}')
@@ -135,6 +162,14 @@ pruefe_tag    "AIS-catcher"    ais-catcher.sh  AIS_TAG
 # seitdem wird nach Version getaggt (x.y.z-zephcore, gelegentlich mit Buchstabe)
 pruefe_tag    "ZephCore"       zephcore.sh     ZEPHCORE_TAG '^[0-9]+\.[0-9]+\.[0-9]+[a-z]?-zephcore$'
 pruefe_tag    "OnAir"          onair.sh        ONAIR_VERSION '^v[0-9]+\.[0-9]+$' v
+# Diese drei nageln keine Version fest – verglichen wird die veröffentlichte Version
+# mit der Quelldatei beim Hersteller, aus der auch der Build die Version nimmt.
+pruefe_quelle "tar1090"        tar1090.sh      tar1090      \
+              "wiedehopf/tar1090/master/version" 'p'
+pruefe_quelle "PyGPSClient"    pygpsclient.sh  pygpsclient  \
+              "semuconsulting/PyGPSClient/master/src/pygpsclient/_version.py" 's/^__version__ *= *"\(.*\)".*/\1/p'
+pruefe_quelle "OpenWebRX"      openwebrx.sh    openwebrx    \
+              "luarvique/openwebrx/master/owrx/version.py" 's/^_versionstring *= *"\(.*\)".*/\1/p'
 pruefe_commit "SDR++Brown"     sdrpp-brown.sh  BROWN_COMMIT
 pruefe_commit "Tempest-SDR"    tempest-sdr.sh  TEMPEST_COMMIT
 pruefe_zweige

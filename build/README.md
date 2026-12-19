@@ -83,7 +83,10 @@ Ablauf auf dem Laptop:
 ./build/repo.sh dev     # signiert und veröffentlicht
 ```
 
-`./build/versionen.sh` zeigt dasselbe wie der wöchentliche Lauf auch lokal an.
+`./build/versionen.sh` zeigt dasselbe wie der wöchentliche Lauf auch lokal an. In der Tabelle steht
+jedes Programm: die mit festgenagelter Version im Vergleich zum Hersteller-Tag, die ohne (tar1090,
+PyGPSClient, OpenWebRX) im Vergleich der veröffentlichten Version mit der Quelldatei beim Hersteller,
+dazu je eine Zeile pro Kernel-Zweig.
 
 Nach einem erfolgreichen Build trägt Actions die gebaute Version selbst ins Build-Skript ein
 (`./build/pin.sh <programm> <version> --eintragen`) und schiebt die Änderung nach main. Damit
