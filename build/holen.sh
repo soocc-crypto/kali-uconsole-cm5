@@ -45,7 +45,7 @@ ordner_fuer() {
         satdump_*)          echo satdump ;;
         tempest-sdr_*)      echo tempest-sdr ;;
         # die OpenWebRX-Kette: alles, was zu ihr gehört
-        csdr*|pycsdr*|python3-csdr*|owrx*|js8py*|codecserver*|digiham*|pydigiham*|redsea*|libacars*|acarsdec*|dumpvdl2*|dumphfdl*|dump978*|nrsc5*|multimon-ng*|openwebrx*)
+        csdr*|libcsdr*|pycsdr*|python3-csdr*|nmux*|owrx*|libowrx*|*-connector_*|js8py*|python3-js8py*|codecserver*|libcodecserver*|digiham*|libdigiham*|pydigiham*|python3-digiham*|redsea*|libacars*|acarsdec*|dumpvdl2*|dumphfdl*|dump978*|nrsc5*|multimon-ng*|openwebrx*)
                             echo openwebrx ;;
         *)                  echo "" ;;
     esac
