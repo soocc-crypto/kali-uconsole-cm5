@@ -20,11 +20,23 @@ rm -f "$T/tmp/kernel.deb"
 info "Installiere eigene Pakete"
 mkdir -p "$T/tmp/uconsole-pakete"
 cp /work/out/packages/uconsole-base_*.deb /work/out/packages/uconsole-ctl_*.deb /work/out/packages/uconsole-tools_*.deb "$T/tmp/uconsole-pakete/"
-cp /work/out/packages/linux-image-uconsole-lts_*.deb "$T/tmp/uconsole-pakete/" 2>/dev/null || true
+# Metapaket passend zum Kanal: stable bekommt den LTS-Zweig, testing den 7er
+KANAL="${KANAL:-stable}"
+[ "$KANAL" = testing ] && META=7 || META=lts
+cp /work/out/packages/linux-image-uconsole-${META}_*.deb "$T/tmp/uconsole-pakete/" 2>/dev/null || true
 # Pakete des Herstellers (build/thirdparty.sh), z. B. rpi-eeprom für die Startreihenfolge
 cp /work/out/thirdparty/*.deb "$T/tmp/uconsole-pakete/" 2>/dev/null || true
 im sh -c 'apt-get install -y /tmp/uconsole-pakete/*.deb'
 rm -rf "$T/tmp/uconsole-pakete"
+
+# --- Kanal der Paketquelle im Image ------------------------------------------------
+# uconsole-base liefert die Quelle mit „Suites: stable“. Für ein Testing-Image muss sie
+# umgestellt werden, sonst holt sich das Gerät beim ersten Upgrade den LTS-Kernel zurück.
+if [ "$KANAL" != stable ]; then
+    info "Paketquelle im Image auf $KANAL stellen"
+    sed -i "s/^Suites:.*/Suites: $KANAL/" "$T/etc/apt/sources.list.d/uconsole.sources"
+    im /usr/lib/uconsole/large-source
+fi
 
 # --- optionale Pakete einzeln, Fehler nur protokollieren -------------------------
 info "Installiere optionale Pakete"

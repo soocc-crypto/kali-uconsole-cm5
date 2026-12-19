@@ -5,6 +5,11 @@ name: Image bauen
 on:
   workflow_dispatch:
     inputs:
+      kanal:
+        description: 'Welches Image'
+        type: choice
+        default: stable
+        options: [stable, testing]
       katalog:
         description: 'Danach in den Imager-Katalog eintragen'
         type: choice
@@ -42,33 +47,37 @@ jobs:
           podman system migrate
           podman info >/dev/null
 
+      # Zuerst der Kernel: packages.sh baut daraus das Metapaket, das ins Image gehört.
+      - name: Kernel holen
+        env:
+          KANAL: ${{ inputs.kanal }}
+        run: |
+          export BUILD_DIR="$GITHUB_WORKSPACE/build-platte"
+          [ "$KANAL" = testing ] && ordner=kernel-7 || ordner=kernel
+          mkdir -p "$BUILD_DIR/out/$ordner"
+          basis=https://soocc-crypto.github.io/kali-uconsole-cm5
+          pfad=$(curl -fsSL "$basis/dists/$KANAL/main/binary-arm64/Packages" \
+                  | awk '/^Package: linux-image-[0-9]/{p=1; next} /^Filename: /{if(p){print $2; p=0}}' \
+                  | sort -V | tail -1)
+          [ -n "$pfad" ] || { echo "Kein Kernel im Kanal $KANAL - erst bauen und freigeben"; exit 1; }
+          echo "Hole $pfad"
+          curl -fsSL -o "$BUILD_DIR/out/$ordner/$(basename "$pfad")" "$basis/$pfad"
+          ls -lh "$BUILD_DIR/out/$ordner/"
+
       - name: Eigene Pakete bauen
         run: |
           export BUILD_DIR="$GITHUB_WORKSPACE/build-platte"
-          mkdir -p "$BUILD_DIR"
           ./build/packages.sh
-
-      # Der Kernel kommt aus dem Kanal stable – denselben trägt das Image als Paketquelle ein.
-      - name: Kernel holen
-        run: |
-          export BUILD_DIR="$GITHUB_WORKSPACE/build-platte"
-          mkdir -p "$BUILD_DIR/out/kernel"
-          basis=https://soocc-crypto.github.io/kali-uconsole-cm5
-          pfad=$(curl -fsSL "$basis/dists/stable/main/binary-arm64/Packages" \
-                  | awk '/^Package: linux-image-[0-9]/{p=1; next} /^Filename: /{if(p){print $2; p=0}}' \
-                  | sort -V | tail -1)
-          [ -n "$pfad" ] || { echo 'Kein Kernel im Kanal stable'; exit 1; }
-          echo "Hole $pfad"
-          curl -fsSL -o "$BUILD_DIR/out/kernel/$(basename "$pfad")" "$basis/$pfad"
-          ls -lh "$BUILD_DIR/out/kernel/"
+          ls -1 "$BUILD_DIR"/out/packages/linux-image-uconsole-*.deb
 
       - name: Image bauen
         env:
           NEU: ${{ inputs.grundsystem }}
+          KANAL: ${{ inputs.kanal }}
         run: |
           export BUILD_DIR="$GITHUB_WORKSPACE/build-platte"
           [ "$NEU" = neu ] && satz=--neu || satz=
-          ./build/image.sh $satz
+          KANAL="$KANAL" ./build/image.sh $satz
           ls -lh "$BUILD_DIR"/out/image/
 
       - name: Hochladen
@@ -87,8 +96,8 @@ jobs:
               # imager.sh lädt hoch und trägt in rpi-imager.json auf gh-pages ein
               ./build/imager.sh "$img"
           else
-              tag="image-$(basename "$img" | sed -n 's/.*-\([0-9]\{8\}\)\.img\.xz/\1/p')"
-              [ -n "$tag" ] && [ "$tag" != image- ] || tag="image-$(date -u +%Y%m%d)"
+              tag=$(basename "$img" | sed -n 's/^kali-uconsole-cm5\(-testing\)\?-\([0-9]\{8\}\)\.img\.xz$/image\1-\2/p')
+              [ -n "$tag" ] || { echo "Unerwarteter Dateiname: $(basename "$img")"; exit 1; }
               gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" \
                   --prerelease --title "Image ${tag#image-}" \
                   --notes 'Von GitHub Actions gebaut. Noch nicht im Imager-Katalog.'

@@ -9,6 +9,10 @@
 #
 # Aufruf:   ./build/image.sh          Grundsystem aus dem Zwischenspeicher, nur aktualisieren
 #           ./build/image.sh --neu    Grundsystem komplett neu installieren
+#           KANAL=testing ./build/image.sh   Image mit dem 7er-Kernel (Standard: stable, 6.18er)
+#
+# Der Kanal entscheidet dreierlei: welcher Kernel hineinkommt (out/kernel bzw. out/kernel-7),
+# welches Metapaket mitgeht und welchen Kanal die Paketquelle im Image einträgt.
 # Zwischenspeicher: $BUILD_DIR/cache/apt (Pakete), $BUILD_DIR/cache/rootfs-*.tar.zst (Grundsystem)
 #
 # Ergebnis: $BUILD_DIR/out/image/kali-uconsole-cm5-DATUM.img.xz (+ .sha256)
@@ -26,6 +30,7 @@ if [ -d "$BUILD_DIR" ]; then
     for _ in $(seq 20); do [ -w "$BUILD_DIR" ] && break; sleep 0.5; done
 fi
 MIRROR="${MIRROR:-http://kali.download/kali}"
+KANAL="${KANAL:-stable}"          # stable = 6.18er-Kernel, testing = 7er-Kernel
 BOOT_MB=1024
 CONTAINER_IMAGE="kali-uconsole-image:$(sha256sum "$(dirname "${BASH_SOURCE[0]}")/Containerfile.image" | cut -c1-12)"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -33,6 +38,8 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 info()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 warn()  { printf '\033[1;33mWARNUNG:\033[0m %s\n' "$*" >&2; }
 fehler(){ printf '\033[1;31mFEHLER:\033[0m %s\n' "$*" >&2; exit 1; }
+
+[[ $KANAL == stable || $KANAL == testing ]] || fehler "KANAL ist stable oder testing, nicht „$KANAL“"
 
 # Loop-Gerät für einen Bereich der Image-Datei anlegen und Größe prüfen (Angaben in MiB)
 loop_anlegen() {
@@ -69,12 +76,13 @@ host_main() {
         sudo mount "$BUILD_DIR" 2>/dev/null \
             || fehler "Build-Platte nicht eingehängt: $BUILD_DIR ist kein Mountpoint (Platte angesteckt? fstab-Eintrag?)"
     fi
-    ls "$BUILD_DIR"/out/kernel/linux-image-*-uconsole_*_arm64.deb >/dev/null 2>&1 \
-        || fehler "Kein Kernel-Paket in $BUILD_DIR/out/kernel/ – zuerst ./build/kernel.sh ausführen."
+    local kordner=kernel; [[ $KANAL == testing ]] && kordner=kernel-7
+    ls "$BUILD_DIR"/out/$kordner/linux-image-*-uconsole_*_arm64.deb >/dev/null 2>&1 \
+        || fehler "Kein Kernel-Paket in $BUILD_DIR/out/$kordner/ – zuerst ./build/kernel.sh ausführen."
     # Kernel-Paket muss neuer sein als die letzte Änderung an kernel/ im Repo
     local deb_zeit repo_zeit
     # kernel/hooks zählt nicht: der Hook liegt seit dem 30.11. in uconsole-base, nicht im Kernel-Paket
-    deb_zeit=$(stat -c %Y "$(ls -t "$BUILD_DIR"/out/kernel/linux-image-*-uconsole_*_arm64.deb | head -1)")
+    deb_zeit=$(stat -c %Y "$(ls -t "$BUILD_DIR"/out/$kordner/linux-image-*-uconsole_*_arm64.deb | head -1)")
     repo_zeit=$(git -C "$REPO_DIR" log -1 --format=%ct -- kernel/ ':!kernel/README.md' ':!kernel/hooks' 2>/dev/null || echo 0)
     if (( repo_zeit > deb_zeit )) && [[ -z ${KERNEL_ALT_OK:-} ]]; then
         fehler "Kernel-Paket ist älter als die letzte Änderung in kernel/ – zuerst ./build/kernel.sh ausführen (bewusst überspringen: KERNEL_ALT_OK=1)."
@@ -98,7 +106,8 @@ host_main() {
         -v "$REPO_DIR:/repo:ro" \
         -v "$BUILD_DIR:/work" \
         -e MIRROR -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
-        -e NEU="$NEU" -e COMMIT="$(git -C "$REPO_DIR" rev-parse --short HEAD 2>/dev/null || echo unbekannt)" \
+        -e NEU="$NEU" -e KANAL="$KANAL" \
+        -e COMMIT="$(git -C "$REPO_DIR" rev-parse --short HEAD 2>/dev/null || echo unbekannt)" \
         "$CONTAINER_IMAGE" \
         bash /repo/build/image.sh --im-container
 
@@ -148,7 +157,8 @@ container_main() {
     mkdir -p "$work" "$out"
 
     # --- Kernel-Paket ----------------------------------------------------------
-    local deb; deb=$(ls /work/out/kernel/linux-image-*-uconsole_*_arm64.deb | sort -V | tail -1)
+    local kordner=kernel; [[ $KANAL == testing ]] && kordner=kernel-7
+    local deb; deb=$(ls /work/out/$kordner/linux-image-*-uconsole_*_arm64.deb | sort -V | tail -1)
     local kver; kver=$(basename "$deb" | sed -E 's/^linux-image-([^_]+)_.*/\1/')
     cp "$deb" "$work/kernel.deb"
     info "Kernel: $kver"
@@ -287,7 +297,8 @@ EOF
     trap - EXIT
 
     # --- Packen ------------------------------------------------------------------
-    local name="kali-uconsole-cm5-$(date +%Y%m%d)"
+    local zusatz=""; [[ $KANAL == testing ]] && zusatz="-testing"
+    local name="kali-uconsole-cm5${zusatz}-$(date +%Y%m%d)"
     info "Packe $name.img.xz (dauert einige Minuten)"
     mv "$img" "$out/$name.img"
     rm -f "$out/$name.img.xz"
@@ -295,6 +306,7 @@ EOF
     (cd "$out" && sha256sum "$name.img.xz" > "$name.img.xz.sha256")
     {
         echo "kernel=$kver"
+        echo "kanal=$KANAL"
         echo "built=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
         echo "disk_id=0x$id"
     } > "$out/$name.info"

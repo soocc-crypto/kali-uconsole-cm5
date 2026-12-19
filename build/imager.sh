@@ -50,9 +50,11 @@ else
 fi
 [[ -n $img && -f $img ]] || fehler "Kein Image gefunden (erst ./build/image.sh)"
 name=$(basename "$img")
-[[ $name =~ ^kali-uconsole-cm5-([0-9]{8})\.img\.xz$ ]] || fehler "Unerwarteter Dateiname: $name"
-datum=${BASH_REMATCH[1]}
-tag="image-$datum"
+# Zwei Varianten: kali-uconsole-cm5-DATUM (stable) und kali-uconsole-cm5-testing-DATUM
+[[ $name =~ ^kali-uconsole-cm5(-testing)?-([0-9]{8})\.img\.xz$ ]] || fehler "Unerwarteter Dateiname: $name"
+variante=${BASH_REMATCH[1]}        # leer oder „-testing“
+datum=${BASH_REMATCH[2]}
+tag="image${variante}-$datum"
 basis=${img%.img.xz}
 
 groesse=$(stat -c %s "$img")
@@ -113,6 +115,7 @@ install -m644 "$REPO_DIR/packages/uconsole-ctl/pcb-board.png" imager-icon.png
 # --- rpi-imager.json (Repository JSON V4) -------------------------------------------------------
 NAME="$name" URL="$url" DATUM="$built" KERNEL="$kernel" DL_SIZE="$groesse" DL_SHA="$dl_sha" \
 EX_SIZE="$ex_size" EX_SHA="$ex_sha" ICON="$PAGES_URL/imager-icon.png" BEHALTEN="$BEHALTEN" \
+VARIANTE="$variante" \
 python3 - <<'EOF'
 import json, os
 e = os.environ
@@ -128,8 +131,12 @@ beschreibung = ("Kali Linux für die ClockworkPi uConsole mit CM5. Ersteinrichtu
 if e["KERNEL"]:
     beschreibung += f" Kernel {e['KERNEL']}."
 
+variante = "Testing" if e["VARIANTE"] else "Stable"
+if e["VARIANTE"]:
+    beschreibung += " Testing-Zweig mit dem 7er-Kernel. / Testing branch with the 7.x kernel."
+
 neu = {
-    "name": f"Kali uConsole CM5 ({e['DATUM']})",
+    "name": f"Kali uConsole CM5 {variante} ({e['DATUM']})",
     "description": beschreibung,
     "icon": e["ICON"],
     "website": "https://github.com/soocc-crypto/kali-uconsole-cm5",
@@ -144,10 +151,17 @@ neu = {
     "architecture": "armv8",
 }
 
-# gleiche Download-Adresse ersetzen, neuestes zuerst, nur die letzten BEHALTEN
+# Gleiche Download-Adresse ersetzen, neuestes zuerst. Die beiden Varianten zählen
+# getrennt: ein Testing-Image darf die Stable-Images nicht aus der Liste drängen.
 liste = [neu] + [o for o in alt if o.get("url") != e["URL"]]
 liste.sort(key=lambda o: o.get("release_date", ""), reverse=True)
-liste = liste[: int(e["BEHALTEN"])]
+behalten, gezaehlt = [], {}
+for o in liste:
+    art = "testing" if "-testing-" in o.get("url", "") else "stable"
+    gezaehlt[art] = gezaehlt.get(art, 0) + 1
+    if gezaehlt[art] <= int(e["BEHALTEN"]):
+        behalten.append(o)
+liste = behalten
 
 daten = {
     "imager": {
