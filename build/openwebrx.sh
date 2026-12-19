@@ -252,8 +252,13 @@ baue_komponente() {
     # pycsdr-eti). Den Kopf ebenfalls designieren (.m_base = …) → alle Klauseln designiert, in
     # Deklarationsreihenfolge. Idempotent: nach dem Patch beginnt die Zeile mit .m_base, matcht
     # also nicht erneut. -fpermissive fängt genau diesen Fehler nicht ab.
-    { grep -rlZ --include='*.cpp' --include='*.c' -- 'PyModuleDef_HEAD_INIT,' "$src" 2>/dev/null || true; } \
-        | xargs -0 -r sed -i 's/^\([[:space:]]*\)PyModuleDef_HEAD_INIT,$/\1.m_base = PyModuleDef_HEAD_INIT,/'
+    #
+    # Nur dort, wo überhaupt designierte Klauseln stehen. In pycsdr.cpp ist der ganze Initializer
+    # unbenannt und damit gültig – der Patch hätte dort die Mischung erst erzeugt.
+    while IFS= read -r -d '' f; do
+        grep -qE '^[[:space:]]*\.m_[a-z_]+[[:space:]]*=' "$f" || continue
+        sed -i 's/^\([[:space:]]*\)PyModuleDef_HEAD_INIT,$/\1.m_base = PyModuleDef_HEAD_INIT,/' "$f"
+    done < <(grep -rlZ --include='*.cpp' --include='*.c' -- 'PyModuleDef_HEAD_INIT,' "$src" 2>/dev/null || true)
 
     # Diese vier Namen gibt es in unserer Paketquelle schon mit anderer Herkunft bzw. höherer
     # Version (szpajder/TLeconte via build/acars.sh; multimon-ng aus Kali). Damit die luarvique-
