@@ -45,7 +45,9 @@ info()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 fehler(){ printf '\033[1;31mFEHLER:\033[0m %s\n' "$*" >&2; exit 1; }
 
 for b in git dpkg-deb python3; do command -v $b >/dev/null || fehler "$b fehlt"; done
-mountpoint -q "$BUILD_DIR" || fehler "Build-Platte nicht eingehängt: $BUILD_DIR"
+# In GitHub Actions gibt es keine Build-Platte – dort wird im Arbeitsverzeichnis gebaut.
+[ -n "${GITHUB_ACTIONS:-}" ] || mountpoint -q "$BUILD_DIR" \
+    || fehler "Build-Platte nicht eingehängt: $BUILD_DIR"
 mkdir -p "$OUT" "$CACHE"
 
 P=$(mktemp -d); trap 'rm -rf "$P"' EXIT
