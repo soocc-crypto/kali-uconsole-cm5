@@ -20,3 +20,4 @@ secrets/
 # Python
 __pycache__/
 *.pyc
+build/freigabe.sh
