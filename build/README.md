@@ -70,7 +70,7 @@ Die fertigen .debs hängen am Vorab-Release `ci-bau`.
 | Workflow | Wann | Läuft auf | Was |
 |---|---|---|---|
 | Pakete | bei Änderungen an `packages/` | x86-64 | baut die eigenen Pakete als Prüfung, Ergebnis als Artefakt |
-| Alles Neue bauen | von Hand, ein Knopf | **arm64 nativ** | prüft erst, baut dann alles Veraltete parallel mit der neuen Version |
+| Alles Neue bauen | von Hand, ein Knopf | **arm64 nativ** | prüft erst, baut dann alles Veraltete parallel mit der neuen Version und trägt sie danach ein |
 | Software bauen | von Hand | **arm64 nativ** | ein Programm (Auswahlliste), wahlweise mit anderer Version als der eingetragenen; .debs nach `ci-bau`, Pakete über 95 MB zusätzlich nach `large-dev` |
 | Kernel bauen | von Hand | x86-64 (Cross-Compile) | Kernel-.debs nach `ci-bau` |
 | Versionen prüfen | montags | x86-64 | meldet neue Hersteller-Versionen als Issue |
@@ -83,6 +83,11 @@ Ablauf auf dem Laptop:
 ```
 
 `./build/versionen.sh` zeigt dasselbe wie der wöchentliche Lauf auch lokal an.
+
+Nach einem erfolgreichen Build trägt Actions die gebaute Version selbst ins Build-Skript ein
+(`./build/pin.sh <programm> <version> --eintragen`) und schiebt die Änderung nach main. Damit
+meldet `versionen.sh` das Programm nicht weiter als neu. Von Hand geht es genauso; ohne
+`--eintragen` wird nur die Datei geändert.
 Die arm64-Runner sind für öffentliche Repos kostenlos und bauen nativ – kein qemu, also
 deutlich schneller als auf dem Laptop. Die Build-Skripte erkennen das selbst: Die Prüfung auf
 arm64-Emulation entfällt auf einem arm64-Rechner, und ohne Build-Platte (`GITHUB_ACTIONS`)

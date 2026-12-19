@@ -92,6 +92,14 @@ jobs:
               gh release upload large-dev --clobber $gross
           fi
 
+      # Erst wenn das Paket wirklich gebaut und hochgeladen ist, wird die neue Version
+      # im Build-Skript eingetragen - sonst meldet versionen.sh sie weiter als neu.
+      - name: Version eintragen
+        env:
+          SKRIPT: ${{ matrix.programm.skript }}
+          VERSION: ${{ matrix.programm.version }}
+        run: ./build/pin.sh "$SKRIPT" "$VERSION" --eintragen
+
       - name: Zusammenfassung
         if: always()
         run: |

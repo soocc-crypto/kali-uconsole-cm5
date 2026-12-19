@@ -103,6 +103,14 @@ jobs:
               fi
           fi
 
+      # Wurde von Hand eine Version angegeben und ist sie gebaut, kommt sie ins Build-Skript.
+      - name: Version eintragen
+        if: inputs.version != ''
+        env:
+          SKRIPT: ${{ inputs.skript }}
+          VERSION: ${{ inputs.version }}
+        run: ./build/pin.sh "$SKRIPT" "$VERSION" --eintragen
+
       - name: Zusammenfassung
         if: always()
         run: |
