@@ -71,7 +71,7 @@ Die fertigen .debs hängen am Vorab-Release `ci-bau`.
 |---|---|---|---|
 | Pakete | bei Änderungen an `packages/` | x86-64 | baut die eigenen Pakete als Prüfung, Ergebnis als Artefakt |
 | Alles Neue bauen | von Hand, ein Knopf | **arm64 nativ** | prüft erst, baut dann alles Veraltete parallel mit der neuen Version |
-| Software bauen | von Hand | **arm64 nativ** | ein Programm (Auswahlliste), .debs nach `ci-bau`; Pakete über 95 MB zusätzlich nach `large-dev` |
+| Software bauen | von Hand | **arm64 nativ** | ein Programm (Auswahlliste), wahlweise mit anderer Version als der eingetragenen; .debs nach `ci-bau`, Pakete über 95 MB zusätzlich nach `large-dev` |
 | Kernel bauen | von Hand | x86-64 (Cross-Compile) | Kernel-.debs nach `ci-bau` |
 | Versionen prüfen | montags | x86-64 | meldet neue Hersteller-Versionen als Issue |
 

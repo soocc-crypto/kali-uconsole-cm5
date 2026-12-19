@@ -27,7 +27,9 @@ jobs:
           liste=$(./build/versionen.sh --neu)
           echo "liste=$liste" >> "$GITHUB_OUTPUT"
           echo "anzahl=$(grep -o '"skript"' <<< "$liste" | wc -l)" >> "$GITHUB_OUTPUT"
-          ./build/versionen.sh >> "$GITHUB_STEP_SUMMARY"
+          # versionen.sh gibt 1 zurück, wenn es Neues gibt. Das ist keine Störung, aber es
+          # wäre die Rückgabe des ganzen Schritts - und dann würde der Bau-Job übersprungen.
+          ./build/versionen.sh >> "$GITHUB_STEP_SUMMARY" || true
 
   bauen:
     needs: pruefen

@@ -21,6 +21,10 @@ on:
           - pygpsclient
           - onair
           - openwebrx
+      version:
+        description: 'Version/Tag (leer = die im Build-Skript eingetragene)'
+        type: string
+        default: ''
       kanal:
         description: 'Große Pakete gleich in diese Paketquelle legen'
         type: choice
@@ -56,10 +60,23 @@ jobs:
           podman info >/dev/null
 
       - name: Bauen
+        env:
+          SKRIPT: ${{ inputs.skript }}
+          VERSION: ${{ inputs.version }}
         run: |
           export BUILD_DIR="$GITHUB_WORKSPACE/build-platte"
           mkdir -p "$BUILD_DIR"
-          "./build/${{ inputs.skript }}.sh"
+          # Ist eine Version angegeben, wird sie dem Skript über die Umgebung mitgegeben.
+          # Welche Variable das ist, steht im Skript selbst (<NAME>_TAG, _COMMIT, _VERSION) -
+          # so muss hier bei einem neuen Programm nichts nachgetragen werden.
+          if [ -n "$VERSION" ]; then
+              var=$(sed -n 's/^\([A-Z_]*_\(TAG\|COMMIT\|VERSION\)\)="${\1:-.*/\1/p' \
+                      "./build/$SKRIPT.sh" | head -1)
+              [ -n "$var" ] || { echo "$SKRIPT hat keine festgenagelte Version - Feld leer lassen"; exit 1; }
+              echo "Baue $SKRIPT mit $var=$VERSION"
+              export "$var=$VERSION"
+          fi
+          "./build/$SKRIPT.sh"
 
       - name: Ergebnis anhängen
         env:
