@@ -80,36 +80,48 @@ pruefe_commit() {   # Anzeigename Skript Variable
     fi
 }
 
-# Kernel: es gibt keinen festen Tag, sondern einen Zweig. Verglichen wird darum die
+# Kernel: es gibt keinen festen Tag, sondern Zweige. Verglichen wird je Zweig die
 # Kernelversion, die zuletzt in die Paketquelle veröffentlicht wurde, mit der Version
-# am Kopf des Zweigs (steht im Makefile). Gebaut wird der Kernel mit "Kernel bauen",
-# nicht mit "Alles Neue bauen" - deshalb kommt er nicht in neu_json.
-pruefe_zweig() {
-    local repo zweig roh ist soll
-    local datei="$REPO_DIR/build/kernel.sh"
-    repo=$(sed -n 's/^KERNEL_REPO="${KERNEL_REPO:-\([^}"]*\)}".*/\1/p' "$datei" | head -1)
-    zweig=$(sed -n 's/^KERNEL_BRANCH="${KERNEL_BRANCH:-\([^}"]*\)}".*/\1/p' "$datei" | head -1)
-    [[ -n $repo && -n $zweig ]] || { zeilen+=("Kernel|?|?|Angaben nicht gefunden"); fehler=1; return; }
+# am Kopf des Zweigs (steht im Makefile). Gebaut wird der Kernel mit „Kernel bauen“,
+# nicht mit „Alles Neue bauen“ – deshalb kommen die Zweige nicht in neu_json.
 
-    # Was liegt in der Paketquelle? Jeder Build geht zuerst nach dev.
-    ist=$(curl -fsSL --max-time 30 "$PAGES_URL/dists/$KANAL/main/binary-arm64/Packages" 2>/dev/null \
-            | sed -n 's/^Package: linux-image-\([0-9][^ ]*\)-uconsole$/\1/p' | sort -V | tail -1)
-
-    # Welche Version steht am Kopf des Zweigs?
-    roh=${repo%.git}; roh=${roh/github.com/raw.githubusercontent.com}
-    soll=$(curl -fsSL --max-time 30 "$roh/$zweig/Makefile" 2>/dev/null \
-            | awk -F' *= *' '/^VERSION/{v=$2} /^PATCHLEVEL/{p=$2} /^SUBLEVEL/{s=$2; print v"."p"."s; exit}')
-
-    if [[ -z $soll ]]; then
-        zeilen+=("Kernel ($zweig)|${ist:--}|?|Abfrage fehlgeschlagen"); fehler=1
-    elif [[ -z $ist ]]; then
-        zeilen+=("Kernel ($zweig)|-|$soll|noch nichts veröffentlicht")
-    elif [[ $ist == "$soll" ]]; then
-        zeilen+=("Kernel ($zweig)|$ist|$soll|aktuell")
-    else
-        zeilen+=("Kernel ($zweig)|$ist|$soll|**NEU** (Kernel bauen)")
-    fi
+# Die Zweige, die der Workflow „Kernel bauen“ anbietet. Kommt dort einer dazu,
+# erscheint er hier von selbst.
+kernel_zweige() {
+    local wf="$REPO_DIR/.github/workflows/kernel.yml" liste=""
+    [[ -f $wf ]] && liste=$(sed -n 's/^ *options: *\[\(.*\)\] *$/\1/p' "$wf" | head -1 | tr -d ' ' | tr ',' ' ')
+    [[ -n $liste ]] || liste=$(sed -n 's/^KERNEL_BRANCH="${KERNEL_BRANCH:-\([^}"]*\)}".*/\1/p' \
+                                      "$REPO_DIR/build/kernel.sh" | head -1)
+    printf '%s\n' $liste
 }
+
+pruefe_zweige() {
+    local datei="$REPO_DIR/build/kernel.sh" repo roh pakete zweig serie ist soll
+    repo=$(sed -n 's/^KERNEL_REPO="${KERNEL_REPO:-\([^}"]*\)}".*/\1/p' "$datei" | head -1)
+    [[ -n $repo ]] || { zeilen+=("Kernel|?|?|Angaben nicht gefunden"); fehler=1; return; }
+    roh=${repo%.git}; roh=${roh/github.com/raw.githubusercontent.com}
+
+    # Die Paketliste einmal holen, beide Zweige lesen daraus
+    pakete=$(curl -fsSL --max-time 30 "$PAGES_URL/dists/$KANAL/main/binary-arm64/Packages" 2>/dev/null)
+
+    for zweig in $(kernel_zweige); do
+        serie=${zweig#rpi-}; serie=${serie%.y}
+        ist=$(sed -n "s/^Package: linux-image-\(${serie//./\\.}[^ ]*\)-uconsole$/\1/p" <<< "$pakete" \
+                | sort -V | tail -1)
+        soll=$(curl -fsSL --max-time 30 "$roh/$zweig/Makefile" 2>/dev/null \
+                | awk -F' *= *' '/^VERSION/{v=$2} /^PATCHLEVEL/{p=$2} /^SUBLEVEL/{print v"."p"."$2; exit}')
+        if [[ -z $soll ]]; then
+            zeilen+=("Kernel ($zweig)|${ist:--}|?|Abfrage fehlgeschlagen"); fehler=1
+        elif [[ -z $ist ]]; then
+            zeilen+=("Kernel ($zweig)|-|$soll|noch nichts veröffentlicht")
+        elif [[ $ist == "$soll" ]]; then
+            zeilen+=("Kernel ($zweig)|$ist|$soll|aktuell")
+        else
+            zeilen+=("Kernel ($zweig)|$ist|$soll|**NEU** (Kernel bauen)")
+        fi
+    done
+}
+
 
 # Hermes hat neben den Releases (vX.Y.Z) auch Datums-Tags (v2026.9.24) -> Hauptnummer max. 3-stellig
 pruefe_tag    "Hermes Agent"   hermes-agent.sh HERMES_TAG   '^v[0-9]{1,3}\.[0-9]+\.[0-9]+$'
@@ -121,7 +133,7 @@ pruefe_tag    "AIS-catcher"    ais-catcher.sh  AIS_TAG
 pruefe_tag    "ZephCore"       zephcore.sh     ZEPHCORE_TAG '^[0-9]+\.[0-9]+\.[0-9]+[a-z]?-zephcore$'
 pruefe_commit "SDR++Brown"     sdrpp-brown.sh  BROWN_COMMIT
 pruefe_commit "Tempest-SDR"    tempest-sdr.sh  TEMPEST_COMMIT
-pruefe_zweig
+pruefe_zweige
 
 if (( JSON )); then
     printf '['; (IFS=,; printf '%s' "${neu_json[*]:-}"); printf ']\n'
