@@ -52,7 +52,7 @@ pruefe_tag() {   # Anzeigename Skript Variable [Tag-Muster] [Präfix, das der Ta
     local name=$1 skript=$2 var=$3 muster=${4:-} schnitt=${5:-} repo ist soll
     local datei="$REPO_DIR/build/$skript"
     [[ -f $datei ]] || return
-    repo=$(sed -n "s/^[A-Z_]*_REPO=\"\${[A-Z_]*:-\(https:\/\/[^}\"]*\)}\".*/\1/p" "$datei" | head -1)
+    repo=$(sed -n "s/^[A-Z0-9_]*_REPO=\"\${[A-Z0-9_]*:-\(https:\/\/[^}\"]*\)}\".*/\1/p" "$datei" | head -1)
     ist=$(sed -n "s/^$var=\"\${$var:-\([^}\"]*\)}\".*/\1/p" "$datei" | head -1)
     [[ -n $repo && -n $ist ]] || { zeilen+=("$name|?|?|Angaben nicht gefunden"); fehler=1; return; }
     soll=$(neuester_tag "$repo" ${muster:+"$muster"})
@@ -99,7 +99,7 @@ pruefe_commit() {   # Anzeigename Skript Variable
     local name=$1 skript=$2 var=$3 repo ist soll
     local datei="$REPO_DIR/build/$skript"
     [[ -f $datei ]] || return
-    repo=$(sed -n "s/^[A-Z_]*_REPO=\"\${[A-Z_]*:-\(https:\/\/[^}\"]*\)}\".*/\1/p" "$datei" | head -1)
+    repo=$(sed -n "s/^[A-Z0-9_]*_REPO=\"\${[A-Z0-9_]*:-\(https:\/\/[^}\"]*\)}\".*/\1/p" "$datei" | head -1)
     ist=$(sed -n "s/^$var=\"\${$var:-\([0-9a-f]*\)}\".*/\1/p" "$datei" | head -1)
     [[ -n $repo && -n $ist ]] || { zeilen+=("$name|?|?|Angaben nicht gefunden"); fehler=1; return; }
     soll=$(git ls-remote "$repo" HEAD 2>/dev/null | awk '{print $1}')
@@ -162,10 +162,9 @@ pruefe_tag    "AIS-catcher"    ais-catcher.sh  AIS_TAG
 # seitdem wird nach Version getaggt (x.y.z-zephcore, gelegentlich mit Buchstabe)
 pruefe_tag    "ZephCore"       zephcore.sh     ZEPHCORE_TAG '^[0-9]+\.[0-9]+\.[0-9]+[a-z]?-zephcore$'
 pruefe_tag    "OnAir"          onair.sh        ONAIR_VERSION '^v[0-9]+\.[0-9]+$' v
-# Diese drei nageln keine Version fest – verglichen wird die veröffentlichte Version
+# Diese beiden nageln keine Version fest – verglichen wird die veröffentlichte Version
 # mit der Quelldatei beim Hersteller, aus der auch der Build die Version nimmt.
-pruefe_quelle "tar1090"        tar1090.sh      tar1090      \
-              "wiedehopf/tar1090/master/version" 'p'
+pruefe_commit "tar1090"        tar1090.sh      TAR1090_COMMIT
 pruefe_quelle "PyGPSClient"    pygpsclient.sh  pygpsclient  \
               "semuconsulting/PyGPSClient/master/src/pygpsclient/_version.py" 's/^__version__ *= *"\(.*\)".*/\1/p'
 pruefe_quelle "OpenWebRX"      openwebrx.sh    openwebrx    \

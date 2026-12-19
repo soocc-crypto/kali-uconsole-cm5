@@ -70,7 +70,7 @@ jobs:
           # Welche Variable das ist, steht im Skript selbst (<NAME>_TAG, _COMMIT, _VERSION) -
           # so muss hier bei einem neuen Programm nichts nachgetragen werden.
           if [ -n "$VERSION" ]; then
-              var=$(sed -n 's/^\([A-Z_]*_\(TAG\|COMMIT\|VERSION\)\)="${\1:-.*/\1/p' \
+              var=$(sed -n 's/^\([A-Z0-9_]*_\(TAG\|COMMIT\|VERSION\)\)="${\1:-.*/\1/p' \
                       "./build/$SKRIPT.sh" | head -1)
               [ -n "$var" ] || { echo "$SKRIPT hat keine festgenagelte Version - Feld leer lassen"; exit 1; }
               echo "Baue $SKRIPT mit $var=$VERSION"

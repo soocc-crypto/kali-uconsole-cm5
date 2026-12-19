@@ -29,7 +29,7 @@ skript=${1:-}; version=${2:-}; was=${3:-}
 datei="$REPO_DIR/build/${skript}.sh"
 [[ -f $datei ]] || fehler "Kein Build-Skript: build/${skript}.sh"
 
-lies_variable() { sed -n 's/^\([A-Z_]*_\(TAG\|COMMIT\|VERSION\)\)="${\1:-.*/\1/p' "$datei" | head -1; }
+lies_variable() { sed -n 's/^\([A-Z0-9_]*_\(TAG\|COMMIT\|VERSION\)\)="${\1:-.*/\1/p' "$datei" | head -1; }
 lies_wert()     { sed -n "s/^$1=\"\${$1:-\([^}\"]*\)}\".*/\1/p" "$datei" | head -1; }
 
 # Trägt die Version ein. Rückgabe 0 = geändert, 10 = stand schon so.
