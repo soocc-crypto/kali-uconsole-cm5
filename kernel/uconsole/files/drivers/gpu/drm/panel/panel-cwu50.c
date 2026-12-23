@@ -1,5 +1,6 @@
 #include <drm/drm_modes.h>
 #include <drm/drm_mipi_dsi.h>
+#include <drm/drm_of.h>
 #include <drm/drm_panel.h>
 #include <linux/backlight.h>
 #include <linux/gpio/consumer.h>
@@ -7,7 +8,13 @@
 #include <linux/delay.h>
 #include <linux/of.h>
 #include <linux/module.h>
+#include <linux/version.h>
 #include <video/mipi_display.h>
+
+/* Renamed in 7.3 */
+#if LINUX_VERSION_CODE < KERNEL_VERSION(7, 3, 0)
+#define drm_of_get_panel_orientation of_drm_get_panel_orientation
+#endif
 
 struct cwu50 {
 	struct device *dev;
@@ -530,9 +537,16 @@ static int cwu50_probe(struct mipi_dsi_device *dsi)
 	struct cwu50 *ctx;
 	int err;
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 3, 0)
+	ctx = devm_drm_panel_alloc(dev, struct cwu50, panel, &cwu50_drm_funcs,
+				   DRM_MODE_CONNECTOR_DSI);
+	if (IS_ERR(ctx))
+		return PTR_ERR(ctx);
+#else
 	ctx = devm_kzalloc(dev, sizeof(*ctx), GFP_KERNEL);
 	if (!ctx)
 		return -ENOMEM;
+#endif
 
 	mipi_dsi_set_drvdata(dsi, ctx);
 	ctx->dev = dev;
@@ -562,7 +576,7 @@ static int cwu50_probe(struct mipi_dsi_device *dsi)
 			dev, err, "Failed to request iovcc regulator: %d\n", err);
 	}
 
-	err = of_drm_get_panel_orientation(dev->of_node, &ctx->orientation);
+	err = drm_of_get_panel_orientation(dev->of_node, &ctx->orientation);
 	if (err) {
 		dev_err(dev, "%pOF: failed to get orientation %d\n", dev->of_node, err);
 		return err;
@@ -576,7 +590,9 @@ static int cwu50_probe(struct mipi_dsi_device *dsi)
 
 	ctx->panel.prepare_prev_first = true;
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(7, 3, 0)
 	drm_panel_init(&ctx->panel, dev, &cwu50_drm_funcs, DRM_MODE_CONNECTOR_DSI);
+#endif
 
 	drm_panel_add(&ctx->panel);
 

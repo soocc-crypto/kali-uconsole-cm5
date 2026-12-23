@@ -8,7 +8,7 @@
 #
 # Zwei Kernel-Zweige:
 #   lts  Standard, rpi-6.18.y             → $BUILD_DIR/out/kernel/     (Kanal stable)
-#   7    neuer Kernel, z. B. rpi-7.0.y    → $BUILD_DIR/out/kernel-7/   (Kanal testing)
+#   7    neuer Kernel, z. B. rpi-7.3.y    → $BUILD_DIR/out/kernel-7/   (Kanal testing)
 # Der Zweig ergibt sich aus KERNEL_BRANCH (rpi-6.* = lts, sonst 7).
 #
 # Ergebnis (im Ausgabeordner des Zweigs):
@@ -17,7 +17,7 @@
 #
 # Aufruf:
 #   ./build/kernel.sh                           LTS-Kernel
-#   KERNEL_BRANCH=rpi-7.0.y ./build/kernel.sh   7.x-Kernel
+#   KERNEL_BRANCH=rpi-7.3.y ./build/kernel.sh   7.x-Kernel
 
 set -euo pipefail
 

@@ -17,6 +17,7 @@ export LC_ALL=C
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PAGES_URL="${PAGES_URL:-https://soocc-crypto.github.io/kali-uconsole-cm5}"
+KERNEL_ORG="${KERNEL_ORG:-https://www.kernel.org/releases.json}"
 KANAL="${KANAL:-dev}"            # Kanal, aus dem die eingebaute Kernelversion gelesen wird
 MD=0; JSON=0
 case ${1:-} in
@@ -129,19 +130,29 @@ kernel_zweige() {
 }
 
 pruefe_zweige() {
-    local datei="$REPO_DIR/build/kernel.sh" repo roh zweig serie ist soll
+    local datei="$REPO_DIR/build/kernel.sh" repo roh zweig serie ist soll gepflegt
     repo=$(sed -n 's/^KERNEL_REPO="${KERNEL_REPO:-\([^}"]*\)}".*/\1/p' "$datei" | head -1)
     [[ -n $repo ]] || { zeilen+=("Kernel|?|?|Angaben nicht gefunden"); fehler=1; return; }
     roh=${repo%.git}; roh=${roh/github.com/raw.githubusercontent.com}
+
+    # Reihen, die kernel.org noch pflegt, z. B. "7.4 7.3 6.18" (leer = Abfrage fehlgeschlagen)
+    gepflegt=$(curl -fsSL --max-time 30 "$KERNEL_ORG" 2>/dev/null \
+                | jq -r '.releases[] | select(.iseol | not) | .version' 2>/dev/null \
+                | grep -oE '^[0-9]+\.[0-9]+' | tr '\n' ' ')
 
     for zweig in $(kernel_zweige); do
         serie=${zweig#rpi-}; serie=${serie%.y}
         ist=$(sed -n "s/^Package: linux-image-\(${serie//./\\.}[^ ]*\)-uconsole$/\1/p" <<< "$PAKETLISTE" \
                 | sort -V | tail -1)
+        # Neuer 7.x-Zweig, von dem noch nichts veröffentlicht ist: mit dem bisherigen 7er vergleichen
+        [[ -z $ist && $serie == 7.* ]] \
+            && ist=$(sed -n 's/^Package: linux-image-\(7\.[^ ]*\)-uconsole$/\1/p' <<< "$PAKETLISTE" | sort -V | tail -1)
         soll=$(curl -fsSL --max-time 30 "$roh/$zweig/Makefile" 2>/dev/null \
                 | awk -F' *= *' '/^VERSION/{v=$2} /^PATCHLEVEL/{p=$2} /^SUBLEVEL/{print v"."p"."$2; exit}')
         if [[ -z $soll ]]; then
             zeilen+=("Kernel ($zweig)|${ist:--}|?|Abfrage fehlgeschlagen"); fehler=1
+        elif [[ -n $gepflegt && " $gepflegt" != *" $serie "* ]]; then
+            zeilen+=("Kernel ($zweig)|${ist:--}|$soll|**Zweig eingestellt**, bitte wechseln")
         elif [[ -z $ist ]]; then
             zeilen+=("Kernel ($zweig)|-|$soll|noch nichts veröffentlicht")
         elif [[ $ist == "$soll" ]]; then

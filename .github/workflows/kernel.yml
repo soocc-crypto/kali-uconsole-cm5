@@ -9,7 +9,7 @@ on:
         description: 'Kernel-Zweig bei Raspberry Pi'
         type: choice
         default: rpi-6.18.y
-        options: [rpi-6.18.y, rpi-7.0.y]
+        options: [rpi-6.18.y, rpi-7.3.y]
 
 permissions:
   contents: write

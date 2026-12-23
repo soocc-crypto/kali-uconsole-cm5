@@ -6,7 +6,7 @@ Gebaut wird auf einem eigenen Datenträger (ext4, ab ca. 60 GB), eingehängt unt
 `LABEL=uconsole-build /srv/uconsole-build ext4 defaults,noatime,nofail 0 2`
 
 1. `./build/kernel.sh` – Kernel und Header als `.deb` (LTS `rpi-6.18.y` → `out/kernel/`;
-   `KERNEL_BRANCH=rpi-7.0.y ./build/kernel.sh` → 7.x-Kernel nach `out/kernel-7/`)
+   `KERNEL_BRANCH=rpi-7.3.y ./build/kernel.sh` → 7.x-Kernel nach `out/kernel-7/`)
 2. `./build/image.sh` – Image (`out/image/*.img.xz`), fragt nach dem sudo-Passwort
 
 Zwischenspeicher unter `cache/`: heruntergeladene Pakete und das fertige Grundsystem.
