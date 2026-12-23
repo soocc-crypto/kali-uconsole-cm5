@@ -166,7 +166,8 @@ KERNEL
 Zeigt oben den aktiven Kernel und den Reserve-Kernel.
 
   * Kernel-Zweig
-    stable = LTS-Kernel 6.18, testing = 7.x. Wechseln schreibt die
+    stable = LTS-Kernel 6.18, testing = 7.x, experimental = ganz
+    neuer Kernel zum Ausprobieren. Wechseln schreibt die
     Paketquelle um und installiert den passenden Kernel
 
   * Zurück auf Reserve-Kernel

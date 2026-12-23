@@ -7,7 +7,7 @@ Priority: optional
 Depends: systemd, btrfs-progs, cloud-guest-utils, parted, dosfstools, whiptail, network-manager, iw, locales, dpkg, util-linux, bluez, iproute2, cryptsetup, cryptsetup-initramfs, initramfs-tools, dropbear-initramfs, wpasupplicant, dfu-util, usbutils
 Replaces: uconsole-meshtastic (<< @VERSION@), uconsole-aprs (<< @VERSION@)
 Breaks: uconsole-meshtastic (<< @VERSION@), uconsole-aprs (<< @VERSION@)
-Recommends: snapper, eatmydata, rpi-eeprom, uconsole-ctl, uconsole-tools, linux-image-uconsole-lts | linux-image-uconsole-7, libnotify-bin
+Recommends: snapper, eatmydata, rpi-eeprom, uconsole-ctl, uconsole-tools, linux-image-uconsole-lts | linux-image-uconsole-7 | linux-image-uconsole-experimental, libnotify-bin
 Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
  Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
  (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,

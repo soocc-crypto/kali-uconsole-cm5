@@ -114,23 +114,13 @@ pruefe_commit() {   # Anzeigename Skript Variable
     fi
 }
 
-# Kernel: es gibt keinen festen Tag, sondern Zweige. Verglichen wird je Zweig die
+# Kernel: es gibt keinen festen Tag, sondern Zweige. Verglichen wird je Kanal die
 # Kernelversion, die zuletzt in die Paketquelle veröffentlicht wurde, mit der Version
 # am Kopf des Zweigs (steht im Makefile). Gebaut wird der Kernel mit „Kernel bauen“,
 # nicht mit „Alles Neue bauen“ – deshalb kommen die Zweige nicht in neu_json.
 
-# Die Zweige, die der Workflow „Kernel bauen“ anbietet. Kommt dort einer dazu,
-# erscheint er hier von selbst.
-kernel_zweige() {
-    local wf="$REPO_DIR/.github/workflows/kernel.yml" liste=""
-    [[ -f $wf ]] && liste=$(sed -n 's/^ *options: *\[\(.*\)\] *$/\1/p' "$wf" | head -1 | tr -d ' ' | tr ',' ' ')
-    [[ -n $liste ]] || liste=$(sed -n 's/^KERNEL_BRANCH="${KERNEL_BRANCH:-\([^}"]*\)}".*/\1/p' \
-                                      "$REPO_DIR/build/kernel.sh" | head -1)
-    printf '%s\n' $liste
-}
-
 pruefe_zweige() {
-    local datei="$REPO_DIR/build/kernel.sh" repo roh zweig serie ist soll gepflegt
+    local datei="$REPO_DIR/build/kernel.sh" repo roh kanal meta zweig serie ist soll gepflegt
     repo=$(sed -n 's/^KERNEL_REPO="${KERNEL_REPO:-\([^}"]*\)}".*/\1/p' "$datei" | head -1)
     [[ -n $repo ]] || { zeilen+=("Kernel|?|?|Angaben nicht gefunden"); fehler=1; return; }
     roh=${repo%.git}; roh=${roh/github.com/raw.githubusercontent.com}
@@ -140,25 +130,27 @@ pruefe_zweige() {
                 | jq -r '.releases[] | select(.iseol | not) | .version' 2>/dev/null \
                 | grep -oE '^[0-9]+\.[0-9]+' | tr '\n' ' ')
 
-    for zweig in $(kernel_zweige); do
+    # Kanal → Zweig steht in kernel.sh; eingebaut ist, was das Metapaket des Kanals liefert
+    for kanal in stable:lts testing:7 experimental:experimental; do
+        meta=linux-image-uconsole-${kanal#*:}; kanal=${kanal%:*}
+        zweig=$(sed -n "s/^KERNEL_${kanal^^}=//p" "$datei")
         serie=${zweig#rpi-}; serie=${serie%.y}
-        ist=$(sed -n "s/^Package: linux-image-\(${serie//./\\.}[^ ]*\)-uconsole$/\1/p" <<< "$PAKETLISTE" \
-                | sort -V | tail -1)
-        # Neuer 7.x-Zweig, von dem noch nichts veröffentlicht ist: mit dem bisherigen 7er vergleichen
-        [[ -z $ist && $serie == 7.* ]] \
-            && ist=$(sed -n 's/^Package: linux-image-\(7\.[^ ]*\)-uconsole$/\1/p' <<< "$PAKETLISTE" | sort -V | tail -1)
+        ist=$(awk -v p="$meta" '
+                /^Package: /{treffer = ($2 == p)}
+                /^Version: /{if (treffer) {print $2; treffer=0}}' <<< "$PAKETLISTE" | sort -V | tail -1)
+        ist=${ist%-*}           # 7.3.10-202612231200 -> 7.3.10
         soll=$(curl -fsSL --max-time 30 "$roh/$zweig/Makefile" 2>/dev/null \
                 | awk -F' *= *' '/^VERSION/{v=$2} /^PATCHLEVEL/{p=$2} /^SUBLEVEL/{print v"."p"."$2; exit}')
         if [[ -z $soll ]]; then
-            zeilen+=("Kernel ($zweig)|${ist:--}|?|Abfrage fehlgeschlagen"); fehler=1
+            zeilen+=("Kernel $kanal ($zweig)|${ist:--}|?|Abfrage fehlgeschlagen"); fehler=1
         elif [[ -n $gepflegt && " $gepflegt" != *" $serie "* ]]; then
-            zeilen+=("Kernel ($zweig)|${ist:--}|$soll|**Zweig eingestellt**, bitte wechseln")
+            zeilen+=("Kernel $kanal ($zweig)|${ist:--}|$soll|**Zweig eingestellt**, bitte wechseln")
         elif [[ -z $ist ]]; then
-            zeilen+=("Kernel ($zweig)|-|$soll|noch nichts veröffentlicht")
+            zeilen+=("Kernel $kanal ($zweig)|-|$soll|noch nichts veröffentlicht")
         elif [[ $ist == "$soll" ]]; then
-            zeilen+=("Kernel ($zweig)|$ist|$soll|aktuell")
+            zeilen+=("Kernel $kanal ($zweig)|$ist|$soll|aktuell")
         else
-            zeilen+=("Kernel ($zweig)|$ist|$soll|**NEU** (Kernel bauen)")
+            zeilen+=("Kernel $kanal ($zweig)|$ist|$soll|**NEU** (Kernel bauen)")
         fi
     done
 }
@@ -198,8 +190,8 @@ if (( MD )); then
                 || echo "Alles aktuell."
     (( fehler )) && echo; (( fehler )) && echo "Bei mindestens einem Programm ist die Abfrage fehlgeschlagen."
 else
-    printf '%-20s %-24s %-24s %s\n' Programm eingebaut Hersteller Stand
-    for z in "${zeilen[@]}"; do IFS='|' read -r a b c d <<< "$z"; printf '%-20s %-24s %-24s %s\n' "$a" "$b" "$c" "${d//\*/}"; done
+    printf '%-36s %-18s %-18s %s\n' Programm eingebaut Hersteller Stand
+    for z in "${zeilen[@]}"; do IFS='|' read -r a b c d <<< "$z"; printf '%-36s %-18s %-18s %s\n' "$a" "$b" "$c" "${d//\*/}"; done
 fi
 
 (( fehler )) && exit 2

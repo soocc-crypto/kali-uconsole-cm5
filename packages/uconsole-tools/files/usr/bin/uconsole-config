@@ -572,6 +572,7 @@ zweig_name() {   # Kanal → Anzeige
     case "$1" in
         stable)  t kernel_branch_lts ;;
         testing) t kernel_branch_7 ;;
+        experimental) t kernel_branch_experimental ;;
         dev)     t kernel_branch_dev ;;
         *)       printf '%s' "${1:-–}" ;;
     esac
@@ -605,27 +606,28 @@ reserve_zurueck() {   # $1 = Reserve-Kernel (Anzeige)
     frage "$(t kernel_reboot)" 8 && systemctl reboot
 }
 
-# Kernel-Zweig = Kanal der Paketquelle: stable = LTS, testing = 7.x.
-# Quelle umstellen, apt update, Metapaket des Zweigs installieren (Conflicts entfernt das andere),
+# Kernel-Zweig = Kanal der Paketquelle: stable = LTS, testing = 7.x, experimental = neuester.
+# Quelle umstellen, apt update, Metapaket des Zweigs installieren (Conflicts entfernt die anderen),
 # danach wartet der neue Kernel in uconsole-neu/ auf den Probestart.
 zweig_wechseln() {
     local jetzt neu z_alt z_neu
     jetzt=$(kanal)
     [ -f "$QUELLE" ] || { nachricht "$(t kernel_branch_nosource)" 8; return; }
-    neu=$(wt --default-item "$jetzt" --menu "$(t kernel_branch_which)" 13 $M 2 \
+    neu=$(wt --default-item "$jetzt" --menu "$(t kernel_branch_which)" 16 $M 3 \
         stable  "$(t kernel_branch_lts)" \
-        testing "$(t kernel_branch_7)") || return
+        testing "$(t kernel_branch_7)" \
+        experimental "$(t kernel_branch_experimental)") || return
     [ "$neu" = "$jetzt" ] && return
     frage "$(tf kernel_branch_question "$(zweig_name "$jetzt")" "$(zweig_name "$neu")")" 14 || return
 
-    [ "$neu" = stable ] && z_neu=lts || z_neu=7
+    case "$neu" in stable) z_neu=lts ;; testing) z_neu=7 ;; *) z_neu=$neu ;; esac
     protokoll_start
     kopf "$(t kernel_branch)"
     cp "$QUELLE" "$QUELLE.uconsole-alt"
     sed -i "s/^Suites:.*/Suites: $neu/" "$QUELLE"
     [ -x /usr/lib/uconsole/large-source ] && /usr/lib/uconsole/large-source
     local ok=1 pakete=("linux-image-uconsole-$z_neu")
-    if paket_da linux-headers-uconsole-lts || paket_da linux-headers-uconsole-7 || paket_da linux-headers-uconsole; then
+    if paket_da linux-headers-uconsole-lts || paket_da linux-headers-uconsole-7 || paket_da linux-headers-uconsole-experimental || paket_da linux-headers-uconsole; then
         pakete+=("linux-headers-uconsole-$z_neu")
     fi
     apt-get update || ok=0

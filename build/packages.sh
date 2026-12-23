@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# packages.sh – holt den neuesten Stand (git pull) und baut die eigenen Pakete (uconsole-base, uconsole-ctl, uconsole-tools, uconsole-gps, uconsole-aprs, uconsole-gpredict, uconsole-kismet, uconsole-meshtastic, uconsole-meshcore, uconsole-mesh-ble, uconsole-dab, uconsole-sdrpp, uconsole-rtl433, uconsole-sdr-analysis, uconsole-onair, uconsole-adsb, uconsole-hermes, Kernel-Metapakete lts/7)
+# packages.sh – holt den neuesten Stand (git pull) und baut die eigenen Pakete (uconsole-base, uconsole-ctl, uconsole-tools, uconsole-gps, uconsole-aprs, uconsole-gpredict, uconsole-kismet, uconsole-meshtastic, uconsole-meshcore, uconsole-mesh-ble, uconsole-dab, uconsole-sdrpp, uconsole-rtl433, uconsole-sdr-analysis, uconsole-onair, uconsole-adsb, uconsole-hermes, Kernel-Metapakete lts/7/experimental)
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
@@ -154,11 +154,11 @@ bauen uconsole-hermes "$REPO_DIR/packages/uconsole-hermes/files" "$REPO_DIR/pack
 # --- Kernel-Metapakete: zeigen immer auf den neuesten gebauten Kernel ihres Zweigs ----
 #   linux-image-uconsole-lts  (+ headers)  ← out/kernel/    Kanal stable
 #   linux-image-uconsole-7    (+ headers)  ← out/kernel-7/  Kanal testing
-# Die beiden schließen sich aus (Conflicts): apt install des einen entfernt den anderen.
+#   linux-image-uconsole-experimental (+ headers)  ← out/kernel-experimental/  Kanal experimental
+# Sie schließen sich gegenseitig aus (Conflicts): apt install des einen entfernt die anderen.
 # Das alte Metapaket linux-image-uconsole (bis 02.12.2026) wird dabei ebenfalls entfernt.
-metapakete() {   # $1 = Zweig (lts|7), $2 = Ausgabeordner des Kernel-Builds
-    local zweig=$1 ordner=$2 anderer kdeb kpaket kversion art paket d
-    [[ $zweig == lts ]] && anderer=7 || anderer=lts
+metapakete() {   # $1 = Zweig (lts|7|experimental), $2 = Ausgabeordner des Kernel-Builds
+    local zweig=$1 ordner=$2 z konflikt kdeb kpaket kversion art paket d
     kdeb=$(ls "$ordner"/linux-image-*-uconsole_*_arm64.deb 2>/dev/null | sort -V | tail -1 || true)
     if [[ -z $kdeb ]]; then
         info "Kein Kernel in $ordner – Metapakete für Zweig $zweig übersprungen"
@@ -169,6 +169,8 @@ metapakete() {   # $1 = Zweig (lts|7), $2 = Ausgabeordner des Kernel-Builds
     for art in image headers; do
         paket=${kpaket/linux-image-/linux-$art-}
         [[ $art == headers ]] && ! ls "$ordner"/"${paket}"_*.deb >/dev/null 2>&1 && continue
+        konflikt="linux-$art-uconsole"
+        for z in lts 7 experimental; do [[ $z == "$zweig" ]] || konflikt+=", linux-$art-uconsole-$z"; done
         d="$TMP/meta-$zweig-$art/DEBIAN"; mkdir -p "$d"
         cat > "$d/control" <<EOF2
 Package: linux-$art-uconsole-$zweig
@@ -178,10 +180,11 @@ Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
 Section: kernel
 Priority: optional
 Depends: $paket (= $kversion)
-Conflicts: linux-$art-uconsole-$anderer, linux-$art-uconsole
+Conflicts: $konflikt
 Description: uConsole-Kernel ($art, Zweig $zweig), immer die neueste Version
  Metapaket: zieht den aktuellen Kernel des Zweigs $zweig für den
- ClockworkPi uConsole (CM5) nach. lts = Kanal stable, 7 = Kanal testing.
+ ClockworkPi uConsole (CM5) nach. lts = Kanal stable, 7 = Kanal testing,
+ experimental = Kanal experimental.
 EOF2
         chmod -R u=rwX,go=rX "$TMP/meta-$zweig-$art"
         dpkg-deb --root-owner-group --build "$TMP/meta-$zweig-$art" \
@@ -191,6 +194,7 @@ EOF2
 }
 metapakete lts "$BUILD_DIR/out/kernel"
 metapakete 7   "$BUILD_DIR/out/kernel-7"
+metapakete experimental "$BUILD_DIR/out/kernel-experimental"
 
 chown -R "$(stat -c %u:%g "$BUILD_DIR")" "$OUT" 2>/dev/null || true
 ls -1 "$OUT"

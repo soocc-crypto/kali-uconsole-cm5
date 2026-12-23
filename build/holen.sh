@@ -28,11 +28,21 @@ command -v gh >/dev/null || fehler "gh fehlt"
 gh auth status >/dev/null 2>&1 || fehler "gh ist nicht angemeldet: gh auth login"
 gh release view "$TAG" -R "$GH_REPO" >/dev/null 2>&1 || fehler "Kein Release $TAG – hat Actions schon gebaut?"
 
+# Welcher Raspberry-Pi-Zweig zu welchem Kanal gehört, steht in kernel.sh
+kernel_zweig() { sed -n "s/^KERNEL_$1=//p" "$(dirname "${BASH_SOURCE[0]}")/kernel.sh"; }
+
 # Welche Datei gehört in welchen Ordner (repo.sh liest genau diese)
 ordner_fuer() {
     case $1 in
         linux-image-*-uconsole_*|linux-headers-*-uconsole_*)
-            case $1 in *-7.*-uconsole_*) echo kernel-7 ;; *) echo kernel ;; esac ;;
+            local serie; serie=$(sed -E 's/^linux-(image|headers)-([0-9]+\.[0-9]+).*/\2/' <<< "$1")
+            case "rpi-$serie.y" in
+                "$(kernel_zweig STABLE)")       echo kernel ;;
+                "$(kernel_zweig TESTING)")      echo kernel-7 ;;
+                "$(kernel_zweig EXPERIMENTAL)") echo kernel-experimental ;;
+                rpi-6.*)                        echo kernel ;;      # ältere Reihen
+                *)                              echo kernel-7 ;;
+            esac ;;
         uconsole-*|linux-image-uconsole-*|linux-headers-uconsole-*) echo packages ;;
         hermes-agent_*)     echo hermes-agent ;;
         zephcore_*)         echo zephcore ;;

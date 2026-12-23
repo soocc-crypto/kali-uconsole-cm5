@@ -5,8 +5,9 @@ Läuft auf x86-64-Debian. Einmalig: `sudo apt install podman qemu-user-binfmt`
 Gebaut wird auf einem eigenen Datenträger (ext4, ab ca. 60 GB), eingehängt unter `/srv/uconsole-build`, z. B. per fstab:
 `LABEL=uconsole-build /srv/uconsole-build ext4 defaults,noatime,nofail 0 2`
 
-1. `./build/kernel.sh` – Kernel und Header als `.deb` (LTS `rpi-6.18.y` → `out/kernel/`;
-   `KERNEL_BRANCH=rpi-7.3.y ./build/kernel.sh` → 7.x-Kernel nach `out/kernel-7/`)
+1. `./build/kernel.sh` – Kernel und Header als `.deb` (LTS → `out/kernel/`);
+   `./build/kernel.sh testing` → `out/kernel-7/`, `./build/kernel.sh experimental` → `out/kernel-experimental/`.
+   Welcher Raspberry-Pi-Zweig zu welchem Kanal gehört, steht oben in `kernel.sh`.
 2. `./build/image.sh` – Image (`out/image/*.img.xz`), fragt nach dem sudo-Passwort
 
 Zwischenspeicher unter `cache/`: heruntergeladene Pakete und das fertige Grundsystem.
@@ -15,7 +16,7 @@ Der nächste Build packt es aus und aktualisiert nur (`apt full-upgrade`).
 Im Image steht die Version in `/etc/uconsole-release`.
 
 Eigene Pakete: `./build/packages.sh` baut `uconsole-base`, `uconsole-ctl`, `uconsole-tools` und die Kernel-Metapakete
-`linux-image-uconsole-lts` / `linux-image-uconsole-7` (+ headers) nach `out/packages/` (ruft `image.sh` automatisch auf).
+`linux-image-uconsole-lts` / `-7` / `-experimental` (+ headers) nach `out/packages/` (ruft `image.sh` automatisch auf).
 
 Pakete des Herstellers: `./build/thirdparty.sh` holt `rpi-eeprom` und `raspi-utils-core` (vcgencmd) samt
 nur bei Raspberry Pi vorhandener Abhängigkeiten unverändert aus Raspberry Pi OS (trixie, signaturgeprüft)
@@ -34,10 +35,11 @@ Flugradar-Karte: `./build/tar1090.sh` übernimmt die Webseite tar1090 unverände
 Version + Cachebust wie ihr install.sh, ohne Container) → `out/tar1090/tar1090_*_all.deb`. Die Flugzeug-Datenbank
 lädt uconsole-adsb auf dem Gerät nach.
 
-Paketquelle (GitHub Pages, Zweig `gh-pages`), drei Kanäle:
-- `./build/repo.sh dev` – baut die Pakete und lädt alles (beide Kernel + Software) nach `dev` (nur zum Testen)
+Paketquelle (GitHub Pages, Zweig `gh-pages`), vier Kanäle:
+- `./build/repo.sh dev` – baut die Pakete und lädt alles (alle Kernel + Software) nach `dev` (nur zum Testen)
 - `./build/repo.sh stable` – gibt den Stand von `dev` frei, mit LTS-Kernel
-- `./build/repo.sh testing` – gibt den Stand von `dev` frei, mit 7.x-Kernel
+- `./build/repo.sh testing` – gibt den Stand von `dev` frei, mit dem Kernel für `testing`
+- `./build/repo.sh experimental` – gibt den Stand von `dev` frei, mit dem neuesten Kernel
 Braucht `apt-utils` und den privaten GPG-Schlüssel (bleibt auf dem Build-Rechner).
 
 OnAir: `./build/onair.sh` übernimmt das fertige arm64-Paket von OnAir (on-air.dev, GPL-3.0-or-later)
@@ -72,7 +74,7 @@ Die fertigen .debs hängen am Vorab-Release `ci-bau`.
 | Pakete | bei Änderungen an `packages/` | x86-64 | baut die eigenen Pakete als Prüfung, Ergebnis als Artefakt |
 | Alles Neue bauen | von Hand, ein Knopf | **arm64 nativ** | prüft erst, baut dann alles Veraltete parallel mit der neuen Version und trägt sie danach ein |
 | Software bauen | von Hand | **arm64 nativ** | ein Programm (Auswahlliste), wahlweise mit anderer Version als der eingetragenen; .debs nach `ci-bau`, Pakete über 95 MB zusätzlich nach `large-dev` |
-| Kernel bauen | von Hand | x86-64 (Cross-Compile) | Kernel-.debs nach `ci-bau` |
+| Kernel bauen | von Hand, Kanal wählbar | x86-64 (Cross-Compile) | Kernel-.debs nach `ci-bau` |
 | Image bauen | von Hand | **arm64 nativ** | baut das Image für `stable` (6.18er) oder `testing` (7er), hängt es als Vorabversion `image[-testing]-DATUM` an; Imager-Katalog nur auf Wunsch |
 | Versionen prüfen | montags | x86-64 | meldet neue Hersteller-Versionen als Issue |
 
@@ -86,7 +88,7 @@ Ablauf auf dem Laptop:
 `./build/versionen.sh` zeigt dasselbe wie der wöchentliche Lauf auch lokal an. In der Tabelle steht
 jedes Programm: die mit festgenagelter Version im Vergleich zum Hersteller-Tag, die ohne (tar1090,
 PyGPSClient, OpenWebRX) im Vergleich der veröffentlichten Version mit der Quelldatei beim Hersteller,
-dazu je eine Zeile pro Kernel-Zweig.
+dazu je eine Zeile pro Kernel-Kanal.
 
 Nach einem erfolgreichen Build trägt Actions die gebaute Version selbst ins Build-Skript ein
 (`./build/pin.sh <programm> <version> --eintragen`) und schiebt die Änderung nach main. Damit

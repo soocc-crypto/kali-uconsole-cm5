@@ -6,18 +6,19 @@
 # Läuft auf einem x86-64-Debian-Rechner. Der eigentliche Build passiert in einem
 # Kali-Container (podman), damit auf dem Rechner selbst nichts installiert wird.
 #
-# Zwei Kernel-Zweige:
-#   lts  Standard, rpi-6.18.y             → $BUILD_DIR/out/kernel/     (Kanal stable)
-#   7    neuer Kernel, z. B. rpi-7.3.y    → $BUILD_DIR/out/kernel-7/   (Kanal testing)
-# Der Zweig ergibt sich aus KERNEL_BRANCH (rpi-6.* = lts, sonst 7).
+# Drei Kanäle, welcher Raspberry-Pi-Zweig dahintersteckt, steht unten unter „Einstellungen“:
+#   stable        LTS-Kernel          → $BUILD_DIR/out/kernel/
+#   testing       neuer Kernel        → $BUILD_DIR/out/kernel-7/
+#   experimental  neuester Kernel     → $BUILD_DIR/out/kernel-experimental/
 #
 # Ergebnis (im Ausgabeordner des Zweigs):
 #   linux-image-<version>-uconsole_*.deb    Kernel, Module, Device Trees, Overlays
 #   linux-headers-<version>-uconsole_*.deb  Header (für DKMS, z. B. Nexmon)
 #
 # Aufruf:
-#   ./build/kernel.sh                           LTS-Kernel
-#   KERNEL_BRANCH=rpi-7.3.y ./build/kernel.sh   7.x-Kernel
+#   ./build/kernel.sh                 LTS-Kernel (stable)
+#   ./build/kernel.sh testing         Kernel für testing
+#   ./build/kernel.sh experimental    Kernel für experimental
 
 set -euo pipefail
 
@@ -25,10 +26,21 @@ set -euo pipefail
 # Einstellungen
 # ---------------------------------------------------------------------------
 KERNEL_REPO="${KERNEL_REPO:-https://github.com/raspberrypi/linux}"
-KERNEL_BRANCH="${KERNEL_BRANCH:-rpi-6.18.y}"     # Standard-Zweig von Raspberry Pi (LTS)
+# Kanal → Zweig bei Raspberry Pi. Einzige Stelle: versionen.sh und holen.sh lesen sie von hier.
+KERNEL_STABLE=rpi-6.18.y
+KERNEL_TESTING=rpi-7.3.y
+KERNEL_EXPERIMENTAL=rpi-7.4.y
+KERNEL_BRANCH="${KERNEL_BRANCH:-stable}"         # Kanal oder Zweig
+case "${1:-}" in stable|testing|experimental) KERNEL_BRANCH=$1 ;; esac
 case "$KERNEL_BRANCH" in
-    rpi-6.*) KERNEL_ZWEIG=lts; KERNEL_OUT=kernel;   KERNEL_SRC=linux ;;
-    *)       KERNEL_ZWEIG=7;   KERNEL_OUT=kernel-7; KERNEL_SRC=linux-7 ;;
+    stable)       KERNEL_BRANCH=$KERNEL_STABLE ;;
+    testing)      KERNEL_BRANCH=$KERNEL_TESTING ;;
+    experimental) KERNEL_BRANCH=$KERNEL_EXPERIMENTAL ;;
+esac
+case "$KERNEL_BRANCH" in
+    "$KERNEL_STABLE")  KERNEL_ZWEIG=lts;          KERNEL_OUT=kernel;              KERNEL_SRC=linux ;;
+    "$KERNEL_TESTING") KERNEL_ZWEIG=7;            KERNEL_OUT=kernel-7;            KERNEL_SRC=linux-7 ;;
+    *)                 KERNEL_ZWEIG=experimental; KERNEL_OUT=kernel-experimental; KERNEL_SRC=linux-experimental ;;
 esac
 LOCALVERSION="${LOCALVERSION:--uconsole}"
 PKG_REVISION="${PKG_REVISION:-$(date -u +%Y%m%d%H%M)}"   # jeder Build neuer → apt aktualisiert

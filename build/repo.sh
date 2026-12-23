@@ -4,14 +4,16 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Kanäle:
-#   dev      alles frisch Gebaute (beide Kernel-Zweige + eigene Software) – nur zum Testen,
+#   dev      alles frisch Gebaute (alle Kernel + eigene Software) – nur zum Testen,
 #            erscheint nicht im Menü; auf dem Testgerät von Hand in uconsole.sources eintragen
 #   stable   LTS-Kernel (linux-image-uconsole-lts) + Software – Standard
-#   testing  7.x-Kernel (linux-image-uconsole-7) + Software
+#   testing  neuer Kernel (linux-image-uconsole-7) + Software
+#   experimental  neuester Kernel (linux-image-uconsole-experimental) + Software
 #
 # Aufruf:  ./build/repo.sh dev         Pakete bauen (packages.sh) und nach dev hochladen
-#          ./build/repo.sh stable      Stand von dev nach stable freigeben (ohne 7.x-Kernel)
-#          ./build/repo.sh testing     Stand von dev nach testing freigeben (ohne LTS-Kernel)
+#          ./build/repo.sh stable      Stand von dev nach stable freigeben (nur LTS-Kernel)
+#          ./build/repo.sh testing     Stand von dev nach testing freigeben (nur dessen Kernel)
+#          ./build/repo.sh experimental   Stand von dev nach experimental freigeben (nur dessen Kernel)
 #
 # Freigabe = Momentaufnahme von dev: Software, die gerade in dev liegt, geht mit.
 #
@@ -20,7 +22,7 @@
 #
 # Aufbau (https://soocc-crypto.github.io/kali-uconsole-cm5/):
 #   pool/main/*.deb                 alle Pakete (je Paket die letzten $BEHALTEN Versionen)
-#   dists/{dev,testing,stable}/…    Paketlisten + signierte Release-Dateien
+#   dists/{dev,experimental,testing,stable}/…  Paketlisten + signierte Release-Dateien
 #   uconsole-archive-keyring.gpg    öffentlicher Schlüssel
 #
 # Große Pakete (über 95 MB, z. B. OnAir): GitHub Pages nimmt keine Dateien über 100 MB an.
@@ -46,16 +48,14 @@ BEHALTEN=3
 GH_REPO="${GH_REPO:-soocc-crypto/kali-uconsole-cm5}"
 GROSS="$BUILD_DIR/large"          # Arbeitskopie der Paketquelle für große Pakete
 GROSS_MB=95
-SUITEN=(dev testing stable)
-# Kernel-Pakete des LTS-Zweigs erkennt repo.sh an dieser Versionsreihe (rpi-6.18.y in kernel.sh)
-LTS_SERIE="${LTS_SERIE:-6.18}"
+SUITEN=(dev experimental testing stable)
 
 info()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 fehler(){ printf '\033[1;31mFEHLER:\033[0m %s\n' "$*" >&2; exit 1; }
 warnung(){ printf '\033[1;33mWARNUNG:\033[0m %s\n' "$*" >&2; }
 
 suite="${1:-}"
-[[ $suite == dev || $suite == testing || $suite == stable ]] || fehler "Aufruf: ./build/repo.sh dev|stable|testing"
+[[ " ${SUITEN[*]} " == *" ${suite:-?} "* ]] || fehler "Aufruf: ./build/repo.sh dev|stable|testing|experimental"
 command -v apt-ftparchive >/dev/null || fehler "apt-ftparchive fehlt: sudo apt install apt-utils"
 gpg --list-secret-keys "$GPG_KEY" >/dev/null 2>&1 || fehler "Kein privater GPG-Schlüssel für $GPG_KEY"
 
@@ -153,9 +153,16 @@ ohne() {   # $1 = Quelle, $2 = Ziel, $3 = Muster weg, $4 = Muster bleibt
         !(name ~ weg && name !~ bleibt)' "$1" > "$2.tmp"
     mv "$2.tmp" "$2"
 }
-lts=${LTS_SERIE//./[.]}
 KERNEL="^linux-(image|headers)-[0-9][0-9.]*-uconsole$"          # echte Kernel-Pakete
-KERNEL_LTS="^linux-(image|headers)-$lts[.][0-9]+-uconsole$"     # davon die LTS-Reihe
+KERNEL_META="^linux-(image|headers)-uconsole-(lts|7|experimental)$"
+# Versionsreihe (z. B. 7.3), auf die das neueste Metapaket eines Zweigs in dev zeigt
+kernel_serie() {   # $1 = Paketliste, $2 = Zweig (lts|7|experimental)
+    awk -v RS= -v FS='\n' -v p="linux-image-uconsole-$2" '
+        { n = v = d = ""
+          for (i = 1; i <= NF; i++) { if ($i ~ /^Package: /) n = substr($i, 10)
+              if ($i ~ /^Version: /) v = substr($i, 10); if ($i ~ /^Depends: /) d = $i }
+          if (n == p) print v, d }' "$1" | sort -V | tail -1 | sed -nE 's/.*linux-image-([0-9]+\.[0-9]+)\..*/\1/p'
+}
 KERNEL_ALT="^linux-(image|headers)-uconsole$"                    # altes Metapaket bis 02.12.2026
 
 if [[ $suite == dev ]]; then
@@ -164,6 +171,7 @@ if [[ $suite == dev ]]; then
     for deb in "$BUILD_DIR"/out/packages/*.deb \
                "$BUILD_DIR"/out/kernel/linux-{image,headers}-*-uconsole_*.deb \
                "$BUILD_DIR"/out/kernel-7/linux-{image,headers}-*-uconsole_*.deb \
+               "$BUILD_DIR"/out/kernel-experimental/linux-{image,headers}-*-uconsole_*.deb \
                "$BUILD_DIR"/out/thirdparty/*.deb \
                "$BUILD_DIR"/out/zephcore/*.deb \
                "$BUILD_DIR"/out/sdrpp-brown/*.deb \
@@ -188,8 +196,8 @@ if [[ $suite == dev ]]; then
             [[ $(dpkg-deb -f "$d" Package) == "$name" ]] && echo "$(dpkg-deb -f "$d" Version) $d"; done \
             | sort -V | head -n -"$BEHALTEN" | cut -d' ' -f2)
         for d in "${alte[@]}"; do
-            # Was stable oder testing noch braucht, bleibt liegen
-            grep -qx "Filename: $d" dists/stable/main/binary-arm64/Packages dists/testing/main/binary-arm64/Packages \
+            # Was ein freigegebener Kanal noch braucht, bleibt liegen
+            grep -qx "Filename: $d" dists/{stable,testing,experimental}/main/binary-arm64/Packages \
                 2>/dev/null && continue
             rm -f "$d"; info "entfernt: $(basename "$d")"
         done
@@ -202,15 +210,13 @@ else
     dev=dists/dev/main/binary-arm64/Packages
     [[ -s $dev ]] || fehler "dev ist leer – zuerst ./build/repo.sh dev"
     ziel=dists/$suite/main/binary-arm64/Packages
-    if [[ $suite == stable ]]; then
-        info "Gebe dev nach stable frei (LTS-Kernel $LTS_SERIE + Software)"
-        ohne "$dev" "$ziel.a" "^linux-(image|headers)-uconsole-7$"
-        ohne "$ziel.a" "$ziel" "$KERNEL" "$KERNEL_LTS"; rm -f "$ziel.a"
-    else
-        info "Gebe dev nach testing frei (7.x-Kernel + Software)"
-        ohne "$dev" "$ziel.a" "^linux-(image|headers)-uconsole-lts$"
-        ohne "$ziel.a" "$ziel" "$KERNEL_LTS"; rm -f "$ziel.a"
-    fi
+    case $suite in stable) zweig=lts ;; testing) zweig=7 ;; experimental) zweig=experimental ;; esac
+    serie=$(kernel_serie "$dev" "$zweig")
+    [[ -n $serie ]] || fehler "In dev liegt kein Kernel für $suite – zuerst bauen, dann ./build/holen.sh und ./build/repo.sh dev"
+    info "Gebe dev nach $suite frei (Kernel $serie + Software)"
+    # von den Kerneln nur diese Reihe, von den Metapaketen nur das des Kanals
+    ohne "$dev" "$ziel" "$KERNEL|$KERNEL_META" \
+        "^linux-(image|headers)-(${serie//./[.]}[.][0-9]+-uconsole|uconsole-$zweig)$"
 fi
 
 # --- Release-Dateien für beide Suiten neu schreiben und signieren ----------------------------
@@ -239,7 +245,7 @@ cat > index.html <<'EOF'
 <h1>Kali uConsole CM5 – apt-Paketquelle</h1>
 <p>Wird von <code>uconsole-base</code> automatisch eingerichtet. Quellcode:
 <a href="https://github.com/soocc-crypto/kali-uconsole-cm5">github.com/soocc-crypto/kali-uconsole-cm5</a></p>
-<p>Kanäle: <code>stable</code> (LTS-Kernel), <code>testing</code> (7.x-Kernel), <code>dev</code> (ungetestet, nur zum Testen) · Schlüssel: <a href="uconsole-archive-keyring.gpg">uconsole-archive-keyring.gpg</a></p>
+<p>Kanäle: <code>stable</code> (LTS-Kernel), <code>testing</code> (neuer Kernel), <code>experimental</code> (neuester Kernel), <code>dev</code> (ungetestet, nur zum Testen) · Schlüssel: <a href="uconsole-archive-keyring.gpg">uconsole-archive-keyring.gpg</a></p>
 <p>Raspberry Pi Imager (ab 2.0): App-Optionen → Content Repository → eigene URL <a href="rpi-imager.json">rpi-imager.json</a></p>
 EOF
 

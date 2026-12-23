@@ -6,10 +6,10 @@ on:
   workflow_dispatch:
     inputs:
       zweig:
-        description: 'Kernel-Zweig bei Raspberry Pi'
+        description: 'Kanal'
         type: choice
-        default: rpi-6.18.y
-        options: [rpi-6.18.y, rpi-7.3.y]
+        default: stable
+        options: [stable, testing, experimental, rpi-6.18.y, rpi-7.3.y]
 
 permissions:
   contents: write

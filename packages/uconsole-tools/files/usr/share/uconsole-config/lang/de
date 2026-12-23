@@ -73,8 +73,9 @@ help_missing=Hilfe nicht gefunden. Im Terminal: man uconsole
 kernel_branch=Kernel-Zweig
 kernel_branch_lts=LTS (Kanal stable)
 kernel_branch_7=7.x (Kanal testing)
+kernel_branch_experimental=Neuester (Kanal experimental)
 kernel_branch_dev=Entwicklung (Kanal dev)
-kernel_branch_which=Welcher Kernel-Zweig?\n\nLTS = Langzeitversion, gut getestet (empfohlen).\n7.x = neuerer Kernel, mehr Neuerungen.
+kernel_branch_which=Welcher Kernel-Zweig?\n\nLTS = Langzeitversion, gut getestet (empfohlen).\n7.x = neuerer Kernel, mehr Neuerungen.\nNeuester = ganz frischer Kernel zum Ausprobieren, es kann etwas nicht funktionieren.
 kernel_branch_question=Kernel-Zweig wechseln: %s → %s\n\nDie Paketquelle wird umgestellt und der Kernel des neuen Zweigs installiert. Er startet zuerst nur auf Probe; klappt der Start nicht, aus- und einschalten – der bisherige Kernel startet wieder.\n\nUpdates danach wie immer mit apt. Fortfahren?
 kernel_branch_try=Der neue Kernel ist installiert.\n\nJetzt neu starten und auf Probe testen?\nStartet er nicht: aus- und einschalten.
 kernel_branch_later=Der neue Kernel wartet auf den Probestart.\n\nSpäter im Terminal: sudo uconsole-kernel try

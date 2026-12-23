@@ -164,7 +164,8 @@ KERNEL
 Shows the active kernel and the reserve kernel at the top.
 
   * Kernel branch
-    stable = LTS kernel 6.18, testing = 7.x. Switching rewrites the
+    stable = LTS kernel 6.18, testing = 7.x, experimental =
+    brand-new kernel for trying out. Switching rewrites the
     package source and installs the matching kernel
 
   * Back to the reserve kernel
