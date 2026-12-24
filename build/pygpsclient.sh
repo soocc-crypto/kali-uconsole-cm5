@@ -17,20 +17,11 @@
 
 set -euo pipefail
 
-# Paket  Tag   (in Abhängigkeitsreihenfolge; Mindestversionen laut pyproject von PyGPSClient 1.8.1)
-QUELLEN="
-pynmeagps   v1.2.0
-pyrtcm      v1.2.2
-pyqgc       v1.0.1
-pysbf2      v1.0.7
-pyspartn    v1.1.2
-pyubx2      v1.4.2
-pyubxutils  v1.0.6
-pyunigps    v1.0.1
-pygnssutils v1.3.2
-PyGPSClient v1.8.1
-"
-GITHUB="${GITHUB:-https://github.com/semuconsulting}"
+PYGPSCLIENT_REPO="${PYGPSCLIENT_REPO:-https://github.com/semuconsulting/PyGPSClient}"
+PYGPSCLIENT_TAG="${PYGPSCLIENT_TAG:-v1.8.1}"
+GITHUB="${PYGPSCLIENT_REPO%/*}"
+# Bibliotheken: jeweils der neueste Versions-Tag, wie es auch pip machen würde
+BIBLIOTHEKEN="pynmeagps pyrtcm pyqgc pysbf2 pyspartn pyubx2 pyubxutils pyunigps pygnssutils"
 PKG_REVISION="${PKG_REVISION:-$(date -u +%Y%m%d%H%M)}"
 
 BUILD_DIR="${BUILD_DIR:-/srv/uconsole-build}"
@@ -56,8 +47,13 @@ DOC=$P/usr/share/doc/pygpsclient
 mkdir -p "$LIB" "$DOC"
 STAENDE=""
 
-while read -r name tag; do
-    [[ -n $name ]] || continue
+for name in $BIBLIOTHEKEN PyGPSClient; do
+    if [[ $name == PyGPSClient ]]; then tag=$PYGPSCLIENT_TAG
+    else
+        tag=$(git ls-remote --tags --refs "$GITHUB/$name" | sed 's#.*refs/tags/##' \
+                | grep -E '^v[0-9]+(\.[0-9]+)+$' | sort -V | tail -1) || true
+        [[ -n $tag ]] || fehler "$name: keine Version gefunden"
+    fi
     modul=${name,,}                       # PyGPSClient → pygpsclient
     src=$CACHE/$name
     info "$name $tag"
@@ -70,10 +66,11 @@ while read -r name tag; do
     find "$LIB/$modul" -name __pycache__ -prune -exec rm -rf {} +
     cp "$src/LICENSE" "$DOC/LICENSE.$name"
     STAENDE+="  $name $tag ($(git -C "$src" rev-parse HEAD))"$'\n'
-done <<< "$QUELLEN"
+done
 
 VER=$(sed -n 's/^__version__ = "\([0-9.]*\)".*/\1/p' "$LIB/pygpsclient/_version.py" | tr -d '[:space:]')
 [[ -n $VER ]] || fehler "Version von PyGPSClient nicht gefunden"
+[[ v$VER == "$PYGPSCLIENT_TAG" ]] || fehler "Gebaut würde $VER statt $PYGPSCLIENT_TAG"
 DEB_VERSION="${VER}-${PKG_REVISION}"
 info "  PyGPSClient $VER → $DEB_VERSION"
 

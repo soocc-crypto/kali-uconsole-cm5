@@ -86,8 +86,8 @@ Ablauf auf dem Laptop:
 ```
 
 `./build/versionen.sh` zeigt dasselbe wie der wöchentliche Lauf auch lokal an. In der Tabelle steht
-jedes Programm: die mit festgenagelter Version im Vergleich zum Hersteller-Tag, die ohne (tar1090,
-PyGPSClient, OpenWebRX) im Vergleich der veröffentlichten Version mit der Quelldatei beim Hersteller,
+jedes Programm: die mit festgenagelter Version im Vergleich zum Hersteller-Tag, die ohne (OpenWebRX)
+im Vergleich der veröffentlichten Version mit der Quelldatei beim Hersteller,
 dazu je eine Zeile pro Kernel-Kanal.
 
 Nach einem erfolgreichen Build trägt Actions die gebaute Version selbst ins Build-Skript ein

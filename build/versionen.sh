@@ -160,16 +160,15 @@ pruefe_zweige() {
 pruefe_tag    "Hermes Agent"   hermes-agent.sh HERMES_TAG   '^v[0-9]{1,3}\.[0-9]+\.[0-9]+$'
 pruefe_tag    "SatDump"        satdump.sh      SATDUMP_TAG
 pruefe_tag    "URH"            urh.sh          URH_TAG
+pruefe_tag    "PyGPSClient"    pygpsclient.sh  PYGPSCLIENT_TAG
 pruefe_tag    "AIS-catcher"    ais-catcher.sh  AIS_TAG
 # ZephCore: die Datums-Tags (vJJJJMMTT.HHMMSS) sind alt und enden im Juli 2026,
 # seitdem wird nach Version getaggt (x.y.z-zephcore, gelegentlich mit Buchstabe)
 pruefe_tag    "ZephCore"       zephcore.sh     ZEPHCORE_TAG '^[0-9]+\.[0-9]+\.[0-9]+[a-z]?-zephcore$'
 pruefe_tag    "OnAir"          onair.sh        ONAIR_VERSION '^v[0-9]+\.[0-9]+$' v
-# Diese beiden nageln keine Version fest – verglichen wird die veröffentlichte Version
+# OpenWebRX nagelt keine Version fest – verglichen wird die veröffentlichte Version
 # mit der Quelldatei beim Hersteller, aus der auch der Build die Version nimmt.
 pruefe_commit "tar1090"        tar1090.sh      TAR1090_COMMIT
-pruefe_quelle "PyGPSClient"    pygpsclient.sh  pygpsclient  \
-              "semuconsulting/PyGPSClient/master/src/pygpsclient/_version.py" 's/^__version__ *= *"\(.*\)".*/\1/p'
 pruefe_quelle "OpenWebRX"      openwebrx.sh    openwebrx    \
               "luarvique/openwebrx/master/owrx/version.py" 's/^_versionstring *= *"\(.*\)".*/\1/p'
 pruefe_commit "SDR++Brown"     sdrpp-brown.sh  BROWN_COMMIT
