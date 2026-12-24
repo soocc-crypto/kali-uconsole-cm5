@@ -18,7 +18,7 @@
 set -euo pipefail
 
 PYGPSCLIENT_REPO="${PYGPSCLIENT_REPO:-https://github.com/semuconsulting/PyGPSClient}"
-PYGPSCLIENT_TAG="${PYGPSCLIENT_TAG:-v1.8.1}"
+PYGPSCLIENT_TAG="${PYGPSCLIENT_TAG:-v1.8.3}"
 GITHUB="${PYGPSCLIENT_REPO%/*}"
 # Bibliotheken: jeweils der neueste Versions-Tag, wie es auch pip machen würde
 BIBLIOTHEKEN="pynmeagps pyrtcm pyqgc pysbf2 pyspartn pyubx2 pyubxutils pyunigps pygnssutils"
