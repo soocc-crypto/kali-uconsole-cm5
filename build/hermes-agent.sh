@@ -34,7 +34,7 @@
 set -euo pipefail
 
 HERMES_REPO="${HERMES_REPO:-https://github.com/NousResearch/hermes-agent}"
-HERMES_TAG="${HERMES_TAG:-v1.0.7}"                     # 18.12.2026
+HERMES_TAG="${HERMES_TAG:-v1.1.1}"                     # 18.12.2026
 PKG_REVISION="${PKG_REVISION:-$(date -u +%Y%m%d%H%M)}"
 
 BUILD_DIR="${BUILD_DIR:-/srv/uconsole-build}"
