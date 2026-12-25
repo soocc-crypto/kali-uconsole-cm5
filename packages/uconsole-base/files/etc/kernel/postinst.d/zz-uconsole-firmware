@@ -23,6 +23,8 @@
 
 set -e
 
+t() { case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in de*) printf '%s\n' "$1" ;; *) printf '%s\n' "$2" ;; esac; }
+
 version="$1"
 case "$version" in
     *-uconsole) ;;
@@ -37,7 +39,7 @@ for kandidat in /boot/firmware /boot; do
     fi
 done
 if [ -z "$boot" ]; then
-    echo "zz-uconsole-firmware: keine FAT-Boot-Partition gefunden – übersprungen" >&2
+    t "zz-uconsole-firmware: keine FAT-Boot-Partition gefunden – übersprungen" "zz-uconsole-firmware: no FAT boot partition found – skipped" >&2
     exit 0
 fi
 
@@ -51,7 +53,7 @@ vers() { cat "$1/uconsole-kernel-version" 2>/dev/null || true; }
 if [ "$(basename "$(dirname "$0")")" = "postrm.d" ]; then
     for d in "$neu" "$alt"; do
         if [ "$(vers "$d" | cut -d" " -f1)" = "$version" ]; then
-            echo "zz-uconsole-firmware: entferne $d (Kernel $version)"
+            t "zz-uconsole-firmware: entferne $d (Kernel $version)" "zz-uconsole-firmware: removing $d (kernel $version)"
             rm -rf "$d"
             [ "$d" = "$neu" ] && rm -f "$boot/tryboot.txt"
         fi
@@ -60,8 +62,8 @@ if [ "$(basename "$(dirname "$0")")" = "postrm.d" ]; then
 fi
 
 # ---- Kernel installiert -----------------------------------------------------------------
-[ -f "/boot/vmlinuz-$version" ] || { echo "zz-uconsole-firmware: /boot/vmlinuz-$version fehlt" >&2; exit 1; }
-[ -d "$quelle" ] || { echo "zz-uconsole-firmware: $quelle fehlt (Device Trees)" >&2; exit 1; }
+[ -f "/boot/vmlinuz-$version" ] || { t "zz-uconsole-firmware: /boot/vmlinuz-$version fehlt" "zz-uconsole-firmware: /boot/vmlinuz-$version is missing" >&2; exit 1; }
+[ -d "$quelle" ] || { t "zz-uconsole-firmware: $quelle fehlt (Device Trees)" "zz-uconsole-firmware: $quelle is missing (device trees)" >&2; exit 1; }
 
 # Erster Kernel (kein aktiver vorhanden) → direkt aktiv, sonst als Probe-Kernel
 if [ -f "$aktiv/kernel_2712.img" ]; then ziel="$neu"; else ziel="$aktiv"; fi
@@ -84,9 +86,9 @@ find "$quelle" -name 'bcm2712*.dtb' -exec cp {} "$stage/" \;
 find "$quelle" \( -name '*.dtbo' -o -name 'overlay_map.dtb' -o -name 'README' \) -path '*overlays*' \
     -exec cp {} "$stage/overlays/" \;
 if ! ls "$stage"/bcm2712*.dtb >/dev/null 2>&1; then
-    echo "zz-uconsole-firmware: keine bcm2712-Device-Trees gefunden" >&2; exit 1
+    t "zz-uconsole-firmware: keine bcm2712-Device-Trees gefunden" "zz-uconsole-firmware: no bcm2712 device trees found" >&2; exit 1
 fi
-[ -f "$stage/overlays/clockworkpi-uconsole-cm5.dtbo" ] || echo "zz-uconsole-firmware: WARNUNG – uConsole-Overlay fehlt" >&2
+[ -f "$stage/overlays/clockworkpi-uconsole-cm5.dtbo" ] || t "zz-uconsole-firmware: WARNUNG – uConsole-Overlay fehlt" "zz-uconsole-firmware: WARNING – uConsole overlay is missing" >&2
 
 # Beim Probestart liest die Firmware cmdline.txt aus dem os_prefix-Ordner
 [ -f "$boot/cmdline.txt" ] && cp "$boot/cmdline.txt" "$stage/"
@@ -104,8 +106,10 @@ else
     [ -d "$boot/overlays" ] && frei_kb=$((frei_kb + $(du -sk "$boot/overlays" | cut -f1)))
 fi
 if [ $((frei_kb - bedarf_kb)) -lt 20480 ]; then
-    echo "zz-uconsole-firmware: zu wenig Platz auf $boot (nötig $((bedarf_kb / 1024)) MB + 20 MB Reserve," >&2
-    echo "  frei $((frei_kb / 1024)) MB) – Kernel $version NICHT eingerichtet, der bisherige bleibt." >&2
+    t "zz-uconsole-firmware: zu wenig Platz auf $boot (nötig $((bedarf_kb / 1024)) MB + 20 MB Reserve,
+  frei $((frei_kb / 1024)) MB) – Kernel $version NICHT eingerichtet, der bisherige bleibt." \
+      "zz-uconsole-firmware: not enough space on $boot (needs $((bedarf_kb / 1024)) MB + 20 MB spare,
+  free $((frei_kb / 1024)) MB) – kernel $version NOT set up, the current one stays." >&2
     exit 1
 fi
 
@@ -118,7 +122,7 @@ else
     # erst vollständig kopieren, dann austauschen
     tmp="$boot/uconsole-tmp"
     rm -rf "$ziel"
-    cp -r "$stage" "$tmp" || { rm -rf "$tmp"; echo "zz-uconsole-firmware: Kopieren fehlgeschlagen" >&2; exit 1; }
+    cp -r "$stage" "$tmp" || { rm -rf "$tmp"; t "zz-uconsole-firmware: Kopieren fehlgeschlagen" "zz-uconsole-firmware: copying failed" >&2; exit 1; }
     mv "$tmp" "$ziel"
 fi
 sync
@@ -141,9 +145,12 @@ if [ "$ziel" = "$neu" ]; then
 fi
 
 if [ "$ziel" = "$aktiv" ]; then
-    echo "zz-uconsole-firmware: Kernel $version ist aktiv"
+    t "zz-uconsole-firmware: Kernel $version ist aktiv" "zz-uconsole-firmware: kernel $version is active"
 else
-    echo "zz-uconsole-firmware: Kernel $version liegt bereit ($neu)."
-    echo "  Probestart:  sudo uconsole-kernel try"
-    echo "  Ohne Probestart bleibt der bisherige Kernel ($(vers "$aktiv")) aktiv."
+    t "zz-uconsole-firmware: Kernel $version liegt bereit ($neu).
+  Probestart:  sudo uconsole-kernel try
+  Ohne Probestart bleibt der bisherige Kernel ($(vers "$aktiv")) aktiv." \
+      "zz-uconsole-firmware: kernel $version is ready ($neu).
+  Trial boot:  sudo uconsole-kernel try
+  Without a trial boot the current kernel ($(vers "$aktiv")) stays active."
 fi

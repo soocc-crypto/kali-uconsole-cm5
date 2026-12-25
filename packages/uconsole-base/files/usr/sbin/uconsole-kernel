@@ -16,9 +16,10 @@ boot=/boot/firmware
 neu=$boot/uconsole-neu; alt=$boot/uconsole-alt; tmp=$boot/uconsole-tmp
 LOG=/var/log/uconsole/kernel.log
 
+t() { case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in de*) printf '%s\n' "$1" ;; *) printf '%s\n' "$2" ;; esac; }
 vers() { cat "$1/uconsole-kernel-version" 2>/dev/null || echo "–"; }
 log()  { mkdir -p "${LOG%/*}"; echo "$(date '+%F %T') $*" >> "$LOG"; echo "$*"; }
-root() { [ "$(id -u)" -eq 0 ] || { echo "Bitte mit sudo ausführen." >&2; exit 1; }; }
+root() { [ "$(id -u)" -eq 0 ] || { t "Bitte mit sudo ausführen." "Please run with sudo." >&2; exit 1; }; }
 
 probestart() {   # wahr, wenn dieser Start ein tryboot-Start ist
     f=/proc/device-tree/chosen/bootloader/tryboot
@@ -51,43 +52,54 @@ einspielen() {   # $1 = Quellordner
 
 case "${1:-status}" in
     status)
-        echo "Läuft:    $(uname -r) ($(uname -v))"
-        echo "Aktiv:    $(vers "$boot")"
-        echo "Neu:      $(vers "$neu")"
-        echo "Reserve:  $(vers "$alt")"
-        if probestart; then echo "Dieser Start ist ein Probestart (tryboot)."; fi
+        echo "$(t "Läuft:   " "Running: ") $(uname -r) ($(uname -v))"
+        echo "$(t "Aktiv:   " "Active:  ") $(vers "$boot")"
+        echo "$(t "Neu:     " "New:     ") $(vers "$neu")"
+        echo "$(t "Reserve: " "Reserve: ") $(vers "$alt")"
+        if probestart; then t "Dieser Start ist ein Probestart (tryboot)." "This is a trial boot (tryboot)."; fi
         ;;
     try)
         root
-        [ -f "$neu/kernel_2712.img" ] || { echo "Kein neuer Kernel vorhanden."; exit 1; }
-        [ -f "$boot/tryboot.txt" ] || { echo "$boot/tryboot.txt fehlt – Kernel neu installieren."; exit 1; }
-        log "Probestart mit $(vers "$neu")"
-        echo "Neustart mit dem neuen Kernel. Startet er nicht: aus- und einschalten,"
-        echo "dann läuft wieder der bisherige Kernel."
+        [ -f "$neu/kernel_2712.img" ] || { t "Kein neuer Kernel vorhanden." "No new kernel available."; exit 1; }
+        [ -f "$boot/tryboot.txt" ] || { t "$boot/tryboot.txt fehlt – Kernel neu installieren." "$boot/tryboot.txt is missing – reinstall the kernel."; exit 1; }
+        log "$(t "Probestart mit" "Trial boot with") $(vers "$neu")"
+        t "Neustart mit dem neuen Kernel. Startet er nicht: aus- und einschalten,
+dann läuft wieder der bisherige Kernel." \
+          "Rebooting into the new kernel. If it does not start: power off and on,
+then the previous kernel runs again."
         sleep 3
         systemctl reboot --reboot-argument="0 tryboot"
         ;;
     commit)
         root
-        probestart || { echo "Kein Probestart – nichts zu übernehmen."; exit 0; }
-        [ -d "$neu" ] || { echo "Kein neuer Kernel vorhanden."; exit 0; }
+        probestart || { t "Kein Probestart – nichts zu übernehmen." "Not a trial boot – nothing to commit."; exit 0; }
+        [ -d "$neu" ] || { t "Kein neuer Kernel vorhanden." "No new kernel available."; exit 0; }
         sichern "$alt"
         einspielen "$neu"
         rm -rf "$neu" "$boot/tryboot.txt"
         sync
-        log "Übernommen: $(vers "$boot") aktiv, Reserve $(vers "$alt")"
+        log "$(t "Übernommen: aktiv" "Committed: active") $(vers "$boot"), $(t "Reserve" "reserve") $(vers "$alt")"
         ;;
     rollback)
         root
-        [ -d "$alt" ] || { echo "Kein Reserve-Kernel vorhanden."; exit 1; }
+        [ -d "$alt" ] || { t "Kein Reserve-Kernel vorhanden." "No reserve kernel available."; exit 1; }
         sichern "$tmp"
         einspielen "$alt"
         rm -rf "$alt"; mv "$tmp" "$alt"
         sync
-        log "Zurück: $(vers "$boot") aktiv, Reserve $(vers "$alt") – bitte neu starten"
+        log "$(t "Zurück: aktiv" "Rolled back: active") $(vers "$boot"), $(t "Reserve" "reserve") $(vers "$alt") – $(t "bitte neu starten" "please reboot")"
         ;;
     -h|--help|help)
-        sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; echo "Mehr / more: man uconsole" ;;
+        t "uconsole-kernel status     zeigt aktiven, neuen und Reserve-Kernel
+uconsole-kernel try        startet einmal mit dem neuen Kernel (tryboot)
+uconsole-kernel commit     neuen Kernel übernehmen (macht der Dienst nach dem Probestart)
+uconsole-kernel rollback   Reserve-Kernel wieder aktiv machen (wirkt nach dem Neustart)
+Mehr: man uconsole" \
+          "uconsole-kernel status     show active, new and reserve kernel
+uconsole-kernel try        boot once into the new kernel (tryboot)
+uconsole-kernel commit     keep the new kernel (done by the service after the trial boot)
+uconsole-kernel rollback   make the reserve kernel active again (after a reboot)
+More: man uconsole" ;;
     *)
-        echo "Aufruf: uconsole-kernel status|try|commit|rollback (mehr: man uconsole)" >&2; exit 2 ;;
+        echo "$(t "Aufruf" "Usage"): uconsole-kernel status|try|commit|rollback ($(t mehr more): man uconsole)" >&2; exit 2 ;;
 esac

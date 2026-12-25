@@ -36,3 +36,5 @@ done
 
 mkdir -p "$DESTDIR/etc/wpa"
 cp "$WPACONF" "$DESTDIR/etc/wpa/wpa_supplicant.conf"
+# Sprache für das Auswahl-Menü (im initramfs gibt es keine Spracheinstellung)
+sed -n 's/^LANG="\{0,1\}\([a-z][a-z]\).*/\1/p' /etc/default/locale 2>/dev/null | head -1 > "$DESTDIR/etc/wpa/language"

@@ -28,7 +28,7 @@ TREIBER=mt7921u
 t() { case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in de*) printf '%s\n' "$1" ;; *) printf '%s\n' "$2" ;; esac; }
 log() { echo "$*"; command -v logger >/dev/null && logger -t uconsole-ac1200 -- "$*"; return 0; }
 
-usb_an() { [[ $(uconsole-ctl status 2>/dev/null) =~ (^|$'\n')USB[[:space:]]+[0-9]+[[:space:]]+an ]]; }
+usb_an() { [[ $(uconsole-ctl status 2>/dev/null) =~ (^|$'\n')USB[[:space:]]+[0-9]+[[:space:]]+(an|on)[[:space:]] ]]; }
 
 # Netzwerkschnittstellen der AC1200 (Station und Monitor)
 schnittstellen() {

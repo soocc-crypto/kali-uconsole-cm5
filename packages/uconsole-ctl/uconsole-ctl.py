@@ -15,6 +15,26 @@ import time
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
+# Sprache: Deutsch bei deutscher Systemsprache, sonst Englisch
+# ---------------------------------------------------------------------------
+
+DEUTSCH = (os.environ.get("LC_ALL") or os.environ.get("LC_MESSAGES")
+           or os.environ.get("LANG") or "").startswith("de")
+
+
+def tr(de, en):
+    return de if DEUTSCH else en
+
+
+def an_text(wert):
+    return tr("an", "on") if wert else tr("aus", "off")
+
+
+def ja_text(wert):
+    return tr("ja", "yes") if wert else tr("nein", "no")
+
+
+# ---------------------------------------------------------------------------
 # Einstellungen
 # ---------------------------------------------------------------------------
 
@@ -57,10 +77,10 @@ KONFIG = _KONFIG_DIR / "uconsole-ctl.json"
 AUTOSTART = _KONFIG_DIR / "autostart" / "uconsole-ctl.desktop"
 
 AKKU_STATUS = {
-    "Charging": "lädt",
-    "Discharging": "entlädt",
-    "Full": "voll",
-    "Not charging": "lädt nicht",
+    "Charging": tr("lädt", "charging"),
+    "Discharging": tr("entlädt", "discharging"),
+    "Full": tr("voll", "full"),
+    "Not charging": tr("lädt nicht", "not charging"),
 }
 
 
@@ -93,18 +113,21 @@ class Systemaufruf:
                 r = subprocess.run(praefix + list(befehl),
                                    capture_output=True, text=True, timeout=5)
             except FileNotFoundError:
-                raise Fehler(f"{name} wurde nicht gefunden.")
+                raise Fehler(tr(f"{name} wurde nicht gefunden.", f"{name} not found."))
             except subprocess.TimeoutExpired:
-                meldung = "Zeitüberschreitung"
+                meldung = tr("Zeitüberschreitung", "timed out")
                 continue
             if r.returncode == 0:
                 self._praefix = praefix
                 return r.stdout
             meldung = (r.stderr or r.stdout).strip()
 
-        raise Fehler(f"{name} fehlgeschlagen ({meldung or 'ohne Meldung'}).\n"
-                     "Abhilfe: 'sudo uconsole-ctl install' richtet den Zugriff "
-                     "ohne Passwort ein.")
+        raise Fehler(tr(f"{name} fehlgeschlagen ({meldung or 'ohne Meldung'}).\n"
+                        "Abhilfe: 'sudo uconsole-ctl install' richtet den Zugriff "
+                        "ohne Passwort ein.",
+                        f"{name} failed ({meldung or 'no message'}).\n"
+                        "Fix: 'sudo uconsole-ctl install' sets up access "
+                        "without a password."))
 
 
 aufruf = Systemaufruf()
@@ -164,8 +187,10 @@ class GpiodTreiber:
                     self._chip = treffer.group(1)
                     break
             else:
-                raise Fehler("GPIO-Chip des Raspberry Pi nicht gefunden "
-                             "(gpiodetect zeigt keinen pinctrl-rp1/bcm2711-Chip).")
+                raise Fehler(tr("GPIO-Chip des Raspberry Pi nicht gefunden "
+                                "(gpiodetect zeigt keinen pinctrl-rp1/bcm2711-Chip).",
+                                "Raspberry Pi GPIO chip not found "
+                                "(gpiodetect shows no pinctrl-rp1/bcm2711 chip)."))
         return self._chip
 
     def setzen(self, pin, an):
@@ -223,8 +248,10 @@ def treiber():
         elif wunsch in ("", "gpiod") and all(gpiod):
             _treiber = GpiodTreiber(*gpiod)
         else:
-            raise Fehler("Kein GPIO-Werkzeug gefunden.\n"
-                         "Installieren mit: sudo apt install gpiod")
+            raise Fehler(tr("Kein GPIO-Werkzeug gefunden.\n"
+                            "Installieren mit: sudo apt install gpiod",
+                            "No GPIO tool found.\n"
+                            "Install with: sudo apt install gpiod"))
     return _treiber
 
 
@@ -280,14 +307,15 @@ def monitor_aktiv():
 def monitor_setzen(an):
     """Monitor-Mode an/aus (polkit erlaubt angemeldeten Nutzern start/stop ohne Passwort)."""
     if not monitor_verfuegbar():
-        raise Fehler("Monitor-Mode gibt es nur mit uconsole-base (kali-uconsole-cm5).")
+        raise Fehler(tr("Monitor-Mode gibt es nur mit uconsole-base (kali-uconsole-cm5).",
+                        "Monitor mode needs uconsole-base (kali-uconsole-cm5)."))
     befehl = ["systemctl", "start" if an else "stop", MONITOR_DIENST]
     try:
         r = subprocess.run(befehl, capture_output=True, text=True, timeout=120)
     except subprocess.TimeoutExpired:
-        raise Fehler("Monitor-Mode: Zeitüberschreitung")
+        raise Fehler(tr("Monitor-Mode: Zeitüberschreitung", "Monitor mode: timed out"))
     if r.returncode != 0:
-        raise Fehler(f"Monitor-Mode: {(r.stderr or r.stdout).strip() or 'fehlgeschlagen'}")
+        raise Fehler("Monitor-Mode: " + ((r.stderr or r.stdout).strip() or tr("fehlgeschlagen", "failed")))
 
 
 def zustand():
@@ -373,7 +401,8 @@ def gui_autostart_setzen(an):
     AUTOSTART.write_text(
         "[Desktop Entry]\n"
         "Type=Application\n"
-        "Name=uConsole Steuerung\n"
+        "Name=uConsole Control\n"
+        "Name[de]=uConsole Steuerung\n"
         f"Exec=sh -c \"sleep {GUI_STARTVERZUG}; exec {programm} gui\"\n"
         f"Icon={ICON}\n"
         "X-GNOME-Autostart-enabled=true\n"
@@ -425,7 +454,7 @@ def akku_text():
             teile.append(f"{watt:.2f} W")
         except ValueError:
             pass
-    return " · ".join(teile) if teile else "keine Daten"
+    return " · ".join(teile) if teile else tr("keine Daten", "no data")
 
 
 # ---------------------------------------------------------------------------
@@ -434,27 +463,32 @@ def akku_text():
 
 def installieren():
     if os.geteuid() != 0:
-        raise Fehler("Bitte mit sudo ausführen: sudo uconsole-ctl install")
+        raise Fehler(tr("Bitte mit sudo ausführen: sudo uconsole-ctl install",
+                        "Please run with sudo: sudo uconsole-ctl install"))
 
     quelle = Path(__file__).resolve()
     if quelle != ZIEL_BIN:
         shutil.copy2(quelle, ZIEL_BIN)
     ZIEL_BIN.chmod(0o755)
-    print(f"Programm:  {ZIEL_BIN}")
+    print(tr("Programm:  ", "Program:   ") + str(ZIEL_BIN))
 
     DATEN_DIR.mkdir(parents=True, exist_ok=True)
     icon_quelle = quelle.parent / "pcb-board.png"
     if icon_quelle.exists() and icon_quelle.resolve() != ICON.resolve():
         shutil.copy2(icon_quelle, ICON)
-    print(f"Icon:      {ICON if ICON.exists() else 'nicht gefunden (Standard-Icon wird benutzt)'}")
+    print("Icon:      " + (str(ICON) if ICON.exists() else
+                           tr("nicht gefunden (Standard-Icon wird benutzt)", "not found (using default icon)")))
 
     nutzer = os.environ.get("SUDO_USER")
     werkzeuge = gpio_werkzeuge()
     if not nutzer or nutzer == "root":
-        print("Freigabe:  übersprungen (bitte als normaler Nutzer mit sudo aufrufen)")
+        print(tr("Freigabe:  übersprungen (bitte als normaler Nutzer mit sudo aufrufen)",
+                 "Access:    skipped (please run as a normal user with sudo)"))
     elif not werkzeuge:
-        print("Freigabe:  übersprungen – kein GPIO-Werkzeug gefunden.\n"
-              "           Erst 'sudo apt install gpiod', dann erneut installieren.")
+        print(tr("Freigabe:  übersprungen – kein GPIO-Werkzeug gefunden.\n"
+                 "           Erst 'sudo apt install gpiod', dann erneut installieren.",
+                 "Access:    skipped – no GPIO tool found.\n"
+                 "           Run 'sudo apt install gpiod' first, then install again."))
     else:
         # Dateien mit Punkt im Namen ignoriert sudo – die .tmp-Datei ist also harmlos.
         tmp = SUDOERS.with_suffix(".tmp")
@@ -464,22 +498,26 @@ def installieren():
                           capture_output=True).returncode == 0:
             tmp.replace(SUDOERS)
             namen = ", ".join(Path(w).name for w in werkzeuge)
-            print(f"Freigabe:  {nutzer} darf {namen} ohne Passwort nutzen")
+            print(tr(f"Freigabe:  {nutzer} darf {namen} ohne Passwort nutzen",
+                     f"Access:    {nutzer} may use {namen} without a password"))
         else:
             tmp.unlink(missing_ok=True)
-            print("Freigabe:  FEHLER – sudoers-Regel ungültig, nicht eingerichtet")
+            print(tr("Freigabe:  FEHLER – sudoers-Regel ungültig, nicht eingerichtet",
+                     "Access:    ERROR – invalid sudoers rule, not set up"))
 
-    print("Fertig.")
+    print(tr("Fertig.", "Done."))
 
 
 def deinstallieren():
     if os.geteuid() != 0:
-        raise Fehler("Bitte mit sudo ausführen: sudo uconsole-ctl uninstall")
+        raise Fehler(tr("Bitte mit sudo ausführen: sudo uconsole-ctl uninstall",
+                        "Please run with sudo: sudo uconsole-ctl uninstall"))
     for pfad in (ZIEL_BIN, SUDOERS):
         pfad.unlink(missing_ok=True)
     shutil.rmtree(DATEN_DIR, ignore_errors=True)
-    print("Entfernt. Ein eventueller GUI-Autostart liegt pro Nutzer in\n"
-          f"  ~/.config/autostart/uconsole-ctl.desktop")
+    print(tr("Entfernt. Ein eventueller GUI-Autostart liegt pro Nutzer in\n",
+             "Removed. A GUI autostart entry, if any, is per user in\n") +
+          "  ~/.config/autostart/uconsole-ctl.desktop")
 
 
 # ---------------------------------------------------------------------------
@@ -509,7 +547,7 @@ def _einzelinstanz():
 
 def gui():
     if os.geteuid() == 0:
-        raise Fehler("Die GUI bitte nicht als root starten.")
+        raise Fehler(tr("Die GUI bitte nicht als root starten.", "Please do not start the GUI as root."))
     sperre = _einzelinstanz()  # noqa: F841 – Sperre muss bis zum Ende offen bleiben
 
     try:
@@ -519,7 +557,7 @@ def gui():
                                      QLabel, QMenu, QPushButton, QStyle,
                                      QSystemTrayIcon, QVBoxLayout, QWidget)
     except ImportError:
-        raise Fehler("PyQt6 fehlt: sudo apt install python3-pyqt6")
+        raise Fehler(tr("PyQt6 fehlt: ", "PyQt6 is missing: ") + "sudo apt install python3-pyqt6")
 
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)   # Fenster schließen ≠ Programm beenden
@@ -530,7 +568,7 @@ def gui():
         icon = app.style().standardIcon(QStyle.StandardPixmap.SP_ComputerIcon)
 
     tray = QSystemTrayIcon(icon)
-    tray.setToolTip("uConsole Steuerung")
+    tray.setToolTip(tr("uConsole Steuerung", "uConsole Control"))
 
     def melden(text):
         tray.showMessage("uConsole", text, QSystemTrayIcon.MessageIcon.Warning, 5000)
@@ -557,7 +595,7 @@ def gui():
 
     raster = QGridLayout()
     layout.addLayout(raster)
-    for spalte, titel in enumerate(("Modul", "An", "Auto", "")):
+    for spalte, titel in enumerate((tr("Modul", "Module"), tr("An", "On"), "Auto", "")):
         raster.addWidget(QLabel(f"<b>{titel}</b>"), 0, spalte)
 
     schalter, autos, menue_eintraege = {}, {}, {}
@@ -610,17 +648,17 @@ def gui():
         raster.addWidget(auto, zeile, 2)
         autos[m] = auto
 
-        knopf = QPushButton("Neustart")
+        knopf = QPushButton(tr("Neustart", "Restart"))
         knopf.clicked.connect(lambda _=False, m=m: neustart([m]))
         raster.addWidget(knopf, zeile, 3)
 
     monitor_box = None
     if monitor_verfuegbar():
-        monitor_box = QCheckBox("Monitor Mode (WLAN/BLE)")
+        monitor_box = QCheckBox(tr("Monitor Mode (WLAN/BLE)", "Monitor mode (Wi-Fi/BLE)"))
         monitor_box.toggled.connect(lambda wert: ausfuehren(lambda: monitor_setzen(wert)))
         layout.addWidget(monitor_box)
 
-    gui_auto = QCheckBox("Programm beim Login starten")
+    gui_auto = QCheckBox(tr("Programm beim Login starten", "Start program at login"))
     gui_auto.toggled.connect(gui_autostart_setzen)
     layout.addWidget(gui_auto)
 
@@ -636,21 +674,21 @@ def gui():
     monitor_eintrag = None
     if monitor_verfuegbar():
         menue.addSeparator()
-        monitor_eintrag = QAction("Monitor Mode (WLAN/BLE)", menue)
+        monitor_eintrag = QAction(tr("Monitor Mode (WLAN/BLE)", "Monitor mode (Wi-Fi/BLE)"), menue)
         monitor_eintrag.setCheckable(True)
         monitor_eintrag.triggered.connect(lambda wert: ausfuehren(lambda: monitor_setzen(wert)))
         menue.addAction(monitor_eintrag)
         menue.addSeparator()
 
-    neustart_menue = menue.addMenu("Neustart")
+    neustart_menue = menue.addMenu(tr("Neustart", "Restart"))
     for m in MODULE:
         neustart_menue.addAction(m.upper()).triggered.connect(lambda _=False, m=m: neustart([m]))
     neustart_menue.addSeparator()
-    neustart_menue.addAction("Alle").triggered.connect(lambda: neustart(list(MODULE)))
+    neustart_menue.addAction(tr("Alle", "All")).triggered.connect(lambda: neustart(list(MODULE)))
 
     menue.addSeparator()
-    menue.addAction("Statusfenster").triggered.connect(fenster_umschalten)
-    menue.addAction("Beenden").triggered.connect(app.quit)
+    menue.addAction(tr("Statusfenster", "Status window")).triggered.connect(fenster_umschalten)
+    menue.addAction(tr("Beenden", "Quit")).triggered.connect(app.quit)
     tray.setContextMenu(menue)
 
     # --- Anzeige aktualisieren --------------------------------------------
@@ -673,7 +711,7 @@ def gui():
         if monitor_box is not None:
             still(monitor_box, monitor_aktiv())
             monitor_eintrag.setChecked(monitor_aktiv())
-        akku_label.setText(f"Akku: {akku_text()}")
+        akku_label.setText(tr("Akku: ", "Battery: ") + akku_text())
 
     menue.aboutToShow.connect(aktualisieren)
     tray.activated.connect(
@@ -715,6 +753,32 @@ def gui():
 
 def hilfe():
     module = ", ".join(MODULE)
+    if not DEUTSCH:
+        return f"""uconsole-ctl – control the modules of the uConsole / AIO V2
+
+Usage:
+  uconsole-ctl status                      show state, auto settings and battery
+  uconsole-ctl <module> on|off|toggle      switch a module
+  uconsole-ctl reinit <module|all>         switch a module off and on again
+  uconsole-ctl auto                        show auto settings
+  uconsole-ctl auto <module|all> on|off    switch a module on when the GUI starts
+  uconsole-ctl auto apply                  switch the auto modules on now
+  uconsole-ctl monitor on|off|status       monitor mode: free the AC1200 for audit tools
+                                           (the CM5 takes over Wi-Fi and Bluetooth)
+  uconsole-ctl gui                         start the tray program
+  uconsole-ctl gui-auto on|off             start the tray program at login
+  uconsole-ctl check                       check system, GPIO tool and permissions
+  sudo uconsole-ctl install                set up program, icon and pinctrl access
+  sudo uconsole-ctl uninstall              remove everything again
+  uconsole-ctl help                        this help
+
+Modules: {module}  (upper/lower case does not matter)
+Runs on Raspberry Pi OS, Debian, Kali and Parrot (pinctrl or gpiod).
+More: man uconsole
+Examples:
+  uconsole-ctl gps on
+  uconsole-ctl reinit lora
+  uconsole-ctl auto sdr on"""
     return f"""uconsole-ctl – Steuerung der Module auf dem uConsole / AIO V2
 
 Benutzung:
@@ -747,7 +811,8 @@ def _module_aus(wort):
         return list(MODULE)
     if wort in MODULE:
         return [wort]
-    raise Fehler(f"Unbekanntes Modul '{wort}'. Möglich: {', '.join(MODULE)}, all")
+    raise Fehler(tr(f"Unbekanntes Modul '{wort}'. Möglich: ", f"Unknown module '{wort}'. Possible: ")
+                 + ", ".join(MODULE) + ", all")
 
 
 def _an_aus(wort, benutzung):
@@ -755,20 +820,20 @@ def _an_aus(wort, benutzung):
         return True
     if wort == "off":
         return False
-    raise Fehler(f"Benutzung: {benutzung}")
+    raise Fehler(tr("Benutzung: ", "Usage: ") + benutzung)
 
 
 def status_ausgeben():
     stand = zustand()
     einstellungen = auto_laden()
-    print(f"{'Modul':<7}{'GPIO':<6}{'Zustand':<9}Auto")
+    print(f"{tr('Modul', 'Module'):<7}{'GPIO':<6}{tr('Zustand', 'State'):<9}Auto")
     for m, pin in MODULE.items():
-        print(f"{m.upper():<7}{pin:<6}{'an' if stand[m] else 'aus':<9}"
-              f"{'ja' if einstellungen[m] else 'nein'}")
-    print(f"\nAkku:          {akku_text()}")
+        print(f"{m.upper():<7}{pin:<6}{an_text(stand[m]):<9}"
+              f"{ja_text(einstellungen[m])}")
+    print("\n" + tr("Akku:          ", "Battery:       ") + akku_text())
     if monitor_verfuegbar():
-        print(f"Monitor-Mode:  {'an' if monitor_aktiv() else 'aus'}")
-    print(f"GUI-Autostart: {'an' if gui_autostart_aktiv() else 'aus'}")
+        print(f"Monitor-Mode:  {an_text(monitor_aktiv())}")
+    print(f"GUI-Autostart: {an_text(gui_autostart_aktiv())}")
 
 
 def system_name():
@@ -778,7 +843,7 @@ def system_name():
                 return zeile.split("=", 1)[1].strip('"')
     except OSError:
         pass
-    return "unbekannt"
+    return tr("unbekannt", "unknown")
 
 
 def pruefen():
@@ -791,20 +856,23 @@ def pruefen():
         extra = f" (Chip {t.chip()})" if isinstance(t, GpiodTreiber) else ""
         zeile("GPIO:", t.name + extra)
         if isinstance(t, GpiodTreiber) and t.version < 2:
-            zeile("", "Hinweis: gpiod 1 – Zustand wird gemerkt, nicht gelesen")
+            zeile("", tr("Hinweis: gpiod 1 – Zustand wird gemerkt, nicht gelesen",
+                         "Note: gpiod 1 – state is remembered, not read"))
         zustand()
-        zeile("GPIO-Zugriff:", "ok")
+        zeile(tr("GPIO-Zugriff:", "GPIO access:"), "ok")
     except Fehler as e:
         zeile("GPIO:", str(e).replace("\n", "\n" + " " * 15))
     ordner = akku_ordner()
-    zeile("Akku:", f"{ordner.name} – {akku_text()}" if ordner else "keiner gefunden")
+    zeile(tr("Akku:", "Battery:"),
+          f"{ordner.name} – {akku_text()}" if ordner else tr("keiner gefunden", "none found"))
     try:
         import PyQt6.QtWidgets  # noqa: F401
-        zeile("PyQt6:", "vorhanden")
+        zeile("PyQt6:", tr("vorhanden", "present"))
     except ImportError:
-        zeile("PyQt6:", "fehlt – sudo apt install python3-pyqt6")
-    zeile("Freigabe:", "eingerichtet" if SUDOERS.exists() else "fehlt – sudo uconsole-ctl install")
-    zeile("Installiert:", "ja" if ZIEL_BIN.exists() else "nein")
+        zeile("PyQt6:", tr("fehlt", "missing") + " – sudo apt install python3-pyqt6")
+    zeile(tr("Freigabe:", "Access:"), tr("eingerichtet", "set up") if SUDOERS.exists()
+          else tr("fehlt", "missing") + " – sudo uconsole-ctl install")
+    zeile(tr("Installiert:", "Installed:"), ja_text(ZIEL_BIN.exists()))
 
 
 def cli(argumente):
@@ -821,13 +889,13 @@ def cli(argumente):
     elif befehl in MODULE:
         benutzung = f"uconsole-ctl {befehl} on|off|toggle"
         if len(rest) != 1:
-            raise Fehler(f"Benutzung: {benutzung}")
+            raise Fehler(tr("Benutzung: ", "Usage: ") + benutzung)
         if rest[0] == "toggle":
             neu = not zustand()[befehl]
         else:
             neu = _an_aus(rest[0], benutzung)
         schalten(befehl, neu)
-        print(f"{befehl.upper()}: {'an' if neu else 'aus'}")
+        print(f"{befehl.upper()}: {an_text(neu)}")
 
     elif befehl == "status":
         status_ausgeben()
@@ -835,48 +903,48 @@ def cli(argumente):
     elif befehl == "monitor":
         benutzung = "uconsole-ctl monitor on|off|status"
         if rest in ([], ["status"]):
-            print(f"Monitor-Mode: {'an' if monitor_aktiv() else 'aus'}")
+            print(f"Monitor-Mode: {an_text(monitor_aktiv())}")
         elif len(rest) == 1:
             neu = (not monitor_aktiv()) if rest[0] == "toggle" else _an_aus(rest[0], benutzung)
             monitor_setzen(neu)
-            print(f"Monitor-Mode: {'an' if neu else 'aus'}")
+            print(f"Monitor-Mode: {an_text(neu)}")
         else:
-            raise Fehler(f"Benutzung: {benutzung}")
+            raise Fehler(tr("Benutzung: ", "Usage: ") + benutzung)
 
     elif befehl in ("check", "pruefen"):
         pruefen()
 
     elif befehl == "reinit":
         if len(rest) != 1:
-            raise Fehler("Benutzung: uconsole-ctl reinit <modul|all>")
+            raise Fehler(tr("Benutzung: ", "Usage: ") + "uconsole-ctl reinit <modul|all>")
         module = _module_aus(rest[0])
         reinit(module)
-        print(f"Neu gestartet: {', '.join(m.upper() for m in module)}")
+        print(tr("Neu gestartet: ", "Restarted: ") + ", ".join(m.upper() for m in module))
 
     elif befehl == "auto":
         if not rest:
             for m, an in auto_laden().items():
-                print(f"{m.upper():<6}{'ja' if an else 'nein'}")
+                print(f"{m.upper():<6}{ja_text(an)}")
         elif rest == ["apply"]:
             an = auto_anwenden()
-            print("Eingeschaltet: " + (", ".join(m.upper() for m in an) or "nichts"))
+            print(tr("Eingeschaltet: ", "Switched on: ") + (", ".join(m.upper() for m in an) or tr("nichts", "nothing")))
         elif len(rest) == 2:
             module = _module_aus(rest[0])
             wert = _an_aus(rest[1], "uconsole-ctl auto <modul|all> on|off")
             auto_setzen(module, wert)
-            print(f"Auto {'an' if wert else 'aus'}: {', '.join(m.upper() for m in module)}")
+            print(f"Auto {an_text(wert)}: {', '.join(m.upper() for m in module)}")
         else:
-            raise Fehler("Benutzung: uconsole-ctl auto [<modul|all> on|off | apply]")
+            raise Fehler(tr("Benutzung: ", "Usage: ") + "uconsole-ctl auto [<modul|all> on|off | apply]")
 
     elif befehl == "gui":
         return gui()
 
     elif befehl in ("gui-auto", "autostart"):
         if len(rest) != 1:
-            raise Fehler("Benutzung: uconsole-ctl gui-auto on|off")
+            raise Fehler(tr("Benutzung: ", "Usage: ") + "uconsole-ctl gui-auto on|off")
         wert = _an_aus(rest[0], "uconsole-ctl gui-auto on|off")
         gui_autostart_setzen(wert)
-        print(f"GUI-Autostart: {'an' if wert else 'aus'}")
+        print(f"GUI-Autostart: {an_text(wert)}")
 
     elif befehl == "install":
         installieren()
@@ -885,7 +953,8 @@ def cli(argumente):
         deinstallieren()
 
     else:
-        raise Fehler(f"Unbekannter Befehl '{argumente[0]}'. Hilfe: uconsole-ctl help")
+        raise Fehler(tr(f"Unbekannter Befehl '{argumente[0]}'. Hilfe: ",
+                        f"Unknown command '{argumente[0]}'. Help: ") + "uconsole-ctl help")
 
     return 0
 
@@ -894,10 +963,11 @@ def main():
     try:
         return cli(sys.argv[1:])
     except SchonOffen:
-        print("Die GUI läuft bereits – ihr Statusfenster wird geöffnet.")
+        print(tr("Die GUI läuft bereits – ihr Statusfenster wird geöffnet.",
+                 "The GUI is already running – opening its status window."))
         return 0
     except Fehler as e:
-        print(f"Fehler: {e}", file=sys.stderr)
+        print(tr("Fehler: ", "Error: ") + str(e), file=sys.stderr)
         return 1
     except KeyboardInterrupt:
         return 130

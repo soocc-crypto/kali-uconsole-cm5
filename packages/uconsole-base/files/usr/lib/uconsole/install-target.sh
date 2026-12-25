@@ -13,6 +13,9 @@
 ZIEL_BOOT_MB=1024
 ZIEL_MNT=/run/uconsole-ziel
 
+# Meldung Deutsch/Englisch: SPRACHE setzen uconsole-firstboot und uconsole-config
+ziel_t() { case ${SPRACHE:-${LANG:-}} in de*) echo "$1" ;; *) echo "$2" ;; esac; }
+
 # Laufwerk, von dem das System gerade läuft (z. B. mmcblk0, nvme0n1)
 ziel_root_disk() {
     local quelle
@@ -65,7 +68,7 @@ ziel_auf_nvme_installieren() {
     p1="${dev}p1"; p2="${dev}p2"
     quelle=$(findmnt -n -o SOURCE /); quelle=${quelle%%\[*}
 
-    echo "==> Bereite $dev vor"
+    ziel_t "==> Bereite $dev vor" "==> Preparing $dev"
     # alles von der NVMe aushängen
     for t in $(lsblk -ln -o NAME "$dev" | tail -n +2); do
         findmnt -rn -S "/dev/$t" -o TARGET | while read -r m; do umount "$m"; done
@@ -79,10 +82,10 @@ ziel_auf_nvme_installieren() {
     for t in 1 2 3 4 5; do [ -b "$p2" ] && break; sleep 1; done
     [ -b "$p1" ] && [ -b "$p2" ] || return 1
 
-    echo "==> Lege Dateisysteme an"
+    ziel_t "==> Lege Dateisysteme an" "==> Creating file systems"
     mkfs.vfat -F 32 -n BOOT "$p1" >/dev/null || return 1
     if [ -n "$luks_pw" ]; then
-        echo "==> Verschlüssele die NVMe (LUKS2)"
+        ziel_t "==> Verschlüssele die NVMe (LUKS2)" "==> Encrypting the NVMe (LUKS2)"
         printf '%s' "$luks_pw" | cryptsetup -q luksFormat --type luks2 --cipher aes-xts-plain64 --pbkdf argon2id --key-file=- "$p2" || return 1
         printf '%s' "$luks_pw" | cryptsetup open --type luks --key-file=- "$p2" "$mapper" || return 1
         root_dev="/dev/mapper/$mapper"
@@ -99,7 +102,8 @@ ziel_auf_nvme_installieren() {
     # Quelle: oberste Ebene der SD-Karte, dort liegen @, @home, @log ohne eingehängte Pseudo-Dateisysteme
     mount -o subvolid=5 "$quelle" "$ZIEL_MNT/alt" || { ziel_aushaengen; return 1; }
 
-    echo "==> Kopiere System (dauert ein bis zwei Minuten, bei vollem System länger)"
+    ziel_t "==> Kopiere System (dauert ein bis zwei Minuten, bei vollem System länger)" \
+           "==> Copying system (takes one or two minutes, longer if the system is full)"
     # Von einer schreibgeschützten Momentaufnahme kopieren: das System läuft dabei weiter
     # (beim Umzug aus uconsole-config schon lange), so bleibt die Kopie in sich stimmig.
     for sv in @ @home @log; do
@@ -111,11 +115,11 @@ ziel_auf_nvme_installieren() {
         [ "$t" -eq 0 ] || { ziel_aushaengen; return 1; }
     done
 
-    echo "==> Kopiere Boot-Partition"
+    ziel_t "==> Kopiere Boot-Partition" "==> Copying boot partition"
     mount "$p1" "$ZIEL_MNT/boot" || { ziel_aushaengen; return 1; }
     cp -r /boot/firmware/. "$ZIEL_MNT/boot/" || { ziel_aushaengen; return 1; }
 
-    echo "==> Trage neue Kennungen ein"
+    ziel_t "==> Trage neue Kennungen ein" "==> Writing new IDs"
     partuuid=$(blkid -s PARTUUID -o value "$p2")
     uuid_root=$(blkid -s UUID -o value "$root_dev"); uuid_boot=$(blkid -s UUID -o value "$p1")
     alt_root=$(blkid -s UUID -o value "$quelle")
@@ -147,7 +151,7 @@ ziel_auf_nvme_installieren() {
     fi
     sync
     ziel_aushaengen
-    echo "==> Fertig"
+    ziel_t "==> Fertig" "==> Done"
 }
 
 # Richtet auf dem verschlüsselten Ziel crypttab + initramfs ein. $1 = PARTUUID der
@@ -157,7 +161,7 @@ ziel_auf_nvme_installieren() {
 ziel_verschluesseln_einrichten() {
     local partuuid=$1 mapper=$2 wurzel="$ZIEL_MNT/neu/@" ver rc d
     ver=$(uname -r)
-    echo "==> Richte Verschlüsselung ein (crypttab + initramfs)"
+    ziel_t "==> Richte Verschlüsselung ein (crypttab + initramfs)" "==> Setting up encryption (crypttab + initramfs)"
     echo "$mapper PARTUUID=$partuuid none luks" > "$wurzel/etc/crypttab"
     grep -q '^initramfs initramfs_2712' "$ZIEL_MNT/boot/config.txt" 2>/dev/null \
         || printf '\n# Verschlüsselung: initramfs fragt die LUKS-Passphrase ab\ninitramfs initramfs_2712 followkernel\n' >> "$ZIEL_MNT/boot/config.txt"
@@ -183,7 +187,7 @@ ziel_verschluesseln_einrichten() {
     done
     ver=$(uname -r)
     umount "$wurzel/dev/pts" "$wurzel/dev" "$wurzel/sys" "$wurzel/proc" 2>/dev/null
-    [ $rc -eq 0 ] && [ -f "$wurzel/boot/initrd.img-$ver" ] || { echo "initramfs-Bau im Ziel fehlgeschlagen" >&2; return 1; }
+    [ $rc -eq 0 ] && [ -f "$wurzel/boot/initrd.img-$ver" ] || { ziel_t "initramfs-Bau im Ziel fehlgeschlagen" "Building the initramfs on the target failed" >&2; return 1; }
     cp "$wurzel/boot/initrd.img-$ver" "$ZIEL_MNT/boot/initramfs_2712" || return 1
 }
 
