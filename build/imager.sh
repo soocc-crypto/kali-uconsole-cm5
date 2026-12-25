@@ -104,6 +104,28 @@ else
     gh release upload "$tag" -R "$GH_REPO" --clobber "$img" "$img.sha256"
 fi
 
+# --- „latest“ je Kanal ------------------------------------------------------------------------
+# Der neueste Bau eines Kanals ist das volle Release, ältere desselben Kanals werden wieder
+# Vorabversion. GitHub kennt nur EINE „Latest“-Plakette – die bekommt Stable (Produktivsystem),
+# Testing bleibt volles Release ohne Plakette. So liegt kein Image doppelt herum.
+kanal=stable; [[ -n $variante ]] && kanal=testing
+if [[ $kanal == stable ]]; then latest=true; titel="Stable"; else latest=false; titel="Testing"; fi
+info "Markiere $tag als aktuelles $kanal-Image (volles Release)"
+gh release edit "$tag" -R "$GH_REPO" --prerelease=false --draft=false --latest="$latest" \
+    --title "Kali uConsole CM5 $titel – $built" >/dev/null
+# Frühere volle Releases desselben Kanals zurück auf Vorabversion
+while read -r alt; do
+    [[ -z $alt || $alt == "$tag" ]] && continue
+    case "$alt" in
+        image-testing-*) [[ $kanal == testing ]] || continue ;;
+        image-*)         [[ $kanal == stable  ]] || continue ;;
+        *)               continue ;;
+    esac
+    info "  frühere Version $alt → Vorabversion"
+    gh release edit "$alt" -R "$GH_REPO" --prerelease=true >/dev/null
+done < <(gh release list -R "$GH_REPO" --limit 100 --json tagName,isPrerelease \
+         -q '.[]|select(.isPrerelease==false)|.tagName')
+
 # --- Arbeitskopie gh-pages (dieselbe wie repo.sh) -----------------------------------------------
 if [[ ! -d $PAGES/.git && ! -f $PAGES/.git ]]; then
     info "Lege Arbeitskopie für gh-pages an ($PAGES)"
