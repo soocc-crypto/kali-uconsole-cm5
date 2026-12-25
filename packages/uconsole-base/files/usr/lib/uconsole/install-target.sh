@@ -73,6 +73,13 @@ ziel_auf_nvme_installieren() {
     for t in $(lsblk -ln -o NAME "$dev" | tail -n +2); do
         findmnt -rn -S "/dev/$t" -o TARGET | while read -r m; do umount "$m"; done
     done
+    # Verschlüsselt: vorher die ganze NVMe freigeben, damit von früher nichts Unverschlüsseltes
+    # lesbar bleibt. Dauert Sekunden; kann das Laufwerk es nicht, geht es ohne weiter.
+    if [ -n "$luks_pw" ]; then
+        ziel_t "==> Lösche alte Daten auf der NVMe" "==> Erasing old data on the NVMe"
+        blkdiscard -f "$dev" 2>/dev/null \
+            || ziel_t "    Vom Laufwerk nicht unterstützt – weiter ohne" "    Not supported by the drive – continuing without"
+    fi
     wipefs -a -f "$dev" >/dev/null || return 1
     parted -s "$dev" mklabel msdos \
         mkpart primary fat32 8MiB $(( 8 + ZIEL_BOOT_MB ))MiB \
