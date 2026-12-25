@@ -133,7 +133,8 @@ if [ "$ziel" = "$neu" ]; then
         [ -f "$neu/initramfs_2712" ] && echo "initramfs uconsole-neu/initramfs_2712 followkernel"
         echo
         sed -e '/^[[:space:]]*kernel=/d' -e '/^[[:space:]]*cmdline=/d' \
-            -e '/^[[:space:]]*os_prefix=/d' -e '/^[[:space:]]*overlay_prefix=/d' "$boot/config.txt"
+            -e '/^[[:space:]]*os_prefix=/d' -e '/^[[:space:]]*overlay_prefix=/d' \
+            -e '/^[[:space:]]*initramfs[[:space:]]/d' "$boot/config.txt"   # sonst das des alten Kernels
     } > "$boot/tryboot.txt"
     rm -f "$neu/overlays/README"   # ohne README nimmt die Firmware overlay_prefix direkt
     sync

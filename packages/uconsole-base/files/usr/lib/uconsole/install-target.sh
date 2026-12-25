@@ -121,12 +121,16 @@ ziel_auf_nvme_installieren() {
     alt_root=$(blkid -s UUID -o value "$quelle")
     alt_boot=$(blkid -s UUID -o value "$(findmnt -n -o SOURCE /boot/firmware)")
     [ -n "$partuuid" ] && [ -n "$uuid_root" ] && [ -n "$uuid_boot" ] || { ziel_aushaengen; return 1; }
-    if [ -n "$luks_pw" ]; then
-        # Verschlüsselt: die Wurzel liegt im LUKS-Mapper; das initramfs öffnet ihn via crypttab
-        sed -i -E "s#root=(PARTUUID=)?[^ ]*#root=/dev/mapper/$mapper#" "$ZIEL_MNT/boot/cmdline.txt"
-    else
-        sed -i -E "s/root=PARTUUID=[^ ]*/root=PARTUUID=$partuuid/" "$ZIEL_MNT/boot/cmdline.txt"
-    fi
+    # Auch für den Probe- und den Reserve-Kernel, die eine eigene cmdline.txt haben
+    for t in "$ZIEL_MNT/boot/cmdline.txt" "$ZIEL_MNT"/boot/uconsole-*/cmdline.txt; do
+        [ -f "$t" ] || continue
+        if [ -n "$luks_pw" ]; then
+            # Verschlüsselt: die Wurzel liegt im LUKS-Mapper; das initramfs öffnet ihn via crypttab
+            sed -i -E "s#root=(PARTUUID=)?[^ ]*#root=/dev/mapper/$mapper#" "$t"
+        else
+            sed -i -E "s/root=PARTUUID=[^ ]*/root=PARTUUID=$partuuid/" "$t"
+        fi
+    done
     sed -i -e "s/$alt_root/$uuid_root/g" -e "s/$alt_boot/$uuid_boot/g" "$ZIEL_MNT/neu/@/etc/fstab"
     # Frische Ersteinrichtung: eigene Maschinenkennung. Umzug eines eingerichteten Systems
     # ($4 = behalten): Kennung bleibt – sonst hielte systemd den nächsten Start für den
@@ -151,7 +155,7 @@ ziel_auf_nvme_installieren() {
 # damit die crypttab einkompiliert wird, und als initramfs_2712 auf die Boot-Partition
 # gelegt (dieselbe Datei, die der Kernel-Hook sonst beim Kernel-Update ablegt).
 ziel_verschluesseln_einrichten() {
-    local partuuid=$1 mapper=$2 wurzel="$ZIEL_MNT/neu/@" ver rc
+    local partuuid=$1 mapper=$2 wurzel="$ZIEL_MNT/neu/@" ver rc d
     ver=$(uname -r)
     echo "==> Richte Verschlüsselung ein (crypttab + initramfs)"
     echo "$mapper PARTUUID=$partuuid none luks" > "$wurzel/etc/crypttab"
@@ -161,16 +165,36 @@ ziel_verschluesseln_einrichten() {
     mount --bind /sys  "$wurzel/sys"
     mount --bind /dev  "$wurzel/dev"
     mount --bind /dev/pts "$wurzel/dev/pts"
-    # -c scheitert, wenn das kopierte System schon ein initrd dieser Version mitbringt
-    # (z. B. weil auf der Quelle die Fernentsperrung eingerichtet war) -> dann -u.
-    if [ -f "$wurzel/boot/initrd.img-$ver" ]; then
-        chroot "$wurzel" update-initramfs -u -k "$ver"; rc=$?
-    else
-        chroot "$wurzel" update-initramfs -c -k "$ver"; rc=$?
-    fi
+    ziel_initramfs "$wurzel" "$ver"; rc=$?
+    # Probe- und Reserve-Kernel brauchen ihr eigenes initramfs mit der crypttab. Lässt es sich
+    # nicht bauen, kommen sie nicht mit – sie könnten die NVMe sonst nicht entsperren.
+    for d in uconsole-neu uconsole-alt; do
+        [ -d "$ZIEL_MNT/boot/$d" ] || continue
+        ver=$(cut -d' ' -f1 "$ZIEL_MNT/boot/$d/uconsole-kernel-version" 2>/dev/null)
+        if [ -n "$ver" ] && [ -d "$wurzel/usr/lib/modules/$ver" ] && ziel_initramfs "$wurzel" "$ver" \
+           && cp "$wurzel/boot/initrd.img-$ver" "$ZIEL_MNT/boot/$d/initramfs_2712"; then
+            [ "$d" = uconsole-neu ] && [ -f "$ZIEL_MNT/boot/tryboot.txt" ] \
+                && sed -i -e '/^[[:space:]]*initramfs[[:space:]]/d' \
+                          -e '/^overlay_prefix=/a initramfs uconsole-neu/initramfs_2712 followkernel' "$ZIEL_MNT/boot/tryboot.txt"
+        else
+            rm -rf "$ZIEL_MNT/boot/$d"
+            [ "$d" = uconsole-neu ] && rm -f "$ZIEL_MNT/boot/tryboot.txt"
+        fi
+    done
+    ver=$(uname -r)
     umount "$wurzel/dev/pts" "$wurzel/dev" "$wurzel/sys" "$wurzel/proc" 2>/dev/null
     [ $rc -eq 0 ] && [ -f "$wurzel/boot/initrd.img-$ver" ] || { echo "initramfs-Bau im Ziel fehlgeschlagen" >&2; return 1; }
     cp "$wurzel/boot/initrd.img-$ver" "$ZIEL_MNT/boot/initramfs_2712" || return 1
+}
+
+# initramfs für Kernel $2 im Ziel $1 bauen. -c scheitert, wenn das kopierte System schon ein
+# initrd dieser Version mitbringt -> dann -u.
+ziel_initramfs() {
+    if [ -f "$1/boot/initrd.img-$2" ]; then
+        chroot "$1" update-initramfs -u -k "$2"
+    else
+        chroot "$1" update-initramfs -c -k "$2"
+    fi
 }
 
 ziel_aushaengen() {
