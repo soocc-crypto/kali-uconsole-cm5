@@ -1,0 +1,43 @@
+# Leert das Vorab-Release "ci-bau": entfernt alle gebauten .deb-Pakete daraus.
+# Von Hand ausgelöst (Knopf auf der Bau-Seite). Das Release selbst bleibt bestehen,
+# damit der nächste Bau wieder dort anhängen kann. Nur ausführen, wenn alles, was man
+# behalten will, schon geholt und freigegeben ist – geholt wird mit holen.sh, freigegeben
+# mit repo.sh.
+name: ci-bau leeren
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ci-bau
+  cancel-in-progress: false
+
+jobs:
+  leeren:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pakete aus ci-bau entfernen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if ! gh release view ci-bau -R "$GH_REPO" >/dev/null 2>&1; then
+              echo "Kein Release ci-bau – nichts zu tun."
+              exit 0
+          fi
+          mapfile -t dateien < <(gh release view ci-bau -R "$GH_REPO" --json assets -q '.assets[].name')
+          if [ "${#dateien[@]}" -eq 0 ]; then
+              echo "ci-bau ist schon leer."
+              exit 0
+          fi
+          weg=0
+          for d in "${dateien[@]}"; do
+              echo "entferne: $d"
+              gh release delete-asset ci-bau "$d" -R "$GH_REPO" -y
+              weg=$((weg+1))
+          done
+          echo "$weg Paket(e) aus ci-bau entfernt."
