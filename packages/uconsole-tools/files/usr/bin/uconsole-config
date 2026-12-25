@@ -600,12 +600,25 @@ kernel_bereitlegen() {
     /etc/kernel/postinst.d/zz-uconsole-firmware "$v"
 }
 
+# Anzeige für das Menü. Läuft gerade ein anderer Kernel als der aktive, steht er mit dabei: beim
+# Probestart übernimmt ihn uconsole-kernel-commit.service erst nach etwa 1 Minute.
+kernel_text() {   # $1 = aktiv, $2 = Reserve
+    local laeuft=$(uname -r) k
+    if [ "$1" != "–" ] && [ "${1%% *}" != "$laeuft" ]; then
+        k=kernel_until_reboot
+        case "$(kernel_auf "$KBOOT/uconsole-neu")" in "$laeuft "*) k=kernel_trial ;; esac
+        kernel_zeile kernel_running "$laeuft ($(t $k))"
+    fi
+    kernel_zeile kernel_active "$1"
+    kernel_zeile kernel_reserve "$2"
+}
+kernel_zeile() { local l="$(t "$1"):"; while [ ${#l} -lt 10 ]; do l+=" "; done; printf '%s%s\n' "$l" "$2"; }
+
 kernel() {   # Anzeige aktiv/Reserve, Kernel-Zweig wechseln, Zurück auf den Reserve-Kernel
     local aktiv reserve w
     while true; do
         aktiv=$(kernel_auf "$KBOOT"); reserve=$(kernel_auf "$KBOOT/uconsole-alt")
-        local text="$(t kernel_active):   $aktiv\n$(t kernel_reserve):  $reserve"
-        w=$(wt --menu "$text" 14 $M 2 \
+        w=$(wt --menu "$(kernel_text "$aktiv" "$reserve")" 15 $M 2 \
             zweig    "$(t kernel_branch): $(zweig_name "$(kanal)")" \
             rollback "$(t kernel_rollback)") || return
         case "$w" in
@@ -669,6 +682,8 @@ zweig_wechseln() {
     if [ -d "$KBOOT/uconsole-neu" ]; then
         frage "$(t kernel_branch_try)" 12 && { uconsole-kernel try; return; }
         nachricht "$(t kernel_branch_later)" 10
+    elif case "$(kernel_auf "$KBOOT")" in "$(uname -r) "*) false ;; esac; then   # schon aktiv, läuft aber noch nicht
+        frage "$(t kernel_reboot)" 8 && systemctl reboot
     else
         weiter
     fi
