@@ -162,14 +162,17 @@ ziel_verschluesseln_einrichten() {
     local partuuid=$1 mapper=$2 wurzel="$ZIEL_MNT/neu/@" ver rc d
     ver=$(uname -r)
     ziel_t "==> Richte Verschlüsselung ein (crypttab + initramfs)" "==> Setting up encryption (crypttab + initramfs)"
-    echo "$mapper PARTUUID=$partuuid none luks" > "$wurzel/etc/crypttab"
+    # Option „initramfs“: der Eintrag kommt immer ins initramfs. Von selbst nimmt cryptsetup nur
+    # das Root-Laufwerk auf, und das erkennt es im chroot nicht sicher -> keine Passphrase-Abfrage.
+    echo "$mapper PARTUUID=$partuuid none luks,initramfs" > "$wurzel/etc/crypttab"
     grep -q '^initramfs initramfs_2712' "$ZIEL_MNT/boot/config.txt" 2>/dev/null \
         || printf '\n# Verschlüsselung: initramfs fragt die LUKS-Passphrase ab\ninitramfs initramfs_2712 followkernel\n' >> "$ZIEL_MNT/boot/config.txt"
+    mount --bind "$wurzel" "$wurzel"   # eigener Einhängepunkt, damit „/“ im chroot erkennbar ist
     mount --bind /proc "$wurzel/proc"
     mount --bind /sys  "$wurzel/sys"
     mount --bind /dev  "$wurzel/dev"
     mount --bind /dev/pts "$wurzel/dev/pts"
-    ziel_initramfs "$wurzel" "$ver"; rc=$?
+    ziel_initramfs "$wurzel" "$ver" && ziel_initramfs_pruefen "$wurzel" "$ver" "$mapper"; rc=$?
     # Probe- und Reserve-Kernel brauchen ihr eigenes initramfs mit der crypttab. Lässt es sich
     # nicht bauen, kommen sie nicht mit – sie könnten die NVMe sonst nicht entsperren.
     for d in uconsole-neu uconsole-alt; do
@@ -186,7 +189,7 @@ ziel_verschluesseln_einrichten() {
         fi
     done
     ver=$(uname -r)
-    umount "$wurzel/dev/pts" "$wurzel/dev" "$wurzel/sys" "$wurzel/proc" 2>/dev/null
+    umount "$wurzel/dev/pts" "$wurzel/dev" "$wurzel/sys" "$wurzel/proc" "$wurzel" 2>/dev/null
     [ $rc -eq 0 ] && [ -f "$wurzel/boot/initrd.img-$ver" ] || { ziel_t "initramfs-Bau im Ziel fehlgeschlagen" "Building the initramfs on the target failed" >&2; return 1; }
     cp "$wurzel/boot/initrd.img-$ver" "$ZIEL_MNT/boot/initramfs_2712" || return 1
 }
@@ -201,9 +204,22 @@ ziel_initramfs() {
     fi
 }
 
+# Steht der Eintrag zum Entsperren ($3) wirklich im gebauten initramfs? Sonst fragt der Start
+# nie nach der Passphrase – das soll hier auffallen und nicht erst beim Einschalten.
+ziel_initramfs_pruefen() {
+    local rc
+    rm -rf "$1/var/tmp/uconsole-initramfs"
+    chroot "$1" unmkinitramfs "/boot/initrd.img-$2" /var/tmp/uconsole-initramfs >/dev/null 2>&1
+    grep -qs "^$3 " "$1"/var/tmp/uconsole-initramfs/cryptroot/crypttab \
+                    "$1"/var/tmp/uconsole-initramfs/*/cryptroot/crypttab; rc=$?
+    rm -rf "$1/var/tmp/uconsole-initramfs"
+    [ "$rc" -eq 0 ] || ziel_t "Der Eintrag zum Entsperren fehlt im initramfs" "The unlock entry is missing in the initramfs" >&2
+    return "$rc"
+}
+
 ziel_aushaengen() {
     local m
-    for m in neu/@/dev/pts neu/@/dev neu/@/sys neu/@/proc; do mountpoint -q "$ZIEL_MNT/$m" && umount "$ZIEL_MNT/$m"; done
+    for m in neu/@/dev/pts neu/@/dev neu/@/sys neu/@/proc neu/@; do mountpoint -q "$ZIEL_MNT/$m" && umount "$ZIEL_MNT/$m"; done
     for m in boot alt neu; do mountpoint -q "$ZIEL_MNT/$m" && umount "$ZIEL_MNT/$m"; done
     cryptsetup status kali-root >/dev/null 2>&1 && cryptsetup close kali-root
     return 0
