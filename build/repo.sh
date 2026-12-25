@@ -77,7 +77,10 @@ if [[ ! -d $PAGES/.git && ! -f $PAGES/.git ]]; then
         find "$PAGES" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
     fi
 else
-    git -C "$PAGES" pull -q --ff-only origin gh-pages 2>/dev/null || true
+    # Der Zweig hat immer nur einen Commit, ein pull geht darum nicht. Den Stand von GitHub
+    # übernehmen, sonst ginge verloren, was Actions dort eingetragen hat (rpi-imager.json).
+    git -C "$PAGES" fetch -q origin gh-pages || fehler "Konnte gh-pages nicht holen (Netz?)"
+    git -C "$PAGES" reset -q --hard FETCH_HEAD
 fi
 cd "$PAGES"
 for s in "${SUITEN[@]}"; do mkdir -p "dists/$s/main/binary-arm64"; done

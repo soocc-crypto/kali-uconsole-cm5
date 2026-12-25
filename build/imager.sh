@@ -93,9 +93,12 @@ if ! gh release view "$tag" -R "$GH_REPO" >/dev/null 2>&1; then
     gh release create "$tag" -R "$GH_REPO" --prerelease --title "Image $built" \
         --notes "Kali uConsole CM5 – Image vom $built${kernel:+ (Kernel $kernel)}. Prüfsumme: $name.sha256" >/dev/null
 fi
-if grep -qx "$name" <<< "$(gh release view "$tag" -R "$GH_REPO" --json assets -q '.assets[].name')"; then
-    info "$name liegt schon im Release – nur die Prüfsumme wird erneuert"
-    gh release upload "$tag" -R "$GH_REPO" --clobber "$img.sha256"
+# Am selben Tag neu gebaut heißt gleicher Name, aber anderer Inhalt: nur überspringen, wenn
+# die Prüfsumme im Release dieselbe ist – sonst passt das Image nicht zum Katalog.
+sha_dort=$(gh release download "$tag" -R "$GH_REPO" -p "$name.sha256" -O - 2>/dev/null | cut -d' ' -f1 || true)
+if [[ $sha_dort == "$dl_sha" ]] \
+   && grep -qx "$name" <<< "$(gh release view "$tag" -R "$GH_REPO" --json assets -q '.assets[].name')"; then
+    info "$name liegt schon genau so im Release"
 else
     info "Lade $name hoch ($((groesse / 1024 / 1024)) MB)"
     gh release upload "$tag" -R "$GH_REPO" --clobber "$img" "$img.sha256"
@@ -107,7 +110,10 @@ if [[ ! -d $PAGES/.git && ! -f $PAGES/.git ]]; then
     git -C "$REPO_DIR" fetch -q origin gh-pages
     git -C "$REPO_DIR" worktree add -f "$PAGES" gh-pages
 else
-    git -C "$PAGES" pull -q --ff-only origin gh-pages 2>/dev/null || true
+    # Der Zweig hat immer nur einen Commit, ein pull geht darum nicht. Den Stand von GitHub
+    # übernehmen, sonst ginge verloren, was Actions dort eingetragen hat (rpi-imager.json).
+    git -C "$PAGES" fetch -q origin gh-pages || fehler "Konnte gh-pages nicht holen (Netz?)"
+    git -C "$PAGES" reset -q --hard FETCH_HEAD
 fi
 cd "$PAGES"
 install -m644 "$REPO_DIR/packages/uconsole-ctl/pcb-board.png" imager-icon.png
