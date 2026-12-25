@@ -9,7 +9,7 @@ on:
         description: 'Kanal'
         type: choice
         default: stable
-        options: [stable, testing, experimental, rpi-6.18.y, rpi-7.3.y]
+        options: [stable, testing, experimental]
 
 permissions:
   contents: write
