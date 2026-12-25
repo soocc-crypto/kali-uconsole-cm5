@@ -578,11 +578,32 @@ zweig_name() {   # Kanal → Anzeige
     esac
 }
 
+KBOOT=/boot/firmware
+kernel_auf() {   # $1 = Ordner auf der Boot-Partition → „6.18.70-uconsole (6.18.70-202612232315)“
+    local v; v=$(sed 's/(Paket /(/' "$1/uconsole-kernel-version" 2>/dev/null); printf '%s' "${v:-–}"
+}
+
+# Kernel des Metapakets $1 für den Probestart bereitlegen. apt ruft den Kernel-Hook nur auf, wenn
+# es den Kernel wirklich installiert – beim Weg zurück ist er meist noch da. Ist er schon aktiv,
+# fällt ein wartender Probe-Kernel des anderen Zweigs weg.
+kernel_bereitlegen() {
+    local v soll
+    v=$(dpkg-query -W -f '${Depends}' "$1" 2>/dev/null | sed -n 's/^linux-image-\([^ ,]*\).*/\1/p')
+    [ -n "$v" ] || return 1
+    soll="$v ($(dpkg-query -W -f '${Version}' "linux-image-$v"))"
+    if [ "$(kernel_auf "$KBOOT")" = "$soll" ]; then
+        rm -rf "$KBOOT/uconsole-neu" "$KBOOT/tryboot.txt"
+        return 0
+    fi
+    [ "$(kernel_auf "$KBOOT/uconsole-neu")" = "$soll" ] && return 0
+    if [ -f "/boot/initrd.img-$v" ]; then update-initramfs -u -k "$v" || return 1; fi
+    /etc/kernel/postinst.d/zz-uconsole-firmware "$v"
+}
+
 kernel() {   # Anzeige aktiv/Reserve, Kernel-Zweig wechseln, Zurück auf den Reserve-Kernel
     local aktiv reserve w
     while true; do
-        aktiv=$(cat /boot/firmware/uconsole-kernel-version 2>/dev/null || echo "–")
-        reserve=$(cat /boot/firmware/uconsole-alt/uconsole-kernel-version 2>/dev/null || echo "–")
+        aktiv=$(kernel_auf "$KBOOT"); reserve=$(kernel_auf "$KBOOT/uconsole-alt")
         local text="$(t kernel_active):   $aktiv\n$(t kernel_reserve):  $reserve"
         w=$(wt --menu "$text" 14 $M 2 \
             zweig    "$(t kernel_branch): $(zweig_name "$(kanal)")" \
@@ -608,7 +629,8 @@ reserve_zurueck() {   # $1 = Reserve-Kernel (Anzeige)
 
 # Kernel-Zweig = Kanal der Paketquelle: stable = LTS, testing = 7.x, experimental = neuester.
 # Quelle umstellen, apt update, Metapaket des Zweigs installieren (Conflicts entfernt die anderen),
-# danach wartet der neue Kernel in uconsole-neu/ auf den Probestart.
+# danach wartet der neue Kernel in uconsole-neu/ auf den Probestart. Denselben Zweig noch einmal
+# wählen holt seinen Kernel zurück, z. B. nach „Zurück auf den Reserve-Kernel“.
 zweig_wechseln() {
     local jetzt neu z_alt z_neu
     jetzt=$(kanal)
@@ -617,7 +639,6 @@ zweig_wechseln() {
         stable  "$(t kernel_branch_lts)" \
         testing "$(t kernel_branch_7)" \
         experimental "$(t kernel_branch_experimental)") || return
-    [ "$neu" = "$jetzt" ] && return
     frage "$(tf kernel_branch_question "$(zweig_name "$jetzt")" "$(zweig_name "$neu")")" 14 || return
 
     case "$neu" in stable) z_neu=lts ;; testing) z_neu=7 ;; *) z_neu=$neu ;; esac
@@ -632,6 +653,7 @@ zweig_wechseln() {
     fi
     apt-get update || ok=0
     [ $ok = 1 ] && { apt-get -y "${APT_OPT[@]}" install "${pakete[@]}" || ok=0; }
+    [ $ok = 1 ] && { kernel_bereitlegen "${pakete[0]}" || ok=0; }
     if [ $ok = 0 ]; then
         mv "$QUELLE.uconsole-alt" "$QUELLE"
         [ -x /usr/lib/uconsole/large-source ] && /usr/lib/uconsole/large-source
@@ -644,7 +666,7 @@ zweig_wechseln() {
     rm -f "$QUELLE.uconsole-alt"
     echo; t done; echo
     protokoll_ende
-    if [ -d /boot/firmware/uconsole-neu ]; then
+    if [ -d "$KBOOT/uconsole-neu" ]; then
         frage "$(t kernel_branch_try)" 12 && { uconsole-kernel try; return; }
         nachricht "$(t kernel_branch_later)" 10
     else

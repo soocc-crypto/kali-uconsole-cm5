@@ -17,7 +17,7 @@ neu=$boot/uconsole-neu; alt=$boot/uconsole-alt; tmp=$boot/uconsole-tmp
 LOG=/var/log/uconsole/kernel.log
 
 t() { case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in de*) printf '%s\n' "$1" ;; *) printf '%s\n' "$2" ;; esac; }
-vers() { cat "$1/uconsole-kernel-version" 2>/dev/null || echo "–"; }
+vers() { if [ -f "$1/uconsole-kernel-version" ]; then sed 's/(Paket /(/' "$1/uconsole-kernel-version"; else echo "–"; fi; }
 log()  { mkdir -p "${LOG%/*}"; echo "$(date '+%F %T') $*" >> "$LOG"; echo "$*"; }
 root() { [ "$(id -u)" -eq 0 ] || { t "Bitte mit sudo ausführen." "Please run with sudo." >&2; exit 1; }; }
 

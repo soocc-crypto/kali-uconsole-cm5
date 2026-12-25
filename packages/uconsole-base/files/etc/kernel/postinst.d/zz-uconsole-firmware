@@ -93,7 +93,7 @@ fi
 # Beim Probestart liest die Firmware cmdline.txt aus dem os_prefix-Ordner
 [ -f "$boot/cmdline.txt" ] && cp "$boot/cmdline.txt" "$stage/"
 paket=$(dpkg-query -W -f='${Version}' "linux-image-$version" 2>/dev/null || true)
-echo "$version${paket:+ (Paket $paket)}" > "$stage/uconsole-kernel-version"
+echo "$version${paket:+ ($paket)}" > "$stage/uconsole-kernel-version"
 
 # ---- Platzprüfung ------------------------------------------------------------------------
 # Bedarf = neuer Satz; frei wird, was er ersetzt (alter Inhalt von uconsole-neu/ bzw. beim
