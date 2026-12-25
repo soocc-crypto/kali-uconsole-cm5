@@ -1,0 +1,35 @@
+#!/bin/sh
+# uconsole-lan (init-premount) – Netz für die Fernentsperrung über Kabel, still im Hintergrund.
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Fragt erst nach einer Adresse, wenn ein Kabel steckt (auch später eingesteckt). Auf dem
+# Schirm erscheint nur die Adresse, sobald sie da ist. Protokoll: /run/uconsole-lan.log
+
+PREREQS=""
+case "$1" in
+    prereqs) echo "$PREREQS"; exit 0 ;;
+esac
+
+# Ohne Schlüssel kann sich niemand anmelden; ein ip=… in der cmdline.txt hat Vorrang.
+[ -s ~root/.ssh/authorized_keys ] && [ -z "$IP" ] || exit 0
+
+lan_suchen() {
+    while :; do
+        for d in /sys/class/net/*; do
+            n=${d##*/}
+            [ "$n" != lo ] && [ ! -e "$d/phy80211" ] || continue
+            ip link set dev "$n" up
+            [ "$(cat "$d/carrier" 2>/dev/null)" = 1 ] || continue
+            ipconfig -t 10 -c dhcp -d "$n"
+            [ -s "/run/net-$n.conf" ] || continue
+            . "/run/net-$n.conf"
+            printf '\n%s: %s\n' "$n" "$IPV4ADDR" >&3
+            return
+        done
+        sleep 1
+    done
+}
+
+lan_suchen 3>&1 </dev/null >>/run/uconsole-lan.log 2>&1 &
+echo $! > /run/uconsole-lan.pid

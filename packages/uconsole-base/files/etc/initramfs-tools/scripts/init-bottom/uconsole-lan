@@ -1,0 +1,27 @@
+#!/bin/sh
+# uconsole-lan (init-bottom) – Suche nach dem Kabelnetz beenden, sobald entsperrt ist. Der
+# Start wartet nicht darauf, das Netz richtet danach der NetworkManager ein.
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+PREREQS=""
+case "$1" in
+    prereqs) echo "$PREREQS"; exit 0 ;;
+esac
+
+pid=$(cat /run/uconsole-lan.pid 2>/dev/null) || exit 0
+rm -f /run/uconsole-lan.pid
+
+# ipconfig hört nicht auf SIGTERM, darum -9: erst anhalten, dann samt Kindern beenden.
+if kill -STOP "$pid" 2>/dev/null; then
+    kinder=$(sed -n "s/^\([0-9]*\) (.*) [A-Za-z] $pid .*/\1/p" /proc/[0-9]*/stat 2>/dev/null)
+    kill -9 "$pid" $kinder 2>/dev/null
+fi
+
+for d in /sys/class/net/*; do
+    n=${d##*/}
+    [ "$n" != lo ] && [ ! -e "$d/phy80211" ] || continue
+    ip link set dev "$n" down
+    ip address flush dev "$n"
+done
+exit 0

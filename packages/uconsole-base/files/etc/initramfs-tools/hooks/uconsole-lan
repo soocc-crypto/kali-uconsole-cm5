@@ -1,0 +1,23 @@
+#!/bin/sh
+# uconsole-lan – Fernentsperrung über Kabel: Dropbear richtet das Netz nicht mehr selbst ein,
+# das übernimmt scripts/init-premount/00-uconsole-lan.
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Dropbear fragt sonst auch ohne Kabel immer wieder nach einer Adresse, schreibt das über die
+# Passphrase-Abfrage und lässt den Start nach dem Entsperren bis zu 60 s darauf warten.
+# Ein ip=… in der cmdline.txt hat weiter Vorrang.
+
+PREREQS=""
+case "$1" in
+    prereqs) echo "$PREREQS"; exit 0 ;;
+esac
+
+[ -d "$DESTDIR/etc/dropbear" ] || exit 0
+
+cat >> "$DESTDIR/etc/dropbear/dropbear.conf" <<'EOF'
+
+# uconsole-lan
+IP="${IP:-off}"
+exec >>/run/dropbear.log 2>&1
+EOF
