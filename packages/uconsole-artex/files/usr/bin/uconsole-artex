@@ -1,0 +1,53 @@
+#!/bin/bash
+# uconsole-artex – Starter für ARTEX: startet den Dienst (falls nötig) und öffnet die
+# Weboberfläche im Browser. Mit --stop wird der Dienst beendet.
+# ARTEX ist ein Web-Dienst (kein Fensterprogramm); der Dienst startet NICHT beim Booten,
+# sondern nur über diesen Starter. Beenden: Menü-Eintrag „ARTEX beenden" oder uconsole-artex --stop.
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+PORT=8787
+URL="http://127.0.0.1:${PORT}/"
+TITEL="ARTEX"
+
+melden() {   # $1 = Text, $2 = Icon
+    command -v notify-send >/dev/null && notify-send -i "${2:-dialog-information}" "$TITEL" "$1"
+    printf '%s\n' "$1"
+}
+
+if [ "${1:-}" = "--stop" ]; then
+    systemctl stop artex.service >/dev/null 2>&1
+    melden "Dienst beendet." dialog-information
+    exit 0
+fi
+
+# PostgreSQL muss laufen (ARTEX braucht die DB)
+if ! systemctl is-active --quiet postgresql.service 2>/dev/null; then
+    systemctl start postgresql.service >/dev/null 2>&1 || true
+fi
+
+if ! systemctl is-active --quiet artex.service; then
+    if ! systemctl start artex.service >/dev/null 2>&1; then
+        melden "ARTEX-Dienst ließ sich nicht starten (journalctl -u artex)." dialog-error
+        exit 1
+    fi
+fi
+
+# warten, bis die Weboberfläche erreichbar ist (max. 45 s)
+auf=0
+for _ in $(seq 90); do
+    [ -n "$(ss -Hltn "sport = :${PORT}" 2>/dev/null)" ] && { auf=1; break; }
+    sleep 0.5
+done
+if [ "$auf" != 1 ]; then
+    melden "ARTEX kam nicht hoch (journalctl -u artex)." dialog-error
+    exit 1
+fi
+
+# Browser auf die Oberfläche öffnen (im Hintergrund, eigenes Fenster wenn möglich)
+browser=""
+for b in firefox-esr firefox chromium xdg-open; do command -v "$b" >/dev/null && { browser=$b; break; }; done
+[ -n "$browser" ] && setsid "$browser" "$URL" >/dev/null 2>&1 &
+
+melden "läuft auf $URL – beim ersten Start unter /setup ein Admin-Passwort setzen. Beenden über den Menü-Eintrag 'ARTEX beenden'." network-server
+exit 0

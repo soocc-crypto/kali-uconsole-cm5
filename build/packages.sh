@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# packages.sh – holt den neuesten Stand (git pull) und baut die eigenen Pakete (uconsole-base, uconsole-ctl, uconsole-tools, uconsole-gps, uconsole-aprs, uconsole-gpredict, uconsole-kismet, uconsole-meshtastic, uconsole-meshcore, uconsole-mesh-ble, uconsole-dab, uconsole-sdrpp, uconsole-rtl433, uconsole-sdr-analysis, uconsole-onair, uconsole-adsb, uconsole-hermes, Kernel-Metapakete lts/7/experimental)
+# packages.sh – holt den neuesten Stand (git pull) und baut die eigenen Pakete (uconsole-base, uconsole-ctl, uconsole-tools, uconsole-gps, uconsole-aprs, uconsole-gpredict, uconsole-kismet, uconsole-meshtastic, uconsole-meshcore, uconsole-mesh-ble, uconsole-dab, uconsole-sdrpp, uconsole-rtl433, uconsole-sdr-analysis, uconsole-onair, uconsole-adsb, uconsole-hermes, uconsole-artex, Kernel-Metapakete lts/7/experimental)
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
@@ -150,6 +150,9 @@ bauen uconsole-openwebrx "$REPO_DIR/packages/uconsole-openwebrx/files" "$REPO_DI
 
 # --- uconsole-hermes (Hermes Agent baut build/hermes-agent.sh; hier Starter + Root-Freigabe) ---
 bauen uconsole-hermes "$REPO_DIR/packages/uconsole-hermes/files" "$REPO_DIR/packages/uconsole-hermes/DEBIAN"
+
+# --- uconsole-artex (ARTEX baut build/artex.sh; hier Starter + PostgreSQL-Einrichtung) ---
+bauen uconsole-artex "$REPO_DIR/packages/uconsole-artex/files" "$REPO_DIR/packages/uconsole-artex/DEBIAN"
 
 # --- Kernel-Metapakete: zeigen immer auf den neuesten gebauten Kernel ihres Zweigs ----
 #   linux-image-uconsole-lts  (+ headers)  ← out/kernel/    Kanal stable

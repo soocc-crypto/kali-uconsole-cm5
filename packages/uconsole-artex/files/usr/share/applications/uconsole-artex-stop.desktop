@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Stop ARTEX
+Name[de]=ARTEX beenden
+Comment=Stop the ARTEX service
+Comment[de]=ARTEX-Dienst beenden
+Exec=uconsole-artex --stop
+Icon=process-stop
+Terminal=false
+Categories=Network;Security;
+Keywords=artex;stop;beenden;
+StartupNotify=false

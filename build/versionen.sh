@@ -166,6 +166,7 @@ pruefe_tag    "AIS-catcher"    ais-catcher.sh  AIS_TAG
 # seitdem wird nach Version getaggt (x.y.z-zephcore, gelegentlich mit Buchstabe)
 pruefe_tag    "ZephCore"       zephcore.sh     ZEPHCORE_TAG '^[0-9]+\.[0-9]+\.[0-9]+[a-z]?-zephcore$'
 pruefe_tag    "OnAir"          onair.sh        ONAIR_VERSION '^v[0-9]+\.[0-9]+$' v
+pruefe_tag    "ARTEX"          artex.sh        ARTEX_TAG    '^v[0-9]+\.[0-9]+\.[0-9]+$'
 # OpenWebRX nagelt keine Version fest – verglichen wird die veröffentlichte Version
 # mit der Quelldatei beim Hersteller, aus der auch der Build die Version nimmt.
 pruefe_commit "tar1090"        tar1090.sh      TAR1090_COMMIT

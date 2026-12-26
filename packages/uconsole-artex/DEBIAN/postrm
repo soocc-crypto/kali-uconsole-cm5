@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+if [ -d /run/systemd/system ]; then
+    systemctl daemon-reload >/dev/null 2>&1 || true
+fi
+# Beim vollständigen Entfernen (purge) die hinterlegten DB-Zugangsdaten löschen.
+# Rolle und Datenbank „artex" bleiben in PostgreSQL stehen (können Befunde enthalten) und
+# werden bei Bedarf von Hand entfernt.
+if [ "$1" = purge ]; then
+    rm -f /etc/artex/db.env
+fi
+exit 0

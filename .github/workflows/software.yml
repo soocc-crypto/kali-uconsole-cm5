@@ -21,6 +21,7 @@ on:
           - pygpsclient
           - onair
           - openwebrx
+          - artex
       version:
         description: 'Version/Tag (leer = die im Build-Skript eingetragene)'
         type: string

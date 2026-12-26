@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=ARTEX
+Comment=AI autonomous penetration testing (web UI)
+Comment[de]=KI-gesteuertes autonomes Pentesting (Weboberfläche)
+Exec=uconsole-artex
+Icon=security-high
+Terminal=false
+Categories=Network;Security;
+Keywords=artex;pentest;security;agent;ki;ai;
+StartupNotify=false
+StartupWMClass=uconsole-artex

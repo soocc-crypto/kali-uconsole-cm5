@@ -1,0 +1,21 @@
+# Containerfile.artex – Baucontainer für ARTEX (RuoJi6/artex, AGPL-3.0)
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# ARTEX ist reines Go (CGO_ENABLED=0) + ein statisch exportiertes Next.js-Frontend, das per
+# go:embed in die Binary wandert. Darum wird NICHT emuliert: der Container läuft auf der
+# nativen Architektur des Runners, das Frontend ist ohnehin plattformunabhängiges JS, und die
+# arm64-Binary entsteht per Go-Cross-Compile (GOARCH=arm64). Das ist um ein Vielfaches
+# schneller als qemu.
+#
+# Gebraucht: Go 1.26.x (go.mod: go 1.26.10), Node 22 + npm (Frontend), rsync, zip, git.
+FROM golang:1.26-bookworm
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends ca-certificates curl git rsync zip xz-utils; \
+    curl -fsSL https://deb.nodesource.com/setup_22.x | bash -; \
+    apt-get install -y --no-install-recommends nodejs; \
+    node --version; npm --version; go version; \
+    apt-get clean; rm -rf /var/lib/apt/lists/*
