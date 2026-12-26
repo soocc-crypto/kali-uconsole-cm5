@@ -52,7 +52,7 @@ jobs:
           done
           echo "Alle Pakete mit Version $v"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: pakete
           path: build-platte/out/packages/*.deb
