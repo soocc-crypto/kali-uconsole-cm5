@@ -18,7 +18,7 @@
 set -euo pipefail
 
 TAR1090_REPO="${TAR1090_REPO:-https://github.com/wiedehopf/tar1090}"
-TAR1090_COMMIT="${TAR1090_COMMIT:-dd4985207b3b27d587d51ac06c2d0701567ba3cc}"   # 21.11.2026
+TAR1090_COMMIT="${TAR1090_COMMIT:-e638782107294680769c81c6a9322f0a7967b95e}"   # 21.11.2026
 PKG_REVISION="${PKG_REVISION:-$(date -u +%Y%m%d%H%M)}"
 
 BUILD_DIR="${BUILD_DIR:-/srv/uconsole-build}"
