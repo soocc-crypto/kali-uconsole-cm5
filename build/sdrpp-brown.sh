@@ -27,7 +27,7 @@
 set -euo pipefail
 
 BROWN_REPO="${BROWN_REPO:-https://github.com/sannysanoff/SDRPlusPlusBrown}"
-BROWN_COMMIT="${BROWN_COMMIT:-c4535db9403c85e0088496f609ed04aa1fba6feb}"   # 23.11.2026
+BROWN_COMMIT="${BROWN_COMMIT:-f9e7f8c03c1f8ff4568c94187c3842a80f320dcb}"   # 23.11.2026
 PKG_REVISION="${PKG_REVISION:-$(date -u +%Y%m%d%H%M)}"
 JOBS="${JOBS:-$(nproc)}"
 
