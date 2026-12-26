@@ -19,6 +19,7 @@ set -euo pipefail
 BUILD_DIR="${BUILD_DIR:-/srv/uconsole-build}"
 GH_REPO="${GH_REPO:-soocc-crypto/kali-uconsole-cm5}"
 TAG=ci-bau
+GROSS_TAG=large-dev          # große Pakete (hermes-agent, onair) liegen hier, nicht in ci-bau
 OUT="$BUILD_DIR/out"
 
 info()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
@@ -61,11 +62,27 @@ ordner_fuer() {
     esac
 }
 
-mapfile -t dateien < <(gh release view "$TAG" -R "$GH_REPO" --json assets -q '.assets[].name' | grep '\.deb$' || true)
-(( ${#dateien[@]} )) || fehler "Keine Pakete im Release $TAG"
+# .deb aus ci-bau UND aus large-dev sammeln. Die großen Pakete (hermes-agent, onair) werden
+# nicht jedes Mal neu gebaut; damit repo.sh sie nicht aus der großen Quelle entfernt, holen wir
+# sie aus large-dev mit – außer sie liegen ohnehin frisch in ci-bau (das hat Vorrang).
+quellen=("$TAG")
+if command -v gh >/dev/null && gh release view "$GROSS_TAG" -R "$GH_REPO" >/dev/null 2>&1; then
+    quellen+=("$GROSS_TAG")
+fi
+declare -A quelle_von=()
+dateien=()
+for tag in "${quellen[@]}"; do
+    while IFS= read -r name; do
+        [[ -n $name ]] || continue
+        [[ -n ${quelle_von[$name]:-} ]] && continue   # ci-bau hat Vorrang (neuerer Build)
+        quelle_von[$name]="$tag"
+        dateien+=("$name")
+    done < <(gh release view "$tag" -R "$GH_REPO" --json assets -q '.assets[].name' | grep '\.deb$' || true)
+done
+(( ${#dateien[@]} )) || fehler "Keine Pakete in $TAG oder $GROSS_TAG"
 
 if [[ ${1:-} == --liste ]]; then
-    for d in "${dateien[@]}"; do printf '%-60s -> out/%s\n' "$d" "$(ordner_fuer "$d")"; done
+    for d in "${dateien[@]}"; do printf '%-60s (%s) -> out/%s\n' "$d" "${quelle_von[$d]}" "$(ordner_fuer "$d")"; done
     exit 0
 fi
 
@@ -77,8 +94,8 @@ for d in "${dateien[@]}"; do
     if [[ -z $ziel ]]; then unklar+=("$d"); continue; fi
     if [[ -f $OUT/$ziel/$d ]]; then da=$((da+1)); continue; fi
     mkdir -p "$OUT/$ziel"
-    info "hole $d -> out/$ziel"
-    gh release download "$TAG" -R "$GH_REPO" -p "$d" -D "$OUT/$ziel" --clobber
+    info "hole $d -> out/$ziel (aus ${quelle_von[$d]})"
+    gh release download "${quelle_von[$d]}" -R "$GH_REPO" -p "$d" -D "$OUT/$ziel" --clobber
     geholt=$((geholt+1))
 done
 
