@@ -5,7 +5,7 @@
 #
 # Läuft einmal auf tty1 vor der Anmeldung. Fragt nacheinander:
 #   Sprache, Installationsziel (nur mit NVMe), Zeitzone, Benutzer, Root-Passwort, SSH,
-#   Akku, WLAN, Desktop
+#   Akku, WLAN, Desktop, Autologin
 # Bei „NVMe“ wird das frische System sofort auf die NVMe kopiert und neu gestartet;
 # die Einrichtung läuft dann dort weiter (Sprache wird übernommen).
 # und richtet danach alles ein. Tastatur bleibt fest US (uConsole-Tastatur).
@@ -336,8 +336,25 @@ frage_desktop() {
 
 # --- Zusammenfassung ---------------------------------------------------------------------------
 
+# --- Autologin ------------------------------------------------------------------------------
+
+frage_autologin() {
+    local schutz
+    if grep -qs luks /etc/crypttab; then
+        schutz=$(t "Beim Start schützt weiter die LUKS-Passphrase." "The LUKS passphrase still protects it at boot.")
+    else
+        schutz=$(t "ACHTUNG: Das System ist nicht verschlüsselt. Wer die uConsole einschaltet, kommt an alles." \
+                   "WARNING: The system is not encrypted. Anyone who turns on the uConsole gets full access.")
+    fi
+    AUTOLOGIN=$(wt --cancel-button "$(ZURUECK)" --notags --default-item "${AUTOLOGIN:-aus}" --menu \
+        "$(t "Nach dem Start automatisch anmelden, ohne Passwort?" "Log in automatically after boot, without a password?")\n\n$schutz\n\n$(t "Sperrbildschirm und sudo fragen weiter nach dem Passwort." "Lock screen and sudo still ask for the password.")" 17 70 2 \
+        aus "$(t "Nein, Passwort eingeben" "No, enter the password")" \
+        an  "$(t "Ja, automatisch anmelden" "Yes, log in automatically")") || return 1
+}
+
 zusammenfassung() {
-    local root ssh akku
+    local root ssh akku auto
+    auto=$(t aus off); [ "${AUTOLOGIN:-aus}" = an ] && auto=$(t an on)
     root=$(t "gesperrt (sudo)" "locked (sudo)"); [ -n "$ROOT_PW" ] && root=$(t "Passwort gesetzt" "password set")
     ssh=$(t aus off); [ "$SSH" = an ] && ssh=$(t an on)
     akku="${AKKU_MAH:-$AKKU_STANDARD_MAH} mAh × $AKKU_ZELLEN"; [ -z "${AKKU_MAH:-}" ] && akku+=" ($(t Standard default))"
@@ -350,6 +367,7 @@ Root:  $root
 SSH:  $ssh
 $(t Akku Battery):  $akku
 Desktop:  $DESKTOP
+Autologin:  $auto
 
 $(t "Jetzt einrichten?" "Set up now?")" --yes-button "$(t Einrichten "Set up")" --no-button "$(ZURUECK)"
 }
@@ -395,6 +413,9 @@ einrichten_system() {
 
     if [ "$SSH" = an ]; then systemctl enable --now ssh >&3 2>&1; else systemctl disable --now ssh >&3 2>&1; fi
     log "SSH $SSH"
+
+    if [ "${AUTOLOGIN:-aus}" = an ]; then echo "$BENUTZER" > "$AUTOLOGIN_MERK"; else rm -f "$AUTOLOGIN_MERK"; fi
+    log "Autologin ${AUTOLOGIN:-aus}"
 }
 
 snapper_einrichten() {
@@ -423,7 +444,7 @@ schnappschuss() {   # $1 = Beschreibung, sprachneutral als "uconsole:<schluessel
 
 einrichten_desktop() {   # Rückgabe 0 = gut
     local paket dm
-    [ "$DESKTOP" = konsole ] && return 0
+    [ "$DESKTOP" = konsole ] && { autologin_einrichten konsole; return 0; }
     read -r paket dm <<< "$(desktop_paket "$DESKTOP")"
     schnappschuss "uconsole:desktop-install:$DESKTOP"
 
@@ -443,6 +464,7 @@ einrichten_desktop() {   # Rückgabe 0 = gut
 
     drehung_einrichten "$DESKTOP"
     uconsole_ctl_einrichten
+    autologin_einrichten "$DESKTOP"
     return 0
 }
 
@@ -521,12 +543,12 @@ fi
 log "Ersteinrichtung startet"
 setterm --blank 0 2>/dev/null
 sleep 2; clear   # letzte Startmeldungen abwarten, dann sauberer Bildschirm
-SCHRITTE=(frage_sprache willkommen frage_ziel frage_zeitzone frage_benutzer frage_root frage_ssh frage_akku frage_wlan frage_desktop zusammenfassung)
+SCHRITTE=(frage_sprache willkommen frage_ziel frage_zeitzone frage_benutzer frage_root frage_ssh frage_akku frage_wlan frage_desktop frage_autologin zusammenfassung)
 if [ -f "$SPRACHE_UEBERNEHMEN" ]; then
     # nach dem Umzug von der SD-Karte: Sprache steht schon fest, Ziel ist erledigt
     read -r SPRACHE LOCALE < "$SPRACHE_UEBERNEHMEN"
     log "Sprache übernommen: $SPRACHE $LOCALE"
-    SCHRITTE=(willkommen frage_zeitzone frage_benutzer frage_root frage_ssh frage_akku frage_wlan frage_desktop zusammenfassung)
+    SCHRITTE=(willkommen frage_zeitzone frage_benutzer frage_root frage_ssh frage_akku frage_wlan frage_desktop frage_autologin zusammenfassung)
 fi
 i=0; richtung=1
 while [ "$i" -lt "${#SCHRITTE[@]}" ]; do

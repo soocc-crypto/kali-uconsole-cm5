@@ -89,5 +89,33 @@ tray_einrichten() {
     done
 }
 
+# Autologin: nach dem Start ohne Passwort anmelden. Der Benutzer steht in $AUTOLOGIN_MERK, damit
+# es auch nach einem Desktop-Wechsel gilt; ohne die Datei passiert nichts. $1 = Desktop oder konsole
+AUTOLOGIN_MERK=/var/lib/uconsole/autologin
+autologin_einrichten() {
+    local desktop=$1 u dm getty=/etc/systemd/system/getty@tty1.service.d/uconsole-autologin.conf
+    u=$(cat "$AUTOLOGIN_MERK" 2>/dev/null)
+    [ -n "$u" ] && getent passwd "$u" >/dev/null || return 0
+    if [ "$desktop" = konsole ]; then
+        mkdir -p "${getty%/*}"
+        printf '[Service]\nExecStart=\nExecStart=-/sbin/agetty --autologin %s --noclear %%I $TERM\n' "$u" > "$getty"
+        return 0
+    fi
+    rm -f "$getty"
+    dm=$(desktop_paket "$desktop"); dm=${dm#* }
+    case $dm in
+        sddm)
+            mkdir -p /etc/sddm.conf.d
+            printf '[Autologin]\nUser=%s\nSession=plasma\nRelogin=false\n' "$u" > /etc/sddm.conf.d/20-uconsole-autologin.conf ;;
+        gdm3)
+            [ -f /etc/gdm3/daemon.conf ] || return 1
+            sed -i -e '/^[[:space:]]*AutomaticLogin\(Enable\)\{0,1\}[[:space:]]*=/d' \
+                -e "/^\[daemon\]/a AutomaticLoginEnable=true\nAutomaticLogin=$u" /etc/gdm3/daemon.conf ;;
+        lightdm)
+            mkdir -p /etc/lightdm/lightdm.conf.d
+            printf '[Seat:*]\nautologin-user=%s\nautologin-user-timeout=0\n' "$u" > /etc/lightdm/lightdm.conf.d/60-uconsole-autologin.conf ;;
+    esac
+}
+
 # Normale Benutzer (UID 1000–59999)
 benutzer_liste() { awk -F: '$3 >= 1000 && $3 < 60000 {print $1}' /etc/passwd; }

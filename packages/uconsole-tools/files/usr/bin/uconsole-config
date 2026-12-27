@@ -875,6 +875,7 @@ desktop_wechseln() {
         mapfile -t nutzer < <(benutzer_liste)
         drehung_einrichten_fuer "$neu" "${nutzer[@]}"
         tray_einrichten "$neu" "${nutzer[@]}"
+        autologin_einrichten "$neu"
         if [ -n "$alt" ]; then
             # Entfernen erst beim nächsten Start (sonst endet eine laufende Desktop-Sitzung)
             altpaket=$(desktop_paket "$alt" | cut -d' ' -f1)
