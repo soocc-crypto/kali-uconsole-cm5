@@ -69,10 +69,27 @@ if [ "$sel" = w ] || [ "$sel" = W ]; then
     done
 fi
 
-i=0
-while [ "$i" -lt 45 ]; do
-    wc status 2>/dev/null | grep -q 'wpa_state=COMPLETED' && break
-    sleep 1; i=$((i+1))
-done
+# Adresse im Hintergrund holen, bis es klappt: Nach dem Verbinden antwortet der Router manchmal
+# nicht. Dann neu verbinden und wieder fragen. Am Schirm erscheint die Adresse, sobald sie da ist.
+# Protokoll: /run/uconsole-wifi.log
+adresse_holen() {
+    n=0
+    while :; do
+        n=$((n+1)); i=0
+        while [ "$i" -lt 20 ] && ! wc status | grep -q 'wpa_state=COMPLETED'; do sleep 1; i=$((i+1)); done
+        echo "== Versuch $n"; wc status
+        # Stromsparen aus: sonst hört der WLAN-Chip Anfragen aus dem Netz nicht
+        iw dev wlan0 set power_save off
+        ipconfig -t 8 -c dhcp -d wlan0
+        if [ -s /run/net-wlan0.conf ]; then
+            . /run/net-wlan0.conf
+            printf '\nwlan0: %s\n' "$IPV4ADDR" >&3
+            return
+        fi
+        wc reassociate
+        sleep 2
+    done
+}
 
-ipconfig -t 20 wlan0 || true
+adresse_holen 3>&1 </dev/null >>/run/uconsole-wifi.log 2>&1 &
+echo $! > /run/uconsole-wifi.pid

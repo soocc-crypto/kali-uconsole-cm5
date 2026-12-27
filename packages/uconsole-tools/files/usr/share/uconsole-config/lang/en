@@ -203,8 +203,8 @@ funlock_pw_bad=The password was too short (at least 8 characters) – nothing st
 funlock_wlan_ok=WLAN stored.\n\nRemember to choose "Apply" afterwards.
 funlock_wlandel_q=Delete all stored WLAN networks for remote unlock?\n\nEthernet is not affected.
 funlock_wlandel_ok=WLAN networks deleted.
-funlock_apply_q=Rebuild and apply the initramfs now?\n\nDropbear will listen on port 2222. At boot you then unlock with:\n\n  ssh -p 2222 root@<IP>\n  cryptroot-unlock
-funlock_apply_ok=Done. Remote unlock is active from the next boot.\n\n  ssh -p 2222 root@<uConsole-IP>\n  cryptroot-unlock
+funlock_apply_q=Rebuild and apply the initramfs now?\n\nAt boot you then unlock with:\n\n  ssh root@<IP>\n  cryptroot-unlock
+funlock_apply_ok=Done. Remote unlock is active from the next boot.\n\n  ssh root@<uConsole-IP>\n  cryptroot-unlock
 funlock_apply_err=The initramfs could not be rebuilt. Please check the log.
 # Keyboard firmware
 keyboard_fw=Keyboard firmware

@@ -1012,7 +1012,7 @@ funlock_wlan_del() {
 
 funlock_anwenden() {
     frage "$(t funlock_apply_q)" 11 || return
-    remote_dropbear_port 2222
+    remote_dropbear_port
     remote_cmdline_saeubern
     kopf "$(t funlock_apply)"
     if remote_initramfs_neu; then weiter; nachricht "$(t funlock_apply_ok)" 12

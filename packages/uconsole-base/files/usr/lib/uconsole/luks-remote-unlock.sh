@@ -34,17 +34,15 @@ remote_wlan_leeren() {
     rm -f "$WPACONF"
 }
 
-# Dropbear im initramfs auf einen eigenen Port legen (Standard 2222), damit sein
-# Host-Schlüssel nicht mit dem des normalen SSH-Servers (Port 22) kollidiert. $1=Port
+# Dropbear im initramfs auf den normalen SSH-Port 22 stellen (früher 2222). Der Hook
+# uconsole-lan gibt ihm denselben Host-Schlüssel wie dem System, darum warnt SSH nicht.
 remote_dropbear_port() {
-    port=${1:-2222}
     # Neuere dropbear-initramfs nutzen dropbear.conf, ältere config – richtige Datei treffen.
     cfg="$DROPBEAR_DIR/dropbear.conf"
     [ -f "$cfg" ] || cfg="$DROPBEAR_DIR/config"
     mkdir -p "$DROPBEAR_DIR"
     touch "$cfg"
     sed -i '/^#*[[:space:]]*DROPBEAR_OPTIONS=/d' "$cfg"
-    echo "DROPBEAR_OPTIONS=\"-p $port\"" >> "$cfg"
 }
 
 # Einen öffentlichen SSH-Schlüssel zum Entsperren hinterlegen. $1=Schlüssel-Zeile.

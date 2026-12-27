@@ -26,6 +26,7 @@ force_load brcmfmac-wcc
 # Echte Pfade zur Bauzeit finden statt /sbin fest zu verdrahten.
 ws="$(command -v wpa_supplicant)"; [ -n "$ws" ] && copy_exec "$ws"
 wc="$(command -v wpa_cli)";        [ -n "$wc" ] && copy_exec "$wc"
+iw="$(command -v iw)";             [ -n "$iw" ] && copy_exec "$iw"
 
 for f in /lib/firmware/brcm/brcmfmac43455-sdio*; do
     [ -e "$f" ] && copy_file firmware "$f"

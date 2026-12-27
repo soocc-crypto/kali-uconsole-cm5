@@ -15,6 +15,21 @@ esac
 
 [ -d "$DESTDIR/etc/dropbear" ] || exit 0
 
+# Derselbe Host-Schlüssel wie im laufenden System, sonst warnt SSH bei jedem Wechsel
+for t in rsa ecdsa ed25519; do
+    [ -f "/etc/ssh/ssh_host_${t}_key" ] || continue
+    ziel="$DESTDIR/etc/dropbear/dropbear_${t}_host_key"
+    # Neuere Dropbear-Versionen überschreiben vorhandene Schlüssel nicht: erst daneben anlegen
+    rm -f "$ziel.neu"
+    if meldung=$(dropbearconvert openssh dropbear "/etc/ssh/ssh_host_${t}_key" "$ziel.neu" 2>&1) \
+       && [ -s "$ziel.neu" ]; then
+        mv -f "$ziel.neu" "$ziel"
+    else
+        rm -f "$ziel.neu"
+        echo "uconsole-lan: ssh_host_${t}_key nicht übernommen / not converted: $meldung" >&2
+    fi
+done
+
 cat >> "$DESTDIR/etc/dropbear/dropbear.conf" <<'EOF'
 
 # uconsole-lan

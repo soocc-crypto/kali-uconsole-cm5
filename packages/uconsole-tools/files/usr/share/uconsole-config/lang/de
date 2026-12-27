@@ -203,8 +203,8 @@ funlock_pw_bad=Das Passwort war zu kurz (mindestens 8 Zeichen) – nichts gespei
 funlock_wlan_ok=WLAN gespeichert.\n\nDenk daran, danach „Übernehmen“ zu wählen.
 funlock_wlandel_q=Alle gespeicherten WLAN-Netze der Fernentsperrung löschen?\n\nEthernet bleibt davon unberührt.
 funlock_wlandel_ok=WLAN-Netze gelöscht.
-funlock_apply_q=initramfs jetzt neu bauen und übernehmen?\n\nDropbear kommt auf Port 2222. Danach entsperrst du beim Start mit:\n\n  ssh -p 2222 root@<IP>\n  cryptroot-unlock
-funlock_apply_ok=Fertig. Beim nächsten Start ist die Fernentsperrung aktiv.\n\n  ssh -p 2222 root@<IP-der-uConsole>\n  cryptroot-unlock
+funlock_apply_q=initramfs jetzt neu bauen und übernehmen?\n\nDanach entsperrst du beim Start mit:\n\n  ssh root@<IP>\n  cryptroot-unlock
+funlock_apply_ok=Fertig. Beim nächsten Start ist die Fernentsperrung aktiv.\n\n  ssh root@<IP-der-uConsole>\n  cryptroot-unlock
 funlock_apply_err=Das initramfs konnte nicht neu gebaut werden. Bitte das Protokoll prüfen.
 # Tastatur-Firmware
 keyboard_fw=Tastatur-Firmware

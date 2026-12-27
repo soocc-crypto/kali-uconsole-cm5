@@ -17,6 +17,14 @@ esac
 
 [ -f /etc/wpa/wpa_supplicant.conf ] || exit 0
 
+# Suche nach der Adresse beenden. ipconfig hört nicht auf SIGTERM, darum -9 (wie uconsole-lan).
+pid=$(cat /run/uconsole-wifi.pid 2>/dev/null)
+rm -f /run/uconsole-wifi.pid
+if [ -n "$pid" ] && kill -STOP "$pid" 2>/dev/null; then
+    kinder=$(sed -n "s/^\([0-9]*\) (.*) [A-Za-z] $pid .*/\1/p" /proc/[0-9]*/stat 2>/dev/null)
+    kill -9 "$pid" $kinder 2>/dev/null
+fi
+
 wpa_cli -p /run/wpa_supplicant -i wlan0 terminate 2>/dev/null || true
 sleep 1
 ip link set wlan0 down 2>/dev/null || true

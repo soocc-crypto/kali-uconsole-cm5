@@ -190,7 +190,7 @@ fernentsperrung_einrichten() {
                      "That did not look like an SSH key (starts with ssh-… or ecdsa-…). Try again, or Skip.")"
     done
 
-    remote_dropbear_port 2222
+    remote_dropbear_port
 
     # Optional ein WLAN hinterlegen (für unterwegs). Ethernet braucht keine Konfig.
     if frage "$(t "Ein WLAN für die Fernentsperrung hinterlegen?\n\nFür Ethernet ist nichts nötig. Weitere Netze kannst du später mit uconsole-config ergänzen." \
@@ -204,8 +204,8 @@ fernentsperrung_einrichten() {
         fi
     fi
 
-    meldung "$(t "Fernentsperrung ist eingerichtet. Beim Start entsperrst du so:\n\n  ssh -p 2222 root@<IP-der-uConsole>\n  cryptroot-unlock\n\nUnterwegs: Handy-Hotspot an, entsperren, Hotspot aus." \
-                 "Remote unlock is set up. At boot you unlock like this:\n\n  ssh -p 2222 root@<uConsole-IP>\n  cryptroot-unlock\n\nOn the go: phone hotspot on, unlock, hotspot off.")"
+    meldung "$(t "Fernentsperrung ist eingerichtet. Beim Start entsperrst du so:\n\n  ssh root@<IP-der-uConsole>\n  cryptroot-unlock\n\nUnterwegs: Handy-Hotspot an, entsperren, Hotspot aus." \
+                 "Remote unlock is set up. At boot you unlock like this:\n\n  ssh root@<uConsole-IP>\n  cryptroot-unlock\n\nOn the go: phone hotspot on, unlock, hotspot off.")"
 }
 
 # --- 2. Zeitzone -------------------------------------------------------------------
@@ -431,6 +431,12 @@ einrichten_system() {
     # eigene SSH-Schlüssel für dieses Gerät (nie die aus dem Image)
     rm -f /etc/ssh/ssh_host_*
     ssh-keygen -A >&3 2>&1 && log "SSH-Schlüssel neu erzeugt"
+    # Die Fernentsperrung benutzt dieselben Schlüssel, also das initramfs neu bauen
+    if remote_key_vorhanden && grep -qs luks /etc/crypttab; then
+        whiptail --title "$TITEL" --infobox "$(t "Richte die Fernentsperrung ein …" "Setting up remote unlock …")" 8 50
+        if remote_initramfs_neu >&3 2>&1; then log "initramfs mit neuen SSH-Schlüsseln gebaut"
+        else log "initramfs-Bau fehlgeschlagen"; fi
+    fi
 
     if [ "$SSH" = an ]; then systemctl enable --now ssh >&3 2>&1; else systemctl disable --now ssh >&3 2>&1; fi
     log "SSH $SSH"
