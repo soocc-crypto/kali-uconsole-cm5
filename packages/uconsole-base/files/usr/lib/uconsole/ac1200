@@ -69,6 +69,23 @@ bt_einstellen() {
     if [[ -e $MONITOR ]]; then bt_strom on; else bt_strom off; fi
 }
 
+# WLAN-Profil des CM5 auch für die AC1200 freigeben: NetworkManager bindet ein neues Profil an
+# die Schnittstelle, mit der es angelegt wurde (wlan0), und nutzt es nur einmal gleichzeitig.
+# Gibt die UUID aus.
+profil_teilen() {
+    local d uuid
+    for d in /sys/class/net/*; do
+        [[ $(readlink -f "$d/device/driver" 2>/dev/null) == */brcmfmac ]] || continue
+        uuid=$(nmcli -g GENERAL.CON-UUID device show "${d##*/}" 2>/dev/null)
+        [[ -n $uuid ]] || continue
+        [[ $(nmcli -g 802-11-wireless.mode connection show "$uuid" 2>/dev/null) == ap ]] && continue
+        nmcli connection modify "$uuid" connection.interface-name "" connection.multi-connect multiple >/dev/null 2>&1 || continue
+        echo "$uuid"
+        return 0
+    done
+    return 1
+}
+
 # warten, bis WLAN und Bluetooth der Karte da sind (höchstens $1 Sekunden)
 warten() {
     local i
@@ -101,6 +118,11 @@ check() {
     # im Monitor-Mode bleibt die Karte vom NetworkManager getrennt (z. B. nach Neustart der Karte)
     if [[ -e $MONITOR ]]; then
         local i; for i in $(schnittstellen); do freigeben "$i"; done
+    else
+        local s u
+        if s=$(station) && u=$(profil_teilen) && [[ $(nmcli -g GENERAL.STATE device show "$s" 2>/dev/null) != 100* ]]; then
+            nmcli --wait 15 connection up uuid "$u" ifname "$s" >/dev/null 2>&1
+        fi
     fi
     return 0
 }
@@ -173,6 +195,7 @@ monitor_off() {
         nmcli device set "$i" managed yes >/dev/null 2>&1
         nmcli device set "$i" autoconnect yes >/dev/null 2>&1   # „disconnect“ hatte es abgeschaltet
     done
+    profil_teilen >/dev/null
     # Nach einem „disconnect“ verbindet NM nicht von selbst neu, und eine frisch neu angelegte
     # Schnittstelle (nach airmon-ng/Monitor) braucht einen Moment, bis NM sie führt – ein
     # einzelner Verbindungsversuch kommt dann zu früh und verpufft. Darum erst auf „disconnected“

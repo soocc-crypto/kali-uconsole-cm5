@@ -12,6 +12,7 @@ if [ -d "$ZIEL/db" ] && [ -z "$(find "$ZIEL/db" -maxdepth 0 -mtime +7 2>/dev/nul
     exit 0   # jünger als eine Woche
 fi
 tmp=$(mktemp -d) || exit 0
+trap 'rm -rf "$tmp"; exit 0' TERM   # Flugradar während des Ladens geschlossen: kein Fehler
 if curl -fsSL --max-time 60 "$URL" | tar -xz -C "$tmp" --wildcards '*/db/*' 2>/dev/null; then
     neu=$(find "$tmp" -maxdepth 2 -type d -name db | head -1)
     if [ -n "$neu" ] && [ -n "$(ls -A "$neu")" ]; then

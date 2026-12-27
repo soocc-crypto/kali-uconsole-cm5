@@ -12,3 +12,5 @@ StopWhenUnneeded=yes
 ExecStart=/usr/bin/socat -u EXEC:"sleep infinity" PTY,link=/dev/ttyGPS,raw,echo=0,group-late=dialout,perm-late=0660
 Restart=on-failure
 RestartSec=3
+# socat endet beim Stoppen mit 143 (SIGTERM) – das ist kein Fehler
+SuccessExitStatus=143
