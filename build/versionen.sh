@@ -74,7 +74,7 @@ pruefe_tag() {   # Anzeigename Skript Variable [Tag-Muster] [Präfix, das der Ta
 # darum das, was in der Paketquelle liegt; „beim Hersteller“ die Version in der Quelldatei,
 # aus der auch der Build sie nimmt. Gebaut werden sie ohne Versionsangabe, deshalb steht in
 # der Bauliste eine leere Variable.
-pruefe_quelle() {   # Anzeigename Skript Paketname Pfad-beim-Hersteller sed-Ausdruck | Paketname URL-einer-Paketliste
+pruefe_quelle() {   # Anzeigename Skript Paketname Pfad-beim-Hersteller sed-Ausdruck | Paketname URL-einer-Paketliste [Paketname-dort]
     local name=$1 skript=$2 paket=$3 pfad=$4 ausdruck=${5:-} ist soll
     ist=$(awk -v p="$paket" '
             /^Package: /{treffer = ($2 == p)}
@@ -82,8 +82,8 @@ pruefe_quelle() {   # Anzeigename Skript Paketname Pfad-beim-Hersteller sed-Ausd
     kuerzen() { sed -E 's/[~+].*//; s/-[0-9][^-]*$//'; }   # 1.8.1-202612061602 -> 1.8.1, 2.7.26~obs54e -> 2.7.26
     ist=$(kuerzen <<< "$ist")
     if [[ $pfad == http* || $pfad == file:* ]]; then   # Paketliste einer apt-Quelle (gepackt oder nicht)
-        soll=$(curl -fsSL --max-time 60 "$pfad" 2>/dev/null | gzip -dcf 2>/dev/null \
-                | awk -v p="$paket" '/^Package: /{t = ($2 == p)} /^Version: /{if (t) {print $2; t=0}}' \
+        soll=$(curl -fsSL --max-time 180 "$pfad" 2>/dev/null | gzip -dcf 2>/dev/null \
+                | awk -v p="${ausdruck:-$paket}" '/^Package: /{t = ($2 == p)} /^Version: /{if (t) {print $2; t=0}}' \
                 | sort -V | tail -1 | kuerzen)
     else
         soll=$(curl -fsSL --max-time 30 "https://raw.githubusercontent.com/$pfad" 2>/dev/null \
@@ -188,6 +188,9 @@ pruefe_quelle "OpenWebRX"      openwebrx.sh    openwebrx    \
 pruefe_quelle "Meshtastic"     thirdparty.sh   meshtasticd  \
               "https://download.opensuse.org/repositories/network:/Meshtastic:/beta/Debian_13/Packages.gz"
 for p in rpi-eeprom raspi-utils-core; do pruefe_quelle "$p" thirdparty.sh "$p" "http://archive.raspberrypi.com/debian/dists/trixie/main/binary-arm64/Packages.gz"; done
+# Die FFT-Pläne für SDRangel gelten nur für eine FFTW-Version: verglichen wird mit der FFTW in Kali
+pruefe_quelle "FFT-Pläne (SDRangel)" sdrangel-wisdom.sh sdrangel-wisdom \
+              "http://http.kali.org/kali/dists/kali-rolling/main/binary-arm64/Packages.gz" libfftw3-single3
 pruefe_commit "SDR++Brown"     sdrpp-brown.sh  BROWN_COMMIT
 pruefe_commit "Tempest-SDR"    tempest-sdr.sh  TEMPEST_COMMIT
 pruefe_zweige

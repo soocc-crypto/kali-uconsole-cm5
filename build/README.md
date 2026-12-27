@@ -65,6 +65,10 @@ Weitere Programme, alle nach demselben Muster (`out/<name>/`, `repo.sh dev` nimm
 (Bildschirm-Abstrahlung), `artex.sh` (Pentest-System, Go-Cross-Compile ohne qemu).
 `image-customize.sh` ruft nur `image.sh` auf, `pin.sh` nutzen die Workflows (siehe unten).
 
+`sdrangel-wisdom.sh` rechnet die FFT-Pläne für SDRangel vor (nur auf arm64, bei GitHub etwa 1 Stunde).
+Ohne sie steht SDRangel bei jedem Start rund 5 Minuten am Startbild. Nach einem FFTW-Update in Kali neu
+bauen, `versionen.sh` meldet das.
+
 Wird ein Programm aufgegeben: Paketname in `repo.sh` bei `AUFGEGEBEN` eintragen, sonst bleibt es in
 der Paketquelle.
 

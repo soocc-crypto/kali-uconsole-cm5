@@ -17,6 +17,19 @@ esac
 sdr_starten sdrangel "SDRangel" || exit 1
 trap 'sdr_stoppen sdrangel' EXIT   # auch beim Schließen über X / SIGHUP aufräumen
 
+# Vorberechnete FFT-Pläne mitgeben (Paket sdrangel-wisdom), sonst rechnet SDRangel bei jedem Start
+# etwa 5 Minuten am Startbild („allocate FFTs …“). Sie gelten nur für dieselbe FFTW-Version.
+WISDOM=/usr/share/sdrangel-wisdom/fftw-wisdom
+if [[ " $* " != *" -w "* && " $* " != *" --fftwf-wisdom"* ]]; then
+    fftw=$(dpkg-query -W -f '${Version}' libfftw3-single3 2>/dev/null)
+    if [[ -r $WISDOM && -n $fftw && $(head -1 "$WISDOM") == "(fftw-${fftw%%-*} "* ]]; then
+        set -- -w "$WISDOM" "$@"
+    else
+        sdr_meldung "SDRangel" "$(sdr_t "Der Start dauert diesmal etwa 5 Minuten, das Startbild bleibt so lange stehen." \
+                                       "Starting takes about 5 minutes this time, the splash screen stays until then.")" dialog-information
+    fi
+fi
+
 # Unter dem Namen „sdrangel“ starten, damit die Desktop-Sitzung beim Wiederherstellen
 # diesen Starter nimmt und nicht das Original ohne SDR-Strom.
 ( exec -a sdrangel "$ORIGINAL" "$@" )

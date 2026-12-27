@@ -4,7 +4,7 @@ Architecture: all
 Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
 Section: hamradio
 Priority: optional
-Depends: uconsole-base (>= @VERSION@), uconsole-ctl, sdrangel, polkitd, libnotify-bin
+Depends: uconsole-base (>= @VERSION@), uconsole-ctl, sdrangel, sdrangel-wisdom, polkitd, libnotify-bin
 Description: SDRangel mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
  SDRangel (umfangreiches SDR-Programm mit vielen Modulatoren/Demodulatoren,
  unverändert aus Kali) für den RTL-SDR der HackerGadgets AIO V2.
