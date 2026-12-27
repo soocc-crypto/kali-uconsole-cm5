@@ -131,12 +131,10 @@ if [[ ! -d $PAGES/.git && ! -f $PAGES/.git ]]; then
     info "Lege Arbeitskopie für gh-pages an ($PAGES)"
     git -C "$REPO_DIR" fetch -q origin gh-pages
     git -C "$REPO_DIR" worktree add -f "$PAGES" gh-pages
-else
-    # Der Zweig hat immer nur einen Commit, ein pull geht darum nicht. Den Stand von GitHub
-    # übernehmen, sonst ginge verloren, was Actions dort eingetragen hat (rpi-imager.json).
-    git -C "$PAGES" fetch -q origin gh-pages || fehler "Konnte gh-pages nicht holen (Netz?)"
-    git -C "$PAGES" reset -q --hard FETCH_HEAD
 fi
+# Immer den Stand von GitHub nehmen, sonst ginge verloren, was inzwischen freigegeben wurde
+git -C "$PAGES" fetch -q origin gh-pages || fehler "Konnte gh-pages nicht holen (Netz?)"
+git -C "$PAGES" reset -q --hard FETCH_HEAD
 cd "$PAGES"
 install -m644 "$REPO_DIR/packages/uconsole-ctl/pcb-board.png" imager-icon.png
 
@@ -213,14 +211,21 @@ with open(datei, "w") as f:
 EOF
 info "rpi-imager.json: $(python3 -c 'import json; print(len(json.load(open("rpi-imager.json"))["os_list"]))') Image(s) in der Liste"
 
-# --- hochladen (gh-pages behält einen einzigen Commit, wie repo.sh) -----------------------------
+# --- hochladen: normaler Commit auf dem Fernstand, wie repo.sh. Kein --force: sonst ginge eine
+# Freigabe verloren, die gerade gleichzeitig läuft.
 git add -A
 if git diff --cached --quiet; then
     info "Keine Änderungen"
 else
-    amend=(); git rev-parse -q --verify HEAD >/dev/null && amend=(--amend)
-    git -c user.name=soocc-crypto -c user.email=soocc-crypto@users.noreply.github.com \
-        commit -q "${amend[@]}" -m "Paketquelle ($(date -u +%Y-%m-%dT%H:%MZ))"
-    git push -q --force origin gh-pages
+    git config user.name soocc-crypto
+    git config user.email soocc-crypto@users.noreply.github.com
+    git commit -q -m "Imager-Katalog ($(date -u +%Y-%m-%dT%H:%MZ))"
+    for versuch in 1 2 3; do
+        git push -q origin HEAD:gh-pages && break
+        (( versuch < 3 )) || fehler "Push nach gh-pages fehlgeschlagen"
+        info "gh-pages hat sich geändert – hole den Stand und versuche es erneut"
+        git fetch -q origin gh-pages
+        git rebase -q FETCH_HEAD || fehler "Rebase auf gh-pages fehlgeschlagen – bitte von Hand ansehen"
+    done
 fi
 info "Fertig. Imager-Quelle: $PAGES_URL/rpi-imager.json"

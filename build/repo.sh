@@ -73,6 +73,9 @@ if [[ ! -d $PAGES/.git && ! -f $PAGES/.git ]]; then
     if git -C "$REPO_DIR" ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
         git -C "$REPO_DIR" fetch -q origin gh-pages
         git -C "$REPO_DIR" worktree add -f "$PAGES" gh-pages
+        # ein schon vorhandener lokaler Zweig kann veraltet sein
+        git -C "$PAGES" fetch -q origin gh-pages || fehler "Konnte gh-pages nicht holen (Netz?)"
+        git -C "$PAGES" reset -q --hard FETCH_HEAD
     else
         git -C "$REPO_DIR" worktree add -f --detach "$PAGES"
         git -C "$PAGES" checkout -q --orphan gh-pages
@@ -80,8 +83,7 @@ if [[ ! -d $PAGES/.git && ! -f $PAGES/.git ]]; then
         find "$PAGES" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
     fi
 else
-    # Der Zweig hat immer nur einen Commit, ein pull geht darum nicht. Den Stand von GitHub
-    # übernehmen, sonst ginge verloren, was Actions dort eingetragen hat (rpi-imager.json).
+    # Den Stand von GitHub übernehmen, sonst ginge verloren, was Actions dort eingetragen hat (rpi-imager.json).
     git -C "$PAGES" fetch -q origin gh-pages || fehler "Konnte gh-pages nicht holen (Netz?)"
     git -C "$PAGES" reset -q --hard FETCH_HEAD
 fi
@@ -186,6 +188,9 @@ kernel_serie() {   # $1 = Paketliste, $2 = Zweig (lts|7|experimental)
           if (n == p) print v, d }' "$1" | sort -V | tail -1 | sed -nE 's/.*linux-image-([0-9]+\.[0-9]+)\..*/\1/p'
 }
 KERNEL_ALT="^linux-(image|headers)-uconsole$"                    # altes Metapaket bis 02.12.2026
+# Pakete, die wir nicht mehr anbieten (Namen mit Leerzeichen getrennt): fallen aus dev und mit der
+# nächsten Freigabe aus dem jeweiligen Kanal. Ohne Eintrag bliebe ein altes Paket für immer liegen.
+AUFGEGEBEN="libfdt1 device-tree-compiler"
 
 if [[ $suite == dev ]]; then
     info "Übernehme Pakete nach pool/main"
@@ -213,6 +218,13 @@ if [[ $suite == dev ]]; then
         fi
         cp -n "$deb" pool/main/
     done
+    for name in $AUFGEGEBEN; do
+        for d in pool/main/"${name}"_*.deb; do
+            grep -qx "Filename: $d" dists/{stable,testing,experimental}/main/binary-arm64/Packages \
+                2>/dev/null && continue      # ein Kanal braucht die Datei noch
+            rm -f "$d"; info "aufgegeben: $(basename "$d")"
+        done
+    done
     # je Paket nur die letzten $BEHALTEN Versionen behalten. Name und Version aus dem Dateinamen
     # (name_version_arch.deb) lesen – Debian-Paketnamen haben kein '_', also ist der erste
     # Unterstrich die Grenze. Das spart hunderte dpkg-deb-Aufrufe (war die große Bremse).
@@ -230,7 +242,7 @@ if [[ $suite == dev ]]; then
     done
     f=dists/dev/main/binary-arm64/Packages
     apt-ftparchive --arch arm64 packages pool > "$f.alle"
-    ohne "$f.alle" "$f" "$KERNEL_ALT"; rm -f "$f.alle"   # nicht $f.tmp: das benutzt ohne() selbst
+    ohne "$f.alle" "$f" "$KERNEL_ALT|^(${AUFGEGEBEN// /|})$"; rm -f "$f.alle"   # nicht $f.tmp: das benutzt ohne() selbst
     grep -q '^Package: uconsole-base$' "$f" || fehler "Paketliste von dev ist leer oder unvollständig"
 else
     dev=dists/dev/main/binary-arm64/Packages
