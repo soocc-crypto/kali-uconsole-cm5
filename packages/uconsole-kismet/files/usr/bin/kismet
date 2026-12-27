@@ -35,7 +35,12 @@ if ! systemctl is-active -q uconsole-monitormode.service; then
     echo "$(t "Monitor-Mode wird eingeschaltet (AC1200) …" "Switching on monitor mode (AC1200) …")"
     systemctl start uconsole-monitormode.service && gestartet=1
 fi
-aufraeumen() { (( gestartet )) && systemctl stop uconsole-monitormode.service >/dev/null 2>&1; }
+# wiederholen: beim Abmelden trifft systemd oft auch das gerade gestartete „systemctl stop“
+aufraeumen() {
+    (( gestartet )) || return 0
+    local _
+    for _ in 1 2 3 4 5; do systemctl stop uconsole-monitormode.service >/dev/null 2>&1 && return 0; sleep 0.2; done
+}
 trap aufraeumen EXIT
 
 # Quelle nur ergänzen, wenn keine angegeben ist

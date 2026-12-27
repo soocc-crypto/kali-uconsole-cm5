@@ -91,7 +91,7 @@ else
 fi
 
 # Empfang + Sperre in jedem Fall wieder freigeben – auch beim Schließen über X / SIGHUP
-aufraeumen_aprs() { (( gestartet )) && systemctl stop uconsole-aprs.service 2>/dev/null; sdr_lock_geben; }
+aufraeumen_aprs() { (( gestartet )) && sdr_dienst_stoppen uconsole-aprs.service; sdr_lock_geben; }
 trap aufraeumen_aprs EXIT
 
 # Unter dem Namen „xastir“ starten: Die Desktop-Sitzung (KDE usw.) merkt sich diesen Befehl

@@ -22,7 +22,7 @@ if ! systemctl start uconsole-ais.service; then
     sdr_meldung "$TITEL" "$(sdr_t "AIS-Empfang konnte nicht starten (journalctl -u uconsole-ais)." "AIS reception could not start (journalctl -u uconsole-ais).")" dialog-error
     sdr_stoppen ais; exit 1
 fi
-aufraeumen() { systemctl stop uconsole-ais.service 2>/dev/null; sdr_stoppen ais; }
+aufraeumen() { sdr_dienst_stoppen uconsole-ais.service; sdr_stoppen ais; }
 trap aufraeumen EXIT
 
 # warten, bis die Weboberfläche erreichbar ist (max. 30 s)

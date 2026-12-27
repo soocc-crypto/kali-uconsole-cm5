@@ -29,6 +29,19 @@ if command -v gsettings >/dev/null; then
 fi
 rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/page.codeberg.sesivany.Meshy.desktop"
 
+# Aufräumen: nur abschalten, wenn MeshCore nicht dauerhaft läuft (Meshtastic startet der Dienst
+# danach selbst wieder, falls es dauerhaft eingeschaltet ist). Läuft auch beim Abmelden; dabei
+# trifft systemd oft das gerade gestartete „systemctl stop“, darum wiederholen.
+aufraeumen() {
+    systemctl -q is-enabled "$DIENST" 2>/dev/null && return 0
+    for _ in 1 2 3 4 5; do
+        systemctl stop "$DIENST" 2>/dev/null && return 0
+        sleep 0.2
+    done
+}
+trap aufraeumen EXIT
+trap 'exit 0' HUP INT TERM
+
 if ! systemctl -q is-active "$DIENST"; then
     systemctl start "$DIENST" || fehler "$(t "MeshCore konnte nicht gestartet werden (journalctl -u $DIENST)." "MeshCore could not be started (journalctl -u $DIENST).")"
 fi
@@ -40,10 +53,4 @@ for _ in $(seq 20); do
 done
 
 meshy "$@"
-
-# Aufräumen: nur abschalten, wenn MeshCore nicht dauerhaft läuft
-# (Meshtastic startet der Dienst danach selbst wieder, falls es dauerhaft eingeschaltet ist)
-if ! systemctl -q is-enabled "$DIENST" 2>/dev/null; then
-    systemctl stop "$DIENST" 2>/dev/null
-fi
 exit 0

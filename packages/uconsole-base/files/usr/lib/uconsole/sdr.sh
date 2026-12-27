@@ -65,14 +65,15 @@ sdr_lock_nehmen() {
     local kennung=$1
     SDR_BELEGT=
     # <> öffnet ohne zu leeren (sonst würde ein zweiter Starter den Halter-Namen löschen)
-    exec 9<>"$SDR_LOCK" 2>/dev/null || return 0   # Datei nicht da/öffenbar → ohne Sperre weiter
+    # Klammern: „exec … 2>/dev/null“ allein würde alle Fehlermeldungen des Programms verschlucken
+    { exec 9<>"$SDR_LOCK"; } 2>/dev/null || return 0   # Datei nicht da/öffenbar → ohne Sperre weiter
     if flock -n 9; then
         printf '%s\n' "$kennung" > "$SDR_LOCK" 2>/dev/null
         SDR_HAELT_LOCK=1
         return 0
     fi
     SDR_BELEGT=$(sdr_owner); [[ -n $SDR_BELEGT ]] || SDR_BELEGT=unbekannt
-    exec 9>&- 2>/dev/null
+    { exec 9>&-; } 2>/dev/null
     return 1
 }
 
@@ -80,7 +81,7 @@ sdr_lock_nehmen() {
 sdr_lock_geben() {
     (( SDR_HAELT_LOCK )) || return 0
     flock -u 9 2>/dev/null
-    exec 9>&- 2>/dev/null
+    { exec 9>&-; } 2>/dev/null
     SDR_HAELT_LOCK=0
     return 0
 }
@@ -90,11 +91,11 @@ sdr_lock_geben() {
 # damit auch ein zweiter Start desselben Programms als „belegt“ erkannt wird).
 sdr_belegt_durch() {
     local w
-    exec 8<>"$SDR_LOCK" 2>/dev/null || return 1   # keine Sperrdatei → als frei behandeln
+    { exec 8<>"$SDR_LOCK"; } 2>/dev/null || return 1   # keine Sperrdatei → als frei behandeln
     if flock -n 8; then
         flock -u 8; exec 8>&-; return 1           # Sperre frei zu holen → SDR frei
     fi
-    exec 8>&- 2>/dev/null
+    { exec 8>&-; } 2>/dev/null
     w=$(sdr_owner); [[ -n $w ]] || w=unbekannt
     echo "$w"; return 0
 }
@@ -143,9 +144,20 @@ sdr_starten() {
     return 0
 }
 
+# Dienst(e) sicher stoppen. Beim Abmelden beendet systemd alle Prozesse des Starters und trifft
+# dabei oft auch das gerade gestartete „systemctl stop“ – der SDR bliebe an. Darum wiederholen.
+sdr_dienst_stoppen() {
+    local _
+    for _ in 1 2 3 4 5; do
+        systemctl stop "$@" 2>/dev/null && return 0
+        sleep 0.2
+    done
+    return 1
+}
+
 # SDR für Programm $1 wieder freigeben: Strom aus (nur wenn sdr_starten ihn einschaltete) + Sperre frei
 sdr_stoppen() {
-    (( SDR_GESTARTET )) && systemctl stop "uconsole-sdr@$1.service"
+    (( SDR_GESTARTET )) && sdr_dienst_stoppen "uconsole-sdr@$1.service"
     SDR_GESTARTET=0
     sdr_lock_geben
     return 0

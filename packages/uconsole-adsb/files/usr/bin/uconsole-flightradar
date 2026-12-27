@@ -20,7 +20,7 @@ if ! systemctl start uconsole-adsb.service; then
     sdr_meldung "$TITEL" "$(sdr_t "ADS-B-Empfang konnte nicht starten (journalctl -u uconsole-adsb)." "ADS-B reception could not start (journalctl -u uconsole-adsb).")" dialog-error
     sdr_stoppen adsb; exit 1
 fi
-aufraeumen() { systemctl stop uconsole-adsb.service 2>/dev/null; sdr_stoppen adsb; }
+aufraeumen() { sdr_dienst_stoppen uconsole-adsb.service; sdr_stoppen adsb; }
 trap aufraeumen EXIT
 
 # warten, bis die Karte erreichbar ist (beim ersten Mal lädt sie die Flugzeug-Datenbank, max. 90 s)
