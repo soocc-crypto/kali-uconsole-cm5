@@ -900,7 +900,25 @@ class Bruecke:
     def fenster_offen(self):
         return time.monotonic() < self.fenster_bis
 
+    def reste_entfernen(self):
+        """Handys, die an der Brücke vorbei gekoppelt sind (Bluetooth-Einstellungen von Handy oder
+        Desktop), aus BlueZ entfernen: Sie dürfen nicht zugreifen, und die App bekäme keine PIN mehr."""
+        om = dbus.Interface(self.bus.get_object(BLUEZ, "/"), DBUS_OM_IF)
+        for pfad, ifs in list(om.GetManagedObjects().items()):
+            d = ifs.get(DEVICE_IF)
+            if not d or not str(pfad).startswith(self.adapter_pfad + "/") or not bool(d.get("Paired")):
+                continue
+            a = str(d.get("Address")).upper()
+            if str(d.get("Icon", "")) != "phone" or a in self.handys:
+                continue
+            try:
+                self.adapter.RemoveDevice(pfad)
+                log(f"Unvollständige Kopplung entfernt: {d.get('Alias', a)} ({a}) – am Handy ebenfalls „ignorieren“")
+            except dbus.exceptions.DBusException as e:
+                log(f"Kopplung {a} nicht entfernbar: {e}")
+
     def fenster_oeffnen(self):
+        self.reste_entfernen()
         self.fenster_bis = time.monotonic() + KOPPEL_SEKUNDEN
         am = dbus.Interface(self.bus.get_object(BLUEZ, "/org/bluez"), AGENT_MANAGER_IF)
         if not self.agent_aktiv:
