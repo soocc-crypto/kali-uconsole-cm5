@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# holen.sh – holt die von GitHub Actions gebauten Pakete auf den Laptop
+# holen.sh – holt die von GitHub Actions gebauten Pakete auf den Freigabe-Rechner
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Actions baut (Kernel, Software) und hängt die .debs an das Vorab-Release „ci-bau“.
 # Dieses Skript lädt sie herunter und legt sie in die Ordner, aus denen repo.sh liest.
-# Signiert und veröffentlicht wird weiter hier auf dem Laptop – der GPG-Schlüssel bleibt hier.
+# Signiert und veröffentlicht wird nur hier – der GPG-Schlüssel liegt nie bei GitHub.
 #
 #   ./build/holen.sh            alles holen, was neuer ist als das, was schon da liegt
 #   ./build/holen.sh hermes     nur Dateien, deren Name das Wort enthält
@@ -56,6 +56,9 @@ ordner_fuer() {
         satdump_*)          echo satdump ;;
         tempest-sdr_*)      echo tempest-sdr ;;
         artex_*)            echo artex ;;
+        # unveränderte Pakete von Raspberry Pi und Meshtastic (thirdparty.sh)
+        meshtasticd_*|rpi-eeprom*|rpieepromab*|raspi-utils*|raspinfo_*|libdtovl*|libgpiolib*|kms++*|libkms++*)
+                            echo thirdparty ;;
         # die OpenWebRX-Kette: alles, was zu ihr gehört
         csdr*|libcsdr*|pycsdr*|python3-csdr*|nmux*|owrx*|libowrx*|*-connector_*|js8py*|python3-js8py*|codecserver*|libcodecserver*|digiham*|libdigiham*|pydigiham*|python3-digiham*|redsea*|libacars*|acarsdec*|dumpvdl2*|dumphfdl*|dump978*|nrsc5*|multimon-ng*|openwebrx*)
                             echo openwebrx ;;
@@ -93,10 +96,12 @@ for d in "${dateien[@]}"; do
     [[ -n $filter && $d != *"$filter"* ]] && continue
     ziel=$(ordner_fuer "$d")
     if [[ -z $ziel ]]; then unklar+=("$d"); continue; fi
-    if [[ -f $OUT/$ziel/$d ]]; then da=$((da+1)); continue; fi
+    lokal=${d//TILDE/\~}          # „~“ verträgt GitHub nicht, siehe thirdparty.sh
+    if [[ -f $OUT/$ziel/$lokal ]]; then da=$((da+1)); continue; fi
     mkdir -p "$OUT/$ziel"
     info "hole $d -> out/$ziel (aus ${quelle_von[$d]})"
     gh release download "${quelle_von[$d]}" -R "$GH_REPO" -p "$d" -D "$OUT/$ziel" --clobber
+    [[ $lokal == "$d" ]] || mv "$OUT/$ziel/$d" "$OUT/$ziel/$lokal"
     geholt=$((geholt+1))
 done
 

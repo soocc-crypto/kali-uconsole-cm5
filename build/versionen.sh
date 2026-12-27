@@ -5,7 +5,7 @@
 #
 # Liest die festgenagelten Versionen aus den Build-Skripten (<NAME>_TAG bzw. <NAME>_COMMIT)
 # und vergleicht sie mit dem, was beim Hersteller liegt. Fragt nur ab, ändert nichts.
-# Läuft wöchentlich in GitHub Actions und schreibt das Ergebnis als Issue.
+# Läuft zweimal täglich in GitHub Actions und schreibt das Ergebnis als Issue.
 #
 #   ./build/versionen.sh            Tabelle ausgeben
 #   ./build/versionen.sh --markdown Tabelle als Markdown (für das Issue)
@@ -74,26 +74,38 @@ pruefe_tag() {   # Anzeigename Skript Variable [Tag-Muster] [Präfix, das der Ta
 # darum das, was in der Paketquelle liegt; „beim Hersteller“ die Version in der Quelldatei,
 # aus der auch der Build sie nimmt. Gebaut werden sie ohne Versionsangabe, deshalb steht in
 # der Bauliste eine leere Variable.
-pruefe_quelle() {   # Anzeigename Skript Paketname Pfad-beim-Hersteller sed-Ausdruck
-    local name=$1 skript=$2 paket=$3 pfad=$4 ausdruck=$5 ist soll
+pruefe_quelle() {   # Anzeigename Skript Paketname Pfad-beim-Hersteller sed-Ausdruck | Paketname URL-einer-Paketliste
+    local name=$1 skript=$2 paket=$3 pfad=$4 ausdruck=${5:-} ist soll
     ist=$(awk -v p="$paket" '
             /^Package: /{treffer = ($2 == p)}
             /^Version: /{if (treffer) {print $2; treffer=0}}' <<< "$PAKETLISTE" | sort -V | tail -1)
-    ist=${ist%%+*}          # 3.14.1827+git20261121.9e1b6a4 -> 3.14.1827
-    ist=${ist%-[0-9]*}      # 1.8.1-202612061602            -> 1.8.1
-    soll=$(curl -fsSL --max-time 30 "https://raw.githubusercontent.com/$pfad" 2>/dev/null \
-            | sed -n "$ausdruck" | head -1 | tr -d '[:space:]')
-    if [[ -z $soll ]]; then
-        zeilen+=("$name|${ist:--}|?|Abfrage fehlgeschlagen"); fehler=1
+    kuerzen() { sed -E 's/[~+].*//; s/-[0-9][^-]*$//'; }   # 1.8.1-202612061602 -> 1.8.1, 2.7.26~obs54e -> 2.7.26
+    ist=$(kuerzen <<< "$ist")
+    if [[ $pfad == http* || $pfad == file:* ]]; then   # Paketliste einer apt-Quelle (gepackt oder nicht)
+        soll=$(curl -fsSL --max-time 60 "$pfad" 2>/dev/null | gzip -dcf 2>/dev/null \
+                | awk -v p="$paket" '/^Package: /{t = ($2 == p)} /^Version: /{if (t) {print $2; t=0}}' \
+                | sort -V | tail -1 | kuerzen)
+    else
+        soll=$(curl -fsSL --max-time 30 "https://raw.githubusercontent.com/$pfad" 2>/dev/null \
+                | sed -n "$ausdruck" | head -1 | tr -d '[:space:]')
+    fi
+    if [[ -z $soll || -z $PAKETLISTE ]]; then   # ohne eigene Paketliste wäre sonst alles „neu“
+        zeilen+=("$name|${ist:--}|${soll:-?}|Abfrage fehlgeschlagen"); fehler=1
     elif [[ -z $ist ]]; then
         zeilen+=("$name|-|$soll|noch nichts veröffentlicht")
-        neu_json+=("{\"skript\":\"${skript%.sh}\",\"variable\":\"\",\"version\":\"$soll\"}"); neues=1
+        neu_ohne_pin "$skript" "$soll"; neues=1
     elif [[ $ist == "$soll" ]]; then
         zeilen+=("$name|$ist|$soll|aktuell")
     else
         zeilen+=("$name|$ist|$soll|**NEU**"); neues=1
-        neu_json+=("{\"skript\":\"${skript%.sh}\",\"variable\":\"\",\"version\":\"$soll\"}")
+        neu_ohne_pin "$skript" "$soll"
     fi
+}
+
+# Eintrag für die Bauliste, je Skript nur einmal (thirdparty.sh holt mehrere Pakete auf einmal)
+neu_ohne_pin() {
+    [[ " ${neu_json[*]:-} " == *"\"skript\":\"${1%.sh}\""* ]] && return
+    neu_json+=("{\"skript\":\"${1%.sh}\",\"variable\":\"\",\"version\":\"$2\"}")
 }
 
 pruefe_commit() {   # Anzeigename Skript Variable
@@ -167,11 +179,15 @@ pruefe_tag    "AIS-catcher"    ais-catcher.sh  AIS_TAG
 pruefe_tag    "ZephCore"       zephcore.sh     ZEPHCORE_TAG '^[0-9]+\.[0-9]+\.[0-9]+[a-z]?-zephcore$'
 pruefe_tag    "OnAir"          onair.sh        ONAIR_VERSION '^v[0-9]+\.[0-9]+$' v
 pruefe_tag    "ARTEX"          artex.sh        ARTEX_TAG    '^v[0-9]+\.[0-9]+\.[0-9]+$'
+pruefe_commit "tar1090"        tar1090.sh      TAR1090_COMMIT
 # OpenWebRX nagelt keine Version fest – verglichen wird die veröffentlichte Version
 # mit der Quelldatei beim Hersteller, aus der auch der Build die Version nimmt.
-pruefe_commit "tar1090"        tar1090.sh      TAR1090_COMMIT
 pruefe_quelle "OpenWebRX"      openwebrx.sh    openwebrx    \
               "luarvique/openwebrx/master/owrx/version.py" 's/^_versionstring *= *"\(.*\)".*/\1/p'
+# Unverändert vom Hersteller (thirdparty.sh): verglichen wird mit dessen apt-Paketliste
+pruefe_quelle "Meshtastic"     thirdparty.sh   meshtasticd  \
+              "https://download.opensuse.org/repositories/network:/Meshtastic:/beta/Debian_13/Packages.gz"
+for p in rpi-eeprom raspi-utils-core; do pruefe_quelle "$p" thirdparty.sh "$p" "http://archive.raspberrypi.com/debian/dists/trixie/main/binary-arm64/Packages.gz"; done
 pruefe_commit "SDR++Brown"     sdrpp-brown.sh  BROWN_COMMIT
 pruefe_commit "Tempest-SDR"    tempest-sdr.sh  TEMPEST_COMMIT
 pruefe_zweige

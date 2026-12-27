@@ -1,4 +1,4 @@
-# Sieht einmal pro Woche nach, ob es für die selbst gebauten Programme neuere Versionen gibt,
+# Sieht zweimal täglich nach, ob es für die selbst gebauten Programme neuere Versionen gibt,
 # und schreibt das Ergebnis in ein Issue. Ändert nichts und baut nichts.
 name: Versionen prüfen
 

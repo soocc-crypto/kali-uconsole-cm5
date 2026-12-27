@@ -18,7 +18,8 @@
 # (= Releases). Zuerst Debian_13; passen die Abhängigkeiten nicht zu Kali, Debian_Testing.
 # Der Schlüssel des OBS-Projekts network:Meshtastic wird gegen MESH_KEY_FPR geprüft
 # (zuerst gesehen am 04.12.2026).
-# repo.sh dev nimmt diese Pakete mit in die Paketquelle.
+# repo.sh dev nimmt diese Pakete mit in die Paketquelle. Neue Versionen meldet versionen.sh,
+# geholt werden sie über „Software bauen“ (thirdparty) oder „Alles Neue bauen“.
 #
 # Aufruf: ./build/thirdparty.sh
 
@@ -64,9 +65,19 @@ if [[ ${1:-} != --im-container ]]; then
     podman run --rm --platform "linux/$arch" \
         -v "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/thirdparty.sh:/thirdparty.sh:ro" \
         -v "$OUT:/out" -v "$BUILD_DIR/cache/thirdparty:/cache" \
-        -e PAKETE -e RPI_URL -e RPI_KEY_URL -e RPI_KEY_FPR \
-        -e MESH_PAKETE -e MESH_URL -e MESH_DISTS -e MESH_KEY_FPR \
+        -e THIRDPARTY_PAKETE="$PAKETE" -e RPI_KEY_FPR="$RPI_KEY_FPR" \
+        -e MESH_PAKETE="$MESH_PAKETE" -e MESH_DISTS="$MESH_DISTS" -e MESH_KEY_FPR="$MESH_KEY_FPR" \
         "$image" bash /thirdparty.sh --im-container
+    # apt übernimmt das Datum vom Server – „heute geholt“ zählt, sonst übersehen es die Workflows
+    touch "$OUT"/*.deb
+    # GitHub ersetzt „~“ in Dateinamen durch einen Punkt. Für ci-bau umschreiben, holen.sh macht
+    # es rückgängig.
+    if [[ -n ${GITHUB_ACTIONS:-} ]]; then
+        for f in "$OUT"/*~*.deb; do
+            [[ -e $f ]] || continue
+            n=${f##*/}; mv "$f" "$OUT/${n//\~/TILDE}"
+        done
+    fi
     info "Fertig:"; ls -1 "$OUT"/*.deb
     exit 0
 fi
@@ -141,7 +152,7 @@ for mesh_dist in $MESH_DISTS; do
     apt-get update -qq
     # shellcheck disable=SC2086
     if ausgabe=$(apt-get install -y --no-install-recommends --print-uris $PAKETE $MESH_PAKETE 2>&1); then
-        mapfile -t uris < <(grep -oE "'[^']*$FREMD[^']*\.deb'" <<< "$ausgabe" | tr -d "'")
+        mapfile -t uris < <(grep -oE "'[^']*${FREMD}[^']*\.deb'" <<< "$ausgabe" | tr -d "'")
         break
     fi
     info "Meshtastic $mesh_dist passt nicht zu Kali:"; grep -E '^ |E:' <<< "$ausgabe" | head -8 >&2
