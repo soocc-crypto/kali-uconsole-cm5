@@ -901,8 +901,8 @@ class Bruecke:
         return time.monotonic() < self.fenster_bis
 
     def reste_entfernen(self):
-        """Handys, die an der Brücke vorbei gekoppelt sind (Bluetooth-Einstellungen von Handy oder
-        Desktop), aus BlueZ entfernen: Sie dürfen nicht zugreifen, und die App bekäme keine PIN mehr."""
+        """Handys, die ohne offenes Kopplungsfenster gekoppelt wurden (z. B. über die Bluetooth-App des
+        Desktops), aus BlueZ entfernen: Sie dürfen nicht zugreifen, und die App bekäme keine PIN mehr."""
         om = dbus.Interface(self.bus.get_object(BLUEZ, "/"), DBUS_OM_IF)
         for pfad, ifs in list(om.GetManagedObjects().items()):
             d = ifs.get(DEVICE_IF)
@@ -918,6 +918,10 @@ class Bruecke:
                 log(f"Kopplung {a} nicht entfernbar: {e}")
 
     def fenster_oeffnen(self):
+        # Desktop (KDE) oder rfkill können Bluetooth inzwischen ausgeschaltet haben
+        if not bool(self.adapter_prop.Get(ADAPTER_IF, "Powered")):
+            log("Bluetooth war ausgeschaltet – schalte es ein")
+            self.adapter_prop.Set(ADAPTER_IF, "Powered", dbus.Boolean(True))
         self.reste_entfernen()
         self.fenster_bis = time.monotonic() + KOPPEL_SEKUNDEN
         am = dbus.Interface(self.bus.get_object(BLUEZ, "/org/bluez"), AGENT_MANAGER_IF)
@@ -929,6 +933,9 @@ class Bruecke:
         try:
             self.adapter_prop.Set(ADAPTER_IF, "PairableTimeout", dbus.UInt32(KOPPEL_SEKUNDEN))
             self.adapter_prop.Set(ADAPTER_IF, "Pairable", dbus.Boolean(True))
+            # auch in den Bluetooth-Einstellungen des Handys sichtbar (endet mit dem Fenster)
+            self.adapter_prop.Set(ADAPTER_IF, "DiscoverableTimeout", dbus.UInt32(KOPPEL_SEKUNDEN))
+            self.adapter_prop.Set(ADAPTER_IF, "Discoverable", dbus.Boolean(True))
         except dbus.exceptions.DBusException as e:
             log(f"Adapter nicht koppelbar: {e}")
         self.koppel_geraet = None
@@ -942,6 +949,7 @@ class Bruecke:
             try:
                 am = dbus.Interface(self.bus.get_object(BLUEZ, "/org/bluez"), AGENT_MANAGER_IF)
                 am.UnregisterAgent(AGENT_PFAD)
+                self.adapter_prop.Set(ADAPTER_IF, "Discoverable", dbus.Boolean(False))
             except dbus.exceptions.DBusException:
                 pass
             self.agent_aktiv = False
