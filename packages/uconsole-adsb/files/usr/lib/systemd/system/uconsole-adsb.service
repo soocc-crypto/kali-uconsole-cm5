@@ -15,3 +15,5 @@ RuntimeDirectory=readsb
 RuntimeDirectoryMode=0755
 Restart=on-failure
 RestartSec=3
+# Kommt das Beenden, während readsb den SDR gerade erst öffnet, hängt es sonst 30 s und stürzt dann ab
+TimeoutStopSec=8

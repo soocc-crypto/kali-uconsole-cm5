@@ -20,5 +20,8 @@ ExecStartPre=+/usr/lib/uconsole-meshtastic/firewall start
 # /dev/ttyGPS legt socat erst kurz nach dem Start an (max. 10 s warten)
 ExecStartPre=/bin/sh -c 'for i in $(seq 20); do [ -e /dev/ttyGPS ] && exit 0; sleep 0.5; done; exit 0'
 ExecStart=/usr/bin/meshtasticd -c /usr/lib/uconsole-meshtastic/mui.yaml
+# meshtasticd 2.7.26 stürzt beim Schließen des Fensters ganz am Ende ab (gibt die GPIO-Verbindung doppelt frei).
+# Der Dienst soll deshalb nicht als fehlgeschlagen gelten.
+SuccessExitStatus=SIGSEGV
 ExecStopPost=+/usr/lib/uconsole-meshtastic/firewall stop
 ExecStopPost=+/bin/sh -c 'for d in meshtasticd zephcore; do systemctl -q is-enabled $d.service && systemctl --no-block start $d.service; done; exit 0'
