@@ -8,6 +8,9 @@ ENV_FILE=/etc/artex/db.env
 pg() { su -s /bin/sh postgres -c "$1"; }
 
 if [ "$1" = configure ]; then
+    # Der Dienst läuft als artex und liest hier config.json; geheim ist nur db.env (640)
+    [ ! -d /etc/artex ] || chmod 755 /etc/artex
+
     if [ -d /run/systemd/system ]; then
         systemctl daemon-reload || true
         # Nicht beim Booten starten – nur über den Starter „ARTEX".
@@ -31,7 +34,7 @@ if [ "$1" = configure ]; then
             if [ ! -s "$ENV_FILE" ]; then
                 pw=$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')
                 if pg "psql -v ON_ERROR_STOP=1 -c \"ALTER ROLE artex LOGIN PASSWORD '$pw'\"" >/dev/null 2>&1; then
-                    install -d -m750 /etc/artex
+                    install -d -m755 /etc/artex
                     umask 077
                     printf 'ARTEX_PG_DSN=postgres://artex:%s@127.0.0.1:5432/artex?sslmode=disable\n' "$pw" > "$ENV_FILE"
                     chown root:artex "$ENV_FILE" 2>/dev/null || true
