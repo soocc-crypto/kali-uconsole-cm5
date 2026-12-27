@@ -110,7 +110,10 @@ info "Baue Frontend + Go (linux/arm64, Version $ARTEX_BUILD_VERSION) …"
 ARTEX_TARGETS=linux/arm64 ARTEX_COMPRESS=off ARTEX_OUTPUT="$SRC/artex-bin" \
     bash build.sh --target linux/arm64
 [[ -f $SRC/artex-bin ]] || fehler "Binary nicht entstanden ($SRC/artex-bin)"
-file "$SRC/artex-bin" | grep -q 'ARM aarch64' || fehler "Binary ist nicht arm64: $(file "$SRC/artex-bin")"
+# arm64? ELF-Maschinentyp (2 Byte ab Offset 18) muss 183 (0xB7 = AArch64) sein. Ohne 'file',
+# das im Go-Container nicht installiert ist – od reicht und ist immer da.
+maschine=$(od -An -tu2 -j18 -N2 "$SRC/artex-bin" 2>/dev/null | tr -d ' ')
+[[ $maschine == 183 ]] || fehler "Binary ist nicht arm64 (ELF-Maschine=${maschine:-?})"
 
 # --- Paketbaum zusammenstellen --------------------------------------------------------------
 P=/out/pkgroot
