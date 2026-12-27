@@ -69,12 +69,15 @@ bauen() {
 GPG_KEY="${GPG_KEY:-soocc-crypto@users.noreply.github.com}"
 baum="$TMP/base-baum"
 cp -a "$REPO_DIR/packages/uconsole-base/files" "$baum"
+keyring="$baum/usr/share/keyrings/uconsole-archive-keyring.gpg"
+mkdir -p "${keyring%/*}"
 if gpg --list-keys "$GPG_KEY" >/dev/null 2>&1; then
-    mkdir -p "$baum/usr/share/keyrings"
-    gpg --export "$GPG_KEY" > "$baum/usr/share/keyrings/uconsole-archive-keyring.gpg"
+    gpg --export "$GPG_KEY" > "$keyring"
 else
-    printf '\033[1;33mWARNUNG:\033[0m kein GPG-Schlüssel %s – Paketquelle ohne Schlüssel (apt lehnt sie ab)\n' "$GPG_KEY" >&2
+    # GitHub Actions hat keinen GPG-Schlüssel: den öffentlichen aus der Paketquelle holen
+    curl -fsSL -o "$keyring" https://soocc-crypto.github.io/kali-uconsole-cm5/uconsole-archive-keyring.gpg || true
 fi
+[[ -s $keyring ]] || fehler "Öffentlicher Schlüssel der Paketquelle fehlt – apt würde sie ablehnen"
 bauen uconsole-base "$baum" "$REPO_DIR/packages/uconsole-base/DEBIAN"
 
 # --- uconsole-ctl ------------------------------------------------------------------
