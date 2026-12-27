@@ -21,11 +21,7 @@ if [ "${1:-}" = "--stop" ]; then
     exit 0
 fi
 
-# PostgreSQL muss laufen (ARTEX braucht die DB)
-if ! systemctl is-active --quiet postgresql.service 2>/dev/null; then
-    systemctl start postgresql.service >/dev/null 2>&1 || true
-fi
-
+# PostgreSQL startet artex.service selbst mit (Wants=); von hier aus bräuchte das ein Passwort
 if ! systemctl is-active --quiet artex.service; then
     if ! systemctl start artex.service >/dev/null 2>&1; then
         melden "ARTEX-Dienst ließ sich nicht starten (journalctl -u artex)." dialog-error

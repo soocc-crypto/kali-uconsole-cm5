@@ -159,7 +159,7 @@ Group=artex
 Environment=ARTEX_CONFIG=/etc/artex/config.json
 Environment=ARTEX_SKILL_DIR=/opt/artex/skills
 WorkingDirectory=/var/lib/artex
-ExecStart=/opt/artex/artex -addr 127.0.0.1:8787
+ExecStart=/opt/artex/artex -addr 127.0.0.1:8787 -data /var/lib/artex/data
 Restart=on-failure
 RestartSec=3
 NoNewPrivileges=true
