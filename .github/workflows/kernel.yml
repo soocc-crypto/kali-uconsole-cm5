@@ -1,5 +1,5 @@
 # Baut den Kernel (Cross-Compile im Kali-Container, wie auf dem Laptop) und hängt die .debs
-# an das Vorab-Release "ci-bau". Von dort holt der Laptop sie und veröffentlicht signiert.
+# an das Vorab-Release "ci-bau". Von dort holt sie der Freigabe-Rechner und veröffentlicht signiert.
 name: Kernel bauen
 
 on:
@@ -55,5 +55,5 @@ jobs:
           ls -lh kernel*/ || true
           gh release view ci-bau >/dev/null 2>&1 || gh release create ci-bau \
               --prerelease --title 'Bauergebnisse (Actions)' \
-              --notes 'Von GitHub Actions gebaute Pakete. Signiert und veröffentlicht wird auf dem Laptop mit build/repo.sh.'
+              --notes 'Von GitHub Actions gebaute Pakete. Signiert und veröffentlicht wird auf dem Freigabe-Rechner mit build/repo.sh.'
           gh release upload ci-bau --clobber kernel*/*.deb

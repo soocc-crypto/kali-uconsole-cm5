@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# packages.sh – holt den neuesten Stand (git pull) und baut die eigenen Pakete (uconsole-base, uconsole-ctl, uconsole-tools, uconsole-gps, uconsole-aprs, uconsole-gpredict, uconsole-kismet, uconsole-meshtastic, uconsole-meshcore, uconsole-mesh-ble, uconsole-dab, uconsole-sdrpp, uconsole-rtl433, uconsole-sdr-analysis, uconsole-onair, uconsole-adsb, uconsole-hermes, uconsole-artex, Kernel-Metapakete lts/7/experimental)
+# packages.sh – holt den neuesten Stand (git pull) und baut alle eigenen Pakete
+#               (packages/uconsole-* und die Kernel-Metapakete lts/7/experimental)
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
@@ -87,75 +88,15 @@ install -D -m644 "$REPO_DIR/packages/uconsole-ctl/pcb-board.png" "$baum/usr/shar
 install -D -m644 "$REPO_DIR/packages/uconsole-ctl/uconsole-ctl.desktop" "$baum/usr/share/applications/uconsole-ctl.desktop"
 bauen uconsole-ctl "$baum" "$REPO_DIR/packages/uconsole-ctl/DEBIAN"
 
-# --- uconsole-tools ----------------------------------------------------------------
-bauen uconsole-tools "$REPO_DIR/packages/uconsole-tools/files" "$REPO_DIR/packages/uconsole-tools/DEBIAN"
-
-# --- uconsole-gps (nur über die Paketquelle, nicht im Image) -----------------------
-bauen uconsole-gps "$REPO_DIR/packages/uconsole-gps/files" "$REPO_DIR/packages/uconsole-gps/DEBIAN"
-
-# --- uconsole-aprs (nur über die Paketquelle) ----------------------------------------
-bauen uconsole-aprs "$REPO_DIR/packages/uconsole-aprs/files" "$REPO_DIR/packages/uconsole-aprs/DEBIAN"
-
-# --- uconsole-gpredict (nur über die Paketquelle) -------------------------------------
-bauen uconsole-gpredict "$REPO_DIR/packages/uconsole-gpredict/files" "$REPO_DIR/packages/uconsole-gpredict/DEBIAN"
-
-# --- uconsole-kismet (nur über die Paketquelle) ---------------------------------------
-bauen uconsole-kismet "$REPO_DIR/packages/uconsole-kismet/files" "$REPO_DIR/packages/uconsole-kismet/DEBIAN"
-
-# --- uconsole-meshtastic (nur über die Paketquelle) -----------------------------------
-bauen uconsole-meshtastic "$REPO_DIR/packages/uconsole-meshtastic/files" "$REPO_DIR/packages/uconsole-meshtastic/DEBIAN"
-
-# --- uconsole-meshcore (nur über die Paketquelle; zephcore selbst baut build/zephcore.sh) ---
-bauen uconsole-meshcore "$REPO_DIR/packages/uconsole-meshcore/files" "$REPO_DIR/packages/uconsole-meshcore/DEBIAN"
-
-# --- uconsole-mesh-ble (Bluetooth-Brücke Handy-App ⇄ Meshtastic/MeshCore) ------------------
-bauen uconsole-mesh-ble "$REPO_DIR/packages/uconsole-mesh-ble/files" "$REPO_DIR/packages/uconsole-mesh-ble/DEBIAN"
-
-# --- uconsole-dab (nur über die Paketquelle) ------------------------------------------
-bauen uconsole-dab "$REPO_DIR/packages/uconsole-dab/files" "$REPO_DIR/packages/uconsole-dab/DEBIAN"
-
-# --- uconsole-sdrpp (nur über die Paketquelle) ----------------------------------------
-bauen uconsole-sdrpp "$REPO_DIR/packages/uconsole-sdrpp/files" "$REPO_DIR/packages/uconsole-sdrpp/DEBIAN"
-
-# --- uconsole-rtl433 (nur über die Paketquelle) ----------------------------------------
-bauen uconsole-rtl433 "$REPO_DIR/packages/uconsole-rtl433/files" "$REPO_DIR/packages/uconsole-rtl433/DEBIAN"
-
-# --- uconsole-sdr-analysis (nur über die Paketquelle) ----------------------------------
-bauen uconsole-sdr-analysis "$REPO_DIR/packages/uconsole-sdr-analysis/files" "$REPO_DIR/packages/uconsole-sdr-analysis/DEBIAN"
-
-# --- uconsole-onair (nur über die Paketquelle; onair selbst übernimmt build/onair.sh) ----
-bauen uconsole-onair "$REPO_DIR/packages/uconsole-onair/files" "$REPO_DIR/packages/uconsole-onair/DEBIAN"
-
-# --- uconsole-adsb (nur über die Paketquelle; tar1090 selbst baut build/tar1090.sh) ----
-bauen uconsole-adsb "$REPO_DIR/packages/uconsole-adsb/files" "$REPO_DIR/packages/uconsole-adsb/DEBIAN"
-
-# --- uconsole-pygpsclient (nur über die Paketquelle; pygpsclient selbst baut build/pygpsclient.sh) ---
-bauen uconsole-pygpsclient "$REPO_DIR/packages/uconsole-pygpsclient/files" "$REPO_DIR/packages/uconsole-pygpsclient/DEBIAN"
-
-# --- uconsole-ais (AIS-catcher baut build/ais-catcher.sh), uconsole-acars (acarsdec/dumpvdl2 build/acars.sh) ---
-bauen uconsole-ais "$REPO_DIR/packages/uconsole-ais/files" "$REPO_DIR/packages/uconsole-ais/DEBIAN"
-bauen uconsole-acars "$REPO_DIR/packages/uconsole-acars/files" "$REPO_DIR/packages/uconsole-acars/DEBIAN"
-
-# --- uconsole-sdrangel (SDRangel kommt fertig aus Kali, nur Starter-Wrapper) ---
-bauen uconsole-sdrangel "$REPO_DIR/packages/uconsole-sdrangel/files" "$REPO_DIR/packages/uconsole-sdrangel/DEBIAN"
-
-# --- uconsole-wmbusmeters (wmbusmeters + rtl-wmbus aus Kali, nur Starter-Wrapper) ---
-bauen uconsole-wmbusmeters "$REPO_DIR/packages/uconsole-wmbusmeters/files" "$REPO_DIR/packages/uconsole-wmbusmeters/DEBIAN"
-
-# --- uconsole-satdump (satdump baut build/satdump.sh; hier nur Starter-Wrapper) ---
-bauen uconsole-satdump "$REPO_DIR/packages/uconsole-satdump/files" "$REPO_DIR/packages/uconsole-satdump/DEBIAN"
-
-# --- uconsole-tempest (tempest-sdr baut build/tempest-sdr.sh; hier nur Starter-Wrapper) ---
-bauen uconsole-tempest "$REPO_DIR/packages/uconsole-tempest/files" "$REPO_DIR/packages/uconsole-tempest/DEBIAN"
-
-# --- uconsole-openwebrx (OpenWebRX+ baut build/openwebrx.sh; hier nur Starter-Wrapper) ---
-bauen uconsole-openwebrx "$REPO_DIR/packages/uconsole-openwebrx/files" "$REPO_DIR/packages/uconsole-openwebrx/DEBIAN"
-
-# --- uconsole-hermes (Hermes Agent baut build/hermes-agent.sh; hier Starter + Root-Freigabe) ---
-bauen uconsole-hermes "$REPO_DIR/packages/uconsole-hermes/files" "$REPO_DIR/packages/uconsole-hermes/DEBIAN"
-
-# --- uconsole-artex (ARTEX baut build/artex.sh; hier Starter + PostgreSQL-Einrichtung) ---
-bauen uconsole-artex "$REPO_DIR/packages/uconsole-artex/files" "$REPO_DIR/packages/uconsole-artex/DEBIAN"
+# --- alle übrigen uconsole-*-Pakete (Starter und Werkzeuge) ---------------------------
+# Jeder Ordner packages/uconsole-<name>/ mit files/ und DEBIAN/ wird gebaut, ein neues Paket muss
+# hier nicht eingetragen werden. Im Image sind nur base, ctl und tools, der Rest kommt per apt.
+for ordner in "$REPO_DIR"/packages/uconsole-*/; do
+    name=$(basename "$ordner")
+    case $name in uconsole-base|uconsole-ctl) continue ;; esac   # oben, mit Sonderbehandlung
+    [[ -d $ordner/files && -f $ordner/DEBIAN/control ]] || fehler "$name: files/ oder DEBIAN/control fehlt"
+    bauen "$name" "$ordner/files" "$ordner/DEBIAN"
+done
 
 # --- Kernel-Metapakete: zeigen immer auf den neuesten gebauten Kernel ihres Zweigs ----
 #   linux-image-uconsole-lts  (+ headers)  ← out/kernel/    Kanal stable

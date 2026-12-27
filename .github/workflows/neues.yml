@@ -1,6 +1,6 @@
 # Ein Knopf für alles, was beim Hersteller neuer ist: prüft zuerst, baut dann jedes betroffene
 # Programm parallel – mit der NEUEN Version, ohne dass vorher eine Datei geändert werden muss.
-# Die .debs hängen danach am Vorab-Release "ci-bau". Signiert wird auf dem Laptop.
+# Die .debs hängen danach am Vorab-Release "ci-bau". Signiert wird auf dem Freigabe-Rechner.
 name: Alles Neue bauen
 
 on:
@@ -88,7 +88,7 @@ jobs:
           ls -lh $dateien
           gh release view ci-bau >/dev/null 2>&1 || gh release create ci-bau \
               --prerelease --title 'Bauergebnisse (Actions)' \
-              --notes 'Von GitHub Actions gebaute Pakete. Signiert und veröffentlicht wird auf dem Laptop mit build/repo.sh.'
+              --notes 'Von GitHub Actions gebaute Pakete. Signiert und veröffentlicht wird auf dem Freigabe-Rechner mit build/repo.sh.'
           gh release upload ci-bau --clobber $dateien
           gross=$(find $dateien -size +95M)
           if [ -n "$gross" ]; then
@@ -119,4 +119,4 @@ jobs:
     if: needs.pruefen.outputs.anzahl == '0'
     runs-on: ubuntu-latest
     steps:
-      - run: echo 'Alles aktuell – nichts zu bauen.' >> "$GITHUB_STEP_SUMMARY"
+      - run: echo 'Nichts zu bauen (Tabelle siehe Prüfung – dort stehen auch fehlgeschlagene Abfragen).' >> "$GITHUB_STEP_SUMMARY"

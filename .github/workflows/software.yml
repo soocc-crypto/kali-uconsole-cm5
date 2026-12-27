@@ -1,6 +1,6 @@
 # Baut ein einzelnes Programm nativ auf arm64 (kein qemu) und hängt die .debs an das
 # Vorab-Release "ci-bau". Große Pakete landen zusätzlich gleich in der großen Paketquelle,
-# damit der Laptop sie nicht noch einmal hochladen muss.
+# damit der Freigabe-Rechner sie nicht noch einmal hochladen muss.
 name: Software bauen
 
 on:
@@ -85,10 +85,10 @@ jobs:
           ls -lh $dateien
           gh release view ci-bau >/dev/null 2>&1 || gh release create ci-bau \
               --prerelease --title 'Bauergebnisse (Actions)' \
-              --notes 'Von GitHub Actions gebaute Pakete. Signiert und veröffentlicht wird auf dem Laptop mit build/repo.sh.'
+              --notes 'Von GitHub Actions gebaute Pakete. Signiert und veröffentlicht wird auf dem Freigabe-Rechner mit build/repo.sh.'
           gh release upload ci-bau --clobber $dateien
           # Pakete über 95 MB gehören in die große Paketquelle – gleich dort ablegen,
-          # dann überspringt repo.sh auf dem Laptop das Hochladen (die Liste signiert er).
+          # dann überspringt repo.sh das Hochladen (die Liste signiert er).
           if [ "$KANAL" != keine ]; then
               gross=$(find $dateien -size +95M)
               if [ -n "$gross" ]; then

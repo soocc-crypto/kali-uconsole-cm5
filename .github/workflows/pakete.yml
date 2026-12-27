@@ -1,5 +1,5 @@
 # Baut die eigenen uconsole-*-Pakete bei jeder Änderung – als Prüfung, dass alles baut.
-# Signiert und veröffentlicht wird nicht (der GPG-Schlüssel bleibt auf dem Laptop):
+# Signiert und veröffentlicht wird nicht (der GPG-Schlüssel liegt nie bei GitHub):
 # die fertigen .debs hängen als Artefakt am Lauf.
 name: Pakete
 

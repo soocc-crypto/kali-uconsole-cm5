@@ -261,7 +261,7 @@ baue_komponente() {
     done < <(grep -rlZ --include='*.cpp' --include='*.c' -- 'PyModuleDef_HEAD_INIT,' "$src" 2>/dev/null || true)
 
     # Diese vier Namen gibt es in unserer Paketquelle schon mit anderer Herkunft bzw. höherer
-    # Version (szpajder/TLeconte via build/acars.sh; multimon-ng aus Kali). Damit die luarvique-
+    # Version (szpajder/TLeconte ebenfalls hier gebaut; multimon-ng aus Kali). Damit die luarvique-
     # Variante – die OpenWebRX erwartet – in der Paketquelle immer gewinnt, eine Epoche „1:" an die
     # Version setzen (1:x schlägt jede epochenlose Version). grep-geschützt → idempotent.
     case $name in
