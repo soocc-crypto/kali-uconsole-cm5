@@ -989,7 +989,12 @@ updates_umschalten() {
 funlock_vorhanden() { [ -e /etc/crypttab ] && grep -q luks /etc/crypttab 2>/dev/null; }
 
 funlock_key_setzen() {
-    local key
+    local key nutzer=${SUDO_USER:-} ip hinweis=""
+    [ -n "$nutzer" ] && [ "$nutzer" != root ] || nutzer=$(awk -F: '$3 >= 1000 && $3 < 60000 { print $1; exit }' /etc/passwd)
+    ip=$(hostname -I 2>/dev/null | awk '{ print $1 }')
+    systemctl is-active -q ssh || hinweis=$(t funlock_ssh_off)
+    nachricht "$(t funlock_guide_key)" 20
+    nachricht "$(tf funlock_guide_paste "$nutzer" "${ip:-<IP>}")$hinweis" 16
     key=$(wt --inputbox "$(t funlock_key_q)" 12 "$M" "") || return
     if remote_key_hinzufuegen "$key"; then nachricht "$(t funlock_key_ok)" 9
     else nachricht "$(t funlock_key_bad)" 9; fi

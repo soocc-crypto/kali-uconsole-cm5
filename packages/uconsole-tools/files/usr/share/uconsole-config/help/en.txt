@@ -338,7 +338,8 @@ REMOTE UNLOCK
 Only appears with an encrypted NVMe. Sets up unlocking over SSH so
 you do not have to type the passphrase on the device.
 
-  * Key            store the public SSH key you may unlock with
+  * Key            store the public SSH key you may unlock with; first
+                   shows how to create it on laptop and phone
   * Wi-Fi          networks the device connects to while unlocking
   * Clear Wi-Fi    remove all stored networks
   * Apply          rebuilds the initramfs; only then does it count

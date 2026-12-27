@@ -344,7 +344,8 @@ Erscheint nur bei verschlüsselter NVMe. Richtet das Entsperren über
 SSH ein, damit du die Passphrase nicht am Gerät eintippen musst.
 
   * Schlüssel      öffentlichen SSH-Schlüssel hinterlegen, mit dem du
-                   entsperren darfst
+                   entsperren darfst; zeigt vorher, wie du ihn auf
+                   Laptop und Handy erzeugst
   * WLAN           Netze, mit denen sich das Gerät schon beim
                    Entsperren verbindet
   * WLAN löschen   alle hinterlegten Netze entfernen
