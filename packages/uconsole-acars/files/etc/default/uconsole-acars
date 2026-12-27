@@ -10,7 +10,7 @@ ACARS_GAIN=auto
 # Frequenzkorrektur in ppm (0 = aus)
 ACARS_PPM=0
 # Ausgabeformat von acarsdec 4.x: full (ausführlich), oneline (knapp), monitor, pp, native, json,
-# routejson. Leer lassen = acarsdec-Standard.
+# routejson. Leer lassen = full. Mit Ziel z. B. full:file:path=/tmp/acars.log
 ACARS_OUTPUT=full
 # Statt der obigen Werte die komplette acarsdec-Befehlszeile selbst setzen (ohne „acarsdec“):
 # überschreibt alles oben, wenn gesetzt.
