@@ -56,6 +56,7 @@ ordner_fuer() {
         satdump_*)          echo satdump ;;
         tempest-sdr_*)      echo tempest-sdr ;;
         artex_*)            echo artex ;;
+        sdrangel-wisdom_*)  echo sdrangel-wisdom ;;
         # unveränderte Pakete von Raspberry Pi und Meshtastic (thirdparty.sh)
         meshtasticd_*|rpi-eeprom*|rpieepromab*|raspi-utils*|raspinfo_*|libdtovl*|libgpiolib*|kms++*|libkms++*)
                             echo thirdparty ;;

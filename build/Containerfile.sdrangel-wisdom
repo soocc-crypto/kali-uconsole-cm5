@@ -1,0 +1,6 @@
+# Build-Umgebung für build/sdrangel-wisdom.sh: Kali arm64 mit der FFTW, die auch auf dem Gerät läuft.
+# Wird von sdrangel-wisdom.sh automatisch gebaut und benutzt.
+FROM docker.io/kalilinux/kali-rolling
+
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3 libfftw3-single3
