@@ -11,6 +11,12 @@ if [ "$1" = configure ]; then
     # Der Dienst läuft als artex und liest hier config.json; geheim ist nur db.env (640)
     [ ! -d /etc/artex ] || chmod 755 /etc/artex
 
+    # ARTEX legt seinen Anmeldeschlüssel neben das Programm (/opt/artex), dort darf der Benutzer
+    # artex nicht schreiben → Verweis in sein eigenes Verzeichnis
+    if [ -d /opt/artex ] && [ ! -e /opt/artex/jwt.key ]; then
+        ln -sfn /var/lib/artex/jwt.key /opt/artex/jwt.key
+    fi
+
     if [ -d /run/systemd/system ]; then
         systemctl daemon-reload || true
         # Nicht beim Booten starten – nur über den Starter „ARTEX".
