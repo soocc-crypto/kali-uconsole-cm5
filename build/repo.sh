@@ -206,8 +206,7 @@ if [[ $suite == dev ]]; then
                "$BUILD_DIR"/out/tempest-sdr/*.deb \
                "$BUILD_DIR"/out/openwebrx/*.deb \
                "$BUILD_DIR"/out/hermes-agent/*.deb \
-               "$BUILD_DIR"/out/artex/*.deb \
-               "$BUILD_DIR"/out/dtc/*.deb; do
+               "$BUILD_DIR"/out/artex/*.deb; do
         # GitHub Pages nimmt keine Dateien über 100 MB an → Paketquelle für große Pakete
         if (( $(stat -c %s "$deb") > GROSS_MB*1024*1024 )); then
             gross_aufnehmen "$deb"; continue

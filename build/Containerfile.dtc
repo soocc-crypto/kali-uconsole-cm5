@@ -1,8 +1,0 @@
-# Build-Umgebung für build/dtc.sh: Kali arm64, damit libfdt1 und device-tree-compiler genau
-# gegen die Kali-Bibliotheken der uConsole gebaut werden. Wird von dtc.sh automatisch benutzt.
-FROM docker.io/kalilinux/kali-rolling
-
-RUN apt-get update \
- && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-      build-essential bison flex pkg-config git file ca-certificates dpkg-dev libyaml-dev \
- && rm -rf /var/lib/apt/lists/*

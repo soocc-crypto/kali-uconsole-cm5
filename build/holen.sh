@@ -56,7 +56,6 @@ ordner_fuer() {
         satdump_*)          echo satdump ;;
         tempest-sdr_*)      echo tempest-sdr ;;
         artex_*)            echo artex ;;
-        libfdt1_*|device-tree-compiler_*) echo dtc ;;
         # die OpenWebRX-Kette: alles, was zu ihr gehört
         csdr*|libcsdr*|pycsdr*|python3-csdr*|nmux*|owrx*|libowrx*|*-connector_*|js8py*|python3-js8py*|codecserver*|libcodecserver*|digiham*|libdigiham*|pydigiham*|python3-digiham*|redsea*|libacars*|acarsdec*|dumpvdl2*|dumphfdl*|dump978*|nrsc5*|multimon-ng*|openwebrx*)
                             echo openwebrx ;;
