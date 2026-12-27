@@ -18,8 +18,8 @@
 # Aufruf:  ./build/imager.sh              neuestes Image veröffentlichen
 #          ./build/imager.sh DATEI.img.xz  bestimmtes Image veröffentlichen
 #
-# Die Liste enthält die letzten $BEHALTEN Images (neuestes zuerst); ältere Releases bleiben
-# auf GitHub, stehen aber nicht mehr im Imager.
+# Angeboten wird je Kanal nur das neueste Image: Ältere fallen aus der Liste, und ihre Releases
+# werden am Ende gelöscht.
 # Voraussetzungen: gh (angemeldet: gh auth login), python3, xz. Arbeitskopie gh-pages wie repo.sh.
 
 set -euo pipefail
@@ -33,7 +33,7 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PAGES="$BUILD_DIR/gh-pages"
 GH_REPO="${GH_REPO:-soocc-crypto/kali-uconsole-cm5}"
 PAGES_URL="https://soocc-crypto.github.io/kali-uconsole-cm5"
-BEHALTEN=3
+BEHALTEN=1   # Images je Kanal in der Liste
 GROESSE_MAX=$((2 * 1024 * 1024 * 1024 - 1))   # GitHub Releases: Dateien unter 2 GiB
 
 info()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
@@ -105,26 +105,13 @@ else
 fi
 
 # --- „latest“ je Kanal ------------------------------------------------------------------------
-# Der neueste Bau eines Kanals ist das volle Release, ältere desselben Kanals werden wieder
-# Vorabversion. GitHub kennt nur EINE „Latest“-Plakette – die bekommt Stable (Produktivsystem),
-# Testing bleibt volles Release ohne Plakette. So liegt kein Image doppelt herum.
+# GitHub kennt nur EINE „Latest“-Plakette – die bekommt Stable (Produktivsystem),
+# Testing ist volles Release ohne Plakette.
 kanal=stable; [[ -n $variante ]] && kanal=testing
 if [[ $kanal == stable ]]; then latest=true; titel="Stable"; else latest=false; titel="Testing"; fi
 info "Markiere $tag als aktuelles $kanal-Image (volles Release)"
 gh release edit "$tag" -R "$GH_REPO" --prerelease=false --draft=false --latest="$latest" \
     --title "Kali uConsole CM5 $titel – $built" >/dev/null
-# Frühere volle Releases desselben Kanals zurück auf Vorabversion
-while read -r alt; do
-    [[ -z $alt || $alt == "$tag" ]] && continue
-    case "$alt" in
-        image-testing-*) [[ $kanal == testing ]] || continue ;;
-        image-*)         [[ $kanal == stable  ]] || continue ;;
-        *)               continue ;;
-    esac
-    info "  frühere Version $alt → Vorabversion"
-    gh release edit "$alt" -R "$GH_REPO" --prerelease=true >/dev/null
-done < <(gh release list -R "$GH_REPO" --limit 100 --json tagName,isPrerelease \
-         -q '.[]|select(.isPrerelease==false)|.tagName')
 
 # --- Arbeitskopie gh-pages (dieselbe wie repo.sh) -----------------------------------------------
 if [[ ! -d $PAGES/.git && ! -f $PAGES/.git ]]; then
@@ -228,4 +215,12 @@ else
         git rebase -q FETCH_HEAD || fehler "Rebase auf gh-pages fehlgeschlagen – bitte von Hand ansehen"
     done
 fi
+
+# --- Ältere Images desselben Kanals löschen (erst jetzt: Das neue ist hochgeladen und eingetragen) ---
+while read -r alt; do
+    [[ $alt =~ ^image(-testing)?-([0-9]{8})$ ]] || continue
+    [[ ${BASH_REMATCH[1]} == "$variante" && ${BASH_REMATCH[2]} < "$datum" ]] || continue
+    info "Lösche älteres Image $alt"
+    gh release delete "$alt" -R "$GH_REPO" --cleanup-tag --yes </dev/null || info "  $alt ließ sich nicht löschen"
+done < <(gh release list -R "$GH_REPO" --limit 100 --json tagName -q '.[].tagName')
 info "Fertig. Imager-Quelle: $PAGES_URL/rpi-imager.json"
