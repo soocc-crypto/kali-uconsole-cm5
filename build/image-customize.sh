@@ -10,24 +10,27 @@ LOG=/work/out/image/build-packages.log
 im() { chroot "$T" env DEBIAN_FRONTEND=noninteractive LC_ALL=C "$@"; }
 info() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 
-# --- eigener Kernel ------------------------------------------------------------
-info "Installiere uConsole-Kernel"
-cp /work/image/kernel.deb "$T/tmp/kernel.deb"
-im apt-get install -y /tmp/kernel.deb
-rm -f "$T/tmp/kernel.deb"
-
-# --- eigene Pakete: uconsole-base, uconsole-ctl, uconsole-tools, Kernel-Metapaket -------------------
-info "Installiere eigene Pakete"
-mkdir -p "$T/tmp/uconsole-pakete"
-cp /work/out/packages/uconsole-base_*.deb /work/out/packages/uconsole-ctl_*.deb /work/out/packages/uconsole-tools_*.deb "$T/tmp/uconsole-pakete/"
-# Metapaket passend zum Kanal: stable bekommt den LTS-Zweig, testing den 7er
+# --- Kernel und eigene Pakete aus dem freigegebenen Kanal ---------------------------
+# Nichts davon wird hier gebaut: Das Image bekommt genau den Stand, den auch apt auf dem
+# Gerät sieht. Die Quelle ist nur für diesen Schritt da, danach gilt die aus uconsole-base.
 KANAL="${KANAL:-stable}"
 [ "$KANAL" = testing ] && META=7 || META=lts
-cp /work/out/packages/linux-image-uconsole-${META}_*.deb "$T/tmp/uconsole-pakete/" 2>/dev/null || true
-# Pakete des Herstellers (build/thirdparty.sh), z. B. rpi-eeprom für die Startreihenfolge
-cp /work/out/thirdparty/*.deb "$T/tmp/uconsole-pakete/" 2>/dev/null || true
-im sh -c 'apt-get install -y /tmp/uconsole-pakete/*.deb'
-rm -rf "$T/tmp/uconsole-pakete"
+info "Installiere Kernel und eigene Pakete aus dem Kanal $KANAL"
+SCHLUESSEL=/usr/share/keyrings/uconsole-build.gpg
+BAUQUELLE=/etc/apt/sources.list.d/uconsole-build.sources
+install -m644 /work/cache/uconsole-archive-keyring.gpg "$T$SCHLUESSEL"
+cat > "$T$BAUQUELLE" <<EOF
+Types: deb
+URIs: $QUELLE/
+Suites: $KANAL
+Components: main
+Signed-By: $SCHLUESSEL
+EOF
+im apt-get update
+im apt-get install -y "linux-image-uconsole-$META"
+im apt-get install -y uconsole-base uconsole-ctl uconsole-tools rpi-eeprom
+rm -f "$T$BAUQUELLE" "$T$SCHLUESSEL"
+im dpkg-query -W uconsole-base uconsole-ctl uconsole-tools rpi-eeprom "linux-image-uconsole-$META"
 
 # --- Kanal der Paketquelle im Image ------------------------------------------------
 # uconsole-base liefert die Quelle mit „Suites: stable“. Für ein Testing-Image muss sie

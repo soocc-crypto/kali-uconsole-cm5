@@ -5,14 +5,14 @@
 #
 # Voraussetzungen auf dem Build-Rechner (x86-64-Debian):
 #   sudo apt install podman qemu-user-binfmt     (bei älteren Systemen: qemu-user-static)
-#   vorher ./build/kernel.sh  → Kernel-Paket in $BUILD_DIR/out/kernel/
+#   Kernel und eigene Pakete kommen aus der Paketquelle: erst freigeben (repo.sh), dann bauen
 #
 # Aufruf:   ./build/image.sh          Grundsystem aus dem Zwischenspeicher, nur aktualisieren
 #           ./build/image.sh --neu    Grundsystem komplett neu installieren
 #           KANAL=testing ./build/image.sh   Image mit dem 7er-Kernel (Standard: stable, 6.18er)
 #
-# Der Kanal entscheidet dreierlei: welcher Kernel hineinkommt (out/kernel bzw. out/kernel-7),
-# welches Metapaket mitgeht und welchen Kanal die Paketquelle im Image einträgt.
+# Der Kanal entscheidet, aus welchem Stand der Paketquelle Kernel und eigene Pakete kommen und
+# welchen Kanal die Paketquelle im Image einträgt. Was freigegeben ist, ist im Image.
 # Zwischenspeicher: $BUILD_DIR/cache/apt (Pakete), $BUILD_DIR/cache/rootfs-*.tar.zst (Grundsystem)
 #
 # Ergebnis: $BUILD_DIR/out/image/kali-uconsole-cm5-DATUM.img.xz (+ .sha256)
@@ -30,6 +30,7 @@ if [ -d "$BUILD_DIR" ]; then
     for _ in $(seq 20); do [ -w "$BUILD_DIR" ] && break; sleep 0.5; done
 fi
 MIRROR="${MIRROR:-http://kali.download/kali}"
+QUELLE="https://soocc-crypto.github.io/kali-uconsole-cm5"   # eigene Paketquelle
 KANAL="${KANAL:-stable}"          # stable = 6.18er-Kernel, testing = 7er-Kernel
 BOOT_MB=1024
 CONTAINER_IMAGE="kali-uconsole-image:$(sha256sum "$(dirname "${BASH_SOURCE[0]}")/Containerfile.image" | cut -c1-12)"
@@ -76,17 +77,6 @@ host_main() {
         sudo mount "$BUILD_DIR" 2>/dev/null \
             || fehler "Build-Platte nicht eingehängt: $BUILD_DIR ist kein Mountpoint (Platte angesteckt? fstab-Eintrag?)"
     fi
-    local kordner=kernel; [[ $KANAL == testing ]] && kordner=kernel-7
-    ls "$BUILD_DIR"/out/$kordner/linux-image-*-uconsole_*_arm64.deb >/dev/null 2>&1 \
-        || fehler "Kein Kernel-Paket in $BUILD_DIR/out/$kordner/ – zuerst ./build/kernel.sh ausführen."
-    # Kernel-Paket muss neuer sein als die letzte Änderung an kernel/ im Repo
-    local deb_zeit repo_zeit
-    # kernel/hooks zählt nicht: der Hook liegt seit dem 30.11. in uconsole-base, nicht im Kernel-Paket
-    deb_zeit=$(stat -c %Y "$(ls -t "$BUILD_DIR"/out/$kordner/linux-image-*-uconsole_*_arm64.deb | head -1)")
-    repo_zeit=$(git -C "$REPO_DIR" log -1 --format=%ct -- kernel/ ':!kernel/README.md' ':!kernel/hooks' 2>/dev/null || echo 0)
-    if (( repo_zeit > deb_zeit )) && [[ -z ${KERNEL_ALT_OK:-} ]]; then
-        fehler "Kernel-Paket ist älter als die letzte Änderung in kernel/ – zuerst ./build/kernel.sh ausführen (bewusst überspringen: KERNEL_ALT_OK=1)."
-    fi
     local frei_gb=$(( $(df --output=avail -k "$BUILD_DIR" | tail -1) / 1024 / 1024 ))
     (( frei_gb >= 20 )) || fehler "Nur ${frei_gb} GB frei in $BUILD_DIR, mindestens 20 GB nötig."
 
@@ -95,8 +85,10 @@ host_main() {
         sudo podman build --network=host -t "$CONTAINER_IMAGE" -f "$REPO_DIR/build/Containerfile.image" "$REPO_DIR/build"
     fi
 
-    info "Baue eigene Pakete"
-    BUILD_DIR="$BUILD_DIR" "$REPO_DIR/build/packages.sh"
+    info "Hole Schlüssel der eigenen Paketquelle"
+    mkdir -p "$BUILD_DIR/cache"
+    curl -fsSL -o "$BUILD_DIR/cache/uconsole-archive-keyring.gpg" "$QUELLE/uconsole-archive-keyring.gpg" \
+        || fehler "Schlüssel der Paketquelle nicht ladbar: $QUELLE"
 
     # --network=host: das Root-Netz von podman (Bridge) ist auf vielen Desktops blockiert
     info "Starte Image-Build (dauert – arm64 wird emuliert)"
@@ -106,7 +98,7 @@ host_main() {
         -v "$REPO_DIR:/repo:ro" \
         -v "$BUILD_DIR:/work" \
         -e MIRROR -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
-        -e NEU="$NEU" -e KANAL="$KANAL" \
+        -e NEU="$NEU" -e KANAL="$KANAL" -e QUELLE="$QUELLE" \
         -e COMMIT="$(git -C "$REPO_DIR" rev-parse --short HEAD 2>/dev/null || echo unbekannt)" \
         "$CONTAINER_IMAGE" \
         bash /repo/build/image.sh --im-container
@@ -156,13 +148,6 @@ container_main() {
     local rootfs=$work/rootfs
     mkdir -p "$work" "$out"
 
-    # --- Kernel-Paket ----------------------------------------------------------
-    local kordner=kernel; [[ $KANAL == testing ]] && kordner=kernel-7
-    local deb; deb=$(ls /work/out/$kordner/linux-image-*-uconsole_*_arm64.deb | sort -V | tail -1)
-    local kver; kver=$(basename "$deb" | sed -E 's/^linux-image-([^_]+)_.*/\1/')
-    cp "$deb" "$work/kernel.deb"
-    info "Kernel: $kver"
-
     # --- Grundsystem: aus dem Zwischenspeicher oder neu mit mmdebstrap ------------
     APT_CACHE=/work/cache/apt
     mkdir -p "$APT_CACHE"
@@ -208,6 +193,10 @@ container_main() {
     chroot_an "$rootfs"
     chroot "$rootfs" env DEBIAN_FRONTEND=noninteractive LC_ALL=C apt-get update
     bash /repo/build/image-customize.sh "$rootfs"
+    local kver kpaket
+    kver=$(ls "$rootfs"/boot/vmlinuz-*-uconsole | sort -V | tail -1); kver=${kver##*/vmlinuz-}
+    kpaket=$(chroot "$rootfs" dpkg-query -W -f='${Version}' "linux-image-$kver")
+    info "Kernel: $kver ($kpaket)"
     {
         echo "NAME=\"Kali uConsole CM5\""
         echo "VERSION=$(date -u +%Y.%m.%d)"
@@ -278,7 +267,7 @@ EOF
     [[ -f "$b/overlays/clockworkpi-uconsole-cm5.dtbo" ]] || fehler "uConsole-Overlay fehlt im Kernel-Paket"
     cp /repo/config/config.txt "$b/config.txt"
     echo "console=tty1 root=PARTUUID=${id}-02 rootfstype=btrfs rootflags=subvol=@ rootwait fsck.repair=yes loglevel=3 systemd.gpt_auto=0" > "$b/cmdline.txt"
-    echo "$kver ($(dpkg-deb -f "$work/kernel.deb" Version))" > "$b/uconsole-kernel-version"
+    echo "$kver ($kpaket)" > "$b/uconsole-kernel-version"
 
     # --- fstab -------------------------------------------------------------------
     local uuid_root uuid_boot
@@ -311,7 +300,7 @@ EOF
         echo "disk_id=0x$id"
     } > "$out/$name.info"
     chown -R "${HOST_UID:-0}:${HOST_GID:-0}" "$out" 2>/dev/null || true
-    rm -rf "$rootfs" "$work/kernel.deb"      # Zwischenstand löschen (mehrere GB)
+    rm -rf "$rootfs"      # Zwischenstand löschen (mehrere GB)
     info "Fertig: $out/$name.img.xz"
 }
 

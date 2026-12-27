@@ -8,7 +8,8 @@ Gebaut wird auf einem eigenen Datenträger (ext4, ab ca. 60 GB), eingehängt unt
 1. `./build/kernel.sh` – Kernel und Header als `.deb` (LTS → `out/kernel/`);
    `./build/kernel.sh testing` → `out/kernel-7/`, `./build/kernel.sh experimental` → `out/kernel-experimental/`.
    Welcher Raspberry-Pi-Zweig zu welchem Kanal gehört, steht oben in `kernel.sh`.
-2. `./build/image.sh` – Image (`out/image/*.img.xz`), fragt nach dem sudo-Passwort
+2. `./build/image.sh` – Image (`out/image/*.img.xz`), fragt nach dem sudo-Passwort.
+   Kernel und eigene Pakete kommen aus dem freigegebenen Kanal, also vorher `repo.sh dev` und `repo.sh stable`.
 
 Zwischenspeicher unter `cache/`: heruntergeladene Pakete und das fertige Grundsystem.
 Der nächste Build packt es aus und aktualisiert nur (`apt full-upgrade`).
@@ -16,11 +17,11 @@ Der nächste Build packt es aus und aktualisiert nur (`apt full-upgrade`).
 Im Image steht die Version in `/etc/uconsole-release`.
 
 Eigene Pakete: `./build/packages.sh` baut `uconsole-base`, `uconsole-ctl`, `uconsole-tools` und die Kernel-Metapakete
-`linux-image-uconsole-lts` / `-7` / `-experimental` (+ headers) nach `out/packages/` (ruft `image.sh` automatisch auf).
+`linux-image-uconsole-lts` / `-7` / `-experimental` (+ headers) nach `out/packages/` (ruft `repo.sh dev` automatisch auf).
 
 Pakete des Herstellers: `./build/thirdparty.sh` holt `rpi-eeprom` und `raspi-utils-core` (vcgencmd) samt
 nur bei Raspberry Pi vorhandener Abhängigkeiten unverändert aus Raspberry Pi OS (trixie, signaturgeprüft)
-nach `out/thirdparty/`. `image.sh` und `repo.sh dev` nehmen sie mit.
+nach `out/thirdparty/`. `repo.sh dev` nimmt sie mit.
 
 MeshCore: `./build/zephcore.sh` baut ZephCore (MeshCore als Linux-Programm, MIT) unverändert aus einem festen
 Release-Tag für arm64, mit unserer Funkchip-Voreinstellung `config/zephcore/uconsole-aio-v2.{conf,overlay}`
