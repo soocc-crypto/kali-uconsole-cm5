@@ -45,6 +45,16 @@ dsi_name() {   # z. B. DSI-2
     echo DSI-1
 }
 
+# KDE-Vorgaben für alle Benutzer; was jemand selbst einstellt (~/.config), hat Vorrang.
+# - Bluetooth beim Anmelden an: KDE merkt sich sonst „aus“ und trennt die Bluetooth-Brücke zum Handy
+# - leer starten: sonst öffnet KDE nach dem Neustart SDR-Programme wieder und schaltet den SDR ein
+# $1 = Ordner (nur für Tests)
+kde_vorgaben() {
+    local xdg=${1:-/etc/xdg}
+    [ -e "$xdg/bluedevilglobalrc" ] || printf '[General]\nlaunchState=enable\n' | install -D -m644 /dev/stdin "$xdg/bluedevilglobalrc"
+    [ -e "$xdg/ksmserverrc" ] || printf '[General]\nloginMode=emptySession\n' | install -D -m644 /dev/stdin "$xdg/ksmserverrc"
+}
+
 # Bildschirmdrehung für einen Desktop einrichten; $1 = Desktop, weitere = Benutzer
 drehung_einrichten_fuer() {
     local desktop=$1 dsi u h; shift
@@ -64,6 +74,7 @@ drehung_einrichten_fuer() {
                 install -D -m644 -o sddm -g sddm /tmp/kwinoutputconfig.json "$h/.config/kwinoutputconfig.json"
             fi
             rm -f /tmp/kwinoutputconfig.json
+            kde_vorgaben
             ;;
         gnome) ;;   # GNOME dreht und skaliert von selbst
         *)
