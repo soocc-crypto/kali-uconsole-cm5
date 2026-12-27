@@ -55,9 +55,12 @@ fehler(){ printf '\033[1;31mFEHLER:\033[0m %s\n' "$*" >&2; exit 1; }
 warnung(){ printf '\033[1;33mWARNUNG:\033[0m %s\n' "$*" >&2; }
 
 suite="${1:-}"
-[[ " ${SUITEN[*]} " == *" ${suite:-?} "* ]] || fehler "Aufruf: ./build/repo.sh dev|stable|testing|experimental"
-command -v apt-ftparchive >/dev/null || fehler "apt-ftparchive fehlt: sudo apt install apt-utils"
-gpg --list-secret-keys "$GPG_KEY" >/dev/null 2>&1 || fehler "Kein privater GPG-Schlüssel für $GPG_KEY"
+# „platten“ faltet nur die gh-pages-Historie zusammen (gegen Repo-Wachstum), ohne neu zu bauen.
+[[ " ${SUITEN[*]} platten " == *" ${suite:-?} "* ]] || fehler "Aufruf: ./build/repo.sh dev|stable|testing|experimental|platten"
+if [[ $suite != platten ]]; then
+    command -v apt-ftparchive >/dev/null || fehler "apt-ftparchive fehlt: sudo apt install apt-utils"
+    gpg --list-secret-keys "$GPG_KEY" >/dev/null 2>&1 || fehler "Kein privater GPG-Schlüssel für $GPG_KEY"
+fi
 
 # dev: Pakete vorher frisch bauen (ein Befehl statt zwei)
 if [[ $suite == dev ]]; then
@@ -83,6 +86,22 @@ else
     git -C "$PAGES" reset -q --hard FETCH_HEAD
 fi
 cd "$PAGES"
+
+# „platten“: die aktuelle gh-pages (nach reset --hard auf den Fernstand) als EINEN frischen
+# Commit neu setzen und force-pushen. Das wirft die angesammelte Historie weg und hält das
+# Repository klein. Nur ab und zu nötig; der Alltag läuft über fortlaufende, kleine Commits.
+if [[ $suite == platten ]]; then
+    info "Falte gh-pages-Historie zusammen (ein Commit)"
+    git checkout -q --orphan _flat
+    git add -A
+    git -c user.name=soocc-crypto -c user.email=soocc-crypto@users.noreply.github.com \
+        commit -q -m "Paketquelle (zusammengefaltet $(date -u +%Y-%m-%dT%H:%MZ))"
+    git branch -q -M gh-pages
+    git push -q --force origin gh-pages
+    info "gh-pages geplättet"
+    exit 0
+fi
+
 for s in "${SUITEN[@]}"; do mkdir -p "dists/$s/main/binary-arm64"; done
 mkdir -p pool/main
 touch .nojekyll
@@ -194,10 +213,13 @@ if [[ $suite == dev ]]; then
         fi
         cp -n "$deb" pool/main/
     done
-    # je Paket nur die letzten $BEHALTEN Versionen behalten
-    for name in $(for d in pool/main/*.deb; do dpkg-deb -f "$d" Package; done | sort -u); do
+    # je Paket nur die letzten $BEHALTEN Versionen behalten. Name und Version aus dem Dateinamen
+    # (name_version_arch.deb) lesen – Debian-Paketnamen haben kein '_', also ist der erste
+    # Unterstrich die Grenze. Das spart hunderte dpkg-deb-Aufrufe (war die große Bremse).
+    namen=$(for d in pool/main/*.deb; do b=$(basename "$d"); echo "${b%%_*}"; done | sort -u)
+    for name in $namen; do
         mapfile -t alte < <(for d in pool/main/"${name}"_*.deb; do
-            [[ $(dpkg-deb -f "$d" Package) == "$name" ]] && echo "$(dpkg-deb -f "$d" Version) $d"; done \
+            b=$(basename "$d" .deb); rest=${b#*_}; echo "${rest%_*} $d"; done \
             | sort -V | head -n -"$BEHALTEN" | cut -d' ' -f2)
         for d in "${alte[@]}"; do
             # Was ein freigegebener Kanal noch braucht, bleibt liegen
@@ -276,10 +298,18 @@ git add -A
 if git diff --cached --quiet; then
     info "Keine Änderungen"
 else
-    # gh-pages behält nur einen einzigen Commit, sonst wächst das Repository mit jedem Kernel
-    amend=(); git rev-parse -q --verify HEAD >/dev/null && amend=(--amend)
+    # Fortlaufender Commit auf dem Fernstand (kein --amend/--force): so lädt der Push nur den
+    # echten Unterschied hoch (wenige MB) statt den ganzen Pool. Gegen Historienwachstum gibt es
+    # „./build/repo.sh platten“ für ab und zu.
     git -c user.name=soocc-crypto -c user.email=soocc-crypto@users.noreply.github.com \
-        commit -q "${amend[@]}" -m "Paketquelle ($(date -u +%Y-%m-%dT%H:%MZ))"
-    git push -q --force origin gh-pages
+        commit -q -m "Paketquelle ($(date -u +%Y-%m-%dT%H:%MZ))"
+    if ! git push -q origin gh-pages; then
+        # Fernstand hat sich bewegt (z. B. Actions schrieb rpi-imager.json): neu aufsetzen und
+        # den eigenen Commit obendrauf legen, dann erneut pushen.
+        warnung "Push abgelehnt – hole Fernstand und versuche es erneut"
+        git fetch -q origin gh-pages
+        git rebase -q FETCH_HEAD || fehler "Rebase auf gh-pages fehlgeschlagen – bitte von Hand ansehen"
+        git push -q origin gh-pages || fehler "Push nach gh-pages fehlgeschlagen (Netz?)"
+    fi
     info "Veröffentlicht: $suite"
 fi
