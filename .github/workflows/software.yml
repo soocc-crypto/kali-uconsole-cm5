@@ -7,21 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       skript:
-        description: 'Welches Programm'
-        type: choice
-        options:
-          - hermes-agent
-          - satdump
-          - urh
-          - ais-catcher
-          - sdrpp-brown
-          - tempest-sdr
-          - zephcore
-          - tar1090
-          - pygpsclient
-          - onair
-          - openwebrx
-          - artex
+        description: 'Welches Programm (Name des Build-Skripts, z. B. artex)'
+        type: string
+        required: true
       version:
         description: 'Version/Tag (leer = die im Build-Skript eingetragene)'
         type: string
@@ -65,6 +53,13 @@ jobs:
           SKRIPT: ${{ inputs.skript }}
           VERSION: ${{ inputs.version }}
         run: |
+          # skript ist Freitext (keine feste Liste mehr) – deshalb hier prüfen: sicherer Name
+          # und das Build-Skript muss es geben. So braucht ein neues Programm keine Eintragung
+          # im Workflow, nur build/<name>.sh (+ eine Zeile in versionen.sh für die Anzeige).
+          case "$SKRIPT" in
+              ""|*[!a-z0-9._-]*|.*|*/*) echo "Ungültiger Skriptname: '$SKRIPT'"; exit 1 ;;
+          esac
+          [ -f "./build/$SKRIPT.sh" ] || { echo "build/$SKRIPT.sh gibt es nicht"; exit 1; }
           export BUILD_DIR="$GITHUB_WORKSPACE/build-platte"
           mkdir -p "$BUILD_DIR"
           # Ist eine Version angegeben, wird sie dem Skript über die Umgebung mitgegeben.
