@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest          # x86-64: kernel.sh cross-compiliert nach arm64
     timeout-minutes: 300
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Platz schaffen
         run: |

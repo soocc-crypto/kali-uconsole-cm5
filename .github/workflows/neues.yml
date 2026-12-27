@@ -20,7 +20,7 @@ jobs:
       liste: ${{ steps.p.outputs.liste }}
       anzahl: ${{ steps.p.outputs.anzahl }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - id: p
         run: |
           set +e
@@ -43,7 +43,7 @@ jobs:
         programm: ${{ fromJSON(needs.pruefen.outputs.liste) }}
     name: ${{ matrix.programm.skript }} ${{ matrix.programm.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Platz schaffen
         run: |

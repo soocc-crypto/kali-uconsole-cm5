@@ -23,7 +23,7 @@ jobs:
   bauen:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Werkzeuge installieren
         run: |
@@ -52,7 +52,7 @@ jobs:
           done
           echo "Alle Pakete mit Version $v"
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: pakete
           path: build-platte/out/packages/*.deb
