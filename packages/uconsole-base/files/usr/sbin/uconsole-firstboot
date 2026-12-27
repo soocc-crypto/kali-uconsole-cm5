@@ -127,8 +127,8 @@ frage_ziel() {
     else
         warnung=$(t "Die NVMe ist leer." "The NVMe is empty.")
     fi
-    frage "$warnung\n\n$(t "Jetzt auf die NVMe installieren? Danach startet die uConsole neu und die Einrichtung geht dort weiter." \
-                             "Install to the NVMe now? The uConsole then restarts and setup continues there.")" \
+    frage "$warnung\n\n$(t "Jetzt auf die NVMe installieren? Danach schaltet sich die uConsole aus. Nach dem Einschalten ohne SD-Karte geht die Einrichtung dort weiter." \
+                             "Install to the NVMe now? The uConsole then powers off. Setup continues there once you power it on without the SD card.")" \
         --defaultno --yes-button "$(t Installieren Install)" --no-button "$(ZURUECK)" || return 1
 
     local LUKS_PW=""
@@ -162,11 +162,11 @@ frage_ziel() {
     # Karte heraus, dann startet die NVMe. Umstellen geht im Menü
     # (uconsole-config → System → Startreihenfolge).
     local text
-    text=$(t "Bitte jetzt die SD-Karte herausnehmen. Danach startet die uConsole von der NVMe und die Einrichtung geht dort weiter.\n\nDie SD-Karte bleibt als Notfall- und Installationskarte unverändert: Steckt sie wieder, startet die uConsole wieder von ihr." \
-             "Please remove the SD card now. The uConsole then starts from the NVMe and setup continues there.\n\nThe SD card stays unchanged as a rescue and install card: insert it again and the uConsole boots from it again.")
+    text=$(t "SD-Karte noch NICHT herausnehmen!\n\n1. OK drücken – die uConsole schaltet sich aus.\n2. Warten, bis sie ganz aus ist.\n3. SD-Karte herausnehmen.\n4. Wieder einschalten – die Einrichtung geht auf der NVMe weiter.\n\nDie SD-Karte bleibt als Notfall- und Installationskarte unverändert: Steckt sie wieder, startet die uConsole wieder von ihr." \
+             "Do NOT remove the SD card yet!\n\n1. Press OK - the uConsole powers off.\n2. Wait until it is completely off.\n3. Remove the SD card.\n4. Power it on again - setup continues on the NVMe.\n\nThe SD card stays unchanged as a rescue and install card: insert it again and the uConsole boots from it again.")
     log "Startreihenfolge unveraendert gelassen (SD zuerst)"
     sync
-    meldung "$(t "Installation auf die NVMe fertig." "Installation to the NVMe done.")\n\n$text\n\n$(t "Die uConsole schaltet sich jetzt aus." "The uConsole will now power off.")"
+    wt --msgbox "$(t "Installation auf die NVMe fertig." "Installation to the NVMe done.")\n\n$text" 22 70
     systemctl poweroff
     exit 0
 }
