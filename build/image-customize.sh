@@ -29,9 +29,9 @@ EOF
 im apt-get update
 im apt-get install -y "linux-image-uconsole-$META"
 im apt-get install -y uconsole-base uconsole-ctl uconsole-tools
-# Nur Empfehlung: Ändert Kali eine Bibliothek, soll daran nicht das ganze Image scheitern
-im apt-get install -y rpi-eeprom || info "WARNUNG: rpi-eeprom nicht installierbar – Startreihenfolge im Menü geht nicht"
 rm -f "$T$BAUQUELLE" "$T$SCHLUESSEL"
+# rpi-eeprom kommt als Empfehlung von uconsole-base mit; fehlt es, scheitert nicht das ganze Image
+im dpkg-query -W rpi-eeprom || info "WARNUNG: rpi-eeprom fehlt – Startreihenfolge im Menü geht nicht"
 im dpkg-query -W uconsole-base uconsole-ctl uconsole-tools "linux-image-uconsole-$META"
 
 # --- Kanal der Paketquelle im Image ------------------------------------------------
