@@ -28,9 +28,11 @@ Signed-By: $SCHLUESSEL
 EOF
 im apt-get update
 im apt-get install -y "linux-image-uconsole-$META"
-im apt-get install -y uconsole-base uconsole-ctl uconsole-tools rpi-eeprom
+im apt-get install -y uconsole-base uconsole-ctl uconsole-tools
+# Nur Empfehlung: Ändert Kali eine Bibliothek, soll daran nicht das ganze Image scheitern
+im apt-get install -y rpi-eeprom || info "WARNUNG: rpi-eeprom nicht installierbar – Startreihenfolge im Menü geht nicht"
 rm -f "$T$BAUQUELLE" "$T$SCHLUESSEL"
-im dpkg-query -W uconsole-base uconsole-ctl uconsole-tools rpi-eeprom "linux-image-uconsole-$META"
+im dpkg-query -W uconsole-base uconsole-ctl uconsole-tools "linux-image-uconsole-$META"
 
 # --- Kanal der Paketquelle im Image ------------------------------------------------
 # uconsole-base liefert die Quelle mit „Suites: stable“. Für ein Testing-Image muss sie

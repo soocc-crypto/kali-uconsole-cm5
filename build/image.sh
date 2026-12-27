@@ -72,6 +72,7 @@ host_main() {
 
     # Build-Platte: eigener Datenträger, per fstab unter $BUILD_DIR (siehe build/README.md).
     # In GitHub Actions gibt es keine: dort wird im Arbeitsverzeichnis gebaut.
+    [[ -z ${GITHUB_ACTIONS:-} ]] || mkdir -p "$BUILD_DIR/out/image"
     if [[ -z ${GITHUB_ACTIONS:-} ]] && ! mountpoint -q "$BUILD_DIR"; then
         info "Hänge Build-Platte unter $BUILD_DIR ein"
         sudo mount "$BUILD_DIR" 2>/dev/null \
