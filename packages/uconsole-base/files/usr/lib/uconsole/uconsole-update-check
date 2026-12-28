@@ -31,6 +31,9 @@ LC_ALL=C apt-get -s -q -o Debug::NoLocking=1 full-upgrade 2>/dev/null \
 logger -t uconsole-update "$TEXT" 2>/dev/null || true
 
 # Meldung in die aktive grafische Sitzung (wie beim Akku-Monitor).
+# Sie gehört über desktop-entry zu uconsole-config – ohne Programm nimmt KDE sie nicht in den
+# Verlauf auf. Anzeigedauer -1 = wie am Desktop eingestellt. Direkt über D-Bus, weil neuere
+# notify-send Meldungen selbst wieder schließen können (dann fehlen sie im Verlauf).
 gemeldet=0
 for sid in $(loginctl list-sessions --no-legend 2>/dev/null | awk '{print $1}'); do
     typ=$(loginctl show-session "$sid" -p Type --value 2>/dev/null)
@@ -40,7 +43,10 @@ for sid in $(loginctl list-sessions --no-legend 2>/dev/null | awk '{print $1}');
     uid=$(id -u "$u" 2>/dev/null) || continue
     runuser -u "$u" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
         XDG_RUNTIME_DIR="/run/user/$uid" \
-        notify-send -u normal -i system-software-update "$TITEL" "$TEXT" 2>/dev/null \
+        busctl --user -- call org.freedesktop.Notifications /org/freedesktop/Notifications \
+        org.freedesktop.Notifications Notify 'susssasa{sv}i' \
+        "$TITEL" 0 system-software-update "$TITEL" "$TEXT" 0 \
+        2 desktop-entry s uconsole-config urgency y 1 -1 >/dev/null 2>&1 \
         && gemeldet=1
     break
 done
