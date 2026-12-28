@@ -195,6 +195,17 @@ if ! getent passwd hermes >/dev/null; then
     useradd --system --home-dir /var/lib/hermes --no-create-home \
         --shell /bin/bash --user-group --comment "Hermes Agent" hermes
 fi
+# Python legt beim Ausführen __pycache__ an. Die kennt dpkg nicht, darum blieben beim Update die
+# alten Ordner mit Warnungen liegen („Das Verzeichnis ist nicht leer“). Vorher wegräumen.
+if [ "$1" = upgrade ]; then
+    for d in installs tools hermes-agent; do
+        [ -d "/var/lib/hermes/.hermes/$d" ] || continue
+        find "/var/lib/hermes/.hermes/$d" -depth \
+            \( -path '*/__pycache__/*' -o -name __pycache__ \) -delete 2>/dev/null || true
+    done
+    [ ! -d /var/lib/hermes/.hermes/installs ] \
+        || find /var/lib/hermes/.hermes/installs -mindepth 1 -depth -type d -empty -delete 2>/dev/null || true
+fi
 exit 0
 SH
 cat > "$P/DEBIAN/postinst" <<'SH'
