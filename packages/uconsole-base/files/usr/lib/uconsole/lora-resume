@@ -1,0 +1,17 @@
+#!/bin/sh
+# lora-resume DIENST – nach dem Ende von DIENST den dauerhaft eingeschalteten LoRa-Knoten
+# (Meshtastic, MeshCore oder Reticulum) wieder starten. Nicht, wenn gerade ein anderer
+# LoRa-Dienst läuft oder startet: Es gibt nur einen Funkchip.
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+selbst=${1:-}
+ALLE="meshtasticd.service zephcore.service uconsole-rnode.service"
+if systemctl list-jobs --no-legend --plain 2>/dev/null | awk '$3 == "start" || $3 == "restart" {print $2}' \
+        | grep -qE '^(meshtasticd|zephcore|uconsole-rnode|uconsole-meshtastic-mui@.*)\.service$'; then exit 0; fi
+systemctl list-units --state=active,activating --no-legend --plain 'uconsole-meshtastic-mui@*' 2>/dev/null | grep -v "^$selbst " | grep -q . && exit 0
+for d in $ALLE; do [ "$d" = "$selbst" ] || ! systemctl -q is-active "$d" || exit 0; done
+for d in $ALLE; do
+    [ "$d" = "$selbst" ] && continue
+    systemctl -q is-enabled "$d" 2>/dev/null && { systemctl --no-block start "$d"; break; }
+done
+exit 0

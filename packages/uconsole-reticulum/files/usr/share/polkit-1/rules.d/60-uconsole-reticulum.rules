@@ -1,0 +1,13 @@
+// uconsole-reticulum: Wer an der uConsole angemeldet ist, darf Reticulum ohne Passwort starten
+// und beenden (macht der Starter „Reticulum“). Dauerbetrieb schaltet nur uconsole-config (sudo).
+polkit.addRule(function(action, subject) {
+    var unit = action.lookup("unit");
+    if (action.id == "org.freedesktop.systemd1.manage-units" &&
+        (unit == "uconsole-rnode.service" || unit == "uconsole-rnsd.service") &&
+        subject.local && subject.active) {
+        var verb = action.lookup("verb");
+        if (verb == "start" || verb == "stop" || verb == "restart") {
+            return polkit.Result.YES;
+        }
+    }
+});

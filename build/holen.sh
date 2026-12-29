@@ -47,6 +47,8 @@ ordner_fuer() {
         uconsole-*|linux-image-uconsole-*|linux-headers-uconsole-*) echo packages ;;
         hermes-agent_*)     echo hermes-agent ;;
         zephcore_*)         echo zephcore ;;
+        rnode-nomu_*)       echo rnode-nomu ;;
+        reticulum_*)        echo reticulum ;;
         sdrpp-brown_*)      echo sdrpp-brown ;;
         tar1090_*)          echo tar1090 ;;
         pygpsclient_*)      echo pygpsclient ;;

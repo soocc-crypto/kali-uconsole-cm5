@@ -1,5 +1,6 @@
 # Strom des LoRa-Funkchips (GPIO 16) – läuft genau so lange, wie ein LoRa-Dienst ihn braucht
-# (meshtasticd aus uconsole-meshtastic oder zephcore aus uconsole-meshcore).
+# (meshtasticd aus uconsole-meshtastic, zephcore aus uconsole-meshcore oder
+# uconsole-rnode aus uconsole-reticulum).
 # Bis 05.12.2026 in uconsole-meshtastic.
 [Unit]
 Description=uConsole: LoRa-Funkchip einschalten

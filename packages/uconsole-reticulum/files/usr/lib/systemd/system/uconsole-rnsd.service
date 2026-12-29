@@ -1,0 +1,37 @@
+# uconsole-reticulum: Reticulum auf der uConsole (rnsd) über den RNode der AIO V2.
+# Läuft, solange NomadNet offen ist, oder dauerhaft bei „Verbindung zum Handy: WLAN“.
+# Bei Bluetooth bekommt das Handy den RNode; ist NomadNet offen, pausiert die Brücke solange.
+[Unit]
+Description=Reticulum (rnsd) auf der uConsole
+Documentation=file:///usr/share/doc/uconsole-reticulum/README.uconsole
+BindsTo=uconsole-rnode.service
+Conflicts=uconsole-mesh-ble@uconsole-rnode.service
+After=uconsole-rnode.service uconsole-mesh-ble@uconsole-rnode.service network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+SupplementaryGroups=dialout
+StateDirectory=uconsole-reticulum
+StateDirectoryMode=0700
+Environment=PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+ExecStartPre=+/usr/lib/uconsole-reticulum/prepare /var/lib/uconsole-reticulum
+ExecStartPre=+/usr/lib/uconsole-reticulum/firewall start
+ExecStart=/usr/bin/rnsd --config /var/lib/uconsole-reticulum
+ExecStopPost=+/usr/lib/uconsole-reticulum/firewall stop
+# Bluetooth gewählt und der RNode läuft weiter → das Handy bekommt ihn zurück
+ExecStopPost=+/bin/sh -c 'systemctl -q is-enabled uconsole-mesh-ble@uconsole-rnode.service && systemctl -q is-active uconsole-rnode.service && systemctl --no-block start uconsole-mesh-ble@uconsole-rnode.service; exit 0'
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+LockPersonality=yes
+
+[Install]
+WantedBy=uconsole-rnode.service

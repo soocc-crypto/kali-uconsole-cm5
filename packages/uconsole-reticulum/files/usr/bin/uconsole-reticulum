@@ -1,0 +1,57 @@
+#!/bin/sh
+# uconsole-reticulum: Reticulum auf der uConsole bedienen (Startmenü-Eintrag „Reticulum“).
+# Startet den RNode (LoRa an) und Reticulum, öffnet NomadNet im Terminal und schaltet beim
+# Schließen alles wieder ab, was in uconsole-config nicht dauerhaft eingeschaltet ist.
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -u
+RNODE=uconsole-rnode.service
+RNSD=uconsole-rnsd.service
+KEY=/etc/uconsole-reticulum/rpc.key
+
+t() { case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in de*) printf '%s' "$1" ;; *) printf '%s' "$2" ;; esac; }
+
+fehler() {
+    echo "uconsole-reticulum: $1" >&2
+    command -v notify-send >/dev/null && notify-send -i dialog-error Reticulum "$1"
+    exit 1
+}
+
+aus() {   # Dienst beenden, außer er läuft dauerhaft; beim Abmelden wiederholen
+    systemctl -q is-enabled "$1" 2>/dev/null && return 0
+    for _ in 1 2 3 4 5; do
+        systemctl stop "$1" 2>/dev/null && return 0
+        sleep 0.2
+    done
+}
+# Dauerhaft heißt: der RNode ist eingeschaltet. Nur dann darf auch rnsd weiterlaufen.
+aufraeumen() {
+    if systemctl -q is-enabled "$RNODE" 2>/dev/null; then aus "$RNSD"
+    else systemctl stop "$RNSD" 2>/dev/null; aus "$RNODE"; fi
+}
+
+[ -r "$KEY" ] || fehler "$(t "Kein Zugriff auf $KEY – Benutzer in der Gruppe dialout?" "Cannot read $KEY – is the user in group dialout?")"
+
+trap aufraeumen EXIT
+trap 'exit 0' HUP INT TERM
+
+echo "$(t "Reticulum wird gestartet …" "Starting Reticulum …")"
+# getrennt starten: rnsd löst eine laufende Bluetooth-Brücke ab, sobald der RNode da ist
+systemctl start "$RNODE" || fehler "$(t "RNode startet nicht (journalctl -u $RNODE)." "RNode does not start (journalctl -u $RNODE).")"
+systemctl start "$RNSD"  || fehler "$(t "Reticulum startet nicht (journalctl -u $RNSD)." "Reticulum does not start (journalctl -u $RNSD).")"
+
+# Einstellungen für Programme dieses Benutzers: nutzen den laufenden Dienst, keine eigenen Netze
+ordner=${XDG_CONFIG_HOME:-$HOME/.config}/uconsole-reticulum
+mkdir -p "$ordner" && chmod 700 "$ordner"
+(umask 077; printf '[reticulum]\n  share_instance = Yes\n  instance_name = uconsole\n  rpc_key = %s\n\n[interfaces]\n' "$(cat "$KEY")" > "$ordner/config")
+
+# Erst öffnen, wenn der Dienst antwortet – sonst liefe NomadNet ohne Funk
+bereit=""
+for _ in $(seq 20); do
+    rnstatus --config "$ordner" 2>/dev/null | grep -q 'RNodeInterface' && { bereit=1; break; }
+    sleep 1
+done
+[ -n "$bereit" ] || fehler "$(t "Reticulum antwortet nicht (journalctl -u $RNSD)." "Reticulum does not respond (journalctl -u $RNSD).")"
+
+nomadnet --rnsconfig "$ordner" "$@"
+exit 0

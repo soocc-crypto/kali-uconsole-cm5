@@ -201,6 +201,8 @@ if [[ $suite == dev ]]; then
                "$BUILD_DIR"/out/kernel-experimental/linux-{image,headers}-*-uconsole_*.deb \
                "$BUILD_DIR"/out/thirdparty/*.deb \
                "$BUILD_DIR"/out/zephcore/*.deb \
+               "$BUILD_DIR"/out/rnode-nomu/*.deb \
+               "$BUILD_DIR"/out/reticulum/*.deb \
                "$BUILD_DIR"/out/sdrpp-brown/*.deb \
                "$BUILD_DIR"/out/tar1090/*.deb \
                "$BUILD_DIR"/out/pygpsclient/*.deb \

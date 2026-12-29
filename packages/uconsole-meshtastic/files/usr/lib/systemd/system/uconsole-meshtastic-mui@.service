@@ -2,10 +2,10 @@
 # aber mit der Bedienoberfläche MUI als Fenster auf dem X-Bildschirm :%i.
 # Startet über den Startmenü-Eintrag „Meshtastic“ und ersetzt solange den Dienst ohne Fenster.
 # Fenster zu (oder Abmelden) → ist Meshtastic im Menü eingeschaltet, läuft es ohne Fenster weiter
-# (bzw. MeshCore, falls stattdessen MeshCore dauerhaft eingeschaltet ist).
+# (bzw. MeshCore oder Reticulum, falls stattdessen das dauerhaft eingeschaltet ist).
 [Unit]
 Description=Meshtastic mit Bedienoberfläche (MUI) auf Bildschirm :%i
-Conflicts=meshtasticd.service zephcore.service
+Conflicts=meshtasticd.service zephcore.service uconsole-rnode.service
 Requires=uconsole-lora-power.service
 Wants=uconsole-gps-tty.service
 After=uconsole-lora-power.service uconsole-gps-tty.service
@@ -24,4 +24,4 @@ ExecStart=/usr/bin/meshtasticd -c /usr/lib/uconsole-meshtastic/mui.yaml
 # Der Dienst soll deshalb nicht als fehlgeschlagen gelten.
 SuccessExitStatus=SIGSEGV
 ExecStopPost=+/usr/lib/uconsole-meshtastic/firewall stop
-ExecStopPost=+/bin/sh -c 'for d in meshtasticd zephcore; do systemctl -q is-enabled $d.service && systemctl --no-block start $d.service; done; exit 0'
+ExecStopPost=+/usr/lib/uconsole/lora-resume %n

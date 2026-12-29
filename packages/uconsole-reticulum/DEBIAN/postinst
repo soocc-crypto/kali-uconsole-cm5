@@ -1,0 +1,19 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+    # Schlüssel, mit dem NomadNet (angemeldeter Benutzer) den Dienst abfragen darf: Gruppe dialout
+    k=/etc/uconsole-reticulum/rpc.key
+    if [ ! -s "$k" ]; then
+        (umask 077; od -An -N32 -tx1 /dev/urandom | tr -d ' \n' > "$k.neu")
+        chown root:dialout "$k.neu"; chmod 640 "$k.neu"; mv "$k.neu" "$k"
+    fi
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload
+        if [ -z "$2" ]; then
+            systemctl disable --now uconsole-rnsd.service uconsole-rnode.service >/dev/null 2>&1 || true
+        else
+            systemctl try-restart uconsole-rnode.service >/dev/null 2>&1 || true
+        fi
+    fi
+fi
+exit 0

@@ -1,0 +1,32 @@
+# uconsole-reticulum: der SX1262 der AIO V2 als RNode (rnode-nomu) unter /run/rnode/rnode0.
+# Den RNode benutzt immer nur einer: entweder Reticulum auf der uConsole (uconsole-rnsd) oder
+# per Bluetooth die Handy-App (uconsole-mesh-ble@uconsole-rnode).
+# Meshtastic, MeshCore und Reticulum schließen sich aus (ein Funkchip).
+[Unit]
+Description=RNode für Reticulum mit dem LoRa-Funkchip der AIO V2
+Documentation=file:///usr/share/doc/uconsole-reticulum/README.uconsole
+Conflicts=meshtasticd.service zephcore.service rnode-nomu.service
+Requires=uconsole-lora-power.service
+After=uconsole-lora-power.service meshtasticd.service zephcore.service rnode-nomu.service
+
+[Service]
+Type=simple
+User=rnode
+Group=rnode
+SupplementaryGroups=spi gpio dialout
+RuntimeDirectory=rnode
+ExecStart=/usr/bin/rnode-nomu --config /usr/lib/uconsole-reticulum/rnode.toml
+ExecStopPost=+/usr/lib/uconsole/lora-resume uconsole-rnode.service
+TimeoutStopSec=15
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+DevicePolicy=closed
+DeviceAllow=/dev/spidev1.0 rw
+DeviceAllow=char-gpiochip rw
+
+[Install]
+WantedBy=multi-user.target

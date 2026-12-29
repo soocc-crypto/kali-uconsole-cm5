@@ -4,5 +4,6 @@
 # Bluetooth-Adapter: leer = eingebautes Bluetooth des CM5 (nicht die AC1200)
 ADAPTER=
 # Name, unter dem das Handy die uConsole findet: leer = „uConsole_xxxx“ (Meshtastic)
-# bzw. „MeshCore-uConsole“ (MeshCore)
+# bzw. „MeshCore-uConsole“ (MeshCore). Bei Reticulum immer „RNode uConsole“, sonst findet
+# die App sie nicht.
 NAME=

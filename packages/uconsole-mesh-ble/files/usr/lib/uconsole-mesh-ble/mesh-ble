@@ -5,6 +5,7 @@
 #
 #   mesh-ble meshtasticd    Meshtastic-App  ⇄ BLE ⇄ meshtasticd (TCP 4403)
 #   mesh-ble zephcore       MeshCore-App    ⇄ BLE ⇄ ZephCore    (TCP 5000)
+#   mesh-ble uconsole-rnode Reticulum-App   ⇄ BLE ⇄ rnode-nomu  (/run/rnode/rnode0)
 #
 # Weder meshtasticd noch ZephCore können unter Linux selbst Bluetooth. Die Brücke meldet
 # sich beim Handy mit denselben BLE-Diensten wie ein echtes Funkgerät (die Apps bleiben
@@ -22,19 +23,26 @@
 #   Nur das Handy sieht sie; ins Mesh sendet meshtasticd weiter „Netz“.
 # - Beide Brücken melden IMMER beide Dienste an (Meshtastic + MeshCore, feste Reihenfolge).
 #   Das iPhone merkt sich bei gekoppelten Geräten die Dienste; so bleibt die Liste gleich,
-#   eine Kopplung gilt für beide Apps. Aktiv ist nur der Dienst des laufenden Knotens.
+#   eine Kopplung gilt für alle Apps. Aktiv ist nur der Dienst des laufenden Knotens.
+# - Reticulum: Für die App ist die uConsole ein RNode (Funkgerät). Er benutzt denselben Dienst wie
+#   MeshCore (Nordic UART), die Daten gehen unverändert als Bytestrom durch. Reticulum-Apps suchen
+#   nach Geräten, deren Name mit „RNode“ beginnt, darum heißt der Adapter solange so.
 #
 # Austausch mit uconsole-config über /run/uconsole-mesh-ble/:
 #   pair     anlegen = Kopplungsfenster öffnen (die Brücke löscht die Datei)
 #   status   Zeilen „SCHLÜSSEL=WERT“: window=open|closed, pin=123456, paired=<Name>, phone=<Name>
 
 import os
+import select
+import signal
 import socket
 import struct
 import sys
+import termios
 import threading
 import time
 import traceback
+import tty
 from pathlib import Path
 
 import dbus
@@ -318,6 +326,22 @@ class MeshCoreProtokoll:
         return rahmen
 
 
+class RNodeProtokoll:
+    """rnode-nomu: KISS-Bytestrom wie an der seriellen Schnittstelle eines RNode, keine Rahmen."""
+    name = "Reticulum"
+    port = "/run/rnode/rnode0"
+    HERZSCHLAG = None
+
+    def __init__(self):
+        self.puffer = bytearray()
+
+    def verpacken(self, daten):
+        return bytes(daten)
+
+    def auspacken(self, neu):
+        return [neu]
+
+
 # ---------------------------------------------------------------------------------------------
 # TCP-Verbindung zum Knoten (eigener Lese-Thread, Rückgaben über GLib in den Hauptthread)
 # ---------------------------------------------------------------------------------------------
@@ -404,6 +428,44 @@ class Knoten:
         return False
 
 
+class RNodeAnschluss:
+    """Verhält sich wie ein Socket, spricht aber mit dem Pseudo-Terminal von rnode-nomu."""
+    def __init__(self, pfad):
+        self.fd = os.open(pfad, os.O_RDWR | os.O_NOCTTY)
+        tty.setraw(self.fd, termios.TCSANOW)
+        self.ende_r, self.ende_w = os.pipe()
+
+    def recv(self, anzahl):
+        bereit, _, _ = select.select([self.fd, self.ende_r], [], [])
+        return b"" if self.ende_r in bereit else os.read(self.fd, anzahl)
+
+    def sendall(self, daten):
+        while daten:
+            daten = daten[os.write(self.fd, daten):]
+
+    def shutdown(self, _):
+        os.write(self.ende_w, b"x")      # weckt den Lese-Thread
+
+    def close(self):
+        os.close(self.fd)
+
+
+class RNode(Knoten):
+    """Knoten, der über das Pseudo-Terminal statt über TCP erreichbar ist."""
+    def verbinden(self):
+        if self.sock:
+            return True
+        try:
+            s = RNodeAnschluss(self.p.port)
+        except (OSError, termios.error) as e:
+            log(f"RNode {self.p.port} nicht erreichbar: {e}")
+            return False
+        self.sock = s
+        threading.Thread(target=self._lesen, args=(s,), daemon=True).start()
+        log(f"Mit dem RNode verbunden ({self.p.port})")
+        return True
+
+
 # ---------------------------------------------------------------------------------------------
 # GATT-Grundgerüst (nach dem BlueZ-Beispiel example-gatt-server)
 # ---------------------------------------------------------------------------------------------
@@ -419,6 +481,7 @@ class FehlerFehlschlag(dbus.exceptions.DBusException):
     _dbus_error_name = "org.bluez.Error.Failed"
 
 
+RNODE = "uconsole-rnode"   # Modus und Name des Dienstes
 BRUECKE = None   # wird in Bruecke.__init__ gesetzt (Zugriffsprüfung der Merkmale)
 
 
@@ -471,6 +534,7 @@ class Merkmal(dbus.service.Object):
         self.flags = flags
         self.wert = b""
         self.meldet = False
+        self.mtu = 23                # kleinste BLE-MTU, die echte kommt mit dem ersten Schreiben
         super().__init__(bus, self.pfad)
         dienst.merkmale.append(self)
 
@@ -526,6 +590,7 @@ class Merkmal(dbus.service.Object):
         if not getattr(self, "erstes_schreiben", False):
             log(f"Handy schreibt {self.uuid[:8]} ({len(value)} Bytes)")
             self.erstes_schreiben = True
+        self.mtu = int(options.get("mtu", 0)) or self.mtu
         try:
             self.schreiben(bytes(value))
         except dbus.exceptions.DBusException:
@@ -651,7 +716,7 @@ class Meshtastic:
 
 
 # ---------------------------------------------------------------------------------------------
-# MeshCore-Dienst (Nordic UART Service)
+# MeshCore- und RNode-Dienst (Nordic UART Service)
 # ---------------------------------------------------------------------------------------------
 NUS_DIENST = "6e400001-b5a3-f393-e0a9-e50e24dcca9e"
 NUS_RX = "6e400002-b5a3-f393-e0a9-e50e24dcca9e"     # App schreibt
@@ -668,7 +733,7 @@ class MeshCore:
         class Rx(Merkmal):
             def schreiben(self, daten):
                 if not b.aktiv:
-                    raise NichtErlaubt(t("MeshCore läuft gerade nicht", "MeshCore is not running"))
+                    raise NichtErlaubt(t("Weder MeshCore noch Reticulum läuft", "Neither MeshCore nor Reticulum is running"))
                 b.b.handy_aktiv()
                 if not b.b.knoten.senden(daten):
                     raise FehlerFehlschlag("node")
@@ -683,7 +748,13 @@ class MeshCore:
         self.tx = Tx(bus, 1, self.dienst, NUS_TX, ["notify"] + LESEN)
 
     def vom_knoten(self, rahmen):
-        self.tx.melden(rahmen)
+        if self.b.modus == RNODE:
+            # Bytestrom: in Stücke teilen, die in eine Benachrichtigung passen (MTU - 3)
+            n = max(20, min(self.rx.mtu - 3, 512))
+            for i in range(0, len(rahmen), n):
+                self.tx.melden(rahmen[i:i + n])
+        else:
+            self.tx.melden(rahmen)
         return False
 
     def zuruecksetzen(self):
@@ -773,10 +844,12 @@ class Bruecke:
             protokoll = MeshtasticProtokoll()
         elif modus == "zephcore":
             protokoll = MeshCoreProtokoll()
+        elif modus == RNODE:
+            protokoll = RNodeProtokoll()
         else:
-            raise SystemExit(f"Unbekannter Modus: {modus} (meshtasticd|zephcore)")
+            raise SystemExit(f"Unbekannter Modus: {modus} (meshtasticd|zephcore|{RNODE})")
 
-        self.knoten = Knoten(protokoll, self._vom_knoten, self._knoten_weg)
+        self.knoten = (RNode if modus == RNODE else Knoten)(protokoll, self._vom_knoten, self._knoten_weg)
         self.adapter_pfad = self.adapter_finden()
         self.adapter = dbus.Interface(self.bus.get_object(BLUEZ, self.adapter_pfad), ADAPTER_IF)
         self.adapter_prop = dbus.Interface(self.bus.get_object(BLUEZ, self.adapter_pfad), DBUS_PROP_IF)
@@ -785,15 +858,16 @@ class Bruecke:
         # aktiv nur der des laufenden Knotens
         self.app = Anwendung(self.bus)
         mt = Meshtastic(self.bus, self, modus == "meshtasticd")
-        mc = MeshCore(self.bus, self, modus == "zephcore")
+        mc = MeshCore(self.bus, self, modus in ("zephcore", RNODE))
         self.app.dienste += [mt.dienst, mc.dienst]
         if modus == "meshtasticd":
             self.dienst = mt
             uuid, name = MT_DIENST, f"uConsole_{self.kurzadresse()}"
         else:
             self.dienst = mc
-            uuid, name = NUS_DIENST, "MeshCore-uConsole"
-        name = einstellungen().get("NAME") or name
+            uuid, name = NUS_DIENST, "RNode uConsole" if modus == RNODE else "MeshCore-uConsole"
+        # NAME gilt nicht für Reticulum: Die Apps erkennen einen RNode nur an diesem Namen
+        name = (einstellungen().get("NAME") if modus != RNODE else "") or name
         self.werbung = Werbung(self.bus, uuid, name, self)
         self.agent = Agent(self.bus, self)
 
@@ -822,6 +896,17 @@ class Bruecke:
                 return False
         eingebaut = [p for p in adapter if not ist_usb(p)]
         return sorted(eingebaut or adapter)[0]
+
+    def adaptername(self, an):
+        """Reticulum: Adapter solange „RNode uConsole“ nennen (ein gekoppeltes iPhone zeigt den Namen
+        des Adapters, nicht den der Werbung). Sonst einen übrig gebliebenen RNode-Namen zurücksetzen."""
+        try:
+            if an:
+                self.adapter_prop.Set(ADAPTER_IF, "Alias", self.werbung.name)
+            elif str(self.adapter_prop.Get(ADAPTER_IF, "Alias")).startswith("RNode"):
+                self.adapter_prop.Set(ADAPTER_IF, "Alias", "")
+        except dbus.exceptions.DBusException as e:
+            log(f"Bluetooth-Name nicht änderbar: {e}")
 
     def kurzadresse(self):
         try:
@@ -1091,13 +1176,14 @@ class Bruecke:
         except dbus.exceptions.DBusException as e:
             raise SystemExit(t(f"Bluetooth lässt sich nicht einschalten (rfkill?): {e}",
                                f"Cannot power on Bluetooth (rfkill?): {e}"))
+        self.adaptername(self.modus == RNODE)
 
         try:
             om = dbus.Interface(self.bus.get_object(BLUEZ, "/"), DBUS_OM_IF)
             for pfad, ifs in list(om.GetManagedObjects().items()):
                 d = ifs.get(DEVICE_IF)
                 if d and str(pfad).startswith(self.adapter_pfad + "/") and bool(d.get("Connected")) and bool(d.get("Paired")):
-                    # Handy hält noch die Verbindung (z. B. nach Wechsel Meshtastic ↔ MeshCore).
+                    # Handy hält noch die Verbindung (z. B. nach dem Wechsel des LoRa-Netzes).
                     # iOS zeigt verbundene Geräte beim Suchen in den Apps nicht an → einmal
                     # trennen, dann findet die App die uConsole neu (ohne neues Koppeln).
                     log(f"Handy noch verbunden: {self.geraetename(pfad)} – trenne einmal, damit die App neu findet")
@@ -1112,9 +1198,13 @@ class Bruecke:
                                      signal_name="PropertiesChanged", bus_name=BLUEZ,
                                      path_keyword="path")
         loop = GLib.MainLoop()
+        self.gescheitert = False
+        # systemd beendet mit SIGTERM: Schleife verlassen, damit unten aufgeräumt wird
+        GLib.unix_signal_add(GLib.PRIORITY_HIGH, signal.SIGTERM, lambda: loop.quit() or False)
 
         def fehler(e):
             log(f"BlueZ lehnt ab: {e}")
+            self.gescheitert = True
             loop.quit()
 
         gatt = dbus.Interface(self.bus.get_object(BLUEZ, self.adapter_pfad), GATT_MANAGER_IF)
@@ -1137,15 +1227,16 @@ class Bruecke:
         except KeyboardInterrupt:
             pass
         finally:
+            self.adaptername(False)
             self.knoten.trennen()
             if self.agent_aktiv:
                 self.fenster_schliessen()
-        return 1
+        return 1 if self.gescheitert else 0
 
 
 def main():
     if len(sys.argv) != 2:
-        print("Benutzung: mesh-ble meshtasticd|zephcore", file=sys.stderr)
+        print(f"Benutzung: mesh-ble meshtasticd|zephcore|{RNODE}", file=sys.stderr)
         return 2
     return Bruecke(sys.argv[1]).starten()
 

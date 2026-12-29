@@ -90,6 +90,8 @@ Liste, die Beschreibung darunter.
                   Handy-App über TCP oder Bluetooth
   MeshCore        LoRa-Mesh mit Meshy als Client, Handy-App über TCP
                   oder Bluetooth
+  Reticulum       LoRa-Netz ohne Internet, NomadNet im Terminal,
+                  Handy-App über TCP oder Bluetooth
   DAB+ radio      Digitalradio mit welle.io über den RTL-SDR
   SDR++Brown      Empfänger für viele Funkdienste – das Werkzeug zum
                   freien Stöbern
@@ -112,20 +114,21 @@ Diese Pakete werden OHNE Recommends installiert.
 
 Es gibt nur einen RTL-SDR. Startest du ein zweites Funkprogramm,
 während eines läuft, wird es abgewiesen und sagt dir, wer den
-Empfänger gerade hat. Dasselbe gilt für den LoRa-Chip: Meshtastic
-ODER MeshCore, nie beide.
+Empfänger gerade hat. Auch den LoRa-Chip gibt es nur einmal: Es läuft
+immer nur eins, Meshtastic, MeshCore oder Reticulum.
 
 
 LORA-MESH
 ---------
-Erscheint nur, wenn Meshtastic oder MeshCore installiert ist.
+Meshtastic, MeshCore und Reticulum, je nachdem, was installiert ist.
 
   * Betrieb
-    Meshtastic, MeshCore oder aus. Der gewählte Knoten läuft
+    Meshtastic, MeshCore, Reticulum oder aus. Der gewählte Knoten läuft
     dauerhaft, auch nach dem Neustart
 
   * Verbindung zum Handy
-    WLAN (TCP im Hotspot) oder Bluetooth
+    WLAN (TCP im Hotspot) oder Bluetooth. Bei Reticulum über
+    Bluetooth ist die uConsole nur das Funkgerät der Handy-App
 
   * Handy
     welcher Hotspot für die WLAN-Verbindung benutzt wird

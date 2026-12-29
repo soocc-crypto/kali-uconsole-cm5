@@ -89,6 +89,8 @@ with the description below it.
                   phone app via TCP or Bluetooth
   MeshCore        LoRa mesh with Meshy as the client, phone app via
                   TCP or Bluetooth
+  Reticulum       LoRa network without internet, NomadNet in a
+                  terminal, phone app via TCP or Bluetooth
   DAB+ radio      digital radio with welle.io through the RTL-SDR
   SDR++Brown      receiver for many services – the tool for just
                   browsing the spectrum
@@ -113,19 +115,21 @@ These packages are installed WITHOUT recommends.
 
 There is only one RTL-SDR. If you start a second radio program while
 one is running, it is refused and tells you who has the receiver.
-The same goes for the LoRa chip: Meshtastic OR MeshCore, never both.
+There is also only one LoRa chip: Meshtastic, MeshCore or Reticulum,
+one at a time.
 
 
 LORA MESH
 ---------
-Only appears if Meshtastic or MeshCore is installed.
+Meshtastic, MeshCore and Reticulum, depending on what is installed.
 
   * Mode
-    Meshtastic, MeshCore or off. The chosen node runs permanently,
+    Meshtastic, MeshCore, Reticulum or off. It runs permanently,
     also after a reboot
 
   * Connection to the phone
-    Wi-Fi (TCP in the hotspot) or Bluetooth
+    Wi-Fi (TCP in the hotspot) or Bluetooth. With Reticulum via
+    Bluetooth the uConsole is only the radio of the phone app
 
   * Phone
     which hotspot is used for the Wi-Fi connection

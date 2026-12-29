@@ -1,0 +1,33 @@
+# Reticulum auf der uConsole. Änderungen wirken nach: sudo systemctl restart uconsole-rnode
+# Reticulum on the uConsole. Changes apply after:     sudo systemctl restart uconsole-rnode
+#
+# Bewusst ohne Internet: nur LoRa und der Zugang für das eigene Handy im Hotspot.
+# (rpc_key ergänzt der Dienst beim Start aus /etc/uconsole-reticulum/rpc.key)
+[reticulum]
+  enable_transport = Yes
+  share_instance = Yes
+  instance_name = uconsole
+
+[logging]
+  loglevel = 4
+
+[interfaces]
+  # Alle Geräte brauchen dieselbe Frequenz, Bandbreite und denselben Spreizfaktor.
+  # 869,4-869,65 MHz: höchstens 500 mW ERP und 10 % Sendezeit je Stunde (hier auf 9 % begrenzt).
+  [[LoRa]]
+    type = RNodeInterface
+    enabled = Yes
+    port = /run/rnode/rnode0
+    frequency = 869463000
+    bandwidth = 125000
+    spreadingfactor = 8
+    codingrate = 5
+    txpower = 22
+    airtime_limit_long = 9
+
+  # Handy-App per WLAN (TCP). Von außen nur im gewählten Handy-Hotspot erreichbar (Firewall).
+  [[Handy]]
+    type = TCPServerInterface
+    enabled = Yes
+    listen_ip = 0.0.0.0
+    listen_port = 4242

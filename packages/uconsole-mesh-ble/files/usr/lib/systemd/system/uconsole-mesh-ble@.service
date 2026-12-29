@@ -1,6 +1,7 @@
 # uconsole-mesh-ble: Bluetooth-Brücke zwischen Handy-App und LoRa-Knoten
 #   uconsole-mesh-ble@meshtasticd.service   Meshtastic-App ⇄ meshtasticd (TCP 4403)
 #   uconsole-mesh-ble@zephcore.service      MeshCore-App   ⇄ ZephCore    (TCP 5000)
+#   uconsole-mesh-ble@uconsole-rnode.service  Reticulum-App ⇄ rnode-nomu (Pseudo-Terminal)
 # Eingeschaltet (enable) in uconsole-config → Software → LoRa-Mesh → Verbindung zum Handy:
 # Bluetooth. Läuft dann immer zusammen mit dem jeweiligen Knoten (WantedBy/BindsTo).
 # Mit dem Meshtastic-Fenster (MUI) läuft meshtasticd.service nicht → Brücke ist dann aus.
