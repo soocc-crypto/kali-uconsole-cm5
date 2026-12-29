@@ -4,10 +4,12 @@
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Warum über die Spannung und nicht über Prozent: der AXP228-Gauge ist träge und zeigt
-# zu lange 100 %. Die KLEMMENSPANNUNG dagegen sackt unter Last sofort ab – so fahren wir
+# Warum über die Spannung: Die KLEMMENSPANNUNG dagegen sackt unter Last sofort ab – so fahren wir
 # unter hoher Last früher herunter (wenn die Absturzgefahr groß ist) und unter leichter
 # Last erst später. Die Hardware schaltet bei ~3,30 V hart ab; wir halten Abstand.
+#
+# Der Akku-Treiber zeigt 0 % genau an der Abschaltschwelle. Schwelle und, wenn der Akku
+# kalibriert ist, seine Entladekurve bekommt er beim Start dieses Dienstes.
 #
 # Schwellen und Takt stehen in /etc/uconsole/battery-monitor.conf.
 
@@ -36,6 +38,14 @@ if [ "${1:-}" = --selftest ]; then
 fi
 
 [ -r "$BAT/voltage_now" ] || { echo "Akku-Pfad $BAT fehlt – Monitor beendet. / Battery path $BAT missing – monitor stopped." >&2; exit 0; }
+
+# Prozentanzeige des Treibers auf Abschaltschwelle und Entladekurve einstellen
+TREIBER=/sys/module/axp20x_battery/parameters
+KURVE=/etc/uconsole/battery-curve
+[ -w "$TREIBER/shutdown_mv" ] && echo "$SHUTDOWN_MV" > "$TREIBER/shutdown_mv"
+if [ -w "$TREIBER/curve" ] && [ -s "$KURVE" ]; then
+    cat "$KURVE" > "$TREIBER/curve" || echo "Entladekurve $KURVE nicht lesbar / discharge curve $KURVE not usable" >&2
+fi
 
 # Systemsprache (der Dienst läuft ohne LANG) → Meldungen Deutsch oder Englisch
 SPRACHE=$(sed -n 's/^LANG=\"\{0,1\}\([a-z][a-z]\).*/\1/p' /etc/default/locale 2>/dev/null | head -1)

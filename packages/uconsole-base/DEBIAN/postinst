@@ -54,6 +54,8 @@ if [ "$1" = configure ]; then
         systemctl daemon-reload || true
         # erst nach daemon-reload (neue/geänderte Unit), restart übernimmt neue Schwellen
         systemctl restart uconsole-battery-monitor.service >/dev/null 2>&1 || true
+        # UPower soll nicht schon bei 2 % abschalten (90-uconsole.conf einlesen)
+        systemctl try-restart upower.service >/dev/null 2>&1 || true
         udevadm control --reload 2>/dev/null || true
         # AC1200-Vorrang (NetworkManager-Einstellung 90-uconsole-ac1200.conf) einlesen
         systemctl reload NetworkManager 2>/dev/null || true

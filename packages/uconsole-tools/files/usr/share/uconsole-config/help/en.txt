@@ -195,7 +195,8 @@ voltage.
     Switch off sleep and set the lowest brightness.
 
   * Apply the measurement
-    works out the real capacity from the log and enters it
+    works out the usable capacity and the discharge curve from the
+    log and enters both. After that the percentage fits your battery
 
   * Warning threshold
     a warning appears from this terminal voltage
@@ -213,7 +214,11 @@ down cleanly at the shutdown threshold -> charge again -> "Apply the
 measurement". Do not let it go to sleep in between, or the load
 becomes uneven and the measurement is off.
 
-Why voltage and not percent: the terminal voltage drops immediately
+The percentage: 100 % is full, at 0 % the uConsole shuts down. It
+shows what is still usable at the present load – less under heavy
+load, and afterwards it slowly rises again.
+
+Why voltage: the terminal voltage drops immediately
 under load – so under heavy load the system shuts down earlier, when
 the risk of a crash is high. That prevents a brownout.
 

@@ -102,8 +102,8 @@ battery_calibrate=Akku kalibrieren (einmal leerfahren)
 battery_apply=Messung übernehmen
 battery_cal_q=Akku jetzt kalibrieren?\n\nDie uConsole fährt den Akku mit geringer, gleichmäßiger Last (unter 1 A) leer und protokolliert dabei. Am Tiefpunkt fährt sie automatisch sauber herunter – das dauert einige Stunden.\n\nVorher VOLL laden und das Ladegerät abziehen. Danach wieder laden und „Messung übernehmen" wählen.
 battery_cal_run=Kalibrierung läuft – der Akku wird leergefahren. Nicht ans Ladegerät hängen. Die uConsole fährt am Ende selbst herunter. Abbrechen mit Strg-C.
-battery_cal_none=Keine Kalibrier-Messung gefunden. Erst „Akku kalibrieren" laufen lassen.
-battery_cal_result=Gemessene Kapazität: %s mAh je Zelle.\n\nÜbernehmen oder anpassen:
+battery_cal_none=Keine vollständige Messung gefunden. Voll laden, Ladegerät abziehen und „Akku kalibrieren" bis zum Herunterfahren laufen lassen.
+battery_cal_result=Gemessene nutzbare Kapazität: %s mAh je Zelle.\n\nÜbernehmen oder anpassen:
 
 # Software → LoRa-Mesh
 software_select=Programme auswählen (installieren/entfernen)

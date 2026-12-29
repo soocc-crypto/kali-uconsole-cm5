@@ -196,8 +196,9 @@ Klemmenspannung.
     mit. Ruhezustand ausschalten und geringste Helligkeit einstellen.
 
   * Messung übernehmen
-    rechnet aus dem Protokoll die echte Kapazität aus und trägt sie
-    ein
+    rechnet aus dem Protokoll die nutzbare Kapazität und die
+    Entladekurve aus und trägt beides ein. Danach passt die
+    Prozentanzeige zu deinem Akku
 
   * Warnschwelle
     ab dieser Klemmenspannung kommt eine Warnung
@@ -215,7 +216,11 @@ Abschaltschwelle sauber herunterfährt -> wieder laden ->
 "Messung übernehmen". Dabei nicht in den Ruhezustand gehen lassen,
 sonst wird die Last ungleich und die Messung krumm.
 
-Warum über die Spannung und nicht über Prozent: Die Klemmenspannung
+Die Prozentanzeige: 100 % ist voll, bei 0 % fährt die uConsole
+herunter. Sie zeigt, was bei der jetzigen Last noch nutzbar ist –
+unter hoher Last also weniger, danach steigt sie langsam wieder.
+
+Warum über die Spannung: Die Klemmenspannung
 sackt unter Last sofort ab – so wird unter hoher Last früher
 heruntergefahren, wenn die Absturzgefahr groß ist. Das verhindert
 einen "Brownout".

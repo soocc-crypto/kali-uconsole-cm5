@@ -102,8 +102,8 @@ battery_calibrate=Calibrate battery (run down once)
 battery_apply=Apply measurement
 battery_cal_q=Calibrate the battery now?\n\nThe uConsole runs the battery down under a low, steady load (under 1 A) and logs it. At the low point it shuts down cleanly on its own – this takes a few hours.\n\nCharge FULL first and unplug the charger. Afterwards charge again and choose "Apply measurement".
 battery_cal_run=Calibration running – the battery is being drained. Do not plug in the charger. The uConsole shuts down on its own at the end. Cancel with Ctrl-C.
-battery_cal_none=No calibration measurement found. Run "Calibrate battery" first.
-battery_cal_result=Measured capacity: %s mAh per cell.\n\nApply or adjust:
+battery_cal_none=No complete measurement found. Charge fully, unplug the charger and let "Calibrate battery" run until the uConsole shuts down.
+battery_cal_result=Measured usable capacity: %s mAh per cell.\n\nApply or adjust:
 
 # Software → LoRa mesh
 software_select=Select programs (install/remove)

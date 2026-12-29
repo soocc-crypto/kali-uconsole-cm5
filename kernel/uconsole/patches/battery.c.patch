@@ -1,19 +1,20 @@
 --- a/drivers/power/supply/axp20x_battery.c
 +++ b/drivers/power/supply/axp20x_battery.c
-@@ -29,10 +29,12 @@
+@@ -29,10 +29,13 @@
  #include <linux/slab.h>
  #include <linux/time.h>
  #include <linux/iio/iio.h>
  #include <linux/iio/consumer.h>
  #include <linux/mfd/axp20x.h>
 +#include <linux/math64.h>    /* div_s64() */
++#include <linux/devm-helpers.h>
 +#include <linux/kernel.h>    /* clamp_t() */
  
  #define AXP20X_PWR_STATUS_BAT_CHARGING	BIT(2)
  #define AXP717_PWR_STATUS_MASK		GENMASK(6, 5)
  #define AXP717_PWR_STATUS_BAT_STANDBY	0
  #define AXP717_PWR_STATUS_BAT_CHRG	1
-@@ -79,19 +81,23 @@
+@@ -79,28 +82,33 @@
  #define AXP717_ITERM_CC_STEP		64000
  
  #define AXP20X_V_OFF_MASK		GENMASK(2, 0)
@@ -38,7 +39,17 @@
  
  struct axp_data {
  	int		ccc_scale;
-@@ -116,14 +122,66 @@ struct axp20x_batt_ps {
+ 	int		ccc_offset;
+ 	unsigned int	ccc_reg;
+ 	unsigned int	ccc_mask;
+ 	bool		has_fg_valid;
++	bool		voltage_gauge;	/* level from voltage and load, see below */
+ 	const struct	power_supply_desc *bat_ps_desc;
+ 	int	(*get_max_voltage)(struct axp20x_batt_ps *batt, int *val);
+ 	int	(*set_max_voltage)(struct axp20x_batt_ps *batt, int val);
+ 	int	(*cfg_iio_chan)(struct platform_device *pdev,
+ 				struct axp20x_batt_ps *axp_batt);
+@@ -116,14 +124,223 @@
  	struct iio_channel *batt_chrg_i;
  	struct iio_channel *batt_dischrg_i;
  	struct iio_channel *batt_v;
@@ -49,6 +60,13 @@
 +	int voltage_now;
  	const struct axp_data	*data;
 -	bool ts_disable;
++	/* Voltage gauge, only written by gauge_work */
++	struct delayed_work gauge_work;
++	int gauge_mpct;		/* smoothed level in 1/1000 %, < 0: none yet */
++	int gauge_load_ma;	/* last discharge current */
++	int gauge_low;		/* samples in a row at the shutdown voltage */
++	int gauge_percent;	/* what userspace sees, < 0: none yet */
++	bool gauge_full;
  };
  
 +/* --------------------------------------------------------------------------
@@ -101,12 +119,162 @@
 +	return 0;
 +}
 +
++/* --------------------------------------------------------------------------
++ * Voltage gauge (AXP22x)
++ *
++ * 100 % = full, 0 % = the uConsole shuts down. uconsole-battery-monitor shuts
++ * down by the terminal voltage, so the level has to follow it as well; the
++ * coulomb counter of the chip knows nothing about that voltage.
++ *
++ * The voltage drop of the load is taken out (V + I * R) before the curve is
++ * read. What can not be used at the present load, because the shutdown voltage
++ * is reached earlier, is taken off: the level is lower under a high load and
++ * comes back when the load is gone.
++ * -------------------------------------------------------------------------- */
++#define GAUGE_POINTS		21	/* one each 5 % */
++#define GAUGE_PERIOD		(10 * HZ)
++#define GAUGE_SMOOTH		8	/* 8 samples = 80 s */
++#define GAUGE_LOW_SAMPLES	2
++#define GAUGE_LOAD_MA		1000	/* until a load was measured */
++#define GAUGE_FULL_MV		4150
++#define GAUGE_FULL_MA		100	/* the chip reports "charging" on with ~40 mA */
++
++/* Rest voltage in mV at 0, 5, ... 100 %, measured on 2 x 18650 */
++static const int gauge_curve_default[GAUGE_POINTS] = {
++	3543, 3578, 3627, 3680, 3724, 3766, 3797,
++	3828, 3851, 3873, 3904, 3938, 3983, 4020,
++	4045, 4056, 4064, 4073, 4091, 4120, 4205,
++};
++
++static int curve[GAUGE_POINTS];
++static int curve_points;
++module_param_array(curve, int, &curve_points, 0644);
++MODULE_PARM_DESC(curve, "rest voltage in mV at 0, 5 ... 100 % (21 values, rising)");
++
++static int shutdown_mv = 3450;
++module_param(shutdown_mv, int, 0644);
++MODULE_PARM_DESC(shutdown_mv, "terminal voltage in mV shown as 0 %");
++
++static int resistance_mohm = 85;
++module_param(resistance_mohm, int, 0644);
++MODULE_PARM_DESC(resistance_mohm, "resistance of cells, contacts and board in mOhm");
++
++/* The curve to use: the parameter when it is complete and rising. */
++static void gauge_get_curve(int *c)
++{
++	bool ok;
++	int i;
++
++	kernel_param_lock(THIS_MODULE);
++	ok = curve_points == GAUGE_POINTS && curve[0] >= 3000 &&
++	     curve[GAUGE_POINTS - 1] <= 4400;
++	for (i = 1; ok && i < GAUGE_POINTS; i++)
++		ok = curve[i] > curve[i - 1];
++	memcpy(c, ok ? curve : gauge_curve_default, sizeof(gauge_curve_default));
++	kernel_param_unlock(THIS_MODULE);
++}
++
++/* Level in 1/1000 % for a rest voltage; below the curve it gets negative. */
++static int gauge_lookup(const int *c, int mv)
++{
++	int i;
++
++	if (mv >= c[GAUGE_POINTS - 1])
++		return 100000;
++	for (i = 1; mv > c[i]; i++)
++		;
++	return (i - 1) * 5000 + (mv - c[i - 1]) * 5000 / (c[i] - c[i - 1]);
++}
++
++/* ma: the current now, + when discharging. load_ma: the load to reckon with. */
++static int gauge_level(const int *c, int mv, int ma, int load_ma)
++{
++	int r = clamp(resistance_mohm, 0, 500);
++	int cut = clamp(shutdown_mv, 3000, 3900);
++	int now = gauge_lookup(c, mv + ma * r / 1000);
++	int end = gauge_lookup(c, cut + load_ma * r / 1000);
++
++	if (end >= 100000)
++		return 0;
++	return clamp((int)div_s64((s64)(now - end) * 100000, 100000 - end),
++		     0, 100000);
++}
++
++static void gauge_sample(struct axp20x_batt_ps *axp20x_batt, int mv, int ma,
++			 bool charging)
++{
++	int c[GAUGE_POINTS];
++	int level, percent;
++
++	gauge_get_curve(c);
++
++	axp20x_batt->gauge_full = ma <= 0 && -ma <= GAUGE_FULL_MA &&
++				  mv >= GAUGE_FULL_MV;
++	if (axp20x_batt->gauge_full) {
++		axp20x_batt->gauge_mpct = 100000;
++		axp20x_batt->gauge_low = 0;
++		WRITE_ONCE(axp20x_batt->gauge_percent, 100);
++		return;
++	}
++
++	if (ma > 0)
++		axp20x_batt->gauge_load_ma = ma;
++
++	level = gauge_level(c, mv, ma, axp20x_batt->gauge_load_ma);
++	if (axp20x_batt->gauge_mpct < 0)
++		axp20x_batt->gauge_mpct = level;
++	else
++		axp20x_batt->gauge_mpct +=
++			(level - axp20x_batt->gauge_mpct) / GAUGE_SMOOTH;
++
++	/* 0 % only when the shutdown voltage is really reached, then at once */
++	if (ma > 0 && mv <= shutdown_mv)
++		axp20x_batt->gauge_low++;
++	else
++		axp20x_batt->gauge_low = 0;
++
++	if (axp20x_batt->gauge_low >= GAUGE_LOW_SAMPLES) {
++		axp20x_batt->gauge_mpct = 0;
++		percent = 0;
++	} else {
++		percent = clamp(DIV_ROUND_UP(axp20x_batt->gauge_mpct, 1000), 1,
++				charging ? 99 : 100);
++	}
++	WRITE_ONCE(axp20x_batt->gauge_percent, percent);
++}
++
++static void gauge_work_fn(struct work_struct *work)
++{
++	struct axp20x_batt_ps *axp20x_batt =
++		container_of(to_delayed_work(work), struct axp20x_batt_ps, gauge_work);
++	int old = axp20x_batt->gauge_percent;
++	bool old_full = axp20x_batt->gauge_full;
++	unsigned int present, input;
++	s64 uv, ua;
++
++	if (!regmap_read(axp20x_batt->regmap, AXP20X_PWR_OP_MODE, &present) &&
++	    (present & AXP20X_PWR_OP_BATT_PRESENT) &&
++	    !regmap_read(axp20x_batt->regmap, AXP20X_PWR_INPUT_STATUS, &input) &&
++	    !axp_read_batt_voltage_uV(axp20x_batt, &uv) &&
++	    !axp_read_batt_current_uA(axp20x_batt, &ua) && uv > 0) {
++		gauge_sample(axp20x_batt, (int)div_s64(uv, 1000),
++			     -(int)div_s64(ua, 1000),
++			     input & AXP20X_PWR_STATUS_BAT_CHARGING);
++		if (axp20x_batt->gauge_percent != old ||
++		    axp20x_batt->gauge_full != old_full)
++			power_supply_changed(axp20x_batt->batt);
++	}
++
++	queue_delayed_work(system_freezable_wq, &axp20x_batt->gauge_work,
++			   GAUGE_PERIOD);
++}
++
  static int axp20x_battery_get_max_voltage(struct axp20x_batt_ps *axp20x_batt,
  					  int *val)
  {
  	int ret, reg;
  
-@@ -277,10 +335,11 @@ static int axp20x_battery_get_prop(struct power_supply *psy,
+@@ -277,10 +494,11 @@
  				   enum power_supply_property psp,
  				   union power_supply_propval *val)
  {
@@ -118,7 +286,40 @@
  	case POWER_SUPPLY_PROP_PRESENT:
  	case POWER_SUPPLY_PROP_ONLINE:
  		ret = regmap_read(axp20x_batt->regmap, AXP20X_PWR_OP_MODE,
-@@ -350,27 +409,20 @@ static int axp20x_battery_get_prop(struct power_supply *psy,
+@@ -290,10 +508,16 @@
+ 
+ 		val->intval = !!(reg & AXP20X_PWR_OP_BATT_PRESENT);
+ 		break;
+ 
+ 	case POWER_SUPPLY_PROP_STATUS:
++		if (axp20x_batt->data->voltage_gauge &&
++		    READ_ONCE(axp20x_batt->gauge_full)) {
++			val->intval = POWER_SUPPLY_STATUS_FULL;
++			break;
++		}
++
+ 		ret = regmap_read(axp20x_batt->regmap, AXP20X_PWR_INPUT_STATUS,
+ 				  &reg);
+ 		if (ret)
+ 			return ret;
+ 
+@@ -310,10 +534,15 @@
+ 		if (val1) {
+ 			val->intval = POWER_SUPPLY_STATUS_DISCHARGING;
+ 			return 0;
+ 		}
+ 
++		if (axp20x_batt->data->voltage_gauge) {
++			val->intval = POWER_SUPPLY_STATUS_NOT_CHARGING;
++			return 0;
++		}
++
+ 		ret = regmap_read(axp20x_batt->regmap, AXP20X_FG_RES, &val1);
+ 		if (ret)
+ 			return ret;
+ 
+ 		/*
+@@ -350,27 +579,20 @@
  	case POWER_SUPPLY_PROP_CONSTANT_CHARGE_CURRENT_MAX:
  		val->intval = axp20x_batt->max_ccc;
  		break;
@@ -153,7 +354,23 @@
  	case POWER_SUPPLY_PROP_CAPACITY:
  		/* When no battery is present, return capacity is 100% */
  		ret = regmap_read(axp20x_batt->regmap, AXP20X_PWR_OP_MODE,
-@@ -408,16 +460,103 @@ static int axp20x_battery_get_prop(struct power_supply *psy,
+@@ -381,10 +603,15 @@
+ 		if (!(reg & AXP20X_PWR_OP_BATT_PRESENT)) {
+ 			val->intval = 100;
+ 			return 0;
+ 		}
+ 
++		if (axp20x_batt->data->voltage_gauge) {
++			val->intval = READ_ONCE(axp20x_batt->gauge_percent);
++			return val->intval < 0 ? -ENODATA : 0;
++		}
++
+ 		ret = regmap_read(axp20x_batt->regmap, AXP20X_FG_RES, &reg);
+ 		if (ret)
+ 			return ret;
+ 
+ 		if (axp20x_batt->data->has_fg_valid && !(reg & AXP22X_FG_VALID))
+@@ -408,16 +635,111 @@
  
  		val->intval = 2600000 + 100000 * (reg & AXP20X_V_OFF_MASK);
  		break;
@@ -181,9 +398,9 @@
 +		/* When no battery is present, return 0 */
 +		ret = regmap_read(axp20x_batt->regmap, AXP20X_PWR_OP_MODE,
 +				  &reg);
-+		if (ret)
-+			return ret;
-+
+ 		if (ret)
+ 			return ret;
+ 
 +		if (!(reg & AXP20X_PWR_OP_BATT_PRESENT)) {
 +			val->intval = 0;
 +			return 0;
@@ -200,10 +417,18 @@
 +			return 0;
 +		}
 +
++		if (axp20x_batt->data->voltage_gauge) {
++			val1 = READ_ONCE(axp20x_batt->gauge_percent);
++			if (val1 < 0)
++				return -ENODATA;
++			val->intval = div_s64((s64)axp20x_batt->energy_full_design * val1, 100);
++			return 0;
++		}
++
 +		ret = regmap_read(axp20x_batt->regmap, AXP20X_FG_RES, &reg);
- 		if (ret)
- 			return ret;
- 
++		if (ret)
++			return ret;
++
 +		if (axp20x_batt->data->has_fg_valid && !(reg & AXP22X_FG_VALID))
 +			return -EINVAL;
 +
@@ -260,7 +485,7 @@
  	default:
  		return -EINVAL;
  	}
-@@ -769,18 +908,54 @@ static int axp717_set_voltage_min_design(struct axp20x_batt_ps *axp_batt,
+@@ -769,18 +1091,54 @@
  static int axp20x_battery_set_prop(struct power_supply *psy,
  				   enum power_supply_property psp,
  				   const union power_supply_propval *val)
@@ -316,7 +541,7 @@
  							  val->intval);
  	case POWER_SUPPLY_PROP_CONSTANT_CHARGE_CURRENT_MAX:
  		return axp20x_set_max_constant_charge_current(axp20x_batt,
-@@ -848,10 +1023,15 @@ static enum power_supply_property axp20x_battery_props[] = {
+@@ -848,10 +1206,15 @@
  	POWER_SUPPLY_PROP_CONSTANT_CHARGE_CURRENT_MAX,
  	POWER_SUPPLY_PROP_HEALTH,
  	POWER_SUPPLY_PROP_VOLTAGE_MAX,
@@ -332,7 +557,7 @@
  static enum power_supply_property axp717_battery_props[] = {
  	POWER_SUPPLY_PROP_PRESENT,
  	POWER_SUPPLY_PROP_ONLINE,
-@@ -871,11 +1051,12 @@ static int axp20x_battery_prop_writeable(struct power_supply *psy,
+@@ -871,11 +1234,12 @@
  {
  	return psp == POWER_SUPPLY_PROP_STATUS ||
  	       psp == POWER_SUPPLY_PROP_VOLTAGE_MIN ||
@@ -346,7 +571,7 @@
  static int axp717_battery_prop_writeable(struct power_supply *psy,
  					 enum power_supply_property psp)
  {
-@@ -985,28 +1166,10 @@ static void axp717_set_battery_info(struct platform_device *pdev,
+@@ -985,28 +1349,10 @@
  	int vmin = info->voltage_min_design_uv;
  	int vmax = info->voltage_max_design_uv;
  	int ccc = info->constant_charge_current_max_ua;
@@ -375,7 +600,104 @@
  			"couldn't set voltage_min_design\n");
  
  	if (vmax > 0 && axp717_battery_set_max_voltage(axp_batt, vmax))
-@@ -1126,21 +1289,150 @@ static int axp20x_power_probe(struct platform_device *pdev)
+@@ -1038,10 +1384,11 @@
+ 	.ccc_scale = 150000,
+ 	.ccc_offset = 300000,
+ 	.ccc_reg = AXP20X_CHRG_CTRL1,
+ 	.ccc_mask = AXP20X_CHRG_CTRL1_TGT_CURR,
+ 	.has_fg_valid = true,
++	.voltage_gauge = true,
+ 	.bat_ps_desc = &axp209_batt_ps_desc,
+ 	.get_max_voltage = axp22x_battery_get_max_voltage,
+ 	.set_max_voltage = axp22x_battery_set_max_voltage,
+ 	.cfg_iio_chan = axp209_bat_cfg_iio_channels,
+ 	.set_bat_info = axp209_set_battery_info,
+@@ -1087,10 +1434,71 @@
+ 		.data = (void *)&axp813_data,
+ 	}, { /* sentinel */ },
+ };
+ MODULE_DEVICE_TABLE(of, axp20x_battery_ps_id);
+ 
++/* Read the design capacity from the chip itself, not from the regmap cache. */
++static int axp22x_read_design_capacity(struct axp20x_batt_ps *axp20x_batt,
++				       unsigned int *raw)
++{
++	unsigned int hi, lo;
++	int ret;
++
++	ret = regcache_drop_region(axp20x_batt->regmap, AXP288_FG_DES_CAP1_REG,
++				   AXP288_FG_DES_CAP0_REG);
++	if (ret)
++		return ret;
++
++	ret = regmap_read(axp20x_batt->regmap, AXP288_FG_DES_CAP1_REG, &hi);
++	if (ret)
++		return ret;
++
++	ret = regmap_read(axp20x_batt->regmap, AXP288_FG_DES_CAP0_REG, &lo);
++	if (ret)
++		return ret;
++
++	*raw = (hi << 8) | lo;
++	return 0;
++}
++
++/*
++ * Design capacity: 15 bits in steps of 1456 uAh, BIT(15) = "configured".
++ * The chip takes over the high byte (0xe0) only when the low byte (0xe1) is
++ * written after it. So always write both, high byte first, and never skip
++ * one of them because it looks unchanged (no regmap_update_bits() here).
++ */
++static void axp22x_program_design_capacity(struct axp20x_batt_ps *axp20x_batt,
++					   int uah)
++{
++	unsigned int want = BIT(15) | (uah / 1456);
++	unsigned int have = 0;
++	int ret;
++
++	ret = axp22x_read_design_capacity(axp20x_batt, &have);
++	if (!ret && have != want) {
++		ret = regmap_write(axp20x_batt->regmap, AXP288_FG_DES_CAP1_REG,
++				   want >> 8);
++		if (!ret)
++			ret = regmap_write(axp20x_batt->regmap,
++					   AXP288_FG_DES_CAP0_REG, want & 0xff);
++		if (!ret)
++			ret = axp22x_read_design_capacity(axp20x_batt, &have);
++	}
++
++	if (ret)
++		dev_err(axp20x_batt->dev,
++			"failed to program design capacity: %d\n", ret);
++	else if (have != want)
++		dev_err(axp20x_batt->dev,
++			"design capacity not accepted: wanted 0x%04x, chip has 0x%04x\n",
++			want, have);
++	else
++		dev_info(axp20x_batt->dev,
++			 "design capacity in chip: %u uAh (raw=0x%04x)\n",
++			 (have & 0x7fff) * 1456, have);
++}
++
+ static int axp20x_power_probe(struct platform_device *pdev)
+ {
+ 	struct axp20x_batt_ps *axp20x_batt;
+ 	struct power_supply_config psy_cfg = {};
+ 	struct power_supply_battery_info *info;
+@@ -1117,30 +1525,133 @@
+ 
+ 	ret = axp20x_batt->data->cfg_iio_chan(pdev, axp20x_batt);
+ 	if (ret)
+ 		return ret;
+ 
++	axp20x_batt->gauge_mpct = -1;
++	axp20x_batt->gauge_percent = -1;
++	axp20x_batt->gauge_load_ma = GAUGE_LOAD_MA;
++
+ 	axp20x_batt->batt = devm_power_supply_register(&pdev->dev,
+ 						       axp20x_batt->data->bat_ps_desc,
+ 						       &psy_cfg);
+ 	if (IS_ERR(axp20x_batt->batt)) {
  		dev_err(&pdev->dev, "failed to register power supply: %ld\n",
  			PTR_ERR(axp20x_batt->batt));
  		return PTR_ERR(axp20x_batt->batt);
@@ -468,51 +790,13 @@
 +		}
 +	}
 +
-+	/* -------------- Program PMIC designed capacity --------------
-+	 * AXP288 encoding: raw = uAh / 1456.
-+	 * - low byte -> AXP288_FG_DES_CAP0_REG
-+	 * - high byte -> AXP288_FG_DES_CAP1_REG with BIT(7) set
-+	 * This helps the internal fuel gauge estimation.
-+	 */
-+	if (info->charge_full_design_uah > 0) {
-+		u16 raw = (u16)(info->charge_full_design_uah / 1456);
-+		int ret0, ret1;
-+
-+		ret0 = regmap_update_bits(axp20x_batt->regmap,
-+					  AXP288_FG_DES_CAP0_REG, 0xff,
-+					  raw & 0xff);
-+		ret1 = regmap_update_bits(axp20x_batt->regmap,
-+					  AXP288_FG_DES_CAP1_REG, 0xff,
-+					  BIT(7) | ((raw >> 8) & 0xff));
-+
-+		if (!ret0 && !ret1) {
-+			unsigned int lo = 0, hi = 0;
-+			u16 rb = 0;
-+			u32 confirmed_uah = 0;
-+
-+			if (!regmap_read(axp20x_batt->regmap,
-+					 AXP288_FG_DES_CAP0_REG, &lo) &&
-+			    !regmap_read(axp20x_batt->regmap,
-+					 AXP288_FG_DES_CAP1_REG, &hi)) {
-+				rb = ((hi & 0x7f) << 8) | (lo & 0xff);
-+				confirmed_uah = (u32)rb * 1456U;
-+				dev_info(axp20x_batt->dev,
-+					 "AXP20x: programmed design capacity %u uAh (raw=0x%03x)\n",
-+					 confirmed_uah, rb);
-+			} else {
-+				dev_info(axp20x_batt->dev,
-+					 "AXP20x: programmed design capacity %d uAh\n",
-+					 info->charge_full_design_uah);
-+			}
-+		} else {
-+			dev_err(axp20x_batt->dev,
-+				"AXP20x: failed to program design capacity (%d,%d)\n",
-+				ret0, ret1);
-+		}
-+	} else {
++	/* Program the design capacity: the PMIC gauge counts with it */
++	if (info->charge_full_design_uah > 0)
++		axp22x_program_design_capacity(axp20x_batt,
++					       info->charge_full_design_uah);
++	else
 +		dev_warn(axp20x_batt->dev,
 +			 "charge_full_design_uah not provided; PMIC design capacity not programmed\n");
-+	}
 +
 +	/* Apply (possibly adjusted) battery info to the power_supply and release it */
 +	axp20x_batt->data->set_bat_info(pdev, axp20x_batt, info);
@@ -526,6 +810,14 @@
 +	regmap_update_bits(axp20x_batt->regmap, AXP20X_CHRG_CTRL2,      0x30, 0x20);
 +	regmap_update_bits(axp20x_batt->regmap, AXP20X_PEK_KEY,         0x0f, 0x0b);
 +	regmap_update_bits(axp20x_batt->regmap, AXP20X_GPIO0_CTRL,      0x07, 0x00);
++
++	if (axp20x_batt->data->voltage_gauge) {
++		ret = devm_delayed_work_autocancel(dev, &axp20x_batt->gauge_work,
++						   gauge_work_fn);
++		if (ret)
++			return ret;
++		queue_delayed_work(system_freezable_wq, &axp20x_batt->gauge_work, 0);
++	}
 +
  	return 0;
  }

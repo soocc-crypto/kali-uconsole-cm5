@@ -778,7 +778,7 @@ akku() {   # Kapazität je Zelle, Spannungsschwellen für Warnung/Abschaltung
             while true; do
                 wert=$(wt --inputbox "$(tf battery_cal_result "$wert")" 12 $M "$wert") || break
                 akku_gueltig "$wert" || { nachricht "$(tf battery_invalid "$AKKU_MIN_MAH" "$AKKU_MAX_MAH")" 8; continue; }
-                akku_setzen "$wert" || { nachricht "$(t battery_failed)" 8; break; }
+                { akku_setzen "$wert" && /usr/lib/uconsole/uconsole-akku-kalibrierung kurve; } || { nachricht "$(t battery_failed)" 8; break; }
                 frage "$(t battery_done)\n\n$(t kernel_reboot)" 10 && systemctl reboot
                 break
             done ;;
@@ -795,6 +795,7 @@ akku() {   # Kapazität je Zelle, Spannungsschwellen für Warnung/Abschaltung
                 break
             done ;;
           standard)
+            rm -f /etc/uconsole/battery-curve
             akku_setzen standard && { frage "$(t battery_done)\n\n$(t kernel_reboot)" 10 && systemctl reboot; } || nachricht "$(t battery_failed)" 8 ;;
         esac
     done

@@ -157,20 +157,13 @@ def netz_an():
     return False
 
 
-# Ruhespannung → Prozent wie in der Meshtastic-Firmware (LiPo, 100 % … 0 % in 10er-Schritten)
-OCV_MV = [4190, 4050, 3990, 3890, 3800, 3720, 3630, 3530, 3420, 3300, 3100]
-
-
-def akku_prozent(mv):
-    if mv >= OCV_MV[0]:
-        return 100
-    if mv <= OCV_MV[-1]:
-        return 0
-    for i in range(len(OCV_MV) - 1):
-        oben, unten = OCV_MV[i], OCV_MV[i + 1]
-        if unten <= mv <= oben:
-            return round(100 - 10 * i - 10 * (oben - mv) / (oben - unten))
-    return 0
+def akku_prozent():
+    """Prozent wie in der Akkuanzeige der uConsole: 0 % = sie fährt herunter."""
+    ordner = akku_ordner()
+    try:
+        return max(0, min(100, int((ordner / "capacity").read_text().strip())))
+    except (AttributeError, OSError, ValueError):
+        return None
 
 
 def akku_millivolt():
@@ -212,9 +205,10 @@ class MeshtasticProtokoll:
     def akku_werte(self):
         """(Prozent, Volt) für die App; Prozent 101 = am Netzteil (wie die Firmware)."""
         mv = akku_millivolt()
-        if not mv:
+        prozent = 101 if netz_an() else akku_prozent()
+        if not mv or prozent is None:
             return None
-        return (101 if netz_an() else akku_prozent(mv)), mv / 1000.0
+        return prozent, mv / 1000.0
 
     def anpassen(self, rahmen):
         """meshtasticd kennt den Akku der uConsole nicht und meldet „Netz“. Akkuwerte des
