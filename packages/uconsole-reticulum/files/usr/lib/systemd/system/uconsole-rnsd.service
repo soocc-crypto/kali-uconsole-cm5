@@ -15,7 +15,7 @@ SupplementaryGroups=dialout
 StateDirectory=uconsole-reticulum
 StateDirectoryMode=0700
 Environment=PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
-ExecStartPre=+/usr/lib/uconsole-reticulum/prepare /var/lib/uconsole-reticulum
+ExecStartPre=/usr/lib/uconsole-reticulum/prepare /var/lib/uconsole-reticulum
 ExecStartPre=+/usr/lib/uconsole-reticulum/firewall start
 ExecStart=/usr/bin/rnsd --config /var/lib/uconsole-reticulum
 ExecStopPost=+/usr/lib/uconsole-reticulum/firewall stop

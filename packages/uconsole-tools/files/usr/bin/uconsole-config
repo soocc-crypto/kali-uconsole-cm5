@@ -267,6 +267,7 @@ lora_alles_aus() {
 meshtastic_einschalten() {
     kopf "$(t lora_starting)"
     lora_alles_aus
+    bruecken_abgleichen
     systemctl enable --now meshtasticd.service >/dev/null 2>&1
     sleep 5
     # Beim allerersten Einschalten das GPS im Knoten einschalten: meshtasticd erkennt das GPS an
@@ -289,6 +290,7 @@ meshtastic_einschalten() {
 meshcore_einschalten() {
     kopf "$(t lora_mc_starting)"
     lora_alles_aus
+    bruecken_abgleichen
     systemctl enable --now zephcore.service >/dev/null 2>&1
     sleep 3
     if systemctl -q is-active zephcore.service; then
@@ -312,6 +314,7 @@ reticulum_dienst_einstellen() {   # wlan | bluetooth
 reticulum_einschalten() {
     kopf "$(t lora_rt_starting)"
     lora_alles_aus
+    bruecken_abgleichen
     systemctl enable --now uconsole-rnode.service >/dev/null 2>&1
     reticulum_dienst_einstellen "$(handy_verbindung)"
     sleep 5
@@ -378,6 +381,14 @@ handy_verbindung() {   # wlan | bluetooth
         systemctl -q is-enabled "$d" 2>/dev/null && { echo bluetooth; return; }
     done
     echo wlan
+}
+
+# Bluetooth gilt für alle Knoten, auch für einen, der erst nach der Auswahl installiert wurde
+bruecken_abgleichen() {
+    [ "$(handy_verbindung)" = bluetooth ] || return 0
+    local dienste=()
+    mapfile -t dienste < <(ble_dienste)
+    systemctl enable "${dienste[@]}" >/dev/null 2>&1
 }
 
 verbindung_text() {

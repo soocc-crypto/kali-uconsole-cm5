@@ -1,6 +1,8 @@
 #!/bin/sh
 # prepare ORDNER – Einstellungen für rnsd bereitlegen: /etc/uconsole-reticulum/config plus
 # Abfrageschlüssel (rpc_key). Wartet auf den RNode (max. 10 s).
+# Läuft als Benutzer des Dienstes (Gruppe dialout), nicht als root: systemd blendet den Ordner mit
+# umgesetzten Kennungen ein, darin scheitert chgrp („Wert ist zu groß für den definierten Datentyp“).
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -e
@@ -8,11 +10,11 @@ QUELLE=${UCONSOLE_RETICULUM_ETC:-/etc/uconsole-reticulum}
 ziel=$1
 key=$(cat "$QUELLE/rpc.key")
 [ -n "$key" ] || { echo "Schlüssel fehlt: $QUELLE/rpc.key" >&2; exit 1; }
-umask 027
+umask 077
+rm -f "$ziel/config.neu"
 sed "/^[[:space:]]*rpc_key[[:space:]]*=/d; s/^\[reticulum\][[:space:]]*\$/[reticulum]\n  rpc_key = $key/" "$QUELLE/config" > "$ziel/config.neu"
 grep -q '^  rpc_key = ' "$ziel/config.neu" || { echo "Abschnitt [reticulum] fehlt in $QUELLE/config" >&2; exit 1; }
-chgrp dialout "$ziel/config.neu"
-mv "$ziel/config.neu" "$ziel/config"
+mv -f "$ziel/config.neu" "$ziel/config"
 for _ in $(seq 20); do [ -e /run/rnode/rnode0 ] && exit 0; sleep 0.5; done
 echo "RNode /run/rnode/rnode0 fehlt" >&2
 exit 1

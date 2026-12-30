@@ -14,6 +14,8 @@ t() { case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in de*) printf '%s' "$1" ;; *) p
 fehler() {
     echo "uconsole-reticulum: $1" >&2
     command -v notify-send >/dev/null && notify-send -i dialog-error Reticulum "$1"
+    # Fenster offen lassen, sonst verschwindet die Meldung mit dem Terminal
+    if [ -t 0 ]; then printf '%s ' "$(t "Enter schließt das Fenster." "Press Enter to close.")"; read -r _; fi
     exit 1
 }
 
