@@ -1,0 +1,19 @@
+#!/bin/sh
+# warten PID – kehrt zurück, sobald rnsd (PID) die gemeinsame Reticulum-Instanz „uconsole“ anbietet.
+# Fragt ein anderes Programm (z. B. rnstatus) genau beim Start, belegt es den Platz kurz selbst;
+# rnsd hängt sich dann nur an und bleibt ohne Funk. Dann schlägt der Start fehl und systemd wiederholt ihn.
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+pid=$1
+for _ in $(seq 75); do
+    # Spalte 4 = 00010000: Socket nimmt Verbindungen an; Spalte 7 = Inode
+    for inode in $(awk '$4 == "00010000" && $8 == "@rns/uconsole" { print $7 }' /proc/net/unix); do
+        for fd in /proc/"$pid"/fd/*; do
+            [ "$(readlink "$fd" 2>/dev/null)" = "socket:[$inode]" ] && exit 0
+        done
+    done
+    [ -d /proc/"$pid" ] || break
+    sleep 0.2
+done
+echo "rnsd bietet die Instanz „uconsole“ nicht an – ein anderes Reticulum-Programm war schneller" >&2
+exit 1
