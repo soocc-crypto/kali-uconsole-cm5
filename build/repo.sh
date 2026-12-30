@@ -309,6 +309,18 @@ for s in "${SUITEN[@]}"; do
 done
 
 # --- hochladen ----------------------------------------------------------------------------------
+# GitHub bricht eine laufende Veröffentlichung ab, sobald die nächste kommt („cancelled“ in Actions,
+# z. B. bei „alles freigeben“). Darum vorher warten, bis die vorige durch ist, höchstens 5 Minuten.
+pages_laeuft() {
+    gh api "repos/$GH_REPO/actions/runs?branch=gh-pages&per_page=10" \
+        --jq '.workflow_runs[] | select(.name == "pages build and deployment" and .status != "completed") | .id' 2>/dev/null | grep -q .
+}
+pages_abwarten() {
+    pages_laeuft || return 0
+    info "Warte, bis GitHub die vorige Veröffentlichung fertig hat"
+    for _ in $(seq 60); do sleep 5; pages_laeuft || return 0; done
+    warnung "GitHub veröffentlicht nach 5 Minuten noch – lade trotzdem hoch"
+}
 git add -A
 if git diff --cached --quiet; then
     info "Keine Änderungen"
@@ -318,6 +330,7 @@ else
     # „./build/repo.sh platten“ für ab und zu.
     git -c user.name=soocc-crypto -c user.email=soocc-crypto@users.noreply.github.com \
         commit -q -m "Paketquelle ($(date -u +%Y-%m-%dT%H:%MZ))"
+    pages_abwarten
     if ! git push -q origin gh-pages; then
         # Fernstand hat sich bewegt (z. B. Actions schrieb rpi-imager.json): neu aufsetzen und
         # den eigenen Commit obendrauf legen, dann erneut pushen.
