@@ -1,6 +1,6 @@
 #!/bin/sh
 # uconsole-reticulum: Reticulum auf der uConsole bedienen (Startmenü-Eintrag „Reticulum“).
-# Startet den RNode (LoRa an) und Reticulum, öffnet NomadNet im Terminal und schaltet beim
+# Startet den RNode (LoRa an) und Reticulum, öffnet MeshChatX und schaltet beim
 # Schließen alles wieder ab, was in uconsole-config nicht dauerhaft eingeschaltet ist.
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
@@ -27,27 +27,46 @@ aus() {   # Dienst beenden, außer er läuft dauerhaft; beim Abmelden wiederhole
     done
 }
 # Dauerhaft heißt: der RNode ist eingeschaltet. Nur dann darf auch rnsd weiterlaufen.
+# Stürzt das Fenster ab, bleibt sein Hintergrundprogramm sonst liegen und stört den nächsten Start.
+reste_weg() { pkill -u "$(id -u)" -f '^/opt/meshchatx/bin/python3 /usr/lib/uconsole-reticulum/meshchatx-backend' 2>/dev/null; }
 aufraeumen() {
+    reste_weg
     if systemctl -q is-enabled "$RNODE" 2>/dev/null; then aus "$RNSD"
     else systemctl stop "$RNSD" 2>/dev/null; aus "$RNODE"; fi
 }
 
+# Läuft es schon, nur das offene Fenster nach vorn holen: Dieser zweite Aufruf darf den Dienst
+# beim Beenden nicht abschalten.
+daten=${XDG_DATA_HOME:-$HOME/.local/share}/uconsole-reticulum
+ordner=${XDG_CONFIG_HOME:-$HOME/.config}/uconsole-reticulum
+fenster() {
+    MESHCHATX_BACKEND_EXE=/usr/lib/uconsole-reticulum/meshchatx-backend MESHCHATX_UPDATE_DISABLED=1 \
+        /opt/meshchatx/meshchatx-desktop --reticulum-config-dir "$ordner" --storage-dir "$daten" "$@" 9>&-
+}
+mkdir -p "$daten" "$ordner" && chmod 700 "$daten" "$ordner"
+exec 9>"${XDG_RUNTIME_DIR:-$daten}/uconsole-reticulum.lock"
+if ! flock -n 9; then
+    # noch kein Fenster da: der erste Aufruf startet gerade
+    pgrep -u "$(id -u)" -f '^/opt/meshchatx/meshchatx-desktop' >/dev/null && fenster "$@"
+    exit 0
+fi
+
 [ -r "$KEY" ] || fehler "$(t "Kein Zugriff auf $KEY – Benutzer in der Gruppe dialout?" "Cannot read $KEY – is the user in group dialout?")"
 
+reste_weg
 trap aufraeumen EXIT
 trap 'exit 0' HUP INT TERM
 
-echo "$(t "Reticulum wird gestartet …" "Starting Reticulum …")"
+text=$(t "Reticulum wird gestartet …" "Starting Reticulum …"); echo "$text"
+command -v notify-send >/dev/null && notify-send -t 8000 -i network-wireless Reticulum "$text"
 # getrennt starten: rnsd löst eine laufende Bluetooth-Brücke ab, sobald der RNode da ist
 systemctl start "$RNODE" || fehler "$(t "RNode startet nicht (journalctl -u $RNODE)." "RNode does not start (journalctl -u $RNODE).")"
 systemctl start "$RNSD"  || fehler "$(t "Reticulum startet nicht (journalctl -u $RNSD)." "Reticulum does not start (journalctl -u $RNSD).")"
 
 # Einstellungen für Programme dieses Benutzers: nutzen den laufenden Dienst, keine eigenen Netze
-ordner=${XDG_CONFIG_HOME:-$HOME/.config}/uconsole-reticulum
-mkdir -p "$ordner" && chmod 700 "$ordner"
 (umask 077; printf '[reticulum]\n  share_instance = Yes\n  instance_name = uconsole\n  rpc_key = %s\n\n[interfaces]\n' "$(cat "$KEY")" > "$ordner/config")
 
-# Erst öffnen, wenn der Dienst antwortet – sonst liefe NomadNet ohne Funk
+# Erst öffnen, wenn der Dienst antwortet – sonst liefe das Programm ohne Funk
 bereit=""
 for _ in $(seq 20); do
     rnstatus --config "$ordner" 2>/dev/null | grep -q 'RNodeInterface' && { bereit=1; break; }
@@ -55,5 +74,8 @@ for _ in $(seq 20); do
 done
 [ -n "$bereit" ] || fehler "$(t "Reticulum antwortet nicht (journalctl -u $RNSD)." "Reticulum does not respond (journalctl -u $RNSD).")"
 
-nomadnet --rnsconfig "$ordner" "$@"
+# Schließen heißt beenden, sonst bliebe das LoRa an. Im Programm änderbar.
+[ -e "$daten/desktop-close-settings.json" ] \
+    || printf '{"closeBehavior":"quit","trayEnabled":false}\n' > "$daten/desktop-close-settings.json"
+fenster "$@"
 exit 0

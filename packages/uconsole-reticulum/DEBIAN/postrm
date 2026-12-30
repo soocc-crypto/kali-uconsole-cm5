@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 if [ "$1" = purge ]; then
-    # Identität und Wege des Knotens nur beim Purge löschen (NomadNet: ~/.nomadnetwork bleibt)
+    # Identität und Wege des Knotens nur beim Purge löschen (MeshChatX: ~/.local/share/uconsole-reticulum bleibt)
     rm -rf /var/lib/uconsole-reticulum /var/lib/private/uconsole-reticulum /etc/uconsole-reticulum
 fi
 if [ -d /run/systemd/system ]; then systemctl daemon-reload || true; fi

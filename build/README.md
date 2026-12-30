@@ -29,9 +29,10 @@ Release-Tag für arm64, mit unserer Funkchip-Voreinstellung `config/zephcore/uco
 (SX1262 der AIO V2) → `out/zephcore/zephcore_*_arm64.deb`. Der erste Lauf lädt Zephyr (einige GB) nach
 `cache/zephcore/`. `repo.sh dev` nimmt das Paket mit.
 
-Reticulum: `./build/reticulum.sh` packt Reticulum, LXMF und NomadNet unverändert aus Git-Tags (reines Python),
-`./build/rnode-nomu.sh` übernimmt das arm64-Paket von rnode-nomu (SX1262 als RNode) aus dem festen Release.
-Beide ohne Container, `repo.sh dev` nimmt sie mit.
+Reticulum: `./build/reticulum.sh` packt Reticulum und LXMF unverändert aus Git-Tags (reines Python),
+`./build/rnode-nomu.sh` übernimmt das arm64-Paket von rnode-nomu (SX1262 als RNode) aus dem festen Release,
+`./build/meshchatx.sh` packt MeshChatX (Programm mit Fenster) mit eigenem Python nach /opt/meshchatx.
+Alle ohne Container, `repo.sh dev` nimmt sie mit.
 
 SDR++Brown: `./build/sdrpp-brown.sh` baut den SDR++-Fork mit DAB+/FT8/Pager-Decodern unverändert aus einem festen
 Commit in einem arm64-Kali-Container (über qemu, erster Build 1–2 h) → `out/sdrpp-brown/sdrpp-brown_*_arm64.deb`

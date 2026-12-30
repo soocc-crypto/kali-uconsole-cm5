@@ -178,6 +178,7 @@ pruefe_tag    "AIS-catcher"    ais-catcher.sh  AIS_TAG
 # seitdem wird nach Version getaggt (x.y.z-zephcore, gelegentlich mit Buchstabe)
 pruefe_tag    "ZephCore"       zephcore.sh     ZEPHCORE_TAG '^[0-9]+\.[0-9]+\.[0-9]+[a-z]?-zephcore$'
 pruefe_tag    "Reticulum"      reticulum.sh    RETICULUM_TAG
+pruefe_tag    "MeshChatX"      meshchatx.sh    MESHCHATX_TAG '^v[0-9]+\.[0-9]+\.[0-9]+$'
 pruefe_tag    "rnode-nomu"     rnode-nomu.sh   RNODE_NOMU_TAG '^rnode-nomu-v[0-9]+\.[0-9]+\.[0-9]+$'
 pruefe_tag    "OnAir"          onair.sh        ONAIR_VERSION '^v[0-9]+\.[0-9]+$' v
 pruefe_tag    "ARTEX"          artex.sh        ARTEX_TAG    '^v[0-9]+\.[0-9]+\.[0-9]+$'

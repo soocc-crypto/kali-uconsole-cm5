@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 if [ "$1" = configure ]; then
-    # Schlüssel, mit dem NomadNet (angemeldeter Benutzer) den Dienst abfragen darf: Gruppe dialout
+    # Schlüssel, mit dem MeshChatX (angemeldeter Benutzer) den Dienst abfragen darf: Gruppe dialout
     k=/etc/uconsole-reticulum/rpc.key
     if [ ! -s "$k" ]; then
         (umask 077; od -An -N32 -tx1 /dev/urandom | tr -d ' \n' > "$k.neu")

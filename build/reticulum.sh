@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# reticulum.sh – baut Reticulum samt LXMF und NomadNet als .deb für unsere Paketquelle
+# reticulum.sh – baut Reticulum samt LXMF als .deb für unsere Paketquelle
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Reticulum (Netz), LXMF (Nachrichten) und NomadNet (Programm im Terminal) von Mark Qvist sind
+# Reticulum (Netz) und LXMF (Nachrichten) von Mark Qvist sind
 # reines Python. Debian/Kali haben sie nicht. Wir übernehmen feste Stände (Git-Tags) UNVERÄNDERT
 # nach /usr/lib/reticulum, ohne pip und ohne venv. Alles andere kommt aus Kali.
 #
 # Lizenzen: Reticulum und LXMF stehen unter der „Reticulum License“ (MIT mit zwei Zusätzen: kein
 # Einsatz in Systemen, die absichtlich Menschen schaden, und nicht zum Erstellen von
 # KI-Trainingsdaten). Weitergabe ist erlaubt, der Lizenztext muss dabei sein – er liegt im Paket
-# als „copyright“. Es ist keine freie Lizenz im Sinne von Debian. NomadNet: GPL-3.0.
+# als „copyright“. Es ist keine freie Lizenz im Sinne von Debian.
 #
 # Kein Container nötig. Ergebnis: $BUILD_DIR/out/reticulum/reticulum_<version>_all.deb
 #
@@ -46,7 +46,7 @@ DOC=$P/usr/share/doc/reticulum
 mkdir -p "$LIB" "$DOC" "$P/usr/bin" "$P/DEBIAN"
 STAENDE=""
 
-hole() {   # Repo Tag Python-Ordner – LXMF und NomadNet: neuester Versions-Tag
+hole() {   # Repo Tag Python-Ordner – LXMF: neuester Versions-Tag
     local name=$1 tag=$2 modul=$3 src=$CACHE/$1
     if [[ -z $tag ]]; then
         tag=$(git ls-remote --tags --refs "$GITHUB/$name" | sed 's#.*refs/tags/##' \
@@ -65,7 +65,6 @@ hole() {   # Repo Tag Python-Ordner – LXMF und NomadNet: neuester Versions-Tag
 }
 hole Reticulum "$RETICULUM_TAG" RNS
 hole LXMF      ""               LXMF
-hole NomadNet  ""               nomadnet
 
 # Ändert der Autor die Lizenz erneut, soll das nicht unbemerkt in die Paketquelle kommen
 for n in Reticulum LXMF; do
@@ -93,11 +92,9 @@ SH
     chmod 755 "$P/usr/bin/$1"
 }
 for b in rnsd rnstatus rnprobe rnpath rnid rncp rnx rnodeconf; do befehl $b "RNS.Utilities.$b"; done
-befehl lxmd     LXMF.Utilities.lxmd
-befehl nomadnet nomadnet.nomadnet
+befehl lxmd LXMF.Utilities.lxmd
 
 { echo "Reticulum und LXMF: Copyright (c) Mark Qvist, Reticulum License (Text unten)."
-  echo "NomadNet: Copyright (c) Mark Qvist, GPL-3.0 (LICENSE.NomadNet)."
   echo; cat "$DOC/LICENSE.Reticulum"; } > "$DOC/copyright"
 cat > "$DOC/README.uconsole" <<TXT
 Unverändert übernommen aus $GITHUB (Git-Tags):
@@ -112,13 +109,12 @@ Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
 Section: net
 Priority: optional
 Homepage: https://reticulum.network
-Depends: python3 (>= 3.10), python3-cryptography, python3-serial, python3-urwid (>= 3.0.5), python3-qrcode
+Depends: python3 (>= 3.10), python3-cryptography, python3-serial, python3-qrcode
 Description: Reticulum – verschlüsseltes Netz über LoRa und andere Wege
- Reticulum $VER mit LXMF (Nachrichten) und NomadNet (Programm im Terminal),
- unverändert übernommen, ohne pip in /usr/lib/reticulum.
+ Reticulum $VER mit LXMF (Nachrichten), unverändert übernommen, ohne pip in /usr/lib/reticulum.
  .
  Reticulum und LXMF: Reticulum License (Weitergabe erlaubt, mit zwei
- Nutzungsbeschränkungen, siehe copyright). NomadNet: GPL-3.0.
+ Nutzungsbeschränkungen, siehe copyright).
 CTL
 cat > "$P/DEBIAN/postinst" <<'SH'
 #!/bin/sh

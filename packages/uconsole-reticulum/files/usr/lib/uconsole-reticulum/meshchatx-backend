@@ -1,0 +1,34 @@
+#!/opt/meshchatx/bin/python3
+# Startet das Hintergrundprogramm von MeshChatX mit den Voreinstellungen der uConsole.
+# Gesetzt wird nur einmal je Identität, danach gilt, was der Benutzer einstellt.
+# Copyright (C) 2026 soocc-crypto
+# SPDX-License-Identifier: GPL-3.0-or-later
+import os
+import sys
+
+from meshchatx.meshchat import main
+from meshchatx.src.backend.config_manager import ConfigManager
+
+sprache = os.environ.get("LC_ALL") or os.environ.get("LC_MESSAGES") or os.environ.get("LANG") or ""
+VORGABEN = {
+    "language": "de" if sprache.startswith("de") else "en",
+    "privacy_mode_enabled": "true",       # nichts aus dem Internet laden (Karten, Suche, Updates)
+    "limited_bandwidth_enabled": "true",  # sparsam mit der Sendezeit
+    "changelog_seen_version": "999.999.999",
+    "tutorial_seen": "true",              # die Einführung empfiehlt Knoten im Internet
+}
+MERKER = "uconsole_preset"
+
+_init = ConfigManager.__init__
+
+
+def init(self, db, *args, **kwargs):
+    _init(self, db, *args, **kwargs)
+    if db.config.get(MERKER, default=None) is None:
+        for name, wert in VORGABEN.items():
+            db.config.set(name, wert)
+        db.config.set(MERKER, "1")
+
+
+ConfigManager.__init__ = init
+sys.exit(main())

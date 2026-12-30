@@ -1,10 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=Reticulum
-Comment=Encrypted LoRa network with the AIO V2 (NomadNet)
-Comment[de]=Verschlüsseltes LoRa-Netz mit der AIO V2 (NomadNet)
+Comment=Encrypted LoRa network with the AIO V2 (MeshChatX)
+Comment[de]=Verschlüsseltes LoRa-Netz mit der AIO V2 (MeshChatX)
 Exec=uconsole-reticulum
 Icon=network-wireless
-Terminal=true
+Terminal=false
+StartupWMClass=com.meshchatx.app
 Categories=Network;HamRadio;
-Keywords=reticulum;nomadnet;lora;mesh;rnode;lxmf;
+Keywords=reticulum;meshchatx;lora;mesh;rnode;lxmf;

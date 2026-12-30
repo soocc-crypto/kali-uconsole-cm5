@@ -3,7 +3,10 @@ uconsole-reticulum – Reticulum über LoRa (AIO V2)
 
 Deutsch
 -------
-Bedienen:   Startmenü „Reticulum“ (NomadNet im Terminal; Strg+N neue Unterhaltung, Strg+Q Ende)
+Bedienen:   Startmenü „Reticulum“ (MeshChatX). Fenster zu = LoRa aus, außer im Dauerbetrieb.
+            Voreingestellt: kein Zugriff aufs Internet (Privatsphäre-Modus), sparsame Sendezeit.
+            Damit andere dich finden: eigenen Namen setzen und einmal „Ankündigen“.
+            Sprachanrufe sind nicht dabei.
 Dauerhaft:  uconsole-config → Software → LoRa-Mesh → Dauerbetrieb → Reticulum
 Funk:       /etc/uconsole-reticulum/config, ab Werk 869,463 MHz, 125 kHz, SF8, CR 4/5, 22 dBm.
             Alle Geräte brauchen gleiche Frequenz, Bandbreite und SF. Sendezeit auf 9 % begrenzt.
@@ -12,7 +15,7 @@ Funk:       /etc/uconsole-reticulum/config, ab Werk 869,463 MHz, 125 kHz, SF8, C
 Handy per Bluetooth: Die uConsole ist für die App ein RNode („RNode uConsole“). Reticulum läuft
 dann in der App auf dem Handy, die Nachrichten liegen dort. Ohne verbundenes Handy empfängt
 niemand. Die Funkeinstellungen macht die App: dieselben Werte wie oben eintragen, auch die
-Begrenzung der Sendezeit (Long-term airtime 9 %). Ist NomadNet offen, pausiert Bluetooth.
+Begrenzung der Sendezeit (Long-term airtime 9 %). Ist MeshChatX offen, pausiert Bluetooth.
 
 Handy per WLAN: Hotspot in uconsole-config wählen, in der App „TCP Client“ mit der IP der
 uConsole, Port 4242.
@@ -22,7 +25,9 @@ Meldungen:  journalctl -u uconsole-rnode -u uconsole-rnsd
 
 English
 -------
-Use:        start menu “Reticulum” (NomadNet in a terminal; Ctrl+N new conversation, Ctrl+Q quit)
+Use:        start menu “Reticulum” (MeshChatX). Closing the window turns LoRa off, except in
+            permanent mode. Preset: no internet access (privacy mode), low airtime use.
+            To be found by others: set your name and announce once. Voice calls are not included.
 Permanent:  uconsole-config → Software → LoRa mesh → Permanent mode → Reticulum
 Radio:      /etc/uconsole-reticulum/config, default 869.463 MHz, 125 kHz, SF8, CR 4/5, 22 dBm.
             All devices need the same frequency, bandwidth and SF. Airtime is limited to 9 %.
@@ -31,7 +36,7 @@ Radio:      /etc/uconsole-reticulum/config, default 869.463 MHz, 125 kHz, SF8, C
 Phone via Bluetooth: to the app the uConsole is an RNode (“RNode uConsole”). Reticulum then runs
 in the app on the phone and messages are stored there. Nothing is received while no phone is
 connected. The app sets the radio: enter the same values as above, including the airtime limit
-(long-term airtime 9 %). Bluetooth pauses while NomadNet is open.
+(long-term airtime 9 %). Bluetooth pauses while MeshChatX is open.
 
 Phone via Wi-Fi: choose the hotspot in uconsole-config, then “TCP client” in the app with the IP
 of the uConsole, port 4242.

@@ -49,6 +49,7 @@ ordner_fuer() {
         zephcore_*)         echo zephcore ;;
         rnode-nomu_*)       echo rnode-nomu ;;
         reticulum_*)        echo reticulum ;;
+        meshchatx_*)        echo meshchatx ;;
         sdrpp-brown_*)      echo sdrpp-brown ;;
         tar1090_*)          echo tar1090 ;;
         pygpsclient_*)      echo pygpsclient ;;

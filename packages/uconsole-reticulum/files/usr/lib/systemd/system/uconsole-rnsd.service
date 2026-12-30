@@ -1,6 +1,6 @@
 # uconsole-reticulum: Reticulum auf der uConsole (rnsd) über den RNode der AIO V2.
-# Läuft, solange NomadNet offen ist, oder dauerhaft bei „Verbindung zum Handy: WLAN“.
-# Bei Bluetooth bekommt das Handy den RNode; ist NomadNet offen, pausiert die Brücke solange.
+# Läuft, solange MeshChatX offen ist, oder dauerhaft bei „Verbindung zum Handy: WLAN“.
+# Bei Bluetooth bekommt das Handy den RNode; ist MeshChatX offen, pausiert die Brücke solange.
 [Unit]
 Description=Reticulum (rnsd) auf der uConsole
 Documentation=file:///usr/share/doc/uconsole-reticulum/README.uconsole

@@ -90,7 +90,7 @@ Liste, die Beschreibung darunter.
                   Handy-App über TCP oder Bluetooth
   MeshCore        LoRa-Mesh mit Meshy als Client, Handy-App über TCP
                   oder Bluetooth
-  Reticulum       LoRa-Netz ohne Internet, NomadNet im Terminal,
+  Reticulum       LoRa-Netz ohne Internet, Bedienung mit MeshChatX,
                   Handy-App über TCP oder Bluetooth
   DAB+ radio      Digitalradio mit welle.io über den RTL-SDR
   SDR++Brown      Empfänger für viele Funkdienste – das Werkzeug zum
