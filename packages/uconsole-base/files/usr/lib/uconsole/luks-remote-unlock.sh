@@ -73,18 +73,66 @@ remote_cmdline_saeubern() {
     done
 }
 
-# initramfs neu bauen und als initramfs_2712 auf die Boot-Partition legen (dieselbe Datei,
-# die der Kernel-Hook sonst beim Kernel-Update ablegt). Für ein bereits laufendes System.
-remote_initramfs_neu() {
-    ver=$(uname -r)
-    boot=""
-    for b in /boot/firmware /boot; do
+# Boot-Partition finden
+remote_boot() {
+    local b
+    for b in ${UCONSOLE_BOOT:-/boot/firmware /boot}; do
         if mountpoint -q "$b" && [ "$(findmnt -n -o FSTYPE "$b" 2>/dev/null)" = vfat ]; then
-            boot="$b"; break
+            echo "$b"; return 0
         fi
     done
-    [ -n "$boot" ] || return 1
-    update-initramfs -u -k "$ver" || return 1
-    cp "/boot/initrd.img-$ver" "$boot/initramfs_2712" || return 1
+    return 1
+}
+
+# Prüfsumme unserer initramfs-Bausteine; ändert sie sich durch ein Update, muss neu gebaut werden
+REMOTE_STAND=/var/lib/uconsole/initramfs-stand
+remote_stand() {
+    find /etc/initramfs-tools/hooks /etc/initramfs-tools/scripts -type f -name '*uconsole*' \
+        -exec sha256sum {} + | LC_ALL=C sort -k2 | sha256sum | cut -d' ' -f1
+}
+
+# Steht das verschlüsselte Laufwerk im gebauten initramfs ($1)? Sonst fragt der Start nie danach.
+remote_initramfs_pruefen() {
+    local name pruef rc
+    name=$(awk '$1 !~ /^#/ && $4 ~ /luks/ { print $1; exit }' /etc/crypttab)
+    [ -n "$name" ] || return 1
+    pruef=$(mktemp -d /var/tmp/uconsole-initramfs.XXXXXX) || return 1
+    unmkinitramfs "$1" "$pruef" >/dev/null 2>&1
+    grep -qs "^$name " "$pruef"/cryptroot/crypttab "$pruef"/*/cryptroot/crypttab; rc=$?
+    rm -rf "$pruef"
+    return "$rc"
+}
+
+# initramfs neu bauen und als initramfs_2712 auf die Boot-Partition legen (dieselbe Datei, die der
+# Kernel-Hook beim Kernel-Update ablegt): für den aktiven und einen wartenden Probe-Kernel. Der
+# Reserve-Kernel behält sein altes. Erst prüfen, dann austauschen; scheitert etwas, bleibt das alte.
+remote_initramfs_neu() {
+    local boot ordner ver neu modus gesamt
+    boot=$(remote_boot) || return 1
+    gesamt=0
+    for ordner in "$boot" "$boot/uconsole-neu"; do
+        [ -f "$ordner/kernel_2712.img" ] || continue
+        ver=$(cut -d' ' -f1 "$ordner/uconsole-kernel-version" 2>/dev/null)
+        [ -n "$ver" ] || { [ "$ordner" = "$boot" ] && ver=$(uname -r); }
+        [ -n "$ver" ] && [ -d "/lib/modules/$ver" ] || { gesamt=1; continue; }
+        neu="$ordner/initramfs.neu"
+        if [ -f "/boot/initrd.img-$ver" ]; then modus=-u; else modus=-c; fi
+        if update-initramfs $modus -k "$ver" && remote_initramfs_pruefen "/boot/initrd.img-$ver" \
+           && cp "/boot/initrd.img-$ver" "$neu" && cmp -s "/boot/initrd.img-$ver" "$neu"; then
+            sync
+            mv -f "$neu" "$ordner/initramfs_2712" || gesamt=1
+        else
+            rm -f "$neu"; gesamt=1
+        fi
+    done
     sync
+    [ "$gesamt" -eq 0 ] || return 1
+    mkdir -p "${REMOTE_STAND%/*}" && remote_stand > "$REMOTE_STAND"
+}
+
+# Nach einem Paket-Update: nötig nur, wenn die Fernentsperrung eingerichtet ist und sich unsere
+# Bausteine seit dem letzten Bau geändert haben.
+remote_initramfs_noetig() {
+    remote_key_vorhanden && grep -qs luks /etc/crypttab && remote_boot >/dev/null || return 1
+    [ "$(remote_stand)" != "$(cat "$REMOTE_STAND" 2>/dev/null)" ]
 }

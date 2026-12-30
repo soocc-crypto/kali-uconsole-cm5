@@ -3,6 +3,22 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -e
 
+# Fernentsperrung: haben sich unsere initramfs-Bausteine geändert, das initramfs neu bauen. Läuft als
+# Trigger am Ende des Updates, wenn auch cryptsetup und dropbear fertig eingerichtet sind.
+if [ "$1" = triggered ]; then
+    . /usr/lib/uconsole/luks-remote-unlock.sh
+    if remote_initramfs_noetig; then
+        case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in
+            de*) echo "uconsole-base: Fernentsperrung wird aktualisiert (initramfs) …"
+                 schlecht="uconsole-base: initramfs nicht erneuert, das bisherige bleibt. Bitte uconsole-config → System → Fernentsperrung → Übernehmen." ;;
+            *)   echo "uconsole-base: updating remote unlock (initramfs) …"
+                 schlecht="uconsole-base: initramfs not renewed, the current one stays. Please run uconsole-config → System → Remote unlock → Apply." ;;
+        esac
+        remote_initramfs_neu || echo "$schlecht" >&2
+    fi
+    exit 0
+fi
+
 if [ "$1" = configure ]; then
     # Gruppen für GPIO, SPI und I2C (udev-Regel 60-uconsole-gpio.rules)
     for g in gpio spi i2c; do
@@ -30,6 +46,8 @@ if [ "$1" = configure ]; then
         chmod 666 /run/uconsole-sdr.lock 2>/dev/null || true
     fi
     [ -x "$(command -v systemd-tmpfiles)" ] && systemd-tmpfiles --create /usr/lib/tmpfiles.d/uconsole-sdr.conf >/dev/null 2>&1 || true
+
+    dpkg-trigger --no-await uconsole-initramfs || true
 
     # Paketquelle für große Pakete (GitHub Releases) passend zum Kanal eintragen
     /usr/lib/uconsole/large-source || true
