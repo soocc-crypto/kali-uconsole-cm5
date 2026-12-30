@@ -1,6 +1,7 @@
 #!/bin/sh
-# uconsole-lan – Fernentsperrung über Kabel: Dropbear richtet das Netz nicht mehr selbst ein,
-# das übernimmt scripts/init-premount/00-uconsole-lan.
+# uconsole-lan – Fernentsperrung: Dropbear richtet das Kabelnetz nicht mehr selbst ein, das
+# übernimmt scripts/init-premount/00-uconsole-lan. Außerdem findet cryptroot-unlock die Abfrage
+# auch, wenn cryptsetup-nuke-password installiert ist.
 # Copyright (C) 2026 soocc-crypto
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
@@ -29,6 +30,15 @@ for t in rsa ecdsa ed25519; do
         echo "uconsole-lan: ssh_host_${t}_key nicht übernommen / not converted: $meldung" >&2
     fi
 done
+
+# Kalis cryptsetup-nuke-password schiebt sein Skript vor die Passphrase-Abfrage, das Original
+# heißt dann askpass.cryptsetup. cryptroot-unlock sucht sonst das falsche Programm und meldet
+# „Timeout reached while waiting for askpass“ (Debian-Fehler 931710).
+if [ -e "$DESTDIR/lib/cryptsetup/askpass.cryptsetup" ] && [ -f "$DESTDIR/bin/cryptroot-unlock" ]; then
+    sed -i 's#^ASKPASS=.*#ASKPASS=/lib/cryptsetup/askpass.cryptsetup#' "$DESTDIR/bin/cryptroot-unlock"
+    grep -q '^ASKPASS=/lib/cryptsetup/askpass.cryptsetup$' "$DESTDIR/bin/cryptroot-unlock" \
+        || echo "uconsole-lan: cryptroot-unlock nicht angepasst / not adjusted" >&2
+fi
 
 cat >> "$DESTDIR/etc/dropbear/dropbear.conf" <<'EOF'
 
