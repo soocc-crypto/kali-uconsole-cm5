@@ -1,0 +1,31 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Architectures: arm64 all
+Codename: stable
+Components: main
+Date: Fri, 01 Jan 2027 23:14:45 +0000
+Description: Pakete für Kali auf dem ClockworkPi uConsole (CM5)
+Label: Kali uConsole CM5
+Origin: soocc-crypto
+Suite: stable
+MD5Sum:
+ aefb03299fa3c645beb20959f99dc03b           196925 main/binary-arm64/Packages
+ 63eb938ca68e1c68ed4816cca3293887            51533 main/binary-arm64/Packages.gz
+SHA1:
+ 5359f93a930dbd08e9300d7f81bdc930d5667c37           196925 main/binary-arm64/Packages
+ 3758e678596973ce5d07f3c046b52209bc055514            51533 main/binary-arm64/Packages.gz
+SHA256:
+ d35f96458b2d3f68393a0c409701c21c2a9e98a58b3b2399be91e683983e7d64           196925 main/binary-arm64/Packages
+ 9c64af795617e44fe1bc51a437d26ca7ebd6c1ef81cddf0575d39c6e8ef640e5            51533 main/binary-arm64/Packages.gz
+SHA512:
+ d4d719efdb0130123157efcb81c75403ea16a06cb0319d1ef033ca1f3b70ce3f87a91e328cd598ee6569ca6912a60a281f488f5e548ab8f91892ef208a4e5e63           196925 main/binary-arm64/Packages
+ 36736e3394350bc45e7bd09156e4f3a729138beeaa99240cfd73e3537e00fa6b25e134886966214529675e7dbb4b5d7250171499d47a73478bdd21a62a11510f            51533 main/binary-arm64/Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iJwEARYKAEQWIQQsN6cy4HtKyzvNdW/LvZaZewoG9gUCazgzZSYcc29vY2MtY3J5
+cHRvQHVzZXJzLm5vcmVwbHkuZ2l0aHViLmNvbQAKCRDLvZaZewoG9gp0AQDl+csi
+zxwBkBTz76J5JNZjvacPfp068he/fEmVKF86VQD/R5x2DXoLEg7Na4fbmuKXjdZV
+bO4qlQ6wKn6QggmCawc=
+=/fqJ
+-----END PGP SIGNATURE-----

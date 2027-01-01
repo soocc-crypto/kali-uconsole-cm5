@@ -1,0 +1,55 @@
+{
+  "imager": {
+    "latest_version": "2.0.0",
+    "url": "https://www.raspberrypi.com/software/",
+    "devices": [
+      {
+        "name": "ClockworkPi uConsole (CM5)",
+        "tags": [
+          "uconsole-cm5"
+        ],
+        "icon": "https://soocc-crypto.github.io/kali-uconsole-cm5/imager-icon.png",
+        "description": "uConsole mit Compute Module 5 / uConsole with Compute Module 5",
+        "matching_type": "exclusive",
+        "default": true,
+        "capabilities": []
+      }
+    ]
+  },
+  "os_list": [
+    {
+      "name": "Kali uConsole CM5 Stable (2026-12-27)",
+      "description": "Kali Linux für die ClockworkPi uConsole mit CM5. Ersteinrichtung beim ersten Start (Desktop, Sprache, SD oder NVMe, optional LUKS). / Kali Linux for the ClockworkPi uConsole with CM5. Setup on first boot (desktop, language, SD or NVMe, optional LUKS). Kernel 6.18.70-uconsole.",
+      "icon": "https://soocc-crypto.github.io/kali-uconsole-cm5/imager-icon.png",
+      "website": "https://github.com/soocc-crypto/kali-uconsole-cm5",
+      "url": "https://github.com/soocc-crypto/kali-uconsole-cm5/releases/download/image-20261227/kali-uconsole-cm5-20261227.img.xz",
+      "release_date": "2026-12-27",
+      "image_download_size": 355074176,
+      "image_download_sha256": "a8d1d0868a48a2ad9546fefd643ab3ba0d2aa4c49d36f8a2220c8a0b19abb7c4",
+      "extract_size": 2961178624,
+      "extract_sha256": "82b126c81cbbb23dc1edd0c1f07d51df542cf67399e468247e8772cb7f25c416",
+      "devices": [
+        "uconsole-cm5"
+      ],
+      "init_format": "none",
+      "architecture": "armv8"
+    },
+    {
+      "name": "Kali uConsole CM5 Testing (2026-12-27)",
+      "description": "Kali Linux für die ClockworkPi uConsole mit CM5. Ersteinrichtung beim ersten Start (Desktop, Sprache, SD oder NVMe, optional LUKS). / Kali Linux for the ClockworkPi uConsole with CM5. Setup on first boot (desktop, language, SD or NVMe, optional LUKS). Kernel 7.3.10-uconsole. Testing-Zweig mit dem 7er-Kernel. / Testing branch with the 7.x kernel.",
+      "icon": "https://soocc-crypto.github.io/kali-uconsole-cm5/imager-icon.png",
+      "website": "https://github.com/soocc-crypto/kali-uconsole-cm5",
+      "url": "https://github.com/soocc-crypto/kali-uconsole-cm5/releases/download/image-testing-20261227/kali-uconsole-cm5-testing-20261227.img.xz",
+      "release_date": "2026-12-27",
+      "image_download_size": 359275560,
+      "image_download_sha256": "54921f2873f54560c5ed7b7b22b0cea28842d5debfb274078579c32858ee2132",
+      "extract_size": 3229614080,
+      "extract_sha256": "6c2ba288914ce5cd91724c09cfa3bdb241e7b38b3553ef80e2d094ab8c9d342b",
+      "devices": [
+        "uconsole-cm5"
+      ],
+      "init_format": "none",
+      "architecture": "armv8"
+    }
+  ]
+}

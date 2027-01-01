@@ -1,0 +1,3875 @@
+Package: acarsdec
+Architecture: arm64
+Version: 3.7-202612072129
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: libacars2 (>= 2.2.3-202612072129)
+Filename: pool/main/acarsdec_3.7-202612072129_arm64.deb
+Size: 37388
+MD5sum: e5a9881e34d44e49dc75dcebde8d56e3
+SHA1: cd99609501610da9a68cc4b0446ac59889f040d0
+SHA256: 09fbf6453eb7b01501582591f08d1a21bc6d3617e9fd0b51d29134dc8c0c726c
+SHA512: 153e5978b0e676dffd7cae1a7836368d325a6579d9bfaa5e89aa42b517a5f702a78ffd117f3290ce46110e998c2033898316b3bcdefa50a775c3d771d8465e92
+Homepage: https://github.com/TLeconte/acarsdec
+Description: acarsdec – ACARS-Decoder für den RTL-SDR
+ Dekodiert ACARS-Flugfunk-Textnachrichten (~131 MHz) über den RTL-SDR, mehrere
+ Kanäle gleichzeitig. Unverändert aus den Quellen für arm64 gebaut (nur RTL-SDR).
+ .
+ Auf der ClockworkPi uConsole schalten die Starter aus uconsole-acars den RTL-SDR
+ des AIO-Boards mit ein und aus (ein Programm am SDR gleichzeitig).
+
+Package: acarsdec
+Architecture: arm64
+Version: 3.7-202612072215
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: libacars2 (>= 2.2.3-202612072215)
+Filename: pool/main/acarsdec_3.7-202612072215_arm64.deb
+Size: 37736
+MD5sum: 6b6415fc553089988f6423d25ebcc1ac
+SHA1: 8f02fc4203581db54d6802e6a057519ae3f4086d
+SHA256: c29016d8767c9ef6205cf33fe30192e428f12f8a7f69b7c62cc0882e3decd085
+SHA512: 90522097be2a2d210e58f84092c2874efcda41bbcd803a7fe19e1bafe3b20a00d55c2dce46234304f6c8d88f64c6bb5f4c37569413dc29d293c48d6ef83c243e
+Homepage: https://github.com/TLeconte/acarsdec
+Description: acarsdec – ACARS-Decoder für den RTL-SDR
+ Dekodiert ACARS-Flugfunk-Textnachrichten (~131 MHz) über den RTL-SDR, mehrere
+ Kanäle gleichzeitig. Unverändert aus den Quellen für arm64 gebaut (nur RTL-SDR).
+ .
+ Auf der ClockworkPi uConsole schalten die Starter aus uconsole-acars den RTL-SDR
+ des AIO-Boards mit ein und aus (ein Programm am SDR gleichzeitig).
+
+Package: acarsdec
+Architecture: arm64
+Version: 1:4.4.1
+Priority: optional
+Section: hamradio
+Maintainer: Thibaut VARÈNE <hacks@slashdirt.org>
+Installed-Size: 140
+Depends: libacars2 (>= 1:2.2.1), libasound2t64 (>= 1.0.16), libc6 (>= 2.43), libcjson1 (>= 1.7.5), libpaho-mqtt1.3 (>= 1.3.0), librtlsdr0, libsndfile1 (>= 1.0.20), libsoapysdr0.8 (>= 0.8.1)
+Filename: pool/main/acarsdec_4.4.1_arm64.deb
+Size: 33200
+MD5sum: 13715ca5a91efff6f9af2958635aeabd
+SHA1: 497376c643381898460907fa076a03cde52373d4
+SHA256: d61de43c8cc83dabea9c3472c75d9f89bdb7c6b93b4198cae5d2c83513858920
+SHA512: 6a866ce36313cba2e3e69f8acab030a85bfd47eca410e4cccb612a1660844783b4c9a0bdcd8a9b8929e0587a42485efccc91bc8bfe171e8f4ec7565c2c9f0e4a
+Description: ACARS decoder
+ A command-line ACARS (Aircraft Communications Addressing and
+ Reporting System) decoder.
+
+Package: ais-catcher
+Architecture: arm64
+Version: 0.61-202612072105
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Filename: pool/main/ais-catcher_0.61-202612072105_arm64.deb
+Size: 476924
+MD5sum: 952efbd7bd1a888a53acc57839422a47
+SHA1: a59a084c849f598322b5e28245fd413dbf16e4f3
+SHA256: a025f40a4e61e03b0eb53a5295689db3a62d1994a21d83d87cba04fc477b1749
+SHA512: 44309c4cca473b42bc2221d5a56cedcde7b2d7ceda3d553c831211c99b200f763a94141e429f69aa68d55622e7b63afc225d7f6b7f5a2591ae4d63ec561b934d
+Homepage: https://github.com/jvde-github/AIS-catcher
+Description: AIS-catcher – AIS-Empfänger für Schiffe (RTL-SDR) mit Weboberfläche
+ Zweikanal-AIS-Empfänger (161,975 + 162,025 MHz) mit eingebautem Webserver,
+ der die empfangenen Schiffe auf einer Karte zeigt. Unverändert aus den Quellen
+ für arm64 gebaut (nur RTL-SDR-Treiber).
+ .
+ Auf der ClockworkPi uConsole schaltet der Starter aus uconsole-ais den RTL-SDR
+ des AIO-Boards mit ein und aus (ein Programm am SDR gleichzeitig).
+
+Package: ais-catcher
+Architecture: arm64
+Version: 0.71-202612190747
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Filename: pool/main/ais-catcher_0.71-202612190747_arm64.deb
+Size: 2090416
+MD5sum: 200c94d0726639959a583ee81d7414a2
+SHA1: def4144b97fa43c64319d137beaa665b1e286da2
+SHA256: 642778e9392a00083497b4044c79a5e23b94ced6b9ac300a467509c939231966
+SHA512: 9181e2da90c9bd92e893dc932f00715443796f9280d4638948da4f1e10f39b4bc27ce5b63f3b2f6715f5797828ccfdf6de52f10f15d56edd27c1c1487b7c6fa6
+Homepage: https://github.com/jvde-github/AIS-catcher
+Description: AIS-catcher – AIS-Empfänger für Schiffe (RTL-SDR) mit Weboberfläche
+ Zweikanal-AIS-Empfänger (161,975 + 162,025 MHz) mit eingebautem Webserver,
+ der die empfangenen Schiffe auf einer Karte zeigt. Unverändert aus den Quellen
+ für arm64 gebaut (nur RTL-SDR-Treiber).
+ .
+ Auf der ClockworkPi uConsole schaltet der Starter aus uconsole-ais den RTL-SDR
+ des AIO-Boards mit ein und aus (ein Programm am SDR gleichzeitig).
+
+Package: artex
+Architecture: arm64
+Version: 0.3.44-202612270032
+Priority: optional
+Section: misc
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Installed-Size: 46164
+Depends: adduser
+Filename: pool/main/artex_0.3.44-202612270032_arm64.deb
+Size: 11409332
+MD5sum: d057d25eae6d0562be89b5b4dadd7241
+SHA1: 2b694d48c9a6763a1387d99e35299030cacd59c3
+SHA256: f3f72ca782b6a1b26d1ce1f7b106e42ce7f2761e74f61a4a9636709b2ebdd55f
+SHA512: b2bcc0f12dff37f62222935048c03e47ba27f67864d65082604e0394e77736e0b2d0f0e654844f140e2d59d8d9ef8663ab8bf6aa2b1b390d563ff8092f201e42
+Description: ARTEX – KI-gesteuertes autonomes Pentest-System (RuoJi6-Fork)
+ ARTEX ist ein autonomes Multi-Agent-Pentest-System mit Weboberfläche auf
+ http://127.0.0.1:8787/. Aus den Quellen für arm64 gebaut (Go, Frontend
+ eingebettet). Zur Laufzeit wird PostgreSQL und ein LLM-Schlüssel (Anthropic
+ oder OpenAI, in der Oberfläche einzutragen) gebraucht.
+ .
+ Dieses Paket bringt nur die Binary und einen systemd-Dienst mit, der NICHT beim
+ Booten startet. Gestartet wird ARTEX über den Menü-Eintrag aus uconsole-artex;
+ dieses richtet auch PostgreSQL (Rolle + DB) ein. Lizenz AGPL-3.0.
+ .
+ Nur für autorisierte Tests an eigenen bzw. freigegebenen Systemen.
+
+Package: codecserver-driver-all
+Architecture: arm64
+Version: 0.2.0
+Priority: optional
+Section: hamradio
+Source: codecserver
+Maintainer: Jakob Ketterl <jakob.ketterl@gmx.de>
+Installed-Size: 9
+Depends: codecserver-driver-ambe3k (= 0.2.0)
+Filename: pool/main/codecserver-driver-all_0.2.0_arm64.deb
+Size: 1976
+MD5sum: 4dc51c4924115b7750d342d52c164469
+SHA1: 5d98e39881e446014715f0af4ed07c74b2154516
+SHA256: 7c63986455c2a153335497956bb62ab0d39a7be30102964a28ba949634ade48d
+SHA512: 6af7d08291b04e12c6ef4662e80d4b18431e2c7e88393aad08f289051a43d32f2cc83133b87db44e83baee04c2488346377918a80ba1729c27d191e22bee18ed
+Description: Virtual codecserver driver bundle dependency package
+ This package installs all available codecserver drivers
+
+Package: codecserver-driver-ambe3k
+Architecture: arm64
+Version: 0.2.0
+Priority: optional
+Section: hamradio
+Source: codecserver
+Maintainer: Jakob Ketterl <jakob.ketterl@gmx.de>
+Installed-Size: 145
+Depends: libcodecserver (= 0.2.0), libc6 (>= 2.42), libgcc-s1 (>= 3.0), libprotobuf32t64 (>= 3.21.12), libstdc++6 (>= 13.1), libudev1 (>= 183)
+Filename: pool/main/codecserver-driver-ambe3k_0.2.0_arm64.deb
+Size: 35168
+MD5sum: 3d652e4763fb79c8991b520732cce00e
+SHA1: b24c463c4cce61935f4a6373831266a949a769a8
+SHA256: ed23ff051a986bb459f484bd5539794183c96252d090409b367531fa249ab8dc
+SHA512: 5e6c0c49a0b5607cb85a9143944eafcd2ed4c1c084e264b5d81e416faff93b42ddda4412ff1ac783bc0b7fe7982f12f4bd23fc3a8242fc7d6b7a8b7d8e6dd0d3
+Description: Codecserver driver for AMBE-3000 devices
+ Adds support for AMBE-3000 devices over serial to Codecserver
+
+Package: codecserver
+Architecture: arm64
+Version: 0.2.0
+Priority: optional
+Section: hamradio
+Maintainer: Jakob Ketterl <jakob.ketterl@gmx.de>
+Installed-Size: 90
+Depends: adduser, libcodecserver (= 0.2.0), libc6 (>= 2.38), libgcc-s1 (>= 3.0), libprotobuf32t64 (>= 3.21.12), libstdc++6 (>= 13.1)
+Recommends: codecserver-driver-all (= 0.2.0)
+Filename: pool/main/codecserver_0.2.0_arm64.deb
+Size: 19896
+MD5sum: 45e247fd7e2c183b7cb8a5def4076ac7
+SHA1: a71263b33dfcd7c5620f560822a5303813adbdc1
+SHA256: 1853081a396dcf86da7c96ce6581436d0497b10bd5ada449cc81e1dcc9504cb0
+SHA512: 20e42bc787af684a694b3649096a2e9bd85eaf082b65e97e71bdca1e543a1e4a13df936645bc237091489416a7530e865e17b4937c008429bf8219d48411da25
+Description: Modular network codec dispatching system
+ Provides a modular server that can take over audio encoding and decoding over
+ the network
+
+Package: csdr-skimmer
+Architecture: arm64
+Version: 1.12
+Priority: optional
+Section: hamradio
+Maintainer: Marat Fayzullin <luarvique@gmail.com>
+Installed-Size: 142
+Provides: csdr-cwskimmer
+Depends: libc6 (>= 2.43), libcsdr0, libfftw3-single3 (>= 3.3.11), libgcc-s1 (>= 3.0), libstdc++6 (>= 5)
+Replaces: csdr-cwskimmer
+Filename: pool/main/csdr-skimmer_1.12_arm64.deb
+Size: 13556
+MD5sum: 2681ad0b93472a0a11cb5b4afabe0ac2
+SHA1: c0035a4af697da1ddd886e5c4a29660733e1fe32
+SHA256: e5d0cf9535369457bff075963bb433dd1cec592c7e1e044c0001c946e89840b0
+SHA512: f85c0b516fe32b0178da897655e35d1434e6cba3b75dec72a43458906e9f23b7715e2a3df8a457771659fd36669e7a7a661994afcc16b74c4364ae85c679b501
+Description: Bulk CW and RTTY decoders
+ Command line CW and RTTY skimmers based on the CSDR signal processing library.
+
+Package: csdr
+Architecture: arm64
+Version: 0.18.45
+Priority: optional
+Section: hamradio
+Maintainer: Marat Fayzullin <luarvique@gmail.com>
+Installed-Size: 534
+Depends: libcsdr0 (= 0.18.45), libc6 (>= 2.38), libgcc-s1 (>= 3.0), libstdc++6 (>= 14)
+Recommends: nmux (= 0.18.45)
+Filename: pool/main/csdr_0.18.45_arm64.deb
+Size: 132388
+MD5sum: c96166788c24dc89ab7330b10f97703e
+SHA1: 868e0433a00f40272f49e92f7a7ed01303b97578
+SHA256: 187c508e11dcc02ddbcbbde1921617c18aace68a7c7a750b96d99fa60e438839
+SHA512: 1b56ab0fff11d92a64bd5523fb1352c41a6d694c5cc09d6ed18bccd3d02b892d65e4077531ed1f6bb8a79a2b4724b695e35b2446433fc179b92a68adbe92ae89
+Description: command-line sdr
+ A simple DSP command-line tool for Software Defined Radio.
+
+Package: digiham
+Architecture: arm64
+Version: 0.6.11
+Priority: optional
+Section: hamradio
+Maintainer: Marat Fayzullin <luarvique@gmail.com>
+Installed-Size: 815
+Depends: libdigiham0 (= 0.6.11), libc6 (>= 2.38), libcodecserver, libgcc-s1 (>= 3.0), libprotobuf32t64 (>= 3.21.12), libstdc++6 (>= 13.1)
+Recommends: codecserver
+Filename: pool/main/digiham_0.6.11_arm64.deb
+Size: 25168
+MD5sum: 898cfa4f2705f8c9cd33fd877353cebe
+SHA1: 7e5635713dd3eea4b78c7fb0ca8e674c77a4c42b
+SHA256: 1c47826a680758431a10dad98f78b082431f544867226b7c74a28246eaab6527
+SHA512: 8aa58166f64479bb5bb284687cbd38d1c9add34f58c52efdc13508ef0334009216a0e16c534f21a75fc6a01e3d70f241b5bb75556ea5448ad0bcc625b3f2fef7
+Description: Tools for decoding digital ham radio communication
+ Simple set of command-line tools that is intended to be used to decode
+ digital modulations used by ham radio operators. The main focus is on digital
+ voice modes.
+
+Package: dumphfdl
+Architecture: arm64
+Version: 1.7.0
+Priority: optional
+Section: hamradio
+Maintainer: Marat Fayzullin <luarvique@gmail.com>
+Installed-Size: 207
+Depends: libacars2 (>= 2.2.1), libc6 (>= 2.43), libconfig++15 (>= 1.8.2+ds), libfftw3-single3 (>= 3.3.11), libglib2.0-0t64 (>= 2.46.0), libliquid1 (>= 1.5.0), libsoapysdr0.8 (>= 0.8.1), libsqlite3-0 (>= 3.5.9), libzmq5 (>= 3.2.3+dfsg)
+Filename: pool/main/dumphfdl_1.7.0_arm64.deb
+Size: 53984
+MD5sum: d377cc849278bbdbdcd84724b99c00b4
+SHA1: 6d2f00f3a468831e7bc4f86dda75543595ac9f90
+SHA256: faa9df6053904258850c5e1e44642815f3381badf857c5f7ab8d23bcc42c998d
+SHA512: ccdee4269ecacdd40f3b50cfb8e0b916b00151fdec016acdc07e1329d46f1e1a3d92879480305bfbae99a11b0132a2f08c9a04e211a3bcd4d5772dace0e95762
+Homepage: https://github.com/szpajder/dumphfdl
+Description: HFDL message decoder and protocol analyzer
+
+Package: dumpvdl2
+Architecture: arm64
+Version: 1:2.6.0
+Priority: optional
+Section: hamradio
+Maintainer: Marat Fayzullin <luarvique@gmail.com>
+Installed-Size: 1711
+Depends: libacars2 (>= 1:2.2.1), libc6 (>= 2.39), libglib2.0-0t64 (>= 2.12.0), librtlsdr0, libsoapysdr0.8 (>= 0.8.1), libsqlite3-0 (>= 3.5.9), libzmq5 (>= 3.2.3+dfsg)
+Filename: pool/main/dumpvdl2_2.6.0_arm64.deb
+Size: 220088
+MD5sum: 9703784c2c4587f0497bc9d284d384c0
+SHA1: 6a1ac8047826d23c88b53fcbb4b37da263e3289b
+SHA256: a99dd2e6fbcf907d31348d895c260f0c25b92267c88f33ca1b44b88abf8dd478
+SHA512: a9cec7745115a9ac7498c43084644c6023532c13bdfc1cb0b0f82b6eb82bc5583c04faacabbdc78987a74a51115df72376bf7dcbba70a15b163e22cf76fe6c25
+Homepage: https://github.com/szpajder/dumpvdl2
+Description: VDL Mode 2 message decoder and protocol analyzer
+
+Package: dumpvdl2
+Architecture: arm64
+Version: 2.7.0-202612072129
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: libacars2 (>= 2.2.3-202612072129)
+Filename: pool/main/dumpvdl2_2.7.0-202612072129_arm64.deb
+Size: 368584
+MD5sum: 2958d4969efcb27eb20131913f4ae534
+SHA1: 11565b42af7ef2b8f0eded30c3a83f5a35fb8086
+SHA256: 8855122e1b76d619ae3d2914e26fa8166f2ddde6b28a317e8e91a4d11fd7131c
+SHA512: 92ba8135feddaae8fad60c3b68c59637c89d65d8d2d5ad2f614d93f769c98ca137a01934e54def3107294087992d43455f5ba435623a0c4b9627b4133a9d2614
+Homepage: https://github.com/szpajder/dumpvdl2
+Description: dumpvdl2 – VDL-Mode-2-Decoder für den RTL-SDR
+ Dekodiert digitalen Flugfunk (VDL Mode 2, ~136,975 MHz) über den RTL-SDR.
+ Unverändert aus den Quellen für arm64 gebaut (nur RTL-SDR).
+ .
+ Auf der ClockworkPi uConsole schalten die Starter aus uconsole-acars den RTL-SDR
+ des AIO-Boards mit ein und aus (ein Programm am SDR gleichzeitig).
+
+Package: dumpvdl2
+Architecture: arm64
+Version: 2.7.0-202612072215
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: libacars2 (>= 2.2.3-202612072215)
+Filename: pool/main/dumpvdl2_2.7.0-202612072215_arm64.deb
+Size: 368944
+MD5sum: 1dd060916a11cdec37c5314dc3edddbc
+SHA1: a5c5fb7b70f4675d9869c8dd19d2a2f29d38b394
+SHA256: 4074acde6a395bd6f704f5c1e07aeceb941dd1e851b0dc8d9485d0fc5c395f1b
+SHA512: bd28eb496d15f159513c59692fa2ac1ed88284b792ca16f6c599e17780d1bab40f18d4870a17916d65019e694ae063facce8462ca45b994203110474dc6665ad
+Homepage: https://github.com/szpajder/dumpvdl2
+Description: dumpvdl2 – VDL-Mode-2-Decoder für den RTL-SDR
+ Dekodiert digitalen Flugfunk (VDL Mode 2, ~136,975 MHz) über den RTL-SDR.
+ Unverändert aus den Quellen für arm64 gebaut (nur RTL-SDR).
+ .
+ Auf der ClockworkPi uConsole schalten die Starter aus uconsole-acars den RTL-SDR
+ des AIO-Boards mit ein und aus (ein Programm am SDR gleichzeitig).
+
+Package: kms++-utils
+Architecture: arm64
+Version: 0~git20250807.1813ada-1
+Multi-Arch: foreign
+Priority: optional
+Section: libs
+Source: kms++
+Maintainer: Serge Schneider <serge@raspberrypi.com>
+Installed-Size: 474
+Depends: libc6 (>= 2.38), libfmt10 (>= 10.1.1+ds1), libgcc-s1 (>= 3.0), libkms++0 (>= 0~git20250807.1813ada), libstdc++6 (>= 13.1)
+Filename: pool/main/kms++-utils_0~git20250807.1813ada-1_arm64.deb
+Size: 132394
+MD5sum: f83059b22ca95da5a5a25fc25355f305
+SHA1: c2b7cb35573b9f34ba5052f3a6a2886fce4879f0
+SHA256: a4c2cfe1d6e9458d43c508344c2516b672033135d373392a646a3084fbcc7f11
+SHA512: 804fef9758f8f13d24b1d8be692ec464bf7aa82b785c71e5e270fec830d9df781d655a99c836fd3c4cabb2392317bfaa8e911b0278f2e5b92bb62c3026a757f5
+Homepage: https://github.com/tomba/kmsxx
+Description: C++ library for kernel mode setting - utilities
+ C++11 library, utilities and python bindings for Linux kernel mode setting
+ .
+ This package contains:
+  * kmsblank - blank screen(s)
+  * kmstest - set modes and planes and show test pattern on crtcs/planes,
+    and test page flips
+  * kmsprint - print information about DRM objects
+  * fbtest
+
+Package: libacars-dev
+Architecture: arm64
+Version: 1:2.2.1
+Priority: optional
+Section: hamradio
+Source: libacars2
+Maintainer: Marat Fayzullin <luarvique@gmail.com>
+Installed-Size: 535
+Depends: libacars2
+Filename: pool/main/libacars-dev_2.2.1_arm64.deb
+Size: 51232
+MD5sum: f8d24c2631871d721058a6801cc0215f
+SHA1: 1008bd1796dcfca97661398bdc384757cee1c38e
+SHA256: 6dc72646ed9c787ade0db1e5f9f84eb30f34f6ad1e6ee32e31ccf22836988f09
+SHA512: 13feefd6735298b022cc6f8d76b9ae06c5b8ea132de396904097f29696b08b57ebce5727a6f87dad2e231b6900c7db7d75ffaa361bb73ba7e46e5ea304b409e2
+Homepage: https://github.com/szpajder/libacars
+Description: development includes for libacars
+ Development includes for libacars, a library for decoding
+ various ACARS message payloads.
+
+Package: libacars-tools
+Architecture: arm64
+Version: 1:2.2.1
+Priority: optional
+Section: hamradio
+Source: libacars2
+Maintainer: Marat Fayzullin <luarvique@gmail.com>
+Installed-Size: 209
+Depends: libacars2
+Filename: pool/main/libacars-tools_2.2.1_arm64.deb
+Size: 8048
+MD5sum: 45203dc7104e926149a4065a147d06a1
+SHA1: 5f3a4c74c674326e10ae884abcf8e4352c497759
+SHA256: b0a71465429d153890b6e9a9f2be28ca6ba6baedba820ebef0b59578ea8dd01a
+SHA512: ff51e28f7c9d1eeec6070ebd40ddd6ada051fa33b158e8a9dead3e35f396230b20210a8099572d7beee72e0bc7650124c005758d71f9b275c4b2fa29e82ca1db
+Homepage: https://github.com/szpajder/libacars
+Description: additional command line tools to decode ACARS messages
+ Additional command line tools for decoding ACARS messages with
+ libacars.
+
+Package: libacars2
+Architecture: arm64
+Version: 1:2.2.1
+Priority: optional
+Section: hamradio
+Maintainer: Marat Fayzullin <luarvique@gmail.com>
+Installed-Size: 857
+Depends: libc6 (>= 2.17), libjansson4 (>= 2.14), libxml2-16 (>= 2.14.1), zlib1g (>= 1:1.1.4)
+Filename: pool/main/libacars2_2.2.1_arm64.deb
+Size: 131808
+MD5sum: eb64be075f655b2afead61c5c4d0cdd0
+SHA1: 827d1893a5d90e7574dddf1c31cb218fe1a73ad3
+SHA256: b5f531ffc739dc2d34950ae68f60ce29a20d763803cedcfc5b9685f0fc07be2b
+SHA512: 87f95fba1d5a60e6a1d41d6689d5082341847a5d2d28308740bf1a18bd12e3b54675dadb85d023ceecfb306f4572beb5ab871f57193e00b229db07a631b70221
+Homepage: https://github.com/szpajder/libacars
+Description: library for decoding various ACARS message payloads
+ A library for decoding various ACARS message payloads.
+
+Package: libacars2
+Architecture: arm64
+Version: 2.2.3-202612072129
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Filename: pool/main/libacars2_2.2.3-202612072129_arm64.deb
+Size: 153592
+MD5sum: ad7aa125cf1a83d31f231e5c4adcc906
+SHA1: 40721c893031590668b808adbc5dba41947bebcd
+SHA256: 66685a31d9f3622fb69e3271a355d1679a3d1d65473d40780b1ea584909f82c9
+SHA512: a6b2c4eece4856735cdd2f27c10ca45255b893fbbac8c63eabbc5c597d51083f3f4d9453854e69ccd763cb04d3668b2423475fedb630737c6a34ef02a1ff3e52
+Description: libacars – Zerlegung von ACARS-/VDL2-Nachrichten (Laufzeitbibliothek)
+ Gemeinsame Bibliothek für acarsdec und dumpvdl2, unverändert aus den Quellen
+ für arm64 gebaut. Zeigt den Inhalt von ACARS- und VDL-Mode-2-Nachrichten lesbar an.
+
+Package: libacars2
+Architecture: arm64
+Version: 2.2.3-202612072215
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Filename: pool/main/libacars2_2.2.3-202612072215_arm64.deb
+Size: 153668
+MD5sum: d191be225d33c4e9e9ffb41f0293ff5e
+SHA1: 53b0de5611012b4d6a2f30b9a0f042731daf8d20
+SHA256: 95b4069d409d915f377b0a3d7f5523942ee46a2f515e25340ee44387881a6006
+SHA512: a2b4ae0b1a9367c7d5c8c9c2ef6eed80b037e65b00229321462d9a43c98e37f048883f281e4852f2ef0e6b4e8a80edf8c5abfcaa5403e6b922e604c93472eaad
+Description: libacars – Zerlegung von ACARS-/VDL2-Nachrichten (Laufzeitbibliothek)
+ Gemeinsame Bibliothek für acarsdec und dumpvdl2, unverändert aus den Quellen
+ für arm64 gebaut. Zeigt den Inhalt von ACARS- und VDL-Mode-2-Nachrichten lesbar an.
+
+Package: libcodecserver-dev
+Architecture: arm64
+Version: 0.2.0
+Priority: optional
+Section: hamradio
+Source: codecserver
+Maintainer: Jakob Ketterl <jakob.ketterl@gmx.de>
+Installed-Size: 150
+Depends: libcodecserver (= 0.2.0), libprotobuf-dev (>= 3)
+Filename: pool/main/libcodecserver-dev_0.2.0_arm64.deb
+Size: 15200
+MD5sum: 68ee196392b10dea1c490e8ef618f816
+SHA1: e522192a4d04098936b31c0965ab578e25d4e8c1
+SHA256: 6e42931a05e70051d856b0d7dd0adcec2af4730d407949c21209bf9ef19cd06c
+SHA512: a2c7cd270257f87117b43c6e2507ef17333618d9097cc35907ace699d156bdc4b2f55158125c55b9a79e680cc5f1f6e6356152fcdacaf90eadf53bbf25147aa5
+Description: Codecserver base library - development files
+ Provides includes and protobuf templates to facilitate codecserver integration
+
+Package: libcodecserver
+Architecture: arm64
+Version: 0.2.0
+Priority: optional
+Section: hamradio
+Source: codecserver
+Maintainer: Jakob Ketterl <jakob.ketterl@gmx.de>
+Installed-Size: 275
+Depends: libc6 (>= 2.17), libgcc-s1 (>= 3.0), libprotobuf32t64 (>= 3.21.12), libstdc++6 (>= 14)
+Filename: pool/main/libcodecserver_0.2.0_arm64.deb
+Size: 57080
+MD5sum: c1717aad38923ef564fcbab21cfa2ee5
+SHA1: 580515e58e67fb0dd91d92d72e7cb004b027be43
+SHA256: 97c43b2f64dcf73eea9e491ddd47702de8a80750b3e49645157f075e27216c26
+SHA512: e46fc4fca0777611d8761b6464049917edec8e4c23e0655fc4fccb8e6c20b5eb0a823bea2f3cd8d3272c71dc41b53029492a98952be4d80092796b856c299a82
+Description: Codecserver base library
+ Contains basic connection and messaging functionality
+
+Package: libcsdr-dev
+Architecture: arm64
+Version: 0.18.45
+Priority: optional
+Section: hamradio
+Source: csdr
+Maintainer: Marat Fayzullin <luarvique@gmail.com>
+Installed-Size: 235
+Depends: libcsdr0 (= 0.18.45), libfftw3-dev (>= 3.3), libsamplerate0-dev (>= 0.1.8)
+Filename: pool/main/libcsdr-dev_0.18.45_arm64.deb
+Size: 31208
+MD5sum: 9394d3218149d17a47e6f46cc30957c5
+SHA1: 116fff2767bf01d1e330b4c51f8b88d035b1eea1
+SHA256: 8036bd40082f0ac1b8ee0fccdbb37c6802f15de17678b1f0b4cdc03bec33ef4f
+SHA512: ff0ae9515b5192962898767f1aaf6f740d2f65b8b4341032cd327c576cc6cc4b4fa168b414eb86d0c9b58e466d9840b76ce37bff901a8ddaf33ab0f98d5066a3
+Description: development dependencies includes for libcsdr
+ A simple DSP library for Software Defined Radio.
+
+Package: libcsdr-eti-dev
+Architecture: arm64
+Version: 0.0.11
+Priority: optional
+Section: hamradio
+Source: csdr-eti
+Maintainer: Jakob Ketterl <jakob.ketterl@gmx.de>
+Installed-Size: 21
+Depends: libcsdr-eti0 (= 0.0.11), libfftw3-dev (>= 3.3), libcsdr-dev (>= 0.18.18)
+Filename: pool/main/libcsdr-eti-dev_0.0.11_arm64.deb
+Size: 3436
+MD5sum: 64859b0d8650e59906fbc7df8ce3c959
+SHA1: 6647eade237782d8bb81df8f99ac22efd56855cb
+SHA256: b5615723023f3593c7aa1088c41a4da1747964cf54fb0a7c5203fb42284da312
+SHA512: 38605580336e969557d15ad1d58d02cf8268075285a427339cf2d19c75f3cf4319b7534daef9dae032a3e19ef74ea5246f3a36d14d57d53b6fa10f7299d3ed7d
+Description: development debendencis for libcsdr-eti
+
+Package: libcsdr-eti0
+Architecture: arm64
+Version: 0.0.11
+Priority: optional
+Section: hamradio
+Source: csdr-eti
+Maintainer: Jakob Ketterl <jakob.ketterl@gmx.de>
+Installed-Size: 157
+Depends: libc6 (>= 2.43), libcsdr0, libfftw3-single3 (>= 3.3.11), libgcc-s1 (>= 3.0), libstdc++6 (>= 13.1)
+Filename: pool/main/libcsdr-eti0_0.0.11_arm64.deb
+Size: 30516
+MD5sum: 99a7a478678b2fcafce3deceb66198cb
+SHA1: 98dcd8958cfff63049c5636a18ddd77efd52adcf
+SHA256: 8e07db78f25825f10374327bc06d756c32d525d0da6b214d94222d5aa4c673a2
+SHA512: 2cc983f85f091b4b7e366863f49a4d69defb7086194021cf5823e565fdaeab88902398108af5302028ab9be329b8bb2266dcfd5165ae3599b23b9dffdb7eeb0d
+Description: DAB ETI decoder as a csdr module
+ An implementation of a DAB ETI decoder that can be used as the first stage of
+ a DAB receiver pipeline. It cn demodulate a DAB Mode I Mux from IQ data and
+ output it as the corresponding ETI stream if successful.
+
+Package: libcsdr0
+Architecture: arm64
+Version: 0.18.45
+Priority: optional
+Section: hamradio
+Source: csdr
+Maintainer: Marat Fayzullin <luarvique@gmail.com>
+Installed-Size: 926
+Depends: libc6 (>= 2.43), libfftw3-single3 (>= 3.3.11), libgcc-s1 (>= 3.0), libsamplerate0 (>= 0.1.8), libstdc++6 (>= 13.1)
+Filename: pool/main/libcsdr0_0.18.45_arm64.deb
+Size: 179416
+MD5sum: 6b44a6c35b3f7986a65505954f6ee923
+SHA1: ec604f7248b273d0d3b76ac91254269b794a124f
+SHA256: 0856977232a888ea672027f18592f7c72c1ce72eb69e8449936879a28d13b6f0
+SHA512: 4ff54bc44139771a7a0a792e67cbd34434cca27306bf599c1cb25c2433b16626099229bbf424dc5179934c511907f71a4cd04c97db83d464ce5b5358431a9f29
+Description: simple library for software defined radio
+ A simple DSP library for Software Defined Radio.
+
+Package: libdigiham-dev
+Architecture: arm64
+Version: 0.6.11
+Priority: optional
+Section: hamradio
+Source: digiham
+Maintainer: Marat Fayzullin <luarvique@gmail.com>
+Installed-Size: 47
+Depends: libdigiham0 (= 0.6.11), libcodecserver-dev, libicu-dev, libcsdr-dev (>= 0.18)
+Filename: pool/main/libdigiham-dev_0.6.11_arm64.deb
+Size: 6936
+MD5sum: 8bb40e22b24663029e1f2c8f4da66b98
+SHA1: 87174abd76701e43699042e70b09d06ddf54f4ec
+SHA256: 7293cc03eee5e4208afe194266477aa1004ed38fcc365ef939f65dd05ad1a7e0
+SHA512: 07bebdbe6b0cf84ad88407a8c0641eb893f6f722fd923a034f08810917a17ebf5eea9fbefdddd47d61f561e3a9cb9a4bfa5e719c93d8237142152b53889ad279
+Description: Digiham library development files
+ Contains development files for interfacing with libdigiham.
+
+Package: libdigiham0
+Architecture: arm64
+Version: 0.6.11
+Priority: optional
+Section: hamradio
+Source: digiham
+Maintainer: Marat Fayzullin <luarvique@gmail.com>
+Installed-Size: 404
+Depends: libc6 (>= 2.34), libcodecserver, libcsdr0 (>= 0.18), libgcc-s1 (>= 3.0), libicu78 (>= 78.1-1~), libprotobuf32t64 (>= 3.21.12), libstdc++6 (>= 13.1)
+Filename: pool/main/libdigiham0_0.6.11_arm64.deb
+Size: 97088
+MD5sum: 8e7a467095286b724c27bfb5dd68cca8
+SHA1: 8699308095b3571b58e61642dcfcee61e8f84495
+SHA256: 78f4f600b153dab3d11b6969ec547b08a63b19b5f4fee351da48c25ab32778cf
+SHA512: 940a0ffc48cbf0ff95986fdec7f4097667365b1284c6a0ab27e4614eda1b83055bb238823e1369f8f9b5a421ea160b5131552002bee77846ce0be80fd8bf67a8
+Description: Digiham base library
+ Contains basic pipeline blocks that can be used to decode amateur radio
+ digital voice modes.
+
+Package: libdtovl0
+Architecture: arm64
+Version: 20261202-1
+Multi-Arch: same
+Priority: optional
+Section: utils
+Source: raspi-utils
+Maintainer: Serge Schneider <serge@raspberrypi.com>
+Installed-Size: 90
+Depends: libc6 (>= 2.17), libfdt1 (>= 1.7.2)
+Breaks: libraspberrypi-dev, libraspberrypi-doc, libraspberrypi0
+Replaces: libraspberrypi-dev, libraspberrypi-doc, libraspberrypi0
+Filename: pool/main/libdtovl0_20261202-1_arm64.deb
+Size: 31866
+MD5sum: 167ac2b2dd88bd91f92b203141c0e235
+SHA1: d09ff5471071525bc084720a4c6c9b1c9ce12efc
+SHA256: 0c60614bfecc3b639686d8795d051327749ddf4903eb17d93428ef41c774f9a2
+SHA512: 9048a6eab1d8c70c78a70c9e0ca92fb27773ad46b361d37d519bb72773aaa76d8837a62aac128e30373cf3e02c6ad81c3ee5dc8467b3c35b7a7f34de237f14a2
+Homepage: https://github.com/raspberrypi/utils
+Description: Library for manipulating Device Tree overlays
+ A development library providing an API for manipulating
+ device tree overlays
+ .
+ This library powers the dtmerge and dtoverlay utilities, providing
+ functions for loading, merging, and applying device tree overlays,
+ resolving fixups, handling parameters, and managing the device tree
+ blob structure.
+ .
+ This package contains the shared library.
+
+Package: libgpiolib0
+Architecture: arm64
+Version: 20261202-1
+Multi-Arch: same
+Priority: optional
+Section: utils
+Source: raspi-utils
+Maintainer: Serge Schneider <serge@raspberrypi.com>
+Installed-Size: 153
+Depends: libc6 (>= 2.17)
+Filename: pool/main/libgpiolib0_20261202-1_arm64.deb
+Size: 42846
+MD5sum: ab671ebc8a3dacf24105f0db6416dd4e
+SHA1: c45517cdfbcd15f04c506b29bf961d7ec1ca2648
+SHA256: d35bc213365b0ede745ca42d2476f28f866871b5de757a4eb353c6e3a95574bd
+SHA512: fb83e6c75dab34928e1d066a3c1302ca40d089b3664e2686295e4b7b1e5be6009a06a9e6a99596909c10c264e23cf67d3f8147e3f99e745e094cd375e095525e
+Homepage: https://github.com/raspberrypi/utils
+Description: GPIO library for Raspberry Pi devices
+ A development library providing a user-space API for accessing and controlling
+ GPIO pins on Raspberry Pi hardware.
+ .
+ The library supports runtime detection of GPIO controllers from Device Tree,
+ referring to GPIOs by name or number, and provides both basic pin control
+ and monitoring capabilities.
+ .
+ This package contains the shared library.
+
+Package: libkms++0
+Architecture: arm64
+Version: 0~git20250807.1813ada-1
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: kms++
+Maintainer: Serge Schneider <serge@raspberrypi.com>
+Installed-Size: 472
+Depends: libc6 (>= 2.38), libdrm2 (>= 2.4.101), libfmt10 (>= 10.1.1+ds1), libgcc-s1 (>= 3.0), libstdc++6 (>= 13.1)
+Filename: pool/main/libkms++0_0~git20250807.1813ada-1_arm64.deb
+Size: 139046
+MD5sum: e41ef64894c8a2635d488c7421601be0
+SHA1: ecdd242977081c23cc9a2866b1b3229bcd6ded28
+SHA256: 1a22a36750d8133c1f30868c18c22ab3d5ac526f4183bfb050a34ee1c46da8db
+SHA512: 1162b164dad5fe0f6dd9965dc9918c4f4bc73833bc9e5b21bce4f144b2f12104d9580047e6cac7f893172f945a608b469032b8d37d80abfa0a4f8712a6c877c9
+Homepage: https://github.com/tomba/kmsxx
+Description: C++ library for kernel mode setting
+ C++11 library, utilities and python bindings for Linux kernel mode setting
+
+Package: libowrx-connector-dev
+Architecture: arm64
+Version: 0.6.5
+Priority: optional
+Section: hamradio
+Source: owrx-connector
+Maintainer: Marat Fayzullin <luarvique@gmail.com>
+Installed-Size: 34
+Depends: libowrx-connector (= 0.6.5), libcsdr-dev (>= 0.18)
+Filename: pool/main/libowrx-connector-dev_0.6.5_arm64.deb
+Size: 6252
+MD5sum: a65c040e4070ce89c94929a267b2d0fd
+SHA1: e86e7a490e44e1f4b74c814a480efc82c0d1171f
+SHA256: 5a1bfdd0ed48af0f1c2202a6d4b6c630dee8de5c5c9b5ca12806e209ef4d3308
+SHA512: a1a7d406e8de06b5e6c658de1c6d956b834b7f2a07c110fd5247baafc89e679725ad11890c23d263ccabc5ef40e186e34f37a9a96db736779ab714e3c6924790
+Description: OpenWebRX connector base library - development files
+ Provides includes and development files to build custom connectors
+
+Package: libowrx-connector
+Architecture: arm64
+Version: 0.6.5
+Priority: optional
+Section: hamradio
+Source: owrx-connector
+Maintainer: Marat Fayzullin <luarvique@gmail.com>
+Installed-Size: 147
+Depends: libcsdr0 (>= 0.18), libc6 (>= 2.38), libgcc-s1 (>= 3.0), libstdc++6 (>= 13.1)
+Filename: pool/main/libowrx-connector_0.6.5_arm64.deb
+Size: 26664
+MD5sum: 8cfda7466e1950eb603c8d0e13e63c3d
+SHA1: 6720e1e912702ff3e9aac71a824218ca98bb8d95
+SHA256: 7cc8693bb758158f8014331686bd798be3ddc7357b27063012cfa09c633ce034
+SHA512: b8b9df501dbc795b5c6d223e746684a8e3fa87c69e8e760f112f73fb7a38a675579cacd9f8605e9f01a187c4f3491ed9499e6d13b4a1ec2454006c5a1613c4da
+Description: OpenWebRX connector base library
+ Base library used to provide basic connector functionality
+
+Package: linux-headers-7.3.10-uconsole
+Architecture: arm64
+Version: 7.3.10-202612292045
+Priority: optional
+Section: kernel
+Source: linux-upstream
+Maintainer: kali-uconsole-cm5 <soocc-crypto@users.noreply.github.com>
+Installed-Size: 58131
+Filename: pool/main/linux-headers-7.3.10-uconsole_7.3.10-202612292045_arm64.deb
+Size: 9546000
+MD5sum: 538df7b715e56dcfabf4520c46fba691
+SHA1: dec6d6c0f3e26977b6bb13ba4d347efa631ea836
+SHA256: e97b2dadf4757c0ba07cac002b7d26cf6f1c3ac52d794862188db5664e7f9319
+SHA512: 6c17ca05eaf402d99217cf997485326045999007d0ca3a197c1de3c7ede62ca7563327142bde5a2bbd613cd898cc9d8a79c619dd5d47d6b060e00b96b0555364
+Homepage: https://www.kernel.org/
+Description: Linux kernel headers for 7.3.10-uconsole on arm64
+ This package provides kernel header files for 7.3.10-uconsole on arm64
+ .
+ This is useful for people who need to build external modules
+
+Package: linux-headers-7.3.11-uconsole
+Architecture: arm64
+Version: 7.3.11-202612310757
+Priority: optional
+Section: kernel
+Source: linux-upstream
+Maintainer: kali-uconsole-cm5 <soocc-crypto@users.noreply.github.com>
+Installed-Size: 58133
+Filename: pool/main/linux-headers-7.3.11-uconsole_7.3.11-202612310757_arm64.deb
+Size: 9546824
+MD5sum: ef77847814fc0d48c070f5cb97ab7f8a
+SHA1: c2deed75802864479507adb7d892daaeefba71f1
+SHA256: 2478bca44d5dd55aa0819f318bb65957abe094077f2cd5ecdf25edf2d3d8dc22
+SHA512: eb9b6b5b182390f113137562493dc1c52d16be188af22d0767efc7b0d4ac4c02a90523b84e750b63fd9adb3c46b77c9e3a7f36239cde4843e16bd5b858a5ff6a
+Homepage: https://www.kernel.org/
+Description: Linux kernel headers for 7.3.11-uconsole on arm64
+ This package provides kernel header files for 7.3.11-uconsole on arm64
+ .
+ This is useful for people who need to build external modules
+
+Package: linux-headers-uconsole-7
+Architecture: arm64
+Version: 7.3.10-202612292045
+Priority: optional
+Section: kernel
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: linux-headers-7.3.10-uconsole (= 7.3.10-202612292045)
+Conflicts: linux-headers-uconsole, linux-headers-uconsole-lts, linux-headers-uconsole-experimental
+Filename: pool/main/linux-headers-uconsole-7_7.3.10-202612292045_arm64.deb
+Size: 900
+MD5sum: 95c8e6dc564ef48deb17c25310a6875c
+SHA1: f3e0e731d969d1f96d8c8c58d6821d11a598fbc0
+SHA256: d0071d82f4b04ff9ac635b10bb9a85b5fa5842e4c19a787abe3071529634ebb2
+SHA512: 4caee06b2d994fb21867f44fc284f3d2655e30c831aa5e33abe0da972cdf61381ab3413d52deb397c67812fa95070586d8957f56ed1dc78d08ac804b007a0f41
+Description: uConsole-Kernel (headers, Zweig 7), immer die neueste Version
+ Metapaket: zieht den aktuellen Kernel des Zweigs 7 für den
+ ClockworkPi uConsole (CM5) nach. lts = Kanal stable, 7 = Kanal testing,
+ experimental = Kanal experimental.
+
+Package: linux-headers-uconsole-7
+Architecture: arm64
+Version: 7.3.11-202612310757
+Priority: optional
+Section: kernel
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: linux-headers-7.3.11-uconsole (= 7.3.11-202612310757)
+Conflicts: linux-headers-uconsole, linux-headers-uconsole-lts, linux-headers-uconsole-experimental
+Filename: pool/main/linux-headers-uconsole-7_7.3.11-202612310757_arm64.deb
+Size: 900
+MD5sum: 37ef415bee8a0456f6413e4aab4ca8dc
+SHA1: e11e7656164f4a78e84bd0623a3031fc3b5416bb
+SHA256: 7d27c46d56710707597a24e8f5d86ca5875d284d87a3c703deedbb5abfc32a20
+SHA512: c51fcf3cca9b291d8a034d4731efe67342ca6d5d5a499d3a59deb0fc9877073c217a9282b699d7b6b9f238dd7fad5ed69fee8a36357ccbeb2b99ca1e24e28af1
+Description: uConsole-Kernel (headers, Zweig 7), immer die neueste Version
+ Metapaket: zieht den aktuellen Kernel des Zweigs 7 für den
+ ClockworkPi uConsole (CM5) nach. lts = Kanal stable, 7 = Kanal testing,
+ experimental = Kanal experimental.
+
+Package: linux-image-7.3.10-uconsole
+Architecture: arm64
+Version: 7.3.10-202612292045
+Priority: optional
+Section: kernel
+Source: linux-upstream
+Maintainer: kali-uconsole-cm5 <soocc-crypto@users.noreply.github.com>
+Installed-Size: 46311
+Filename: pool/main/linux-image-7.3.10-uconsole_7.3.10-202612292045_arm64.deb
+Size: 35717380
+MD5sum: c652c5d6cbac20c8be3dd31f057748de
+SHA1: 486afce0324e73e8ae53d8d857a7958802393e05
+SHA256: 5cbf7024ba4faaec4d4885acd5f50651c7bb75773ae2ff222599c81b711eac0a
+SHA512: aa35c3b521975ddcecc719be480a70e27753d6ae7be4efd93ad07825676b4759266f96ace6d0210c778c1850c31026a8bdcaead42dd482430caae93dd4671e56
+Homepage: https://www.kernel.org/
+Description: Linux kernel, version 7.3.10-uconsole
+ This package contains the Linux kernel, modules and corresponding other
+ files, version: 7.3.10-uconsole.
+
+Package: linux-image-7.3.11-uconsole
+Architecture: arm64
+Version: 7.3.11-202612310757
+Priority: optional
+Section: kernel
+Source: linux-upstream
+Maintainer: kali-uconsole-cm5 <soocc-crypto@users.noreply.github.com>
+Installed-Size: 46319
+Filename: pool/main/linux-image-7.3.11-uconsole_7.3.11-202612310757_arm64.deb
+Size: 35728220
+MD5sum: 6d47449758d9ccdbe898c559b566055d
+SHA1: 22dcbb54dc7bfeac09ebabc0d97e195100fa6c2e
+SHA256: a06d281b7e73cfd83d11401228dcbbf2730127fcb9ba4ea3651306518c63b0eb
+SHA512: 6836bd8807f56585f651f2a5640a0c149d5cbdfe607ba7153641293e41a9d8a3c687e6e8e76a30201c157e9be1d900b05038ca3f3261689bf2b86fa220bd7150
+Homepage: https://www.kernel.org/
+Description: Linux kernel, version 7.3.11-uconsole
+ This package contains the Linux kernel, modules and corresponding other
+ files, version: 7.3.11-uconsole.
+
+Package: linux-image-uconsole-7
+Architecture: arm64
+Version: 7.3.10-202612292045
+Priority: optional
+Section: kernel
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: linux-image-7.3.10-uconsole (= 7.3.10-202612292045)
+Conflicts: linux-image-uconsole, linux-image-uconsole-lts, linux-image-uconsole-experimental
+Filename: pool/main/linux-image-uconsole-7_7.3.10-202612292045_arm64.deb
+Size: 896
+MD5sum: 930370d4dd717bb5f4feda9dd942d955
+SHA1: 66df4571e1dea11e42358eee1dcdd3c826a80bf1
+SHA256: e0e5059af7c6ce86eeed82ff5b1717751642e6e67f5a752be5eb688f85204fa3
+SHA512: fb5b79c315e2c7b05198d566ef89eb86ac213a0f87627c536d2c44659d5592798544397f42f452d8e5ce5b731272ff39aeef04cac99a88809fcaf4798ed411c3
+Description: uConsole-Kernel (image, Zweig 7), immer die neueste Version
+ Metapaket: zieht den aktuellen Kernel des Zweigs 7 für den
+ ClockworkPi uConsole (CM5) nach. lts = Kanal stable, 7 = Kanal testing,
+ experimental = Kanal experimental.
+
+Package: linux-image-uconsole-7
+Architecture: arm64
+Version: 7.3.11-202612310757
+Priority: optional
+Section: kernel
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: linux-image-7.3.11-uconsole (= 7.3.11-202612310757)
+Conflicts: linux-image-uconsole, linux-image-uconsole-lts, linux-image-uconsole-experimental
+Filename: pool/main/linux-image-uconsole-7_7.3.11-202612310757_arm64.deb
+Size: 896
+MD5sum: ed0a59e7781d3815f8f7380e857cf786
+SHA1: 5597d99f4abf567c8066605148709a6ef1a58246
+SHA256: da50b4056a6f11b151a4df8b93c46f62b38892c85d15997bf01e9ffcefee8201
+SHA512: 7d71608e69853ba94970a26f8d818e06722620adf509bfbf9c23c6af0f2a2aacaf2e535517ab875abedb461d93b275fd282b05e6147a58bb2a6518ae22657134
+Description: uConsole-Kernel (image, Zweig 7), immer die neueste Version
+ Metapaket: zieht den aktuellen Kernel des Zweigs 7 für den
+ ClockworkPi uConsole (CM5) nach. lts = Kanal stable, 7 = Kanal testing,
+ experimental = Kanal experimental.
+
+Package: meshchatx
+Architecture: arm64
+Version: 4.13.0-202612300146
+Priority: optional
+Section: net
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Installed-Size: 257064
+Depends: libc6 (>= 2.34), libgtk-4-1, libwebkitgtk-6.0-4, libsoup-3.0-0, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good
+Recommends: fonts-noto-color-emoji
+Filename: pool/main/meshchatx_4.13.0-202612300146_arm64.deb
+Size: 59843944
+MD5sum: 846cff77f8d72b4a14257fff7af6a817
+SHA1: 5896e27e5fc9a6b176996cd8062392f6680d3d62
+SHA256: 159caa71790a694cc7c4df1c5a691db1ed73af654a5df5c94699fac891ad170e
+SHA512: bd4bc500aa3637a79f07a8a7e2443ded449c60f7f1859607be4dac77171e85548f9068bf9310d8a464504ee734f7db98c86e2495dd8de1d04d47408b7839a630
+Homepage: https://github.com/Quad4-Software/MeshChatX
+Description: MeshChatX – Nachrichten über Reticulum, mit Fenster
+ MeshChatX 4.13.0, unverändert übernommen, mit eigenem Python unter
+ /opt/meshchatx. Ohne Sprachanrufe (LXST). Dienst, Einstellungen und Starter
+ für die uConsole liefert uconsole-reticulum.
+
+Package: meshchatx
+Architecture: arm64
+Version: 5.0.0-202701011812
+Priority: optional
+Section: net
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Installed-Size: 262684
+Depends: libc6 (>= 2.34), libgtk-4-1, libwebkitgtk-6.0-4, libsoup-3.0-0, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good
+Recommends: fonts-noto-color-emoji
+Filename: pool/main/meshchatx_5.0.0-202701011812_arm64.deb
+Size: 63833340
+MD5sum: 077fdef9702ed7350170d1eb7947b4fb
+SHA1: 2cfd94aef720e412f57341194d02c13ed8f31543
+SHA256: 047f17a717957f00e3da4a403e3fc59e86fb9b6d756f2792a861b831e4541638
+SHA512: 555fbae0ae521c34acc81b31066a8221a2ea95d9b5b7124bb02f4a9c01011cafb38319945f04ca866363570516b72134a6eb08430a6c3ce22e2a21bd92873e78
+Homepage: https://github.com/Quad4-Software/MeshChatX
+Description: MeshChatX – Nachrichten über Reticulum, mit Fenster
+ MeshChatX 5.0.0, unverändert übernommen, mit eigenem Python unter
+ /opt/meshchatx. Ohne Sprachanrufe (LXST). Dienst, Einstellungen und Starter
+ für die uConsole liefert uconsole-reticulum.
+
+Package: meshtasticd
+Architecture: arm64
+Version: 2.7.26.61~obs54e0d8d~beta
+Priority: optional
+Section: misc
+Maintainer: Austin Lane <vidplace7@gmail.com>
+Installed-Size: 9775
+Depends: adduser, libc6 (>= 2.38), libgcc-s1 (>= 3.0), libgpiod3 (>= 2.1), libi2c0 (>= 4.0), libinput10 (>= 0.15.0), liborcania2.3 (>= 2.1.0), libsdl2-2.0-0 (>= 2.0.18), libssl3t64 (>= 3.0.0), libstdc++6 (>= 11), libulfius2.7t64 (>= 2.7.0), libusb-1.0-0 (>= 2:1.0.22), libuv1t64 (>= 1.4.2), libx11-6, libxkbcommon0 (>= 0.5.0), libyaml-cpp0.8 (>= 0.8.0+dfsg-7)
+Filename: pool/main/meshtasticd_2.7.26.61~obs54e0d8d~beta_arm64.deb
+Size: 2076164
+MD5sum: 3b17b78a0c00c400fbe92bd097883f17
+SHA1: 14d497bec6ec91cdc3d002a5a49d14f7fd8db5bb
+SHA256: 8a5377ffeb89d98f11f64562f519aa000a536abbf0f40ac44bc2892607855a72
+SHA512: 8c4198364d51f809f5fcda93fac2d9800c4a1ef2e0f0e8e3e42d41b1323b6e065a6d35d6fca7a69e58ac6f096035d521aad0081524e4f205d8213e44a8a5aa50
+Homepage: https://github.com/meshtastic/firmware
+Description: Meshtastic daemon for communicating with Meshtastic devices
+ Meshtastic is an off-grid text communication platform that uses inexpensive
+ LoRa radios.
+
+Package: meshtasticd
+Architecture: arm64
+Version: 2.8.4.71~obsf14ced3~beta
+Priority: optional
+Section: misc
+Maintainer: Austin Lane <vidplace7@gmail.com>
+Installed-Size: 11205
+Depends: adduser, libavahi-client3 (>= 0.6.16), libavahi-common3 (>= 0.6.16), libc6 (>= 2.38), libcurl3t64-gnutls (>= 7.16.2), libgcc-s1 (>= 3.0), libglib2.0-0t64 (>= 2.12.0), libgpiod3 (>= 2.1), libi2c0 (>= 4.0), libinput10 (>= 0.15.0), libjsoncpp26 (>= 1.9.6), libnotify4 (>= 0.7.0), liborcania2.3 (>= 2.1.0), libsdbus-c++2 (>= 2.1.0), libsdl2-2.0-0 (>= 2.0.18), libssl3t64 (>= 3.0.0), libstdc++6 (>= 13), libulfius2.7t64 (>= 2.7.0), libusb-1.0-0 (>= 2:1.0.22), libuv1t64 (>= 1.4.2), libx11-6, libyaml-cpp0.8 (>= 0.7.0)
+Recommends: avahi-daemon, bluez
+Filename: pool/main/meshtasticd_2.8.4.71~obsf14ced3~beta_arm64.deb
+Size: 2479212
+MD5sum: 428779c20cb67d3f1e97c1ceb9210e1c
+SHA1: 7445fcea5a754f6f82feaaee4e0b2e992e6f27af
+SHA256: b70509e4e1c727c8d66459c461f3d10a64767e7e40ba9d0c0e3714b21ea26038
+SHA512: 062584edd14d806b8df992a4d5d344eba588935f90e1de57d23400cfb4580fcb92f3ef6c74476d76a13779ccc7dd799f2125675ece3502889061f4699f3aeceb
+Homepage: https://github.com/meshtastic/firmware
+Description: Meshtastic daemon for communicating with Meshtastic devices
+ Meshtastic is an off-grid text communication platform that uses inexpensive
+ LoRa radios.
+
+Package: multimon-ng
+Architecture: arm64
+Version: 1:1.5.0
+Priority: optional
+Section: hamradio
+Maintainer: Marat Fayzullin <luarvique@gmail.com>
+Installed-Size: 278
+Depends: libc6 (>= 2.34), libpulse0 (>= 0.99.1), libx11-6
+Filename: pool/main/multimon-ng_1.5.0_arm64.deb
+Size: 68332
+MD5sum: ae3e636c7519644c19ef89c975fede81
+SHA1: 32598ddbad1f25d163b5cc9f50ddebe555de7922
+SHA256: 63927381447274d6fb62095962a6237c50e40849a2ac4b9970d81f0144b507f7
+SHA512: 5bd7ab9115ecb877e28378f8bd69dfb79deac58a0dcdac3afe54f42d01068ee9bec0abb8602ff36fe3303d04700bd978aacf3dc0534bc78bba3ff41bba8bf45c
+Homepage: https://github.com/EliasOenal/multimon-ng/
+Description: digital radio transmission decoder
+ Universal decoder for multiple digital radio transmission protocols.
+
+Package: nmux
+Architecture: arm64
+Version: 0.18.45
+Priority: optional
+Section: hamradio
+Source: csdr
+Maintainer: Marat Fayzullin <luarvique@gmail.com>
+Installed-Size: 85
+Depends: libc6 (>= 2.38), libgcc-s1 (>= 3.0), libstdc++6 (>= 4.1.1)
+Conflicts: csdr (<= 0.18.0~133)
+Filename: pool/main/nmux_0.18.45_arm64.deb
+Size: 11976
+MD5sum: 881ae4c2bfbab65936c93a5993d0dd40
+SHA1: 9fd8a0c7ab89531ed4c9d0c177003c72a41726ed
+SHA256: 8190d3b4645a790f405469ba14c1163414827dd9c1369f4a1a6698faabee1d19
+SHA512: fd073d177982b1d87706187e5dd3b5b882ab0252443313819265843f85d7bbdc1331eed4ec65ba32e8c7940578a97ea0bf97548e3cfcadcadc554f77640b4786
+Description: TCP stream multiplexer
+ It reads data from the standard input, and sends it to each client connected
+ through TCP sockets.
+
+Package: nrsc5
+Architecture: arm64
+Version: 0.3
+Priority: optional
+Section: hamradio
+Maintainer: Marat Fayzullin <luarvique@gmail.com>
+Installed-Size: 1004
+Depends: libao4 (>= 1.1.0), libc6 (>= 2.43), libfftw3-single3 (>= 3.3.11), librtlsdr0
+Filename: pool/main/nrsc5_0.3_arm64.deb
+Size: 222376
+MD5sum: a687aa3a95408b65fd1c69d87f80e567
+SHA1: 7e6e06417482848babb4e377c6b4d42ad4919961
+SHA256: 032f1dfe1f0d25939999b0fa675183b945105b8c9beac5b40dce86eaa24f1982
+SHA512: d24f3d1ae0254d186982017976bc3c40514bbb65350553451abbda26361b6c7d67158673e0bf9e7a67bc47d7e9de8e0343b13d1c6490dc221a4b5e2acf5b60fa
+Description: NRSC5 decoder
+ Command-line NRSC5 decoder, with a library.
+
+Package: openwebrx
+Architecture: all
+Version: 1.2.133
+Priority: optional
+Section: hamradio
+Maintainer: Marat Fayzullin <luarvique@gmail.com>
+Installed-Size: 3866
+Depends: adduser, python3 (>= 3.5), python3-distutils-extra, owrx-connector (>= 0.6.5), python3-csdr (>= 0.18.45), python3:any, debconf (>= 0.5) | debconf-2.0
+Recommends: python3-digiham (>= 0.6.11), direwolf (>= 1.4), wsjtx, js8call, runds-connector (>= 0.2), hpsdrconnector, aprs-symbols, m17-demod, python3-js8py (>= 0.1), nmux (>= 0.18), codecserver (>= 0.1), msk144decoder, dump1090-fa-minimal, dump978-fa-minimal, dumphfdl, dumpvdl2, acarsdec (>= 4.0), rtl-433, extra-sdr-drivers, perseus-tools, dream-headless, codec2, redsea, python3-csdr-eti, python3-paho-mqtt, python3-meshtastic, python3-pycryptodome, dablin (>= 1.16), multimon-ng, imagemagick, nrsc5, libhamlib-utils, csdr-skimmer, sonde-decoders, dxlaprs-lora, lame, dream
+Filename: pool/main/openwebrx_1.2.133_all.deb
+Size: 1060132
+MD5sum: e2110df77b44a8e6f0be99d1f2ceb10b
+SHA1: 4c7403a25300dc930790d7270a485c3f91be4c57
+SHA256: b48ed8562dbdae8ebf773719cce9c97cf99ee373d94b3378bfaabde763aa0d0f
+SHA512: 0f97baade3420d6b21fdc51133d5e663a966fa71b8faa6cb2f3aab8bbe454f721f95d8708cf96c7a9edf248cd70952366218e9e728e45ac40d68b4baa92dc771
+Homepage: https://www.openwebrx.de/
+Description: multi-user web sdr
+ Open source, multi-user SDR receiver with a web interface
+
+Package: openwebrx
+Architecture: all
+Version: 1.2.134
+Priority: optional
+Section: hamradio
+Maintainer: Marat Fayzullin <luarvique@gmail.com>
+Installed-Size: 3867
+Depends: adduser, python3 (>= 3.5), python3-distutils-extra, owrx-connector (>= 0.6.5), python3-csdr (>= 0.18.45), python3:any, debconf (>= 0.5) | debconf-2.0
+Recommends: python3-digiham (>= 0.6.11), direwolf (>= 1.4), wsjtx, js8call, runds-connector (>= 0.2), hpsdrconnector, aprs-symbols, m17-demod, python3-js8py (>= 0.1), nmux (>= 0.18), codecserver (>= 0.1), msk144decoder, dump1090-fa-minimal, dump978-fa-minimal, dumphfdl, dumpvdl2, acarsdec (>= 4.0), rtl-433, extra-sdr-drivers, perseus-tools, dream-headless, codec2, redsea, python3-csdr-eti, python3-paho-mqtt, python3-meshtastic, python3-pycryptodome, dablin (>= 1.16), multimon-ng, imagemagick, nrsc5, libhamlib-utils, csdr-skimmer, sonde-decoders, dxlaprs-lora, lame, dream
+Filename: pool/main/openwebrx_1.2.134_all.deb
+Size: 1060472
+MD5sum: 954ecac914e7dfe9d7c982290cc62fb9
+SHA1: 0e655ec68675365738ef709d1bdf40da5ec7fce8
+SHA256: b22741cf59fd94f98b96ed1b3a95b71c6d672f4dd85cf4920235842cd65ba100
+SHA512: f575ff72593ad75ce8072c3e5c07195f441a1906897eaa93f7b5a4265342a2eb0b6fa3841c439772b7038ac63f19124f13e9d988495e34546e8af483418ce483
+Homepage: https://www.openwebrx.de/
+Description: multi-user web sdr
+ Open source, multi-user SDR receiver with a web interface
+
+Package: openwebrx
+Architecture: all
+Version: 1.2.135
+Priority: optional
+Section: hamradio
+Maintainer: Marat Fayzullin <luarvique@gmail.com>
+Installed-Size: 3888
+Depends: adduser, python3 (>= 3.5), python3-distutils-extra, owrx-connector (>= 0.6.5), python3-csdr (>= 0.18.45), python3:any, debconf (>= 0.5) | debconf-2.0
+Recommends: python3-digiham (>= 0.6.11), direwolf (>= 1.4), wsjtx, js8call, runds-connector (>= 0.2), hpsdrconnector, aprs-symbols, m17-demod, python3-js8py (>= 0.1), nmux (>= 0.18), codecserver (>= 0.1), msk144decoder, dump1090-fa-minimal, dump978-fa-minimal, dumphfdl, dumpvdl2, acarsdec (>= 4.0), rtl-433, extra-sdr-drivers, perseus-tools, dream-headless, codec2, redsea, python3-csdr-eti, python3-paho-mqtt, python3-meshtastic, python3-pycryptodome, python3-acme (>= 1.12.0), dablin (>= 1.16), multimon-ng, imagemagick, nrsc5, libhamlib-utils, csdr-skimmer, sonde-decoders, dxlaprs-lora, lame, dream
+Filename: pool/main/openwebrx_1.2.135_all.deb
+Size: 1065592
+MD5sum: 09bdb729801406d7667d3e75854a4c33
+SHA1: 1e8eb5566ff2b0166070367aea8b35e9c390929c
+SHA256: bd35a48144c187d378decc92ff4cdaa6f3dbd7f5c81ade293e0951a3b06d9106
+SHA512: 5c486878112ea4ada6735ead247c652db40cc453885c32f5024c1766d13408b6afff503d34c4e4c66053df0d3b6703e6188d72e9de0a37f7e685ef2752ef89ca
+Homepage: https://www.openwebrx.de/
+Description: multi-user web sdr
+ Open source, multi-user SDR receiver with a web interface
+
+Package: owrx-connector
+Architecture: arm64
+Version: 0.6.5
+Priority: optional
+Section: hamradio
+Maintainer: Marat Fayzullin <luarvique@gmail.com>
+Installed-Size: 10
+Depends: rtl-connector (= 0.6.5), rtl-tcp-connector (= 0.6.5), soapy-connector (= 0.6.5)
+Filename: pool/main/owrx-connector_0.6.5_arm64.deb
+Size: 2168
+MD5sum: f8a1ad24626de05497ee90a4c9a76f8f
+SHA1: 226877728eb340cc675192c18b719406f87bf329
+SHA256: 54014bbedee951e322665cc37ba80695ad7936f3e670451a8d05964a064a46fc
+SHA512: ab734c214476c0abc6476207d3a1cb24a512c8060031d4b4ceb767c4e6c82d8dd498ad95f213092124dbb5356cb98eaa3d40562479afbb04b4acd41f2c6dd925
+Description: Virtual bundle dependency package
+ This package installs the base connectors for RTL-SDR, SoapySDR and rtl_tcp
+
+Package: pygpsclient
+Architecture: all
+Version: 1.8.1-202612242227
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3 (>= 3.10), python3-tk, python3-pil, python3-pil.imagetk, python3-serial, python3-requests, python3-certifi
+Suggests: python3-cryptography
+Filename: pool/main/pygpsclient_1.8.1-202612242227_all.deb
+Size: 788632
+MD5sum: e09f8d4aa53b37aa5947564627c393d5
+SHA1: 20393e19bc88f8534f311dab51c0c7a6bb6cc819
+SHA256: 850a1821ef05fb34c95a9a3602401f1484601c118af69de662d456533f888ef5
+SHA512: 7d5a25be43ba507347d8a698c6b1b9faecd4782c2b24c011fe2aeaead5552ca7892fd5d7bbf6a9a7e6df3075051568027cc19dd44d9b869be8f3d307bcbd4c66
+Homepage: https://github.com/semuconsulting/PyGPSClient
+Description: PyGPSClient – grafische Anzeige für GNSS-Empfänger
+ Zeigt Satelliten (Himmelsansicht, Signalstärken), Position, Karte, Spur und
+ die Rohdaten (NMEA, UBX, RTCM …) eines GNSS-Empfängers. Mit NTRIP-Client.
+ .
+ Unverändert übernommen (PyGPSClient 1.8.1 und die semuconsulting-Bibliotheken
+ pyubx2, pynmeagps, pyrtcm, pygnssutils …), ohne pip in /usr/lib/pygpsclient.
+
+Package: pygpsclient
+Architecture: all
+Version: 1.8.1-202612242238
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3 (>= 3.10), python3-tk, python3-pil, python3-pil.imagetk, python3-serial, python3-requests, python3-certifi
+Suggests: python3-cryptography
+Filename: pool/main/pygpsclient_1.8.1-202612242238_all.deb
+Size: 788608
+MD5sum: 5e44d3fa88f2f83865f5835bf6ac91e4
+SHA1: ceb6818f5d979f7a30724e4d50be588530120618
+SHA256: 747d5a39ed8777045e66cb43ebd97b29930c0c33cba60e4f356cb6ab4005aad3
+SHA512: d38e9d3440a3078a14501b0db5080895e320794d8746632a64cd11e09dc9171f3117b38cf14baf0301da52ad814eb26f9057aba24b4be4b7f7bc5163ac907741
+Homepage: https://github.com/semuconsulting/PyGPSClient
+Description: PyGPSClient – grafische Anzeige für GNSS-Empfänger
+ Zeigt Satelliten (Himmelsansicht, Signalstärken), Position, Karte, Spur und
+ die Rohdaten (NMEA, UBX, RTCM …) eines GNSS-Empfängers. Mit NTRIP-Client.
+ .
+ Unverändert übernommen (PyGPSClient 1.8.1 und die semuconsulting-Bibliotheken
+ pyubx2, pynmeagps, pyrtcm, pygnssutils …), ohne pip in /usr/lib/pygpsclient.
+
+Package: pygpsclient
+Architecture: all
+Version: 1.8.3-202612242247
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3 (>= 3.10), python3-tk, python3-pil, python3-pil.imagetk, python3-serial, python3-requests, python3-certifi
+Suggests: python3-cryptography
+Filename: pool/main/pygpsclient_1.8.3-202612242247_all.deb
+Size: 797076
+MD5sum: d6f04c741c7cc6f9cddcb2e2bbf5cb80
+SHA1: 11d08a3ba3c0bc6d17a32e863a7eb5c98d6fbdd4
+SHA256: cbb496bbae98e4b26351dae82cc332048030f025d2c2262a013865c81368ae92
+SHA512: 43d63809ee0f5fbd5e394eca7677c09aaee6148cc459e0284eb69c212c0d92ddfd5687852d849bc4738b28defd21211f7a6693156b9aa8376185a4b8f64b4122
+Homepage: https://github.com/semuconsulting/PyGPSClient
+Description: PyGPSClient – grafische Anzeige für GNSS-Empfänger
+ Zeigt Satelliten (Himmelsansicht, Signalstärken), Position, Karte, Spur und
+ die Rohdaten (NMEA, UBX, RTCM …) eines GNSS-Empfängers. Mit NTRIP-Client.
+ .
+ Unverändert übernommen (PyGPSClient 1.8.3 und die semuconsulting-Bibliotheken
+ pyubx2, pynmeagps, pyrtcm, pygnssutils …), ohne pip in /usr/lib/pygpsclient.
+
+Package: python3-csdr-eti
+Architecture: arm64
+Version: 0.0.11
+Priority: optional
+Section: hamradio
+Source: pycsdr-eti
+Maintainer: Jakob Ketterl <jakob.ketterl@gmx.de>
+Installed-Size: 85
+Depends: libcsdr-eti0 (>= 0.0.11), python3 (<< 3.15), python3 (>= 3.14~), python3-csdr, python3:any, libc6 (>= 2.17), libgcc-s1 (>= 3.0), libstdc++6 (>= 5.2)
+Filename: pool/main/python3-csdr-eti_0.0.11_arm64.deb
+Size: 10408
+MD5sum: 9be4059bc562a4f9918e7f497f2ed28b
+SHA1: 2cb8f8a3a96df96006c6d0cf38984b292344de68
+SHA256: c73b93b8a5e49475a531d84f785482675fed79b55f31dbaee2498d178864d9ab
+SHA512: 506373768e75f3b280670b649aeb5ca4045d203ef5cc3d493c066f46ec4651d6d2db931f015178dc64a4b44eaef70d3f64802be1529dec07af85d900a2264eba
+Description: Python bindings for libcsdr-eti
+ Python bindings for libcsdr-eti, allowing it's DAB ETI decoder to be used in
+ python programs.
+
+Package: python3-csdr
+Architecture: arm64
+Version: 0.18.45
+Priority: optional
+Section: hamradio
+Source: pycsdr
+Maintainer: Marat Fayzullin <luarvique@gmail.com>
+Installed-Size: 243
+Depends: libcsdr0 (>= 0.18.45), python3 (<< 3.15), python3 (>= 3.14~), python3:any, libc6 (>= 2.17), libgcc-s1 (>= 3.0), libstdc++6 (>= 13.1)
+Filename: pool/main/python3-csdr_0.18.45_arm64.deb
+Size: 42168
+MD5sum: 8a8541ce410c3bf4854a439de59ac9a6
+SHA1: aee2b284cf49ac9119932ce68434945d1dbcac57
+SHA256: e014f18795670d06ad80c4e38ff3e2bb0ef8375e109ad4aa93d6db429dace5e1
+SHA512: 4ff0ffd2f29047bc7b5c0dc177f460dd4ba779dae12ffabac5e4c297d3f400500d3e05b2ff897108030d2e04d1aff577c90f1bea1b0589b872ba309334ff13c4
+Description: Python bindings for libcsdr
+ Offers a variety of modules from the csdr software defined radio library for
+ digital processing of radio transmission.
+
+Package: python3-digiham
+Architecture: arm64
+Version: 0.6.11
+Priority: optional
+Section: hamradio
+Source: pydigiham
+Maintainer: Marat Fayzullin <luarvique@gmail.com>
+Installed-Size: 92
+Depends: libdigiham0 (>= 0.6.11), python3-csdr (>= 0.18), python3 (<< 3.15), python3 (>= 3.14~), python3:any, libc6 (>= 2.38), libgcc-s1 (>= 3.0), libstdc++6 (>= 13.1)
+Filename: pool/main/python3-digiham_0.6.11_arm64.deb
+Size: 15124
+MD5sum: f2e27ce278d3d7473abf296cbd818bc5
+SHA1: 4d84b92d9dad430939dd25c3cb4519589f028e5d
+SHA256: 6cd522f434b13abd95e8199ea3b1a3509d8b4ddba13416020c0f64af7ff51293
+SHA512: b2e06104a26eaad992c8f67ffe00e50a13c5eb659cde709a6cbdc2283cb90f38ad7bb6fd0b3858a0c66d39f28e0f80359e9dbf38dd33b4ba1c4564dbc3009560
+Description: Python bindings for the digiham library
+ Offers a python interface to the various decoders included in digiham
+
+Package: python3-js8py
+Architecture: all
+Version: 0.1.1
+Priority: optional
+Section: hamradio
+Source: js8py
+Maintainer: Jakob Ketterl <jakob.ketterl@gmx.de>
+Installed-Size: 2421
+Depends: python3 (>= 3.5), python3:any
+Filename: pool/main/python3-js8py_0.1.1_all.deb
+Size: 991904
+MD5sum: 597e42259d2f4a5a9800666ebfda0438
+SHA1: c8c28f1531d4379fac3298320fb8db388ddb8678
+SHA256: e4ea53b78abad47bd2c650a2cd322a47dfb774f4c55648219c50f6c67f15bbaa
+SHA512: c15062b2afd9d244b1c26740abe382545a63b93eb881d7eb59c00112c84f7dc6b9d31c85745f60920ebada56cc28a974c3acb0a0a964a496489b503b9b7300a3
+Description: JS8 frame parser
+ python module for parsing messages from the "js8" command line decoder
+
+Package: raspi-utils-core
+Architecture: arm64
+Version: 20261202-1
+Priority: optional
+Section: utils
+Source: raspi-utils
+Maintainer: Serge Schneider <serge@raspberrypi.com>
+Installed-Size: 389
+Depends: libc6 (>= 2.38), libgpiolib0 (>= 20250514), libncurses6 (>= 6), libtinfo6 (>= 6)
+Breaks: libraspberrypi-bin, raspi-utils (<< 20240402-4)
+Replaces: libraspberrypi-bin, raspi-utils (<< 20240402-4)
+Filename: pool/main/raspi-utils-core_20261202-1_arm64.deb
+Size: 56446
+MD5sum: 5596f46243a9afa0d3c6f67a89173bbf
+SHA1: 5d56c7fad6c7a084ae306a1ca13187d83cdaa376
+SHA256: 7a5bf20171b99c7fc6cc60585437fd82a3f832e85d10eda1d8cd150109fb997f
+SHA512: c61b324920599ee4038716a8a70095cb9b8e44e94c8f6e13e38fdfe9da84eb97d8bc6821d6f82c82c21d9dd021935802480a564154444d2820a5b331a63bf5b1
+Homepage: https://github.com/raspberrypi/utils
+Description: Collection of scripts and simple applications
+ vclog - A tool to get VideoCore 'assert' or 'msg' logs with optional -f to wait
+ for new logs to arrive
+ pinctrl - A tool for displaying and modifying the GPIO and pin muxing state of
+   a system, bypassing the kernel.
+ rpi-gpu-usage - A tool to monitor VideoCore GPU block utilisation on
+ Raspberry Pi 5 family devices
+ rpi-manufacture-info - A tool to display the manufacturing information
+ provisioned in OTP
+ rpi-pmic - A tool to report PMIC events on Raspberry Pi 5 family devices
+ vcgencmd - A tool to get various bits of information from the VideoCore
+ vcmailbox - A tool to send a message to the VideoCore
+
+Package: raspi-utils-dt
+Architecture: arm64
+Version: 20261202-1
+Priority: optional
+Section: utils
+Source: raspi-utils
+Maintainer: Serge Schneider <serge@raspberrypi.com>
+Installed-Size: 297
+Depends: perl:any, python3:any, libc6 (>= 2.34), libdtovl0 (>= 20250514), libfdt1 (>= 1.7.2), device-tree-compiler
+Breaks: libraspberrypi-bin, ovmerge (<< 20230123-1), raspi-utils (<< 20240402-4)
+Replaces: libraspberrypi-bin, ovmerge (<< 20230123-1), raspi-utils (<< 20240402-4)
+Filename: pool/main/raspi-utils-dt_20261202-1_arm64.deb
+Size: 71094
+MD5sum: 396db3e4a96a0478ef554be31c44de45
+SHA1: 854868d06d5ae73ee7db74ad74af169fc8a51430
+SHA256: 1369ce3c0198e4063fc068e0fe6e7edd466abc8abcd7c8cef1f64e328ea21703
+SHA512: da8f3d4eb80716f9f0f123c9e115438097b84d0a88f3d566a9a3969a90a2c5c2915ac6ee6e1bda4ba8d616de0f1f00a6e7586db1a2611001ae7e1e92e6d17678
+Homepage: https://github.com/raspberrypi/utils
+Description: Device Tree overlay utilities
+ dtapply - A tool for applying the dtparam and dtoverlay directives in a
+ config.txt to a base Device Tree file, producing a merged .dtb
+ dtmerge - A tool for applying compiled DT overlays (*.dtbo) to base Device Tree
+ files (*.dtb)
+ overlaycheck - A tool for validating the overlay files and README in a kernel
+ source tree
+ ovmerge - A tool for merging DT overlay source files (*-overlay.dts),
+ flattening and sorting .dts files for easy comparison, displaying the include
+ tree, etc
+
+Package: raspi-utils-eeprom
+Architecture: arm64
+Version: 20261202-1
+Priority: optional
+Section: utils
+Source: raspi-utils
+Maintainer: Serge Schneider <serge@raspberrypi.com>
+Installed-Size: 156
+Depends: libc6 (>= 2.34)
+Breaks: raspi-utils (<< 20240402-4)
+Replaces: raspi-utils (<< 20240402-4)
+Filename: pool/main/raspi-utils-eeprom_20261202-1_arm64.deb
+Size: 29352
+MD5sum: 4b55318f687e96be134591d158a3202a
+SHA1: dda2e7a776f8cbe849c02e9ddffd855c97c2bae8
+SHA256: f0b4d49806c5df70f71bd0c285c6b429af1312e1cd041320ca54d49897967ecd
+SHA512: 9bf84af8abafc4a537936de919c4e9a7e93c97843811d0dba36008a091eff4dc47faf331bece411a06eb9b104a43e79ccae37915796687e64d8aa7d7b85d2ff0
+Homepage: https://github.com/raspberrypi/utils
+Description: Tools for creating and managing EEPROMs for HAT+ and HAT board
+ Tools for building, flashing and reading Raspberry Pi HAT+  and HAT .eep files
+
+Package: raspi-utils-otp
+Architecture: all
+Version: 20261202-1
+Priority: optional
+Section: utils
+Source: raspi-utils
+Maintainer: Serge Schneider <serge@raspberrypi.com>
+Installed-Size: 28
+Depends: python3:any
+Breaks: raspi-utils (<< 20240402-4)
+Replaces: raspi-utils (<< 20240402-4)
+Filename: pool/main/raspi-utils-otp_20261202-1_all.deb
+Size: 13638
+MD5sum: 151106bdf353c304cc30c9756b96398e
+SHA1: afd61f31fba561eba63a3b3e148316bfbdc96c2c
+SHA256: 4ed53873d4a38d898889f1d05fcca334b664fbcf967ead56ea4460b80e0d9e1f
+SHA512: 763ed6c69d7d4ee6fc669fe5bd2a3e4e2c49880f5069643cefc613ba444b8a718a7a125b262b7292a7a79fe5f536ab9792d127d37ee99721f3d45bdbf4962e4c
+Homepage: https://github.com/raspberrypi/utils
+Description: Tools for reading and setting Raspberry Pi OTP bits
+ A short script to help with reading and setting the customer OTP bits
+
+Package: raspi-utils
+Architecture: all
+Version: 20261202-1
+Priority: optional
+Section: utils
+Maintainer: Serge Schneider <serge@raspberrypi.com>
+Installed-Size: 16
+Depends: raspi-utils-core, raspi-utils-otp, raspi-utils-dt, raspi-utils-eeprom, raspinfo (>= 20240402-4)
+Filename: pool/main/raspi-utils_20261202-1_all.deb
+Size: 9574
+MD5sum: 7c7a83f57b3acaf27c6491e4fe646970
+SHA1: a2782ee5005b62636e0099dfe14ef4a9dbd83a07
+SHA256: 39622dbdb0ce43095d96cec087a696b4782a2ba7157bb35050d514d63cfcceab
+SHA512: e6adfa18062bc84cfeb3ce020ff34058f1a4383d339701db96f0f40204a196bb458c1b6f8ae3c0e03bff1f5463d396371dfac32287b32c8a5312ddd6801ea6b3
+Homepage: https://github.com/raspberrypi/utils
+Description: Collection of scripts and simple applications
+ This is a meta-package that installs all of utilities
+
+Package: raspinfo
+Architecture: all
+Version: 20261202-1
+Priority: optional
+Section: utils
+Source: raspi-utils
+Maintainer: Serge Schneider <serge@raspberrypi.com>
+Installed-Size: 26
+Depends: raspi-utils-core, net-tools, kms++-utils, sudo, usbutils
+Recommends: pastebinit, rpi-eeprom
+Breaks: raspi-utils (<< 20240402-4)
+Replaces: raspi-utils (<< 20240402-4)
+Filename: pool/main/raspinfo_20261202-1_all.deb
+Size: 12710
+MD5sum: 7f9cfb0cdaf1993a822f8584bab842fc
+SHA1: a6e5621f76228735320db8bb356d65dc66bc7b3f
+SHA256: 32d5051d6c7406efc29d765677c13168d734622860166cc907631b07b4cf8ad7
+SHA512: 84e26b7df61ce6a6d24f74272d2d5956c62e34a493975bb644ccbc95a8fab7b0e8a60f905a61ceee26d6207204ccb8cee0e79b921b6fff755025ce50a0ee63d0
+Homepage: https://github.com/raspberrypi/utils
+Description: Prints information about the Raspberry Pi for bug reports
+ A short script to dump information about the Pi. Intended for the
+ submission of bug reports
+
+Package: redsea
+Architecture: arm64
+Version: 1.3.1
+Priority: optional
+Section: hamradio
+Maintainer: Oona Räisänen <oh2eiq@pm.me>
+Installed-Size: 658
+Depends: libc6 (>= 2.43), libgcc-s1 (>= 4.0), libliquid1 (>= 1.5.0), libsndfile1 (>= 1.0.20), libstdc++6 (>= 13.1)
+Filename: pool/main/redsea_1.3.1_arm64.deb
+Size: 170368
+MD5sum: 3bf4f07305a93468ac4564ea40909cfe
+SHA1: 752f7a64b3dc9899b488bc75b558ec8898769664
+SHA256: 8c1e8adcae97f3567c3b35565ab2a37530180496ae17e1e18740b9928db4669b
+SHA512: a6715335334b77934869f3a463181e3d4e619a55ee985c270e0c130caec91e5bf9761f153dc3685e2adf7b017d6d111f8c82fb604ab2efcb53c380e7cc714b37
+Description: RDS (Radio Data System) decoder
+ A lightweight command-line FM-RDS decoder that supports a
+ large subset of RDS features.
+
+Package: reticulum
+Architecture: all
+Version: 1.6.2-202612292015
+Priority: optional
+Section: net
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3 (>= 3.10), python3-cryptography, python3-serial, python3-urwid (>= 3.0.5), python3-qrcode
+Filename: pool/main/reticulum_1.6.2-202612292015_all.deb
+Size: 687480
+MD5sum: 0c645eebd70baac304a8b644d95e75e8
+SHA1: fbcc1df2b6c9f7ef06f92c49123f814dc8f36e64
+SHA256: effb47611c457aa8fe4e9745f988d2412a3480b99f60b81538cad5422fb415ad
+SHA512: d04b905bfeddfd31df8abce40c16f9cf2c9feb9e3987cf92c89c17eb6d07a5f2812ec3e1f41dea43f8e2b427f84bc8e53c81c7a9fcce47a22d14457da7c1d8ad
+Homepage: https://reticulum.network
+Description: Reticulum – verschlüsseltes Netz über LoRa und andere Wege
+ Reticulum 1.6.2 mit LXMF (Nachrichten) und NomadNet (Programm im Terminal),
+ unverändert übernommen, ohne pip in /usr/lib/reticulum.
+ .
+ Reticulum und LXMF: Reticulum License (Weitergabe erlaubt, mit zwei
+ Nutzungsbeschränkungen, siehe copyright). NomadNet: GPL-3.0.
+
+Package: reticulum
+Architecture: all
+Version: 1.6.2-202612300150
+Priority: optional
+Section: net
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3 (>= 3.10), python3-cryptography, python3-serial, python3-qrcode
+Filename: pool/main/reticulum_1.6.2-202612300150_all.deb
+Size: 458140
+MD5sum: c2187cae2ac92ecf466d7fd77bd08641
+SHA1: 18d03033198016bf0a1ac42bd3b17d1485d712e3
+SHA256: a3e5f802a518bb19609174d2b8b803aafbb24bd6416fd14338ecaac9083cda88
+SHA512: 5d5a7816634edf360f4fc747d382d8e9beda15611f1f051e425aa6287e1ca8a8858a27f69d9b429ddc8477b06582fd84794bb2b607018fff08252b495b19639c
+Homepage: https://reticulum.network
+Description: Reticulum – verschlüsseltes Netz über LoRa und andere Wege
+ Reticulum 1.6.2 mit LXMF (Nachrichten), unverändert übernommen, ohne pip in /usr/lib/reticulum.
+ .
+ Reticulum und LXMF: Reticulum License (Weitergabe erlaubt, mit zwei
+ Nutzungsbeschränkungen, siehe copyright).
+
+Package: rnode-nomu
+Architecture: arm64
+Version: 0.3.2-1
+Priority: optional
+Section: net
+Maintainer: Andrew Rader <537302+arader@users.noreply.github.com>
+Installed-Size: 2971
+Depends: libc6 (>= 2.34), systemd | systemd-standalone-sysusers | systemd-sysusers
+Filename: pool/main/rnode-nomu_0.3.2-1_arm64.deb
+Size: 915688
+MD5sum: efe2d33c9f47eeb09261cf6b689fa0c2
+SHA1: 7c35432a8ddf9fe38b8030936d563ecbcdc18b3a
+SHA256: 4d323dc8232c9cc21310e257109ed494df39558959c1fd1c85ac7b3e44d6ef87
+SHA512: 2d84eabc42e51d62ca912ebbebbdc0290974890b4d5320f6cdb83e7814ea6742c350b2b9f9ad4fc911e80557a1348430dbd139a9818da9adfa9ed9ebc5b93041
+Homepage: https://github.com/arader/rnode-nomu
+Description: Linux userspace RNode daemon built on rnode-core
+ rnode-nomu turns a Linux computer with a LoRa modem on its SPI bus into an
+ RNode for Reticulum: it drives the modem directly and exposes a pseudo-terminal
+ that speaks the RNode KISS host protocol. This package installs the daemon, its
+ systemd unit (neither enabled nor started) and example configs in
+ /usr/share/doc/rnode-nomu/examples, and creates the rnode account.
+
+Package: rpi-eeprom
+Architecture: all
+Version: 28.41-1
+Priority: optional
+Section: misc
+Maintainer: Tim Gover <tim.gover@raspberrypi.com>
+Installed-Size: 60801
+Provides: rpi-eeprom-images
+Depends: raspi-utils, python3, binutils, pciutils, python3-pycryptodome
+Recommends: flashrom, rpieepromab (>= 20260304+1)
+Breaks: rpi-eeprom-images (<< 7.2)
+Replaces: rpi-eeprom-images (<< 7.2)
+Filename: pool/main/rpi-eeprom_28.41-1_all.deb
+Size: 18974610
+MD5sum: 84ccbdd1ea20ac04370f1f98669d28a8
+SHA1: 2a32a9a631c0039f51ccdee34fd1d2a09a973c39
+SHA256: 333a2a0d81731f21ba770e912ee5d02592728d3e3787af7fa03f805426ef4afb
+SHA512: 5efadd30657cfe7d3abd5f4698694014b27074081305dd2fb66abf64fa54302534753e6564d442780b8854c4c35b0365efd5edf0f10b8784c52efbe53fc0dfad
+Homepage: https://github.com/raspberrypi/rpi-eeprom/
+Description: Raspberry Pi 4/5 boot EEPROM updater
+ Checks whether the Raspberry Pi bootloader EEPROM is up-to-date and updates
+ the EEPROM.
+
+Package: rtl-connector
+Architecture: arm64
+Version: 0.6.5
+Priority: optional
+Section: hamradio
+Source: owrx-connector
+Maintainer: Marat Fayzullin <luarvique@gmail.com>
+Installed-Size: 78
+Depends: libowrx-connector (= 0.6.5), libc6 (>= 2.38), libgcc-s1 (>= 3.0), librtlsdr0, libstdc++6 (>= 13.1)
+Conflicts: owrx-connector (<< 0.4)
+Filename: pool/main/rtl-connector_0.6.5_arm64.deb
+Size: 10628
+MD5sum: eb3ae5e1d3af7a0555a2901ec31f3cd7
+SHA1: 23ff426c26c1ae5e7f60a7f1620ad714d8fc0b2b
+SHA256: 544ceb33b538ba0fe0c86e2c7a6f870e22442bbcf2c655a3134022721ee60ea5
+SHA512: d67014ee8fa69f3f08881d8e25c4a1df5b4666e8608c6b13744d1596a802615211d871ae991a77d7abe26c94f1eb87b29ef8c30bfd1dcd805163e6a7b88c0cdf
+Description: OpenWebRX connector for RTL-SDR devices
+ Provides connector functionality for RTL-SDR based devices
+
+Package: rtl-tcp-connector
+Architecture: arm64
+Version: 0.6.5
+Priority: optional
+Section: hamradio
+Source: owrx-connector
+Maintainer: Marat Fayzullin <luarvique@gmail.com>
+Installed-Size: 78
+Depends: libowrx-connector (= 0.6.5), libc6 (>= 2.38), libgcc-s1 (>= 3.0), libstdc++6 (>= 13.1)
+Conflicts: owrx-connector (<< 0.4)
+Filename: pool/main/rtl-tcp-connector_0.6.5_arm64.deb
+Size: 10048
+MD5sum: c7d9109519ac252741be61ef86be3201
+SHA1: a49c5607b3168ec4e68c44b5c496b66f5053f334
+SHA256: 90a084f6f2ef4eff2f60a85949e99b028becf20f2820242d1fbafc39bc00b551
+SHA512: 4fa19948c0cf5c2401144d6b47fdf7ef89dd81ddd75300cc3a295f32f1be229b4e72848a89ec8d19c4ebca9ee9dfaea1b6ca96b935189f977d20a2bdbcb6d3d5
+Description: OpenWebRX connector for rtl_tcp remote devices
+ Provides connector functionality for (potentially) remote SDR devices that are
+ available on the network using the rtl_tcp protocol.
+
+Package: satdump
+Architecture: arm64
+Version: 1.2.2-202612082126
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: zenity
+Filename: pool/main/satdump_1.2.2-202612082126_arm64.deb
+Size: 26975968
+MD5sum: 4ffd387568f4e3060f4bcadc0b34b83c
+SHA1: 04589e9246c62aff0ba7e7eacc0f71a41854007f
+SHA256: 29a59f67e9c54d4a794cdd3bb2cf3cf38332caf8e291dbc0929955442cb2f3c7
+SHA512: 46d1105d97af122cd5a28c039c7097ca17b7eb39fbc9f640a3149581c7226a027e36958e261a72d8ad550f4fa09d1d4d775b5a49b41fa270a46a9cf71a69480e
+Homepage: https://github.com/SatDump/SatDump
+Description: SatDump – Wettersatelliten empfangen und Bilder dekodieren (RTL-SDR)
+ Empfängt und dekodiert Satelliten (NOAA APT, Meteor LRPT u. v. m.) über den
+ RTL-SDR und erzeugt Bilder. Unverändert aus den Quellen für arm64 gebaut
+ (nur RTL-SDR-Treiber). Mit grafischer Oberfläche (satdump-ui) und Konsole (satdump).
+ .
+ Auf der ClockworkPi uConsole schaltet der Starter aus uconsole-satdump den
+ RTL-SDR des AIO-Boards mit ein und aus (ein Programm am SDR gleichzeitig).
+
+Package: satdump
+Architecture: arm64
+Version: 1.2.2-202612082148
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: zenity
+Filename: pool/main/satdump_1.2.2-202612082148_arm64.deb
+Size: 26974408
+MD5sum: b6e6e94d75a3e52e577db9bcf1927409
+SHA1: 7c047e289c2a5741a9721858ea8c3d1667218467
+SHA256: d75a1bd6c5724f7adf05af2f99560b5e1bf471b64397992c1a5501baf39fbc3d
+SHA512: 1080c50707ad446c07508f27e2786a56f10a47babfa0f04fb332a0f11400b16bb1eb28cd0ac199191365c98c36f416fb456e30e4c5dbb238aa7a5ab381299041
+Homepage: https://github.com/SatDump/SatDump
+Description: SatDump – Wettersatelliten empfangen und Bilder dekodieren (RTL-SDR)
+ Empfängt und dekodiert Satelliten (NOAA APT, Meteor LRPT u. v. m.) über den
+ RTL-SDR und erzeugt Bilder. Unverändert aus den Quellen für arm64 gebaut
+ (nur RTL-SDR-Treiber). Mit grafischer Oberfläche (satdump-ui) und Konsole (satdump).
+ .
+ Auf der ClockworkPi uConsole schaltet der Starter aus uconsole-satdump den
+ RTL-SDR des AIO-Boards mit ein und aus (ein Programm am SDR gleichzeitig).
+
+Package: satdump
+Architecture: arm64
+Version: 1.2.2-202612091132
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: zenity, libc6, libcurl4t64, libfftw3-single3, libgcc-s1, libgl1, libglfw3, libgomp1, libhdf5-320, libhdf5-hl-320, libjemalloc2, libnng1, libpng16-16t64, librtlsdr0, libstdc++6, libtiff6, libusb-1.0-0, libvolk3.3, libzstd1, zlib1g
+Filename: pool/main/satdump_1.2.2-202612091132_arm64.deb
+Size: 26975596
+MD5sum: ff7c73b7d90439af5ccea424f3166c15
+SHA1: 0c0e1b947eaa8944c2d791120bff527d146d24c2
+SHA256: d454bef4eec6f238cffa4f2d4e6ba53f9502a3b9d47789458f384ae0bf042986
+SHA512: e7ef13190d07a71c81485568e4a25fd0417d6dd5e33fdaed3e83f3c1f11baa1f77cb399b98c04dc28fbb192982bc203ed1947a08acbefbc467a3b8e8cc65a617
+Homepage: https://github.com/SatDump/SatDump
+Description: SatDump – Wettersatelliten empfangen und Bilder dekodieren (RTL-SDR)
+ Empfängt und dekodiert Satelliten (NOAA APT, Meteor LRPT u. v. m.) über den
+ RTL-SDR und erzeugt Bilder. Unverändert aus den Quellen für arm64 gebaut
+ (nur RTL-SDR-Treiber). Mit grafischer Oberfläche (satdump-ui) und Konsole (satdump).
+ .
+ Auf der ClockworkPi uConsole schaltet der Starter aus uconsole-satdump den
+ RTL-SDR des AIO-Boards mit ein und aus (ein Programm am SDR gleichzeitig).
+
+Package: sdrangel-wisdom
+Architecture: arm64
+Version: 3.3.11-202612272023
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Filename: pool/main/sdrangel-wisdom_3.3.11-202612272023_arm64.deb
+Size: 2144
+MD5sum: 2ab959ab7caabe40177020fb47cfbbd5
+SHA1: f38ae898cc38acc305095b3cc35a1c6b31c4a973
+SHA256: 0e3193214e1363205836e9c291f47c6ad3b06ce308f82ac0c2b303e455e6dce9
+SHA512: f9c10d27828f9315255af27861357ebe96acecf05212a986202a81b4a02fb5cbc27a24a0e77fbf4f2a768e12dd0260c32aeadddb7bb677880608f1f860a1fae4
+Description: vorberechnete FFT-Pläne für SDRangel (ClockworkPi uConsole)
+ SDRangel sucht sonst bei jedem Start minutenlang nach dem schnellsten
+ Rechenweg. Die Datei gilt für FFTW 3.3.11 und wird vom Starter aus
+ uconsole-sdrangel benutzt.
+
+Package: sdrpp-brown
+Architecture: arm64
+Version: 1.2.1+brown.git20261123.c4535db-202612052249
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Provides: sdrpp
+Depends: libad9361-0 (>= 0.3), libairspy0 (>= 1.0), libairspyhf1 (>= 1.6.8), libc6 (>= 2.43), libfftw3-single3 (>= 3.3.11), libgcc-s1 (>= 4.5), libgl1, libglfw3 (>= 3.3), libhackrf0 (>= 0.9.2), libiio0 (>= 0.26), libportaudio2 (>= 19+svn20101113), libpulse0 (>= 0.99.1), librtaudio7 (>= 6.0.1~ds), librtlsdr0, libstdc++6 (>= 14), libusb-1.0-0 (>= 2:1.0.21), libvolk3.3 (>= 3.3.0), libzstd1 (>= 1.5.5)
+Conflicts: sdrpp
+Replaces: sdrpp
+Filename: pool/main/sdrpp-brown_1.2.1+brown.git20261123.c4535db-202612052249_arm64.deb
+Size: 7021396
+MD5sum: 04064572fcf0d0678447dbebc47ebcbf
+SHA1: 9e062fe7b32285f891af04615b61f8dfbc86199f
+SHA256: 5ca30114d8376dffcc49e542ff9f1f2c996cc5f796a5da2302bec24683bf5f90
+SHA512: 3f0de1e30bf014c03e3cc994b72b4034a24cdc846306247bef479c26b18081122e9bc3ff81c4ece78e94e046dc81dc2f9a3b216da5fc106c6e372a2496cbed88
+Homepage: https://github.com/sannysanoff/SDRPlusPlusBrown
+Description: SDR++Brown – SDR-Empfänger mit vielen Decodern (DAB+, FT8, Pager …)
+ Fork von SDR++ mit zusätzlichen Decodern (u. a. DAB/DAB+, FT8, Pager,
+ Meteor, Radiosonden), unverändert aus dem Quellcode gebaut für den
+ ClockworkPi uConsole (CM5, arm64). Ersetzt das sdrpp-Paket von Kali.
+ Abgeschaltet: Discord-Anzeige, TETRA-Demodulator, SDRplay.
+
+Package: sdrpp-brown
+Architecture: arm64
+Version: 1.2.1+brown.git20261226.f9e7f8c-202612262149
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Provides: sdrpp
+Depends: libad9361-0 (>= 0.3), libairspy0 (>= 1.0), libairspyhf1 (>= 1.6.8), libc6 (>= 2.43), libfftw3-single3 (>= 3.3.11), libgcc-s1 (>= 4.5), libgl1, libglfw3 (>= 3.3), libhackrf0 (>= 0.9.2), libiio0 (>= 0.26), libportaudio2 (>= 19+svn20101113), libpulse0 (>= 0.99.1), librtaudio7 (>= 6.0.1~ds), librtlsdr0, libstdc++6 (>= 14), libusb-1.0-0 (>= 2:1.0.21), libvolk3.3 (>= 3.3.0), libzstd1 (>= 1.5.5)
+Conflicts: sdrpp
+Replaces: sdrpp
+Filename: pool/main/sdrpp-brown_1.2.1+brown.git20261226.f9e7f8c-202612262149_arm64.deb
+Size: 7022616
+MD5sum: 74f7c26695756d1bad6b0ca800b3a971
+SHA1: 0a0f7cddb956a75e9d10cd5dcb3508ccc7e1807e
+SHA256: 6b25530a4f7ba8d32711997cf64a4f61c22840eabb2463fad1d1ec26687671d3
+SHA512: bfbd8baee7c31de8c674b72636d52d2d3b9b32575118c08baf843eb5b135f7db9ca616736c91e66babbc746e2f076ff3aa7a445d559d3d5e2d5a16ed45b68d30
+Homepage: https://github.com/sannysanoff/SDRPlusPlusBrown
+Description: SDR++Brown – SDR-Empfänger mit vielen Decodern (DAB+, FT8, Pager …)
+ Fork von SDR++ mit zusätzlichen Decodern (u. a. DAB/DAB+, FT8, Pager,
+ Meteor, Radiosonden), unverändert aus dem Quellcode gebaut für den
+ ClockworkPi uConsole (CM5, arm64). Ersetzt das sdrpp-Paket von Kali.
+ Abgeschaltet: Discord-Anzeige, TETRA-Demodulator, SDRplay.
+
+Package: soapy-connector
+Architecture: arm64
+Version: 0.6.5
+Priority: optional
+Section: hamradio
+Source: owrx-connector
+Maintainer: Marat Fayzullin <luarvique@gmail.com>
+Installed-Size: 78
+Depends: libowrx-connector (= 0.6.5), libc6 (>= 2.38), libgcc-s1 (>= 3.0), libsoapysdr0.8 (>= 0.8.1), libstdc++6 (>= 13.1)
+Conflicts: owrx-connector (<< 0.4)
+Filename: pool/main/soapy-connector_0.6.5_arm64.deb
+Size: 13192
+MD5sum: 92455ac15645d79d8b128ada4ad5beaa
+SHA1: 638b115cc5625b087b0f37960a0dcc9e3bc24e5c
+SHA256: 08f410c113a1a4160165fbbd6182d2932cce80e59795c811b4478339f3cea965
+SHA512: 7c727df32bbf751628936fa15940407b42de429bc0878f9098abea637c64538f2a77c976035bb84fffc4a4c36bc76b516af073a2f5f13436dd8b7b6f82232542
+Description: OpenWebRX connector for SoapySDR devices
+ Provides connector functionality for devices supported by the SoapySDR library
+
+Package: tar1090
+Architecture: all
+Version: 3.14.1829+git20261227.dfe4a8d-202612271420
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Filename: pool/main/tar1090_3.14.1829+git20261227.dfe4a8d-202612271420_all.deb
+Size: 2089856
+MD5sum: f81f7b05b78d2e68a2523cf7e2245af2
+SHA1: 81e6b6bca0dc56c2722170980de062d426783ca1
+SHA256: aa3c3e65e7e665cf6bb0ceb42d1a88da3e7ad9e4152e764c417e2778a41ef69c
+SHA512: a4469820f38432681f8c53bdbf929634d4a91097b0ac011addcb3c528202716e1f6bcb14beda1f0bc910682475c753c80a47f473a15a382db0c15c9cd22804ff
+Homepage: https://github.com/wiedehopf/tar1090
+Description: tar1090 – Webkarte für ADS-B-Flugzeugdaten von readsb
+ Webseite (HTML/JavaScript) zur Anzeige der Flugzeuge, die readsb empfängt.
+ Unverändert übernommen (Stand 20261227); die Flugzeug-Datenbank wird auf dem
+ Gerät nachgeladen. Wird von uconsole-adsb ausgeliefert.
+
+Package: tar1090
+Architecture: all
+Version: 3.14.1829+git20261228.8cb3834-202612292019
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Filename: pool/main/tar1090_3.14.1829+git20261228.8cb3834-202612292019_all.deb
+Size: 2089828
+MD5sum: b985ba38e6c9dbe2db67562bc5f20af7
+SHA1: 6e0cadb3313a9c88930a317342a7d30669dba52d
+SHA256: 4455e5059fc4bb36cc4e3b82ba402b6288536d9a94323322e3044a683c692b8f
+SHA512: 39cdb44b716953a64a6384c26b3b3758214ed35630b356d8a25e9bd5c319960a8642025345032b612daeca7c69308c8b5cd0a130328d0fef2bffd75a7284a7e1
+Homepage: https://github.com/wiedehopf/tar1090
+Description: tar1090 – Webkarte für ADS-B-Flugzeugdaten von readsb
+ Webseite (HTML/JavaScript) zur Anzeige der Flugzeuge, die readsb empfängt.
+ Unverändert übernommen (Stand 20261228); die Flugzeug-Datenbank wird auf dem
+ Gerät nachgeladen. Wird von uconsole-adsb ausgeliefert.
+
+Package: tar1090
+Architecture: all
+Version: 3.14.1829+git20261229.2658c46-202612301514
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Filename: pool/main/tar1090_3.14.1829+git20261229.2658c46-202612301514_all.deb
+Size: 2090024
+MD5sum: 045d8e614bf392016ba964504959f472
+SHA1: f86e2d63e96f0a8508a2072a1c561722489ed1b6
+SHA256: 21d7f84917086b5170571eb8dc61284c60e7d2cced2e9fc0803e5c55aa32659a
+SHA512: 5d11b15ff1000cee3aac44b5bb287fb5146e5ea36ebb2cf6570a14626d22d6f8b4c4ef6724b0c8163df8044e2ea498c8ac302321a60c5ffb7015bde7ae3637ef
+Homepage: https://github.com/wiedehopf/tar1090
+Description: tar1090 – Webkarte für ADS-B-Flugzeugdaten von readsb
+ Webseite (HTML/JavaScript) zur Anzeige der Flugzeuge, die readsb empfängt.
+ Unverändert übernommen (Stand 20261229); die Flugzeug-Datenbank wird auf dem
+ Gerät nachgeladen. Wird von uconsole-adsb ausgeliefert.
+
+Package: tempest-sdr
+Architecture: arm64
+Version: 1.0+git202612082227
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: default-jre, libboost-program-options1.92.0, libc6, libgcc-s1, librtlsdr0, libstdc++6
+Filename: pool/main/tempest-sdr_1.0+git202612082227_arm64.deb
+Size: 316844
+MD5sum: ed95cf095a09337b09a32ec6483c2ba8
+SHA1: 4e935510329cdcfd7b98366365bd6c2c45643eec
+SHA256: ee6550cd83cd492910f39e19d94a3b1aa10b23fe29476c7f5da45b91d42def9b
+SHA512: f94131effe0f7d08488cc056bdb813f1c2dc5cafd6cb81df1f56045832ce83e0f4866cda29f7890621d2751a9984c546394baf30f091f5a1d5b5f76c7f9d6300
+Homepage: https://github.com/deltj/TempestSDR
+Description: Tempest-SDR – Bildschirm-Abstrahlung sichtbar machen (RTL-SDR)
+ Rekonstruiert aus der unbeabsichtigten Funkabstrahlung von Bildschirmen grob
+ deren Bildinhalt (van-Eck-Phreaking). Java-GUI mit nativen Bibliotheken,
+ unverändert aus den Quellen für arm64 gebaut (nur RTL-SDR-Plugin).
+ .
+ Auf der ClockworkPi uConsole schaltet der Starter aus uconsole-tempest den
+ RTL-SDR des AIO-Boards mit ein und aus (ein Programm am SDR gleichzeitig).
+
+Package: uconsole-acars
+Architecture: all
+Version: 2027.01.01.2213
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2213), uconsole-ctl, acarsdec, dumpvdl2, polkitd, libnotify-bin
+Filename: pool/main/uconsole-acars_2027.01.01.2213_all.deb
+Size: 3336
+MD5sum: c62e0e2e7f2d2cdef094eef8aa536438
+SHA1: 65b20df938e11ad2ce0987cb8628d4e542d5aa63
+SHA256: 14db96cedfb6647a9213865083b1a5be3d265f3cf2562d3d540b36037ab64452
+SHA512: fb1a0bcec2eae8aea0863549d08b1dcda0011ccb19e78fc260ec7d5e61a48ac318d430cc93ec592fe85b4735728b545d67bd4ca6ec0fdbdd2fc70c67a86469b3
+Description: ACARS/VDL2 (Flugfunk-Textnachrichten) mit dem RTL-SDR des AIO-Boards
+ Dekodiert digitale Flugfunk-Textnachrichten über den RTL-SDR der HackerGadgets
+ AIO V2:
+  * ACARS (acarsdec) auf 131,525 / 131,725 / 131,825 MHz
+  * VDL Mode 2 (dumpvdl2) auf 136,975 MHz
+ .
+ Die Startmenü-Einträge „ACARS“ und „VDL2“ öffnen ein Terminal; der RTL-SDR geht
+ dabei an und beim Schließen wieder aus. Frequenzen, Verstärkung und ppm stehen in
+ /etc/default/uconsole-acars.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade ein
+ anderes (Flugradar, Schiffsradar, DAB+-Radio, SDR++, APRS …), startet es nicht
+ und meldet das.
+
+Package: uconsole-acars
+Architecture: all
+Version: 2027.01.01.2229
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2229), uconsole-ctl, acarsdec, dumpvdl2, polkitd, libnotify-bin
+Filename: pool/main/uconsole-acars_2027.01.01.2229_all.deb
+Size: 3336
+MD5sum: 54f2e36da6b2966c4b9ba817b25e1325
+SHA1: ff55f0c7fc93c9b964fadf5aa08d6f6baa6c4508
+SHA256: da0b12a10e196f9b5916e942298e2aea7854dcc8988be4d9d86f45c593e730b7
+SHA512: 0a50977bf6e611ed915cf20e364a4542b35c3833b12b69f9f42ccb682a81fd1eb4e9dae59adb90297c15a58ca729913c02a638cc790712debcb25b55e4a34d93
+Description: ACARS/VDL2 (Flugfunk-Textnachrichten) mit dem RTL-SDR des AIO-Boards
+ Dekodiert digitale Flugfunk-Textnachrichten über den RTL-SDR der HackerGadgets
+ AIO V2:
+  * ACARS (acarsdec) auf 131,525 / 131,725 / 131,825 MHz
+  * VDL Mode 2 (dumpvdl2) auf 136,975 MHz
+ .
+ Die Startmenü-Einträge „ACARS“ und „VDL2“ öffnen ein Terminal; der RTL-SDR geht
+ dabei an und beim Schließen wieder aus. Frequenzen, Verstärkung und ppm stehen in
+ /etc/default/uconsole-acars.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade ein
+ anderes (Flugradar, Schiffsradar, DAB+-Radio, SDR++, APRS …), startet es nicht
+ und meldet das.
+
+Package: uconsole-acars
+Architecture: all
+Version: 2027.01.01.2256
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2256), uconsole-ctl, acarsdec, dumpvdl2, polkitd, libnotify-bin
+Filename: pool/main/uconsole-acars_2027.01.01.2256_all.deb
+Size: 3336
+MD5sum: a74f647e820926d8dfde9567b4fe5333
+SHA1: f4a88ab0dc97bdc675110fbf13fc73680b6524d5
+SHA256: 69cdfab5f625546db5c32985717d0a65f52207c2af23177ccf0bb9b267f49a1e
+SHA512: 0f2e3c432bf3f02fc0029344bcbafecc55f4b56e9ff8a2cb50f931a906a5a006e13681718caea4c65dca87670572928f7fe4a96aad11302b589692cd0a7b232d
+Description: ACARS/VDL2 (Flugfunk-Textnachrichten) mit dem RTL-SDR des AIO-Boards
+ Dekodiert digitale Flugfunk-Textnachrichten über den RTL-SDR der HackerGadgets
+ AIO V2:
+  * ACARS (acarsdec) auf 131,525 / 131,725 / 131,825 MHz
+  * VDL Mode 2 (dumpvdl2) auf 136,975 MHz
+ .
+ Die Startmenü-Einträge „ACARS“ und „VDL2“ öffnen ein Terminal; der RTL-SDR geht
+ dabei an und beim Schließen wieder aus. Frequenzen, Verstärkung und ppm stehen in
+ /etc/default/uconsole-acars.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade ein
+ anderes (Flugradar, Schiffsradar, DAB+-Radio, SDR++, APRS …), startet es nicht
+ und meldet das.
+
+Package: uconsole-adsb
+Architecture: all
+Version: 2027.01.01.2213
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2213), uconsole-ctl, readsb, tar1090, python3, curl, iproute2, polkitd, libnotify-bin, firefox-esr | firefox | chromium
+Recommends: uconsole-gps
+Filename: pool/main/uconsole-adsb_2027.01.01.2213_all.deb
+Size: 5984
+MD5sum: 61f109b99c7c2f80616cfa72a8c111dc
+SHA1: 25f9b24f99c235050d5571f9596304474c5697d0
+SHA256: 17d8e17398333cd8058dbc71fba7752b263af33b7eb61c174aa123f6686e2b4e
+SHA512: 346a1b9c3c8f880cc83117eb4b4e0a8334c944be5e736e1538cf61d3035381953818e7db889b94b78c839bd1028cf66e3c1a4132c51413105a218d419094e3e8
+Description: Flugradar (ADS-B) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Empfängt Flugzeuge per ADS-B (1090 MHz) mit readsb (aus Kali) über den RTL-SDR
+ der HackerGadgets AIO V2 und zeigt sie auf der Karte tar1090 – nur auf dem
+ Gerät (http://127.0.0.1:8504/), in einem eigenen Browserfenster.
+ .
+ Der Startmenü-Eintrag „Flugradar“ schaltet RTL-SDR und Empfang ein; Fenster
+ zu = alles aus. Eigener Standort für die Karte vom GPS (uconsole-gps) oder
+ aus /etc/default/uconsole-adsb. Die Flugzeug-Datenbank (Typen, Kennzeichen)
+ wird beim Start höchstens einmal pro Woche aus dem Internet nachgeladen.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade
+ APRS, DAB+-Radio oder SDR++, startet das Flugradar nicht und meldet das.
+
+Package: uconsole-adsb
+Architecture: all
+Version: 2027.01.01.2229
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2229), uconsole-ctl, readsb, tar1090, python3, curl, iproute2, polkitd, libnotify-bin, firefox-esr | firefox | chromium
+Recommends: uconsole-gps
+Filename: pool/main/uconsole-adsb_2027.01.01.2229_all.deb
+Size: 5988
+MD5sum: bd2b9d1d79656607c34eb86d7c3bb2b3
+SHA1: c880f351263e5434e341b5773f7012e4c410c831
+SHA256: 30a17823e7a7bee499ee72eb19deb2bc208f8fdedbd2104ca9de48726947f04f
+SHA512: c7f89fc0052fd0508665ce055d72bc04f2e371be6119f55cbd97e7729aaa29e2a3314359cf3243ff7b132c64c041b1a08165907341e468d900f38736de13e798
+Description: Flugradar (ADS-B) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Empfängt Flugzeuge per ADS-B (1090 MHz) mit readsb (aus Kali) über den RTL-SDR
+ der HackerGadgets AIO V2 und zeigt sie auf der Karte tar1090 – nur auf dem
+ Gerät (http://127.0.0.1:8504/), in einem eigenen Browserfenster.
+ .
+ Der Startmenü-Eintrag „Flugradar“ schaltet RTL-SDR und Empfang ein; Fenster
+ zu = alles aus. Eigener Standort für die Karte vom GPS (uconsole-gps) oder
+ aus /etc/default/uconsole-adsb. Die Flugzeug-Datenbank (Typen, Kennzeichen)
+ wird beim Start höchstens einmal pro Woche aus dem Internet nachgeladen.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade
+ APRS, DAB+-Radio oder SDR++, startet das Flugradar nicht und meldet das.
+
+Package: uconsole-adsb
+Architecture: all
+Version: 2027.01.01.2256
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2256), uconsole-ctl, readsb, tar1090, python3, curl, iproute2, polkitd, libnotify-bin, firefox-esr | firefox | chromium
+Recommends: uconsole-gps
+Filename: pool/main/uconsole-adsb_2027.01.01.2256_all.deb
+Size: 5988
+MD5sum: 29494a7ecd41f84f68ac85323ebd4ead
+SHA1: dc859f28e37b5a0d3eba16f65d7ca3f4ba87a169
+SHA256: 7090c7f1efc6074c4f53049517debfe6f259a5eef092bb1eeab2c2a93a763a45
+SHA512: 986eb7969e4357cb70fce704753dd7961133999f3c92c408f53cfaab1aee07572d3dba306afc7d1edce9d020e798d05814461e3e2fbabe728d8a3e7999cfcd77
+Description: Flugradar (ADS-B) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Empfängt Flugzeuge per ADS-B (1090 MHz) mit readsb (aus Kali) über den RTL-SDR
+ der HackerGadgets AIO V2 und zeigt sie auf der Karte tar1090 – nur auf dem
+ Gerät (http://127.0.0.1:8504/), in einem eigenen Browserfenster.
+ .
+ Der Startmenü-Eintrag „Flugradar“ schaltet RTL-SDR und Empfang ein; Fenster
+ zu = alles aus. Eigener Standort für die Karte vom GPS (uconsole-gps) oder
+ aus /etc/default/uconsole-adsb. Die Flugzeug-Datenbank (Typen, Kennzeichen)
+ wird beim Start höchstens einmal pro Woche aus dem Internet nachgeladen.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade
+ APRS, DAB+-Radio oder SDR++, startet das Flugradar nicht und meldet das.
+
+Package: uconsole-ais
+Architecture: all
+Version: 2027.01.01.2213
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2213), uconsole-ctl, ais-catcher, iproute2, polkitd, libnotify-bin, firefox-esr | firefox | chromium
+Recommends: uconsole-gps
+Filename: pool/main/uconsole-ais_2027.01.01.2213_all.deb
+Size: 4560
+MD5sum: 978d0284545f3fc7e230bd80d4d0e75b
+SHA1: 8827753d64a1ece2374d4bea78848086e11205a5
+SHA256: c21efd06c489978cc8f3a44500f0be4002213e90013aeaeacda3e75533bc2472
+SHA512: e9b910ec32e24c98374151dfa04d8486e2aaa792eb35ad1b10665ec3bb528cf25d06958af7ec7011ae01c23be006bcfb9d5a289dc9cba38fecae87bf4a49b7a2
+Description: Schiffsradar (AIS) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Empfängt Schiffe per AIS (161,975 + 162,025 MHz) mit AIS-catcher über den
+ RTL-SDR der HackerGadgets AIO V2 und zeigt sie auf einer Karte – nur auf dem
+ Gerät (http://127.0.0.1:8505/), in einem eigenen Browserfenster.
+ .
+ Der Startmenü-Eintrag „Schiffsradar“ schaltet RTL-SDR und Empfang ein; Fenster
+ zu = alles aus. Eigener Standort für die Karte vom GPS (uconsole-gps) oder aus
+ /etc/default/uconsole-ais.
+ .
+ Hinweis: AIS-catcher bindet die Weboberfläche an alle Netzwerk-Schnittstellen;
+ im Hotspot/WLAN ist sie damit auch von anderen Geräten im selben Netz erreichbar.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade
+ Flugradar, APRS, DAB+-Radio oder SDR++, startet das Schiffsradar nicht und
+ meldet das.
+
+Package: uconsole-ais
+Architecture: all
+Version: 2027.01.01.2229
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2229), uconsole-ctl, ais-catcher, iproute2, polkitd, libnotify-bin, firefox-esr | firefox | chromium
+Recommends: uconsole-gps
+Filename: pool/main/uconsole-ais_2027.01.01.2229_all.deb
+Size: 4564
+MD5sum: 8348c95b47420a542ca97fb51399059a
+SHA1: d41b2cbcc408514028402f4eaf9b0ab9f33db458
+SHA256: 2c7e7dded0b2cab706cc43d3705e6001a297a9f09ce4d139757ff7a707455f16
+SHA512: eba2823863de0f72a7bca8b575391c517295cda97612d40e9afe231f9ec353626482d318199863b08a5abf6021d5887b5018bfd12e04d0716b5d4308d7eccf57
+Description: Schiffsradar (AIS) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Empfängt Schiffe per AIS (161,975 + 162,025 MHz) mit AIS-catcher über den
+ RTL-SDR der HackerGadgets AIO V2 und zeigt sie auf einer Karte – nur auf dem
+ Gerät (http://127.0.0.1:8505/), in einem eigenen Browserfenster.
+ .
+ Der Startmenü-Eintrag „Schiffsradar“ schaltet RTL-SDR und Empfang ein; Fenster
+ zu = alles aus. Eigener Standort für die Karte vom GPS (uconsole-gps) oder aus
+ /etc/default/uconsole-ais.
+ .
+ Hinweis: AIS-catcher bindet die Weboberfläche an alle Netzwerk-Schnittstellen;
+ im Hotspot/WLAN ist sie damit auch von anderen Geräten im selben Netz erreichbar.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade
+ Flugradar, APRS, DAB+-Radio oder SDR++, startet das Schiffsradar nicht und
+ meldet das.
+
+Package: uconsole-ais
+Architecture: all
+Version: 2027.01.01.2256
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2256), uconsole-ctl, ais-catcher, iproute2, polkitd, libnotify-bin, firefox-esr | firefox | chromium
+Recommends: uconsole-gps
+Filename: pool/main/uconsole-ais_2027.01.01.2256_all.deb
+Size: 4568
+MD5sum: ae41dd96ebe371839fb8bd6742c1d106
+SHA1: 0ac3f8f5268a7c25fdbb215fe4784083844ae770
+SHA256: c117ab96a4305cfcbf5a271ce026fa0c5bbe6b7831f2275e8e39f0386682bd11
+SHA512: 4bf47123b4066d29d22f6f6384b88a98e1ec3bee18b4660fc3b82e205cd0165d3d0d99059e771dd0339afa21952517978b50550dd7565fff89bbf131c4c119a2
+Description: Schiffsradar (AIS) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Empfängt Schiffe per AIS (161,975 + 162,025 MHz) mit AIS-catcher über den
+ RTL-SDR der HackerGadgets AIO V2 und zeigt sie auf einer Karte – nur auf dem
+ Gerät (http://127.0.0.1:8505/), in einem eigenen Browserfenster.
+ .
+ Der Startmenü-Eintrag „Schiffsradar“ schaltet RTL-SDR und Empfang ein; Fenster
+ zu = alles aus. Eigener Standort für die Karte vom GPS (uconsole-gps) oder aus
+ /etc/default/uconsole-ais.
+ .
+ Hinweis: AIS-catcher bindet die Weboberfläche an alle Netzwerk-Schnittstellen;
+ im Hotspot/WLAN ist sie damit auch von anderen Geräten im selben Netz erreichbar.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade
+ Flugradar, APRS, DAB+-Radio oder SDR++, startet das Schiffsradar nicht und
+ meldet das.
+
+Package: uconsole-aprs
+Architecture: all
+Version: 2027.01.01.2213
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2213), uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), direwolf, xastir, rtl-sdr, polkitd, iproute2, libnotify-bin
+Filename: pool/main/uconsole-aprs_2027.01.01.2213_all.deb
+Size: 5856
+MD5sum: 4344a38fc44d0a9f8a9eb56b464eed69
+SHA1: 945b9b845d8e01d411896026010dc443b8f31d60
+SHA256: 297db2dacce37aea0d39c2c1a475760cb7c4f3d67b1b80e090705bde268f92ff
+SHA512: 4c4030833bc84020a475438430ec59d6492f36f3a9aec70a9dd2607a7f804588b92b5b422c82ba64560efb16e3fd5127450eb71fce753f5b0f91350e77b7c0c5
+Description: APRS-Empfang mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Empfängt APRS auf 144,800 MHz (Europa) über den RTL-SDR: rtl_fm → Direwolf.
+ Xastir zeigt die Stationen auf einer OpenStreetMap-Karte, die eigene Position
+ kommt von gpsd (uconsole-gps). Optional zusätzlich Stationen aus dem Internet
+ (APRS-IS, im Fenster Interface Control einschalten).
+ .
+ Nur Empfang, kein Senden. Der Empfang (Dienst uconsole-aprs) läuft nur,
+ solange Xastir geöffnet ist; RTL-SDR und GPS werden dabei automatisch
+ ein- und ausgeschaltet. Solange er läuft, ist der RTL-SDR für andere
+ SDR-Programme belegt.
+
+Package: uconsole-aprs
+Architecture: all
+Version: 2027.01.01.2229
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2229), uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), direwolf, xastir, rtl-sdr, polkitd, iproute2, libnotify-bin
+Filename: pool/main/uconsole-aprs_2027.01.01.2229_all.deb
+Size: 5856
+MD5sum: 5bfdd1f5a4fa1e79e08eb8d6c1998893
+SHA1: 17fe0907b72d1c300e660040588e76e0df273f90
+SHA256: b4d09a5ef1cf1748f06e5818b763e553814648636ed1803e37653a66303864ba
+SHA512: 910be40b6abf3bc0bff3b374597c70f6160e11bbb1147d2068605ae8418eaf25edcd7b5a88b5018d4c3652df11313cf37d4064aff87cc128525b42e236a6f35f
+Description: APRS-Empfang mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Empfängt APRS auf 144,800 MHz (Europa) über den RTL-SDR: rtl_fm → Direwolf.
+ Xastir zeigt die Stationen auf einer OpenStreetMap-Karte, die eigene Position
+ kommt von gpsd (uconsole-gps). Optional zusätzlich Stationen aus dem Internet
+ (APRS-IS, im Fenster Interface Control einschalten).
+ .
+ Nur Empfang, kein Senden. Der Empfang (Dienst uconsole-aprs) läuft nur,
+ solange Xastir geöffnet ist; RTL-SDR und GPS werden dabei automatisch
+ ein- und ausgeschaltet. Solange er läuft, ist der RTL-SDR für andere
+ SDR-Programme belegt.
+
+Package: uconsole-aprs
+Architecture: all
+Version: 2027.01.01.2256
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2256), uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), direwolf, xastir, rtl-sdr, polkitd, iproute2, libnotify-bin
+Filename: pool/main/uconsole-aprs_2027.01.01.2256_all.deb
+Size: 5864
+MD5sum: 6bbebb5ef1891c19b333e2bb4687e72f
+SHA1: e2c1787edb7f5b320ec3e823228358a68ac35aa9
+SHA256: 1f2933fdb99ab5dd3cdd1863b8bbaa1b288a40ffe401099b88138298ec54de1b
+SHA512: 26437a4be906a5a47d058401000d0fb23a6de9197bc4e2d6f4846c18fb4677b185a48509627c45430f8747bc9da787c949ec91c4bd3dce3491ce42afe076290d
+Description: APRS-Empfang mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Empfängt APRS auf 144,800 MHz (Europa) über den RTL-SDR: rtl_fm → Direwolf.
+ Xastir zeigt die Stationen auf einer OpenStreetMap-Karte, die eigene Position
+ kommt von gpsd (uconsole-gps). Optional zusätzlich Stationen aus dem Internet
+ (APRS-IS, im Fenster Interface Control einschalten).
+ .
+ Nur Empfang, kein Senden. Der Empfang (Dienst uconsole-aprs) läuft nur,
+ solange Xastir geöffnet ist; RTL-SDR und GPS werden dabei automatisch
+ ein- und ausgeschaltet. Solange er läuft, ist der RTL-SDR für andere
+ SDR-Programme belegt.
+
+Package: uconsole-artex
+Architecture: all
+Version: 2027.01.01.2213
+Priority: optional
+Section: misc
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2213), artex, postgresql, iproute2, polkitd, libnotify-bin,
+ firefox-esr | firefox | chromium
+Filename: pool/main/uconsole-artex_2027.01.01.2213_all.deb
+Size: 4656
+MD5sum: 874959f7f3b16a3a8425c00751b17778
+SHA1: 1a5b29ab26a81da8617c5e64f088f32c7edd048c
+SHA256: ec1d41c2e6a2d156014b485c5fc427472921728a104996d27631fdb8c2a5d132
+SHA512: d1f5a6c7901eec07c52339b4ebfbedf2a3fb287ce732de9ebdcc067c82ec13291169e097a12f0bbcb793cab2cb9ab1b82f986b3bccc4d583d9ab099619c03037
+Description: Starter für ARTEX (autonomes Pentest-System) auf der ClockworkPi uConsole
+ Bringt den Menü-Eintrag „ARTEX" mit, der den ARTEX-Dienst startet und die
+ Weboberfläche (http://127.0.0.1:8787/) im Browser öffnet, sowie „ARTEX beenden".
+ Der Dienst läuft bewusst NICHT beim Booten, sondern nur über den Starter.
+ .
+ Beim Einspielen wird PostgreSQL eingerichtet: Rolle und Datenbank „artex" werden
+ angelegt und die Zugangsdaten nach /etc/artex/db.env geschrieben (ARTEX_PG_DSN).
+ Die Tabellen legt ARTEX beim ersten Start selbst an. Ein LLM-Schlüssel (Anthropic
+ oder OpenAI) wird beim ersten Start in der Weboberfläche eingetragen.
+ .
+ Hinweis: Die Oberfläche ist nur an localhost gebunden. Nur für autorisierte Tests.
+
+Package: uconsole-artex
+Architecture: all
+Version: 2027.01.01.2229
+Priority: optional
+Section: misc
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2229), artex, postgresql, iproute2, polkitd, libnotify-bin,
+ firefox-esr | firefox | chromium
+Filename: pool/main/uconsole-artex_2027.01.01.2229_all.deb
+Size: 4660
+MD5sum: e1899db9eb08b54483dc59039aac28d9
+SHA1: 8707b8f739345c9d69303d6d1bfc21d253da9b4a
+SHA256: 143b62de59b21d884bb6435bab52b72339dc0239fa55f74a8732313cff4a7e5c
+SHA512: c44256a397c80f44a3de0c00d5ba7a9066d66a9080558072890c09a908b077b11270e8f0d78be55c75de278e1e51a77ede10f85f3d9a0b098bd77e3519214090
+Description: Starter für ARTEX (autonomes Pentest-System) auf der ClockworkPi uConsole
+ Bringt den Menü-Eintrag „ARTEX" mit, der den ARTEX-Dienst startet und die
+ Weboberfläche (http://127.0.0.1:8787/) im Browser öffnet, sowie „ARTEX beenden".
+ Der Dienst läuft bewusst NICHT beim Booten, sondern nur über den Starter.
+ .
+ Beim Einspielen wird PostgreSQL eingerichtet: Rolle und Datenbank „artex" werden
+ angelegt und die Zugangsdaten nach /etc/artex/db.env geschrieben (ARTEX_PG_DSN).
+ Die Tabellen legt ARTEX beim ersten Start selbst an. Ein LLM-Schlüssel (Anthropic
+ oder OpenAI) wird beim ersten Start in der Weboberfläche eingetragen.
+ .
+ Hinweis: Die Oberfläche ist nur an localhost gebunden. Nur für autorisierte Tests.
+
+Package: uconsole-artex
+Architecture: all
+Version: 2027.01.01.2256
+Priority: optional
+Section: misc
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2256), artex, postgresql, iproute2, polkitd, libnotify-bin,
+ firefox-esr | firefox | chromium
+Filename: pool/main/uconsole-artex_2027.01.01.2256_all.deb
+Size: 4660
+MD5sum: 9efdc0bba225723f0781d5958665f7e7
+SHA1: 6043ed362d0113ad94c65944474585a74a69b964
+SHA256: a95ca9883a58f8f8de5e36a1cc443b0a426208dba1d7bad4a2c9b991845955f5
+SHA512: 22c325a34adba7da67a1138144ccda35eb592be9bec29ec9f609b4adb55454c7ee694b9a848cd9d14523dd6f8021ef3284c8b6e21418599dd10eab11bdc72b7a
+Description: Starter für ARTEX (autonomes Pentest-System) auf der ClockworkPi uConsole
+ Bringt den Menü-Eintrag „ARTEX" mit, der den ARTEX-Dienst startet und die
+ Weboberfläche (http://127.0.0.1:8787/) im Browser öffnet, sowie „ARTEX beenden".
+ Der Dienst läuft bewusst NICHT beim Booten, sondern nur über den Starter.
+ .
+ Beim Einspielen wird PostgreSQL eingerichtet: Rolle und Datenbank „artex" werden
+ angelegt und die Zugangsdaten nach /etc/artex/db.env geschrieben (ARTEX_PG_DSN).
+ Die Tabellen legt ARTEX beim ersten Start selbst an. Ein LLM-Schlüssel (Anthropic
+ oder OpenAI) wird beim ersten Start in der Weboberfläche eingetragen.
+ .
+ Hinweis: Die Oberfläche ist nur an localhost gebunden. Nur für autorisierte Tests.
+
+Package: uconsole-base
+Architecture: all
+Version: 2027.01.01.2213
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, dosfstools, whiptail, network-manager, iw, locales, dpkg, util-linux, bluez, iproute2, cryptsetup, cryptsetup-initramfs, initramfs-tools, dropbear-initramfs, wpasupplicant, dfu-util, usbutils
+Recommends: snapper, eatmydata, rpi-eeprom, uconsole-ctl, uconsole-tools, linux-image-uconsole-lts | linux-image-uconsole-7 | linux-image-uconsole-experimental, libnotify-bin
+Breaks: uconsole-meshtastic (<< 2027.01.01.2213), uconsole-aprs (<< 2027.01.01.2213)
+Replaces: uconsole-meshtastic (<< 2027.01.01.2213), uconsole-aprs (<< 2027.01.01.2213)
+Filename: pool/main/uconsole-base_2027.01.01.2213_all.deb
+Size: 49784
+MD5sum: 2a1c8b30edb816daae5d3675ae815690
+SHA1: 1577bd21888d7b978cfd62bdcb4468699620648b
+SHA256: 376e2f4c4fb21d199b540888f820916a558f3663177b5bdf1d85e1f28333aa18
+SHA512: da8eaa1e9b4beadbf12823d2faca5c35a5dd1f17ce0793360ff173079f6da8f94f4dbc7606fd7c695e5adf2239f57abdeeafb36563418742548162f851331702
+Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
+ Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
+ (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,
+ Rechte für GPIO/SPI/I2C und Einstellungen für die Hardware der uConsole.
+
+Package: uconsole-base
+Architecture: all
+Version: 2027.01.01.2229
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, dosfstools, whiptail, network-manager, iw, locales, dpkg, util-linux, bluez, iproute2, cryptsetup, cryptsetup-initramfs, initramfs-tools, dropbear-initramfs, wpasupplicant, dfu-util, usbutils
+Recommends: snapper, eatmydata, rpi-eeprom, uconsole-ctl, uconsole-tools, linux-image-uconsole-lts | linux-image-uconsole-7 | linux-image-uconsole-experimental, libnotify-bin
+Breaks: uconsole-meshtastic (<< 2027.01.01.2229), uconsole-aprs (<< 2027.01.01.2229)
+Replaces: uconsole-meshtastic (<< 2027.01.01.2229), uconsole-aprs (<< 2027.01.01.2229)
+Filename: pool/main/uconsole-base_2027.01.01.2229_all.deb
+Size: 49792
+MD5sum: 0f23b0da9af144873a7ba59050435633
+SHA1: 856f038e52f998aa684a55b0711e0a74a039c298
+SHA256: 04cfc705cbd9f5f3748e4b213ef25a84b6f0aca9e2475128039be154b0dd88d0
+SHA512: b545c41fba688b8aebfeee6550a98be273fd2cd92abb76dce0a725a24c2f26c59c5f965b59da21fbd8a8d96ca9390832b6d3b475d72983cbc55f43ec1d47fc07
+Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
+ Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
+ (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,
+ Rechte für GPIO/SPI/I2C und Einstellungen für die Hardware der uConsole.
+
+Package: uconsole-base
+Architecture: all
+Version: 2027.01.01.2256
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: systemd, btrfs-progs, cloud-guest-utils, parted, dosfstools, whiptail, network-manager, iw, locales, dpkg, util-linux, bluez, iproute2, cryptsetup, cryptsetup-initramfs, initramfs-tools, dropbear-initramfs, wpasupplicant, dfu-util, usbutils
+Recommends: snapper, eatmydata, rpi-eeprom, uconsole-ctl, uconsole-tools, linux-image-uconsole-lts | linux-image-uconsole-7 | linux-image-uconsole-experimental, libnotify-bin
+Breaks: uconsole-meshtastic (<< 2027.01.01.2256), uconsole-aprs (<< 2027.01.01.2256)
+Replaces: uconsole-meshtastic (<< 2027.01.01.2256), uconsole-aprs (<< 2027.01.01.2256)
+Filename: pool/main/uconsole-base_2027.01.01.2256_all.deb
+Size: 49788
+MD5sum: 7fb07db8f4c42969efeb36f8473fe676
+SHA1: 82b79a1f1155a602b12f7d5d45cc0cf296756def
+SHA256: 05d765a106142a9b6acfb8c61519b6a5d7ad742a258e52d879a2f29127d6f588
+SHA512: 95d0d6632936e8661c7d81c7af000dd650230deeb64e265edf556b0ca5c1c5f937f0a0eeb64751ca7555f868032b40a35747baef22374fc646109d50373b46d2
+Description: Grundeinstellungen für Kali auf dem ClockworkPi uConsole (CM5)
+ Ersteinrichtung, Partitionsvergrößerung, sichere Kernel-Updates mit Probestart
+ (tryboot) und Reserve-Kernel, Bildschirmdrehung für alle Desktops,
+ Rechte für GPIO/SPI/I2C und Einstellungen für die Hardware der uConsole.
+
+Package: uconsole-ctl
+Architecture: all
+Version: 2027.01.01.2213
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3, gpiod
+Suggests: python3-pyqt6
+Filename: pool/main/uconsole-ctl_2027.01.01.2213_all.deb
+Size: 55684
+MD5sum: 34df8af3e979c1fe74ae13bc0657d8b7
+SHA1: 30643bc437f7c4b882c09f5a32cfd6e49cb9b26c
+SHA256: 2e4dab76c387f1c33d2e4380a60606da22d4f72309600c834436389fdfdc0b35
+SHA512: 2068c689faa4aee21e0c70a2d33545e6a22693da2d5470d88ffb60981007fa219ee3c1832633ec472c45fde5466709dc0e651e6378b9150245f674516e82a974
+Description: Module des uConsole / HackerGadgets AIO V2 schalten
+ GPS, LoRa, SDR und internes USB ein- und ausschalten, Monitor-Mode (AC1200), per Befehl
+ oder als Taskleisten-Programm, mit Akkuanzeige.
+
+Package: uconsole-ctl
+Architecture: all
+Version: 2027.01.01.2229
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3, gpiod
+Suggests: python3-pyqt6
+Filename: pool/main/uconsole-ctl_2027.01.01.2229_all.deb
+Size: 55676
+MD5sum: 1638c33c4d43d3faa2301e457459394e
+SHA1: 79e723f48ac437b23b71ce735beab539bcce9dc1
+SHA256: 235ba15ed6c5fc996aac5dc5bd714d9a029fb8685175c9a2dc13920926af051a
+SHA512: 0226508317f8f73aa2897fd44e034e47b1c23d375140c950e914e88811669c261b8c161f1ee63c6f964db4c54126ceddcbbbdcd65054c35f95297dc9a3e727fc
+Description: Module des uConsole / HackerGadgets AIO V2 schalten
+ GPS, LoRa, SDR und internes USB ein- und ausschalten, Monitor-Mode (AC1200), per Befehl
+ oder als Taskleisten-Programm, mit Akkuanzeige.
+
+Package: uconsole-ctl
+Architecture: all
+Version: 2027.01.01.2256
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3, gpiod
+Suggests: python3-pyqt6
+Filename: pool/main/uconsole-ctl_2027.01.01.2256_all.deb
+Size: 55692
+MD5sum: 888a82fcf3fd74e0b7eca4825d5457f5
+SHA1: dd1baf0a1cae54207b9369a88578a0bcbe1abec7
+SHA256: 6b63827065b7d2d40ec6828d1e4f2b6f6a891af2b03dc5dc738ade11e1e3f679
+SHA512: 80f49f97687994b7f336dce988f4a98c710893fbafb4a1c8aa8e271fd61ff6d85d309a137c78eba0f0207d2d50ef889f63625ec62b3bc145e7b1cd350c424979
+Description: Module des uConsole / HackerGadgets AIO V2 schalten
+ GPS, LoRa, SDR und internes USB ein- und ausschalten, Monitor-Mode (AC1200), per Befehl
+ oder als Taskleisten-Programm, mit Akkuanzeige.
+
+Package: uconsole-dab
+Architecture: all
+Version: 2027.01.01.2213
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2213), uconsole-ctl, welle.io, polkitd, libnotify-bin
+Filename: pool/main/uconsole-dab_2027.01.01.2213_all.deb
+Size: 2088
+MD5sum: 41be415e57e50570855d91e98ae45458
+SHA1: e0cdb6e9e10a06232a076c59c2ca37fb4bd35813
+SHA256: da08a07b2dbaab72709a5dd2169789af1de663c3c3eac53b4eac4ca2de550a50
+SHA512: d237f72b182afb2514c2ba9effa83154cf005b846b604523ba4067912f630a331ae28fe37a1db59a26316e84c46ee5c96c634ed508f1c66d2ab4a27daf48970f
+Description: DAB+-Radio (welle.io) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Digitalradio (DAB/DAB+, Band III) über den RTL-SDR der HackerGadgets AIO V2
+ mit welle.io (unverändert aus Kali). Der Startmenü-Eintrag von welle.io
+ schaltet den RTL-SDR beim Öffnen ein und beim Schließen wieder aus.
+ .
+ Beim ersten Start sucht welle.io alle Sender (Kanalsuche, ca. 1 Minute).
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade
+ der APRS-Empfang (Xastir), startet das Radio nicht.
+
+Package: uconsole-dab
+Architecture: all
+Version: 2027.01.01.2229
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2229), uconsole-ctl, welle.io, polkitd, libnotify-bin
+Filename: pool/main/uconsole-dab_2027.01.01.2229_all.deb
+Size: 2088
+MD5sum: fc535f0ed893ae5078ba4331d5b5113e
+SHA1: 076304848124b63f119ff3bfcde24b1f3e34e0f2
+SHA256: 50935bc0a49506ef754c6da0cc88475671372e40122be3979da1eeef69f566ac
+SHA512: 067394ba938f5243566126772bc47460f8acae06a5319d3ce5948528189aa1c5f631ff893d2efc5ea1f3f70dad0bfa6dfa83d71d2619e52334f7a23da6ddd3f9
+Description: DAB+-Radio (welle.io) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Digitalradio (DAB/DAB+, Band III) über den RTL-SDR der HackerGadgets AIO V2
+ mit welle.io (unverändert aus Kali). Der Startmenü-Eintrag von welle.io
+ schaltet den RTL-SDR beim Öffnen ein und beim Schließen wieder aus.
+ .
+ Beim ersten Start sucht welle.io alle Sender (Kanalsuche, ca. 1 Minute).
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade
+ der APRS-Empfang (Xastir), startet das Radio nicht.
+
+Package: uconsole-dab
+Architecture: all
+Version: 2027.01.01.2256
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2256), uconsole-ctl, welle.io, polkitd, libnotify-bin
+Filename: pool/main/uconsole-dab_2027.01.01.2256_all.deb
+Size: 2088
+MD5sum: 0271ef86962a0f928e40625683313f59
+SHA1: ff7978a326c7a2aa0baaa07da999c7ac09aff170
+SHA256: 9a2e4cb0df23edaf723ffd2196cce90ee8878bba984bb807100215ad26b35159
+SHA512: e791eaf66e90382779f65f662b685afe4531f9a02d7f9f45dff7afe3eb08ddee06dfdf167a94bcf2808e50851641a67d06e13d853bb8bb634b75de44e91469ef
+Description: DAB+-Radio (welle.io) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Digitalradio (DAB/DAB+, Band III) über den RTL-SDR der HackerGadgets AIO V2
+ mit welle.io (unverändert aus Kali). Der Startmenü-Eintrag von welle.io
+ schaltet den RTL-SDR beim Öffnen ein und beim Schließen wieder aus.
+ .
+ Beim ersten Start sucht welle.io alle Sender (Kanalsuche, ca. 1 Minute).
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade
+ der APRS-Empfang (Xastir), startet das Radio nicht.
+
+Package: uconsole-gpredict
+Architecture: all
+Version: 2027.01.01.2213
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2213), uconsole-gps (>= 2026.12.04.1850), gpredict
+Filename: pool/main/uconsole-gpredict_2027.01.01.2213_all.deb
+Size: 2940
+MD5sum: b3839130c8500575e482d687d3034246
+SHA1: 80b69858d4fd907afd4285f91d6974eea95c73d7
+SHA256: 54b56f04a65753f7298f4688e4405668b4a410ce90ab655dc1bdfe202f1d0021
+SHA512: 24a14cb7c34817a05363c3a92aab936d23bc42f145f70a01cf0d8fda33ada2d92491afdb746b1c8d03b06b35fc512610060ed7ac7cc41d8aaf7c8cf5f02a451d
+Description: Satellitenverfolgung mit gpredict und GPS-Standort (ClockworkPi uConsole)
+ Richtet gpredict beim ersten Start ein: Standort „uConsole (GPS)“ wird bei
+ jedem Start und Beenden von gpsd (uconsole-gps) übernommen, Bahndaten (TLE) werden beim Öffnen
+ automatisch aktualisiert, wenn sie älter als einen Tag sind. Module:
+ Amateur (Amateurfunk-Satelliten + ISS) und Wetter (Meteor-M).
+ .
+ gpredict selbst bleibt unverändert; bestehende gpredict-Einstellungen
+ werden nicht angefasst.
+
+Package: uconsole-gpredict
+Architecture: all
+Version: 2027.01.01.2229
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2229), uconsole-gps (>= 2026.12.04.1850), gpredict
+Filename: pool/main/uconsole-gpredict_2027.01.01.2229_all.deb
+Size: 2940
+MD5sum: b94341d413aa2f937ea119e22d4ecccc
+SHA1: 728f8b29c1b7ec4f44bcd94dc48a4f84b26ab235
+SHA256: a5ac5eb496d8cce8771057beffb224bd844a181317a48caa08ab4ce4646c447e
+SHA512: 2de0bcd0eb3411dda95c5d4ba5851e31dc5b4bb61c5629f44cbfd60b94a4fa6215b30396ca5be1fc496aa1fe784fe3107f634a14268f6c9ae6792fbafc7c5b78
+Description: Satellitenverfolgung mit gpredict und GPS-Standort (ClockworkPi uConsole)
+ Richtet gpredict beim ersten Start ein: Standort „uConsole (GPS)“ wird bei
+ jedem Start und Beenden von gpsd (uconsole-gps) übernommen, Bahndaten (TLE) werden beim Öffnen
+ automatisch aktualisiert, wenn sie älter als einen Tag sind. Module:
+ Amateur (Amateurfunk-Satelliten + ISS) und Wetter (Meteor-M).
+ .
+ gpredict selbst bleibt unverändert; bestehende gpredict-Einstellungen
+ werden nicht angefasst.
+
+Package: uconsole-gpredict
+Architecture: all
+Version: 2027.01.01.2256
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2256), uconsole-gps (>= 2026.12.04.1850), gpredict
+Filename: pool/main/uconsole-gpredict_2027.01.01.2256_all.deb
+Size: 2936
+MD5sum: e1cc054e6d74817a34cb9f91ceb4aa1c
+SHA1: c0de898d28f732b9374006ed4a8d2abf0f1c24ba
+SHA256: 3fb9bd8b23b178071d4a9101a7bb2a8158d1f0f3b21ac26aba063783053ee9ed
+SHA512: cc9fc7daf59b436898d993fe98741ef977c8d6fa3dac2ce4f5708d9f6858da727cf0c83fb330c6b4283e3fd0bad3484772ab005fb8fd5241a9b53686a52233f8
+Description: Satellitenverfolgung mit gpredict und GPS-Standort (ClockworkPi uConsole)
+ Richtet gpredict beim ersten Start ein: Standort „uConsole (GPS)“ wird bei
+ jedem Start und Beenden von gpsd (uconsole-gps) übernommen, Bahndaten (TLE) werden beim Öffnen
+ automatisch aktualisiert, wenn sie älter als einen Tag sind. Module:
+ Amateur (Amateurfunk-Satelliten + ISS) und Wetter (Meteor-M).
+ .
+ gpredict selbst bleibt unverändert; bestehende gpredict-Einstellungen
+ werden nicht angefasst.
+
+Package: uconsole-gps
+Architecture: all
+Version: 2027.01.01.2213
+Priority: optional
+Section: misc
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, gpsd, gpsd-tools, socat, chrony, iproute2, python3
+Suggests: gpsd-clients
+Filename: pool/main/uconsole-gps_2027.01.01.2213_all.deb
+Size: 4756
+MD5sum: 67ded8d65252f387738e1f769cf914f2
+SHA1: 3f80c035fb5a68422eeedf85b92cb75de7e9825e
+SHA256: f284eff72d6a03f9db78f69c5a38c0e31264ae20d6f061050ce7b967ce45d268
+SHA512: ea4f145a2d6f1682dee4cb6bf8672c4d7757ca7a33791276355e8b16fd1b4b0b55b7ccd136088edfac2784f7edcc8a4dd5ffb658b1146a03f15bb01745ac0f90
+Description: GPS des AIO-Boards für mehrere Programme gleichzeitig (ClockworkPi uConsole)
+ gpsd liest als einziges Programm das GPS-Modul (/dev/ttyAMA0, 9600 Baud).
+ Alle anderen holen die Daten von gpsd: Programme mit gpsd-Unterstützung direkt,
+ Programme, die nur eine serielle Schnittstelle können, über /dev/ttyGPS
+ (Dienst uconsole-gps-tty). gpsd startet erst, wenn ein Programm GPS anfordert, und endet 2 Minuten nach
+ dem letzten; das GPS-Modul wird dabei automatisch ein- und ausgeschaltet.
+ chrony nutzt die GPS-Zeit, solange gpsd läuft.
+
+Package: uconsole-gps
+Architecture: all
+Version: 2027.01.01.2229
+Priority: optional
+Section: misc
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, gpsd, gpsd-tools, socat, chrony, iproute2, python3
+Suggests: gpsd-clients
+Filename: pool/main/uconsole-gps_2027.01.01.2229_all.deb
+Size: 4760
+MD5sum: 1be612682ae657d475260d6af1fa86f8
+SHA1: 961a981969b88bc1e1c0877607493db66425f4a2
+SHA256: f592e794c754c69019d2137b4498bc70544a9893a3ee707fe2291f90fcf0dad4
+SHA512: 325ac006e87bcf322a389426230365a6fc84a3e61b7c6bf1e7df5e8df92901c83ffc81ea099cfc33152aa69e7575865b829c0c33572dc86e68f64aebd3292675
+Description: GPS des AIO-Boards für mehrere Programme gleichzeitig (ClockworkPi uConsole)
+ gpsd liest als einziges Programm das GPS-Modul (/dev/ttyAMA0, 9600 Baud).
+ Alle anderen holen die Daten von gpsd: Programme mit gpsd-Unterstützung direkt,
+ Programme, die nur eine serielle Schnittstelle können, über /dev/ttyGPS
+ (Dienst uconsole-gps-tty). gpsd startet erst, wenn ein Programm GPS anfordert, und endet 2 Minuten nach
+ dem letzten; das GPS-Modul wird dabei automatisch ein- und ausgeschaltet.
+ chrony nutzt die GPS-Zeit, solange gpsd läuft.
+
+Package: uconsole-gps
+Architecture: all
+Version: 2027.01.01.2256
+Priority: optional
+Section: misc
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base, uconsole-ctl, gpsd, gpsd-tools, socat, chrony, iproute2, python3
+Suggests: gpsd-clients
+Filename: pool/main/uconsole-gps_2027.01.01.2256_all.deb
+Size: 4760
+MD5sum: 6e93a797429b00186e531c04a03f4c67
+SHA1: c6e8ffc435fcc6ec59c2a6f0dfe9f9d381cf659a
+SHA256: ec3573ec5365d582542ec203e8f745dd67621ee1c8adbc3e7b45de13a8c7f45d
+SHA512: e900a8fb422489b2d1226eed14631eb8b09848d010d7d4256d500e328b3927fe257d93ee54685bfa83877e2eb339b557dc564d652d04051d237fd10bfe3a86d3
+Description: GPS des AIO-Boards für mehrere Programme gleichzeitig (ClockworkPi uConsole)
+ gpsd liest als einziges Programm das GPS-Modul (/dev/ttyAMA0, 9600 Baud).
+ Alle anderen holen die Daten von gpsd: Programme mit gpsd-Unterstützung direkt,
+ Programme, die nur eine serielle Schnittstelle können, über /dev/ttyGPS
+ (Dienst uconsole-gps-tty). gpsd startet erst, wenn ein Programm GPS anfordert, und endet 2 Minuten nach
+ dem letzten; das GPS-Modul wird dabei automatisch ein- und ausgeschaltet.
+ chrony nutzt die GPS-Zeit, solange gpsd läuft.
+
+Package: uconsole-hermes
+Architecture: all
+Version: 2027.01.01.2213
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2213), hermes-agent, sudo, zenity, nftables, systemd, python3, util-linux, coreutils
+Filename: pool/main/uconsole-hermes_2027.01.01.2213_all.deb
+Size: 12604
+MD5sum: 6708b9bc0175a49260ec16777c1a288a
+SHA1: fde58c30026c110b8f7dede2cdd200db1096c2a1
+SHA256: f91808257d77f27d7ee5c6d8e8b1e19fa2647059d19653251c084a99cca9e34f
+SHA512: fee3881bd9b043653bb19d649a5dab9a9ab9fe2fce72ab1c96b593ae05f469b1354166763e09e9d9de0beeb7d1a713b8ca8c47de28f1b8c7cfc3befc782d9381
+Description: Hermes Agent mit Root-Freigabe (ClockworkPi uConsole)
+ Startet Hermes Agent (Nous Research) im Terminal als eigener Benutzer
+ hermes ohne sudo. Root gibt es für den Agenten nur über hermes-root:
+ .
+ Er meldet einen Auftrag an (Ziele, Werkzeuge, Dauer, Zweck), du gibst ihn
+ einmal per Fenster auf dem uConsole-Bildschirm frei. Im Auftrag laufen die
+ Werkzeuge ohne weitere Rückfrage und erreichen per Firewall nur die
+ freigegebenen Ziele; alles andere fragt einzeln nach, ohne Antwort wird
+ abgelehnt. Alle Root-Befehle stehen in /var/log/uconsole-hermes/commands.log.
+ Schließt du Hermes, endet der Auftrag. Updates kommen über apt.
+
+Package: uconsole-hermes
+Architecture: all
+Version: 2027.01.01.2229
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2229), hermes-agent, sudo, zenity, nftables, systemd, python3, util-linux, coreutils
+Filename: pool/main/uconsole-hermes_2027.01.01.2229_all.deb
+Size: 12604
+MD5sum: eae4cb263b6a4e045add14235bb82d2b
+SHA1: 1d4cc52aa1e6bc7a8d0e8229dfd9ad807a350ffc
+SHA256: b39cbeac5dc127e26514776c5b5274d514ccf30f2f6dca450bf6144602a56f9e
+SHA512: d9e8b3160310c0d4cbd70feed49810ca1a4b70399158821a9485710b7cc411db4f5aa05838f9f20dae3464baf4a33ee8d2449edf3e6eddb664ad0bfa1df3a4f1
+Description: Hermes Agent mit Root-Freigabe (ClockworkPi uConsole)
+ Startet Hermes Agent (Nous Research) im Terminal als eigener Benutzer
+ hermes ohne sudo. Root gibt es für den Agenten nur über hermes-root:
+ .
+ Er meldet einen Auftrag an (Ziele, Werkzeuge, Dauer, Zweck), du gibst ihn
+ einmal per Fenster auf dem uConsole-Bildschirm frei. Im Auftrag laufen die
+ Werkzeuge ohne weitere Rückfrage und erreichen per Firewall nur die
+ freigegebenen Ziele; alles andere fragt einzeln nach, ohne Antwort wird
+ abgelehnt. Alle Root-Befehle stehen in /var/log/uconsole-hermes/commands.log.
+ Schließt du Hermes, endet der Auftrag. Updates kommen über apt.
+
+Package: uconsole-hermes
+Architecture: all
+Version: 2027.01.01.2256
+Priority: optional
+Section: utils
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2256), hermes-agent, sudo, zenity, nftables, systemd, python3, util-linux, coreutils
+Filename: pool/main/uconsole-hermes_2027.01.01.2256_all.deb
+Size: 12608
+MD5sum: e514d29ff933f7a9cbded374655917ac
+SHA1: e7d5973edfc281689c4f0eed0d160aafe6989537
+SHA256: 1584276c52b1a7aab707bae172bbcfdb2e56fb1d40081891751f96e84208165b
+SHA512: dd8714a7f46a4e7cfb9b1b7f0ee3c63d312b2605b39beb2cc4546e9c1716526c0206798e9014bfe4a842f54e5bc08a1798338bf75744a3c02639905c144a88fb
+Description: Hermes Agent mit Root-Freigabe (ClockworkPi uConsole)
+ Startet Hermes Agent (Nous Research) im Terminal als eigener Benutzer
+ hermes ohne sudo. Root gibt es für den Agenten nur über hermes-root:
+ .
+ Er meldet einen Auftrag an (Ziele, Werkzeuge, Dauer, Zweck), du gibst ihn
+ einmal per Fenster auf dem uConsole-Bildschirm frei. Im Auftrag laufen die
+ Werkzeuge ohne weitere Rückfrage und erreichen per Firewall nur die
+ freigegebenen Ziele; alles andere fragt einzeln nach, ohne Antwort wird
+ abgelehnt. Alle Root-Befehle stehen in /var/log/uconsole-hermes/commands.log.
+ Schließt du Hermes, endet der Auftrag. Updates kommen über apt.
+
+Package: uconsole-kismet
+Architecture: all
+Version: 2027.01.01.2213
+Priority: optional
+Section: net
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2213), uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), kismet, iproute2, xdg-utils
+Filename: pool/main/uconsole-kismet_2027.01.01.2213_all.deb
+Size: 4320
+MD5sum: 6075813ab2034fe89ed45e2902c4b7ad
+SHA1: ef65a735319f392a752fe8c3db727b87c3256513
+SHA256: 99d89b563449c723092e2b553ac22a9ef2ec9708d418c9b93eb9e19264a5df85
+SHA512: de94efb7746f106dd1fe4e5c3d518cc47a204512454f4bdaafd87860fdea49c920b119794f179f7f38f96fdf15521e64a60d926f6d9a6985f0e22349707c9b9b
+Description: Kismet mit AC1200-WLAN und GPS (ClockworkPi uConsole)
+ Startet Kismet mit der AC1200 (MediaTek, internes USB) als WLAN-Quelle im
+ Monitor-Modus; das eingebaute WLAN des CM5 bleibt für das Internet frei.
+ Die AC1200 wird dafür eingeschaltet und danach wieder ausgeschaltet, die
+ Position kommt über gpsd (uconsole-gps), die Weboberfläche öffnet sich im
+ Browser und ist nur auf dem Gerät selbst erreichbar (127.0.0.1:2501).
+ .
+ Aufzeichnung in ~/kismet nur als Kismet-Datenbank ohne Datenpakete
+ (Netze, Geräte, Positionen, Verwaltungsrahmen – keine Inhalte).
+ Kismet selbst bleibt unverändert.
+
+Package: uconsole-kismet
+Architecture: all
+Version: 2027.01.01.2229
+Priority: optional
+Section: net
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2229), uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), kismet, iproute2, xdg-utils
+Filename: pool/main/uconsole-kismet_2027.01.01.2229_all.deb
+Size: 4324
+MD5sum: 3649d2bfc2d42fc4700457f6fc362691
+SHA1: 11589ad71addbdac9b1d24d387389a3071f290bc
+SHA256: 8314fcc9ec97864c348ab60d8bbd4a3ed88e3f5f35f1009e2133ffb62b8657dc
+SHA512: 2b3b1f961e386971178997f35a0bbb6a7e22de01ba76f8501008173343eb844351582569ab8bb77cc59623911f5d826d4fcfcb96da535ebd2dd7a0f4bfd60081
+Description: Kismet mit AC1200-WLAN und GPS (ClockworkPi uConsole)
+ Startet Kismet mit der AC1200 (MediaTek, internes USB) als WLAN-Quelle im
+ Monitor-Modus; das eingebaute WLAN des CM5 bleibt für das Internet frei.
+ Die AC1200 wird dafür eingeschaltet und danach wieder ausgeschaltet, die
+ Position kommt über gpsd (uconsole-gps), die Weboberfläche öffnet sich im
+ Browser und ist nur auf dem Gerät selbst erreichbar (127.0.0.1:2501).
+ .
+ Aufzeichnung in ~/kismet nur als Kismet-Datenbank ohne Datenpakete
+ (Netze, Geräte, Positionen, Verwaltungsrahmen – keine Inhalte).
+ Kismet selbst bleibt unverändert.
+
+Package: uconsole-kismet
+Architecture: all
+Version: 2027.01.01.2256
+Priority: optional
+Section: net
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2256), uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), kismet, iproute2, xdg-utils
+Filename: pool/main/uconsole-kismet_2027.01.01.2256_all.deb
+Size: 4320
+MD5sum: da6710df1b0917a5206150a645f19cfd
+SHA1: ddfe03357ed49cdf95a6adc6815c9bd758c14451
+SHA256: 181d8f1a75e25b9fb3d4c2ebc981db08fcc6e5f8a241b812b61a8dc92c7ed990
+SHA512: bfe60faeac9589e2ad7bb55a72162b51f3118551a6d05977de4215e99c46a93dd8abb8621f5cdf7bc57f8d25c651252ef33fa9387545caa7ed7bc26d5f3d0f9a
+Description: Kismet mit AC1200-WLAN und GPS (ClockworkPi uConsole)
+ Startet Kismet mit der AC1200 (MediaTek, internes USB) als WLAN-Quelle im
+ Monitor-Modus; das eingebaute WLAN des CM5 bleibt für das Internet frei.
+ Die AC1200 wird dafür eingeschaltet und danach wieder ausgeschaltet, die
+ Position kommt über gpsd (uconsole-gps), die Weboberfläche öffnet sich im
+ Browser und ist nur auf dem Gerät selbst erreichbar (127.0.0.1:2501).
+ .
+ Aufzeichnung in ~/kismet nur als Kismet-Datenbank ohne Datenpakete
+ (Netze, Geräte, Positionen, Verwaltungsrahmen – keine Inhalte).
+ Kismet selbst bleibt unverändert.
+
+Package: uconsole-mesh-ble
+Architecture: all
+Version: 2027.01.01.2213
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2213), bluez, python3, python3-dbus, python3-gi
+Filename: pool/main/uconsole-mesh-ble_2027.01.01.2213_all.deb
+Size: 15720
+MD5sum: ef7404081cc55d8090793c83858b491a
+SHA1: 5df82772c16cc2a3b5957b3e776bdc627c95dae4
+SHA256: ab3c8573cd05530f8227ec8b7eb20125555fc10c0a137e386391e7c7a0ccf0f4
+SHA512: 444fbeceadec185a3acab5425ace6d6fbd4e7627f52d7b408a70f5d87969a68c0184b26007cf6e355885c6effa7db357d2688ce2fb22e46edb0080601938bba2
+Description: Bluetooth-Verbindung der Handy-App zu Meshtastic/MeshCore/Reticulum (uConsole)
+ meshtasticd und ZephCore können unter Linux kein Bluetooth. Diese Brücke meldet
+ sich beim Handy wie ein echtes Funkgerät (Meshtastic- bzw. MeshCore-App bleiben
+ unverändert) und reicht die Daten an den Knoten auf der uConsole weiter. So kann
+ die uConsole im Rucksack bleiben, ohne Handy-Hotspot.
+ .
+ Einschalten in uconsole-config unter Software → LoRa-Mesh → Verbindung zum
+ Handy. Einmal koppeln (Handy koppeln): 2 Minuten Kopplungsfenster, die PIN
+ erscheint auf dem Bildschirm der uConsole. Danach verbindet sich das Handy
+ ohne PIN. Nur gekoppelte Handys haben Zugriff.
+ .
+ Bei Reticulum ist die uConsole für die App ein RNode (Funkgerät).
+ .
+ Bei MeshCore zeigt die App die echte Akkuspannung der uConsole.
+
+Package: uconsole-mesh-ble
+Architecture: all
+Version: 2027.01.01.2229
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2229), bluez, python3, python3-dbus, python3-gi
+Filename: pool/main/uconsole-mesh-ble_2027.01.01.2229_all.deb
+Size: 15724
+MD5sum: fc90d44fd42d07bd96aea1dfe6762182
+SHA1: cb883063c476b10f6990af0fa5f0f1746571f818
+SHA256: fa08c1bf29c478a054905bdbdcde0f175a13f5a966654f75127009524d9e209d
+SHA512: ac02fd620f2623c5243118091b2bde4fb7ff0c3002ac629ee061a2115b2001453d65a7b65f44d77e9ea7cf2595d34265a0d41dce328fb908fe1a6627eb16ab83
+Description: Bluetooth-Verbindung der Handy-App zu Meshtastic/MeshCore/Reticulum (uConsole)
+ meshtasticd und ZephCore können unter Linux kein Bluetooth. Diese Brücke meldet
+ sich beim Handy wie ein echtes Funkgerät (Meshtastic- bzw. MeshCore-App bleiben
+ unverändert) und reicht die Daten an den Knoten auf der uConsole weiter. So kann
+ die uConsole im Rucksack bleiben, ohne Handy-Hotspot.
+ .
+ Einschalten in uconsole-config unter Software → LoRa-Mesh → Verbindung zum
+ Handy. Einmal koppeln (Handy koppeln): 2 Minuten Kopplungsfenster, die PIN
+ erscheint auf dem Bildschirm der uConsole. Danach verbindet sich das Handy
+ ohne PIN. Nur gekoppelte Handys haben Zugriff.
+ .
+ Bei Reticulum ist die uConsole für die App ein RNode (Funkgerät).
+ .
+ Bei MeshCore zeigt die App die echte Akkuspannung der uConsole.
+
+Package: uconsole-mesh-ble
+Architecture: all
+Version: 2027.01.01.2256
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2256), bluez, python3, python3-dbus, python3-gi
+Filename: pool/main/uconsole-mesh-ble_2027.01.01.2256_all.deb
+Size: 15724
+MD5sum: 22b74ec4c1128d667f303fa124f92fe7
+SHA1: 22d4af14bbfaa6c22b72684d2ad632d98ccec3a3
+SHA256: b97ab3bf73a263d147bd09b9bcbaefabea75ef60ce370e569de6d0b387f018b2
+SHA512: ea74c27b52361a3c8cb9972d4c8fdb71fba9fad7477c6b02eb53ecacc6eb59fab4aca71e7b7dd7ce3a479733de63be458b236c338baf3ca0aac67c5fe608b4d9
+Description: Bluetooth-Verbindung der Handy-App zu Meshtastic/MeshCore/Reticulum (uConsole)
+ meshtasticd und ZephCore können unter Linux kein Bluetooth. Diese Brücke meldet
+ sich beim Handy wie ein echtes Funkgerät (Meshtastic- bzw. MeshCore-App bleiben
+ unverändert) und reicht die Daten an den Knoten auf der uConsole weiter. So kann
+ die uConsole im Rucksack bleiben, ohne Handy-Hotspot.
+ .
+ Einschalten in uconsole-config unter Software → LoRa-Mesh → Verbindung zum
+ Handy. Einmal koppeln (Handy koppeln): 2 Minuten Kopplungsfenster, die PIN
+ erscheint auf dem Bildschirm der uConsole. Danach verbindet sich das Handy
+ ohne PIN. Nur gekoppelte Handys haben Zugriff.
+ .
+ Bei Reticulum ist die uConsole für die App ein RNode (Funkgerät).
+ .
+ Bei MeshCore zeigt die App die echte Akkuspannung der uConsole.
+
+Package: uconsole-meshcore
+Architecture: all
+Version: 2027.01.01.2213
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2213), uconsole-ctl, zephcore, meshy, nftables, network-manager, polkitd, iproute2, libglib2.0-bin, libnotify-bin, uconsole-mesh-ble
+Filename: pool/main/uconsole-meshcore_2027.01.01.2213_all.deb
+Size: 5628
+MD5sum: 0eef8636455b04c11118d8caf52a62d9
+SHA1: 3c59be528b6b8a7427b3b058f4b33b62f85b8042
+SHA256: 42912de257a6e1aff4ffc37ff16c4c2546e134bd778aa12aff7449bdb110973e
+SHA512: 9924a39dbf8cf055a532b97faa6021862a519e24651facd51cf8a0c88b15ce4e4349c0a75cd1d85fad6f7c907176536b34c80c5580a3d4ca280a78b4ce6e66d2
+Description: MeshCore mit dem LoRa-Funkchip der AIO V2 (ClockworkPi uConsole)
+ Richtet ZephCore (MeshCore als Linux-Programm, Paket zephcore) als Dienst
+ zephcore.service ein: eigener Systembenutzer, Knotendaten unter
+ /var/lib/zephcore, LoRa-Strom wird mit dem Dienst ein- und ausgeschaltet.
+ Meshtastic und MeshCore schließen sich aus (ein Funkchip).
+ .
+ Der Startmenü-Eintrag „MeshCore“ startet den Knoten und öffnet Meshy;
+ beim ersten Mal in Meshy „TCP“ mit localhost, Port 5000 anlegen. Meshy zu =
+ Knoten aus, außer MeshCore ist dauerhaft eingeschaltet (uconsole-config unter
+ Software → LoRa-Mesh). Dann kann sich die MeshCore-App auf dem Handy per
+ WLAN (IP der uConsole, Port 5000) verbinden – nur ein Client gleichzeitig.
+ .
+ Zugang von außen ist gesperrt, außer im WLAN, das unter Software → LoRa-Mesh
+ als Handy-Hotspot gewählt ist. Kein GPS: die Position kommt von der
+ Handy-App oder wird in Meshy von Hand gesetzt. Alternativ zum WLAN verbindet
+ sich die MeshCore-App per Bluetooth (uconsole-mesh-ble, Software → LoRa-Mesh →
+ Verbindung zum Handy).
+
+Package: uconsole-meshcore
+Architecture: all
+Version: 2027.01.01.2229
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2229), uconsole-ctl, zephcore, meshy, nftables, network-manager, polkitd, iproute2, libglib2.0-bin, libnotify-bin, uconsole-mesh-ble
+Filename: pool/main/uconsole-meshcore_2027.01.01.2229_all.deb
+Size: 5636
+MD5sum: 248e34b8e1cc271eb3f2db6f4533f36b
+SHA1: ae2c6ad990c7d87f74489f2fd09333d8fd0d2c64
+SHA256: 8835c1046adf6efe0bf4dbf6b7489e473d70241b9d833c3905bee1b4156d2bbe
+SHA512: ea28a380dbb9ac8f69a96277b14b882dcfdc326e1c8fb68f90898681ab20d43c8809495ae969e9f1efd73fd04ea343d39d9ea32a20aef6d3c83b3f77edd46bf7
+Description: MeshCore mit dem LoRa-Funkchip der AIO V2 (ClockworkPi uConsole)
+ Richtet ZephCore (MeshCore als Linux-Programm, Paket zephcore) als Dienst
+ zephcore.service ein: eigener Systembenutzer, Knotendaten unter
+ /var/lib/zephcore, LoRa-Strom wird mit dem Dienst ein- und ausgeschaltet.
+ Meshtastic und MeshCore schließen sich aus (ein Funkchip).
+ .
+ Der Startmenü-Eintrag „MeshCore“ startet den Knoten und öffnet Meshy;
+ beim ersten Mal in Meshy „TCP“ mit localhost, Port 5000 anlegen. Meshy zu =
+ Knoten aus, außer MeshCore ist dauerhaft eingeschaltet (uconsole-config unter
+ Software → LoRa-Mesh). Dann kann sich die MeshCore-App auf dem Handy per
+ WLAN (IP der uConsole, Port 5000) verbinden – nur ein Client gleichzeitig.
+ .
+ Zugang von außen ist gesperrt, außer im WLAN, das unter Software → LoRa-Mesh
+ als Handy-Hotspot gewählt ist. Kein GPS: die Position kommt von der
+ Handy-App oder wird in Meshy von Hand gesetzt. Alternativ zum WLAN verbindet
+ sich die MeshCore-App per Bluetooth (uconsole-mesh-ble, Software → LoRa-Mesh →
+ Verbindung zum Handy).
+
+Package: uconsole-meshcore
+Architecture: all
+Version: 2027.01.01.2256
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2256), uconsole-ctl, zephcore, meshy, nftables, network-manager, polkitd, iproute2, libglib2.0-bin, libnotify-bin, uconsole-mesh-ble
+Filename: pool/main/uconsole-meshcore_2027.01.01.2256_all.deb
+Size: 5632
+MD5sum: fad4644276a12a6e0be6f9629567ced2
+SHA1: 6ccdaa8ac6e59deb1d5250a6ec9b3f2acba56e76
+SHA256: 3df154ac8a929cf0e7bf88a3b68c86a100c12b9274e7ec3768326db43f0c914a
+SHA512: 876f98f99e20f8347b448ef283a2ee105987ad1811beedbb886428fe9d598e9cc240d3612bb23fe2d3433edb2b58459924d2c44d22548eae923ad8b7e763f48b
+Description: MeshCore mit dem LoRa-Funkchip der AIO V2 (ClockworkPi uConsole)
+ Richtet ZephCore (MeshCore als Linux-Programm, Paket zephcore) als Dienst
+ zephcore.service ein: eigener Systembenutzer, Knotendaten unter
+ /var/lib/zephcore, LoRa-Strom wird mit dem Dienst ein- und ausgeschaltet.
+ Meshtastic und MeshCore schließen sich aus (ein Funkchip).
+ .
+ Der Startmenü-Eintrag „MeshCore“ startet den Knoten und öffnet Meshy;
+ beim ersten Mal in Meshy „TCP“ mit localhost, Port 5000 anlegen. Meshy zu =
+ Knoten aus, außer MeshCore ist dauerhaft eingeschaltet (uconsole-config unter
+ Software → LoRa-Mesh). Dann kann sich die MeshCore-App auf dem Handy per
+ WLAN (IP der uConsole, Port 5000) verbinden – nur ein Client gleichzeitig.
+ .
+ Zugang von außen ist gesperrt, außer im WLAN, das unter Software → LoRa-Mesh
+ als Handy-Hotspot gewählt ist. Kein GPS: die Position kommt von der
+ Handy-App oder wird in Meshy von Hand gesetzt. Alternativ zum WLAN verbindet
+ sich die MeshCore-App per Bluetooth (uconsole-mesh-ble, Software → LoRa-Mesh →
+ Verbindung zum Handy).
+
+Package: uconsole-meshtastic
+Architecture: all
+Version: 2027.01.01.2213
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2213), uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), meshtasticd, python3-meshtastic, nftables, network-manager, polkitd, x11-xserver-utils, libnotify-bin, uconsole-mesh-ble
+Filename: pool/main/uconsole-meshtastic_2027.01.01.2213_all.deb
+Size: 5916
+MD5sum: 27a9c7762e569f643e9cffbae083f0dc
+SHA1: 55e5b90d7974f23fbff073c1353b56351b55168b
+SHA256: 4937759493d0ab524fead119305410b0ad391f760bc788ac52eda615acf14a71
+SHA512: 50d43f1cfb1c865b85a479a3b91c0c02fce38de1c14dc5c5a0032ad86c37bec3f4d6a1606c9c0a5cfc5d7434e65feb24802d096cafcd5e77ce56d6753c81c420
+Description: Meshtastic mit dem LoRa-Funkchip der AIO V2 (ClockworkPi uConsole)
+ Richtet meshtasticd (unverändert vom Meshtastic-Projekt) für den SX1262 der
+ HackerGadgets AIO V2 ein: Funkchip-Einstellungen in /etc/meshtasticd/config.d,
+ LoRa-Strom wird mit meshtasticd ein- und ausgeschaltet. Im Dauerbetrieb
+ (Rucksack) bleibt das GPS-Modul aus, die Position kommt von der Handy-App
+ („Standort ans Mesh senden“); mit dem Fenster (MUI) liefert das GPS der
+ uConsole die Position.
+ .
+ Ein- und Ausschalten in uconsole-config unter Software → LoRa-Mesh; einmal
+ eingeschaltet läuft meshtasticd dauerhaft (auch nach Neustart).
+ .
+ Der Startmenü-Eintrag „Meshtastic“ öffnet die in meshtasticd eingebaute
+ Bedienoberfläche (Meshtastic UI) als Fenster; solange sie offen ist, kann
+ sich die Handy-App nicht verbinden.
+ .
+ Zugang von außen (Handy-App, Weboberfläche) ist gesperrt, außer im WLAN, das
+ unter Software → LoRa-Mesh als Handy-Hotspot gewählt ist. Alternativ verbindet
+ sich die Handy-App per Bluetooth (uconsole-mesh-ble, Software → LoRa-Mesh →
+ Verbindung zum Handy).
+
+Package: uconsole-meshtastic
+Architecture: all
+Version: 2027.01.01.2229
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2229), uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), meshtasticd, python3-meshtastic, nftables, network-manager, polkitd, x11-xserver-utils, libnotify-bin, uconsole-mesh-ble
+Filename: pool/main/uconsole-meshtastic_2027.01.01.2229_all.deb
+Size: 5920
+MD5sum: c0577d2c10fc862b982466813c8b1753
+SHA1: 764b9999e9a66cb3734f171813d68d636ef05c65
+SHA256: 3d2b9916af9746e6b229475d7abac17e2fe568ca85cb1218989a8de48506e6f8
+SHA512: 75d80583a0e25fd650c6b15671a2240e744ca2211d174e66caf2eabb619add80be0cf8e655cb7e44db26d6163c7514aa80ddbdfdf96f23444d3398c379bd2bc7
+Description: Meshtastic mit dem LoRa-Funkchip der AIO V2 (ClockworkPi uConsole)
+ Richtet meshtasticd (unverändert vom Meshtastic-Projekt) für den SX1262 der
+ HackerGadgets AIO V2 ein: Funkchip-Einstellungen in /etc/meshtasticd/config.d,
+ LoRa-Strom wird mit meshtasticd ein- und ausgeschaltet. Im Dauerbetrieb
+ (Rucksack) bleibt das GPS-Modul aus, die Position kommt von der Handy-App
+ („Standort ans Mesh senden“); mit dem Fenster (MUI) liefert das GPS der
+ uConsole die Position.
+ .
+ Ein- und Ausschalten in uconsole-config unter Software → LoRa-Mesh; einmal
+ eingeschaltet läuft meshtasticd dauerhaft (auch nach Neustart).
+ .
+ Der Startmenü-Eintrag „Meshtastic“ öffnet die in meshtasticd eingebaute
+ Bedienoberfläche (Meshtastic UI) als Fenster; solange sie offen ist, kann
+ sich die Handy-App nicht verbinden.
+ .
+ Zugang von außen (Handy-App, Weboberfläche) ist gesperrt, außer im WLAN, das
+ unter Software → LoRa-Mesh als Handy-Hotspot gewählt ist. Alternativ verbindet
+ sich die Handy-App per Bluetooth (uconsole-mesh-ble, Software → LoRa-Mesh →
+ Verbindung zum Handy).
+
+Package: uconsole-meshtastic
+Architecture: all
+Version: 2027.01.01.2256
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2256), uconsole-ctl, uconsole-gps (>= 2026.12.04.1850), meshtasticd, python3-meshtastic, nftables, network-manager, polkitd, x11-xserver-utils, libnotify-bin, uconsole-mesh-ble
+Filename: pool/main/uconsole-meshtastic_2027.01.01.2256_all.deb
+Size: 5920
+MD5sum: 878b4f030d06f9f170b360a831ef2c41
+SHA1: 31bcdba4286c474577878d1578117f05d85cee1a
+SHA256: d5552d8c4c3d9402d5adc544ef90c1b45deef1ce68e095dbb62d6249e73fb87b
+SHA512: 6dfb2c354025eff4466a44761f01a095c01592c35b31467a91da8909bcfd2eccd5b8af93f470b628483f12358a056e821280908579b7ffabd894bcdd4774c4a6
+Description: Meshtastic mit dem LoRa-Funkchip der AIO V2 (ClockworkPi uConsole)
+ Richtet meshtasticd (unverändert vom Meshtastic-Projekt) für den SX1262 der
+ HackerGadgets AIO V2 ein: Funkchip-Einstellungen in /etc/meshtasticd/config.d,
+ LoRa-Strom wird mit meshtasticd ein- und ausgeschaltet. Im Dauerbetrieb
+ (Rucksack) bleibt das GPS-Modul aus, die Position kommt von der Handy-App
+ („Standort ans Mesh senden“); mit dem Fenster (MUI) liefert das GPS der
+ uConsole die Position.
+ .
+ Ein- und Ausschalten in uconsole-config unter Software → LoRa-Mesh; einmal
+ eingeschaltet läuft meshtasticd dauerhaft (auch nach Neustart).
+ .
+ Der Startmenü-Eintrag „Meshtastic“ öffnet die in meshtasticd eingebaute
+ Bedienoberfläche (Meshtastic UI) als Fenster; solange sie offen ist, kann
+ sich die Handy-App nicht verbinden.
+ .
+ Zugang von außen (Handy-App, Weboberfläche) ist gesperrt, außer im WLAN, das
+ unter Software → LoRa-Mesh als Handy-Hotspot gewählt ist. Alternativ verbindet
+ sich die Handy-App per Bluetooth (uconsole-mesh-ble, Software → LoRa-Mesh →
+ Verbindung zum Handy).
+
+Package: uconsole-onair
+Architecture: all
+Version: 2027.01.01.2213
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2213), uconsole-ctl, onair, polkitd, libnotify-bin
+Filename: pool/main/uconsole-onair_2027.01.01.2213_all.deb
+Size: 2588
+MD5sum: b46ca59dbf605321dfd01964b5f88e77
+SHA1: 02e92fe0161b8130eb8b1681cbc372dbbc676537
+SHA256: 68f537208159828708ad9ed72c485ea3020596fc2a6e0b7834eabfd68b188be4
+SHA512: c2d9d9def271af797f90e9283b22df19f183003979bc68843494a9d30a5c62ef630da146dd993b747281b79354a49aa0835122c5929463468f0eb77c65471bf7
+Description: OnAir mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ OnAir (on-air.dev, unverändertes arm64-Paket des Herstellers) dekodiert sehr viele
+ Funkdienste: DAB+, UKW, ADS-B, ACARS, AIS, Pager, Sensoren, LoRa/Meshtastic,
+ Amateurfunk (FT8 …), Satelliten. Mit dem RTL-SDR gehen DAB, UKW und schmalbandige
+ Betriebsarten, aber kein Digital-TV (zu breit).
+ .
+ OnAir selbst (Paket „onair“, ca. 180 MB) kommt aus der Paketquelle für große Pakete
+ (GitHub Releases, von uconsole-base eingetragen) und wird mit apt aktualisiert.
+ .
+ Der Startmenü-Eintrag von OnAir schaltet den RTL-SDR beim Öffnen ein und beim
+ Schließen wieder aus. Der RTL-SDR kann immer nur von einem Programm benutzt werden:
+ Ist er belegt, startet OnAir trotzdem – ohne Empfänger (Aufnahmen, Netzwerk-Radios).
+ .
+ Based on OnAir by Kristijonas Adomaitis - https://on-air.dev
+ OnAir contributors: https://github.com/adswill/OnAir-SDR/blob/main/CONTRIBUTORS.md
+
+Package: uconsole-onair
+Architecture: all
+Version: 2027.01.01.2229
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2229), uconsole-ctl, onair, polkitd, libnotify-bin
+Filename: pool/main/uconsole-onair_2027.01.01.2229_all.deb
+Size: 2596
+MD5sum: b4b21776a21584ca884edf8568fb260e
+SHA1: 3daefd94414ec6302397ce4244dc9d07d91ec267
+SHA256: be49d5d95c200cbd95e15f4a8c39695063e9eb2bd05b0fd47ff2870a0a379ba3
+SHA512: 095407cc059112f326d89e6a2126a30ab32e6b76a7affbd69fd6fa86989ffba0f952cca96feeccdfa917e55f9fbd8a2ef4a1b2b5b858015d210d2e69f8fa4a78
+Description: OnAir mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ OnAir (on-air.dev, unverändertes arm64-Paket des Herstellers) dekodiert sehr viele
+ Funkdienste: DAB+, UKW, ADS-B, ACARS, AIS, Pager, Sensoren, LoRa/Meshtastic,
+ Amateurfunk (FT8 …), Satelliten. Mit dem RTL-SDR gehen DAB, UKW und schmalbandige
+ Betriebsarten, aber kein Digital-TV (zu breit).
+ .
+ OnAir selbst (Paket „onair“, ca. 180 MB) kommt aus der Paketquelle für große Pakete
+ (GitHub Releases, von uconsole-base eingetragen) und wird mit apt aktualisiert.
+ .
+ Der Startmenü-Eintrag von OnAir schaltet den RTL-SDR beim Öffnen ein und beim
+ Schließen wieder aus. Der RTL-SDR kann immer nur von einem Programm benutzt werden:
+ Ist er belegt, startet OnAir trotzdem – ohne Empfänger (Aufnahmen, Netzwerk-Radios).
+ .
+ Based on OnAir by Kristijonas Adomaitis - https://on-air.dev
+ OnAir contributors: https://github.com/adswill/OnAir-SDR/blob/main/CONTRIBUTORS.md
+
+Package: uconsole-onair
+Architecture: all
+Version: 2027.01.01.2256
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2256), uconsole-ctl, onair, polkitd, libnotify-bin
+Filename: pool/main/uconsole-onair_2027.01.01.2256_all.deb
+Size: 2592
+MD5sum: 37330323d09283d7ce34e124daefa312
+SHA1: b6f3a6668541ecce554e9bcc36b8ae0600708733
+SHA256: 18306c7988fed24065d30855205cf9cd89a67bd3e3b380d6a099d8610f3d3b71
+SHA512: fb1504d3209d9edd77b0dec99236ea04e01e076044ad1211cc3c160a84596aa1b779ffee1fd701eab2d09aa6a8b40501b61cef4dac5ff3008e2ebb714f00e471
+Description: OnAir mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ OnAir (on-air.dev, unverändertes arm64-Paket des Herstellers) dekodiert sehr viele
+ Funkdienste: DAB+, UKW, ADS-B, ACARS, AIS, Pager, Sensoren, LoRa/Meshtastic,
+ Amateurfunk (FT8 …), Satelliten. Mit dem RTL-SDR gehen DAB, UKW und schmalbandige
+ Betriebsarten, aber kein Digital-TV (zu breit).
+ .
+ OnAir selbst (Paket „onair“, ca. 180 MB) kommt aus der Paketquelle für große Pakete
+ (GitHub Releases, von uconsole-base eingetragen) und wird mit apt aktualisiert.
+ .
+ Der Startmenü-Eintrag von OnAir schaltet den RTL-SDR beim Öffnen ein und beim
+ Schließen wieder aus. Der RTL-SDR kann immer nur von einem Programm benutzt werden:
+ Ist er belegt, startet OnAir trotzdem – ohne Empfänger (Aufnahmen, Netzwerk-Radios).
+ .
+ Based on OnAir by Kristijonas Adomaitis - https://on-air.dev
+ OnAir contributors: https://github.com/adswill/OnAir-SDR/blob/main/CONTRIBUTORS.md
+
+Package: uconsole-openwebrx
+Architecture: all
+Version: 2027.01.01.2213
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2213), uconsole-ctl, openwebrx, iproute2, polkitd, libnotify-bin,
+ firefox-esr | firefox | chromium,
+ python3-digiham, codecserver, codecserver-driver-ambe3k,
+ python3-csdr-eti, python3-js8py,
+ acarsdec, dumpvdl2, dumphfdl, nrsc5, multimon-ng, redsea, csdr-skimmer
+Recommends: uconsole-gps
+Filename: pool/main/uconsole-openwebrx_2027.01.01.2213_all.deb
+Size: 5996
+MD5sum: cf397bef8cdba015f075ad805a5a2f96
+SHA1: 7650663d049086282ef47c5946d467b244ab8d48
+SHA256: deace490a12bcf1799d1d75fd63691c91cc00675152dbdf550fa3835fe9ce241
+SHA512: 971ddcf9260ddc8928b8949ba181f43bf654821f462051ce36f625d093832bb98c3c955141c0199c262fdf0855fcae98ed2cba247a0d2562b002350bdcb637b4
+Description: Web-SDR (OpenWebRX+) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ OpenWebRX+ ist ein SDR-Empfänger mit Weboberfläche: aufrufen im Browser
+ (http://127.0.0.1:8073/), bedienen per Maus/Finger, Wasserfall und viele
+ Decoder gleich eingebaut (DMR/YSF/D-STAR/NXDN, DAB+, ACARS/VDL2/HFDL, ADS-B,
+ RDS, FLEX/POCSAG, HD-Radio, FT8/FT4/WSPR u. v. m.). Aus den Quellen für arm64
+ gebaut (luarvique-Fork), nur der RTL-SDR der HackerGadgets AIO V2 als Empfänger.
+ .
+ Der Startmenü-Eintrag „Web-SDR (OpenWebRX+)" schaltet den RTL-SDR ein, startet
+ den Dienst und öffnet die Oberfläche in einem eigenen Browserfenster; Fenster
+ zu = Dienst und RTL-SDR wieder aus.
+ .
+ Beim ersten Start einmal in der Weboberfläche unter „Settings" ein Admin-Konto
+ anlegen und den RTL-SDR als Empfänger eintragen (danach gemerkt).
+ .
+ Hinweis: OpenWebRX bindet die Weboberfläche an alle Netzwerk-Schnittstellen;
+ im Hotspot/WLAN ist sie damit auch von anderen Geräten im selben Netz erreichbar
+ (gewollt – so geht Zuhören auch vom Handy). Ein Admin-Passwort schützt die
+ Einstellungen.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade
+ Flugradar, Schiffsradar, APRS, DAB+-Radio oder SDR++, startet das Web-SDR nicht
+ und meldet das.
+
+Package: uconsole-openwebrx
+Architecture: all
+Version: 2027.01.01.2229
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2229), uconsole-ctl, openwebrx, iproute2, polkitd, libnotify-bin,
+ firefox-esr | firefox | chromium,
+ python3-digiham, codecserver, codecserver-driver-ambe3k,
+ python3-csdr-eti, python3-js8py,
+ acarsdec, dumpvdl2, dumphfdl, nrsc5, multimon-ng, redsea, csdr-skimmer
+Recommends: uconsole-gps
+Filename: pool/main/uconsole-openwebrx_2027.01.01.2229_all.deb
+Size: 6000
+MD5sum: 0aa6087ff571e435ab9f8be8edec7a0f
+SHA1: 3546ab6c462bff8a08915f06733f9cc66c36d3df
+SHA256: 7a679bd87de5e05180959d34bd7cc0e11ebb2d9635cba863335cd82e674e9cbe
+SHA512: 439b71bf4d5a12168d1d44c45429f974b37b18c39408d0e34b7d6b43d057ec794ec609ccb836fe4c77837b7fdde224bdac9f472566aef5877fcb7dfeef1543d1
+Description: Web-SDR (OpenWebRX+) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ OpenWebRX+ ist ein SDR-Empfänger mit Weboberfläche: aufrufen im Browser
+ (http://127.0.0.1:8073/), bedienen per Maus/Finger, Wasserfall und viele
+ Decoder gleich eingebaut (DMR/YSF/D-STAR/NXDN, DAB+, ACARS/VDL2/HFDL, ADS-B,
+ RDS, FLEX/POCSAG, HD-Radio, FT8/FT4/WSPR u. v. m.). Aus den Quellen für arm64
+ gebaut (luarvique-Fork), nur der RTL-SDR der HackerGadgets AIO V2 als Empfänger.
+ .
+ Der Startmenü-Eintrag „Web-SDR (OpenWebRX+)" schaltet den RTL-SDR ein, startet
+ den Dienst und öffnet die Oberfläche in einem eigenen Browserfenster; Fenster
+ zu = Dienst und RTL-SDR wieder aus.
+ .
+ Beim ersten Start einmal in der Weboberfläche unter „Settings" ein Admin-Konto
+ anlegen und den RTL-SDR als Empfänger eintragen (danach gemerkt).
+ .
+ Hinweis: OpenWebRX bindet die Weboberfläche an alle Netzwerk-Schnittstellen;
+ im Hotspot/WLAN ist sie damit auch von anderen Geräten im selben Netz erreichbar
+ (gewollt – so geht Zuhören auch vom Handy). Ein Admin-Passwort schützt die
+ Einstellungen.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade
+ Flugradar, Schiffsradar, APRS, DAB+-Radio oder SDR++, startet das Web-SDR nicht
+ und meldet das.
+
+Package: uconsole-openwebrx
+Architecture: all
+Version: 2027.01.01.2256
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2256), uconsole-ctl, openwebrx, iproute2, polkitd, libnotify-bin,
+ firefox-esr | firefox | chromium,
+ python3-digiham, codecserver, codecserver-driver-ambe3k,
+ python3-csdr-eti, python3-js8py,
+ acarsdec, dumpvdl2, dumphfdl, nrsc5, multimon-ng, redsea, csdr-skimmer
+Recommends: uconsole-gps
+Filename: pool/main/uconsole-openwebrx_2027.01.01.2256_all.deb
+Size: 6000
+MD5sum: 605c05814dff2af51a71327da5103b5f
+SHA1: d48a8d29a5645d111bc782b9b7304f5368b5d58e
+SHA256: fe74818513991b83c4e95d47c9ddea4bebf0ad9151214522c2e166d54584c2da
+SHA512: 3b4038d44db52ccb7badd4b0550a72a552a0e8fd1cba0b149eff7e00764cd08ffb83452f4e924bbb8ddadcfd161ba2b11f228390eee56aafcda8ee1ada3f8e38
+Description: Web-SDR (OpenWebRX+) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ OpenWebRX+ ist ein SDR-Empfänger mit Weboberfläche: aufrufen im Browser
+ (http://127.0.0.1:8073/), bedienen per Maus/Finger, Wasserfall und viele
+ Decoder gleich eingebaut (DMR/YSF/D-STAR/NXDN, DAB+, ACARS/VDL2/HFDL, ADS-B,
+ RDS, FLEX/POCSAG, HD-Radio, FT8/FT4/WSPR u. v. m.). Aus den Quellen für arm64
+ gebaut (luarvique-Fork), nur der RTL-SDR der HackerGadgets AIO V2 als Empfänger.
+ .
+ Der Startmenü-Eintrag „Web-SDR (OpenWebRX+)" schaltet den RTL-SDR ein, startet
+ den Dienst und öffnet die Oberfläche in einem eigenen Browserfenster; Fenster
+ zu = Dienst und RTL-SDR wieder aus.
+ .
+ Beim ersten Start einmal in der Weboberfläche unter „Settings" ein Admin-Konto
+ anlegen und den RTL-SDR als Empfänger eintragen (danach gemerkt).
+ .
+ Hinweis: OpenWebRX bindet die Weboberfläche an alle Netzwerk-Schnittstellen;
+ im Hotspot/WLAN ist sie damit auch von anderen Geräten im selben Netz erreichbar
+ (gewollt – so geht Zuhören auch vom Handy). Ein Admin-Passwort schützt die
+ Einstellungen.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade
+ Flugradar, Schiffsradar, APRS, DAB+-Radio oder SDR++, startet das Web-SDR nicht
+ und meldet das.
+
+Package: uconsole-pygpsclient
+Architecture: all
+Version: 2027.01.01.2213
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2213), uconsole-gps (>= 2027.01.01.2213), pygpsclient, socat, libnotify-bin
+Filename: pool/main/uconsole-pygpsclient_2027.01.01.2213_all.deb
+Size: 2468
+MD5sum: 089be511f82cd2794f9b742e19773364
+SHA1: 7157a06ca48ca5ba23b8859b9c207f1c64f1d885
+SHA256: 05cd7b3b177e7f1d7fe44d8331b6fab70dcaf13ff596b502d79a1cf69c2d49c9
+SHA512: 438b3989aa49d38b3dc12662b9d391665847cbc3a6ed0ec7b92d36fb0f77573e919320c3ad4f85a84e19e700d0b7d20a2a87eea49d5844564dbafb4a3de822b5
+Description: PyGPSClient mit dem GPS des AIO-Boards (ClockworkPi uConsole)
+ Startmenü-Eintrag „PyGPSClient“: zeigt Satelliten, Signalstärken, Position
+ und Karte des GPS der HackerGadgets AIO V2. Die Daten kommen von gpsd
+ (uconsole-gps) über eine eigene virtuelle Schnittstelle – andere Programme
+ (Meshtastic, Flugradar, Kismet …) können das GPS gleichzeitig nutzen.
+ Fenster zu = Schnittstelle weg, gpsd und GPS-Modul gehen danach von selbst aus.
+ .
+ Nur Anzeige: Einstellungen am GPS-Modul selbst (UBX-Konfiguration) sind über
+ gpsd nicht möglich. Die Einstellungen von PyGPSClient liegen in
+ ~/.config/pygpsclient/pygpsclient.json (Menü File → Save Configuration).
+
+Package: uconsole-pygpsclient
+Architecture: all
+Version: 2027.01.01.2229
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2229), uconsole-gps (>= 2027.01.01.2229), pygpsclient, socat, libnotify-bin
+Filename: pool/main/uconsole-pygpsclient_2027.01.01.2229_all.deb
+Size: 2468
+MD5sum: e95bcf64ff58bb93add02557c23e74bc
+SHA1: 1446b6df74ba25a7bc8d1228b88baa1dce2254a4
+SHA256: 9cbd46b492158a22f4f0ed1de1aa298d562289cfc931e48e2dd326078133d079
+SHA512: 478d2ea410b4443d591c9a940055a8c9e74ad56d37033a14d5ae206772486c58fbbc9b57a0144ac2db60c8881245064ec0d8771e1a70dd4c5041f51aad5213dd
+Description: PyGPSClient mit dem GPS des AIO-Boards (ClockworkPi uConsole)
+ Startmenü-Eintrag „PyGPSClient“: zeigt Satelliten, Signalstärken, Position
+ und Karte des GPS der HackerGadgets AIO V2. Die Daten kommen von gpsd
+ (uconsole-gps) über eine eigene virtuelle Schnittstelle – andere Programme
+ (Meshtastic, Flugradar, Kismet …) können das GPS gleichzeitig nutzen.
+ Fenster zu = Schnittstelle weg, gpsd und GPS-Modul gehen danach von selbst aus.
+ .
+ Nur Anzeige: Einstellungen am GPS-Modul selbst (UBX-Konfiguration) sind über
+ gpsd nicht möglich. Die Einstellungen von PyGPSClient liegen in
+ ~/.config/pygpsclient/pygpsclient.json (Menü File → Save Configuration).
+
+Package: uconsole-pygpsclient
+Architecture: all
+Version: 2027.01.01.2256
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2256), uconsole-gps (>= 2027.01.01.2256), pygpsclient, socat, libnotify-bin
+Filename: pool/main/uconsole-pygpsclient_2027.01.01.2256_all.deb
+Size: 2468
+MD5sum: d4ac416ba52d94c9f9eab8f90f4b8320
+SHA1: 7d249e67d3784739d4a3ae1c13316351e4d6f1db
+SHA256: 16a6abcb2546372d7762983625dcddf9c8dd8ef84d3dc15ab2d88dfb4ea13d74
+SHA512: 738640f7d6493afc5b03f1ab06340bdc93ee8707cccd337ffe17736b42ea3196fbb6a90c2a7368400bfe84e899a8c016d6a530ed6cbea3275898bdabf220985c
+Description: PyGPSClient mit dem GPS des AIO-Boards (ClockworkPi uConsole)
+ Startmenü-Eintrag „PyGPSClient“: zeigt Satelliten, Signalstärken, Position
+ und Karte des GPS der HackerGadgets AIO V2. Die Daten kommen von gpsd
+ (uconsole-gps) über eine eigene virtuelle Schnittstelle – andere Programme
+ (Meshtastic, Flugradar, Kismet …) können das GPS gleichzeitig nutzen.
+ Fenster zu = Schnittstelle weg, gpsd und GPS-Modul gehen danach von selbst aus.
+ .
+ Nur Anzeige: Einstellungen am GPS-Modul selbst (UBX-Konfiguration) sind über
+ gpsd nicht möglich. Die Einstellungen von PyGPSClient liegen in
+ ~/.config/pygpsclient/pygpsclient.json (Menü File → Save Configuration).
+
+Package: uconsole-reticulum
+Architecture: all
+Version: 2027.01.01.2213
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2213), uconsole-ctl, rnode-nomu, reticulum, meshchatx, util-linux, procps, nftables, network-manager, polkitd, iproute2, libnotify-bin, uconsole-mesh-ble (>= 2027.01.01.2213)
+Filename: pool/main/uconsole-reticulum_2027.01.01.2213_all.deb
+Size: 9204
+MD5sum: 33413167c65a8dcb27a03147ed40c8a9
+SHA1: 681dc49ebe36a6b1907cefbe1d4b2a45c9a23bf1
+SHA256: e536e04a0d1f9cdc05dc99458679900fcf001664fa3aee7f2eab0de2974d1bda
+SHA512: 6cfb2535bfb2cd39bab3d09763af91b6697bd950019453f2033edc438e2ad835f9949b85232e8ec652c06a58397190af498481604094a1241c9739bfb7a03f24
+Description: Reticulum mit dem LoRa-Funkchip der AIO V2 (ClockworkPi uConsole)
+ rnode-nomu macht den SX1262 der AIO V2 zum RNode (Dienst uconsole-rnode), darauf
+ läuft Reticulum (Dienst uconsole-rnsd). Rein über Funk: Es ist keine Verbindung
+ ins Internet eingerichtet. Meshtastic, MeshCore und Reticulum schließen sich aus
+ (ein Funkchip).
+ .
+ Der Startmenü-Eintrag „Reticulum“ startet beides und öffnet MeshChatX.
+ MeshChatX zu = LoRa aus, außer Reticulum ist dauerhaft eingeschaltet
+ (uconsole-config unter Software → LoRa-Mesh).
+ .
+ Handy: per Bluetooth ist die uConsole für die App ein RNode (Funkgerät), per WLAN
+ verbindet sich die App per TCP mit Port 4242, nur im gewählten Handy-Hotspot.
+ Funkeinstellungen: /etc/uconsole-reticulum/config
+
+Package: uconsole-reticulum
+Architecture: all
+Version: 2027.01.01.2229
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2229), uconsole-ctl, rnode-nomu, reticulum, meshchatx, util-linux, procps, nftables, network-manager, polkitd, iproute2, libnotify-bin, uconsole-mesh-ble (>= 2027.01.01.2229)
+Filename: pool/main/uconsole-reticulum_2027.01.01.2229_all.deb
+Size: 9204
+MD5sum: c3c69cabf9ea1ca823b2c290f6987046
+SHA1: 9fdbdf86f21982f27d49fad375432b2362788fba
+SHA256: f2f934368f5203d6a5dbe8fd352a723f83a1deb0d81b70c803d732ddc60b3bae
+SHA512: 78af683e71dff4e41c0df8726edae790dcc5125a5119ba608c5a899d2cde116cb59a899e534b7514ea0bac995e975d30037a9672b69864130c69c8b2f2b94ef6
+Description: Reticulum mit dem LoRa-Funkchip der AIO V2 (ClockworkPi uConsole)
+ rnode-nomu macht den SX1262 der AIO V2 zum RNode (Dienst uconsole-rnode), darauf
+ läuft Reticulum (Dienst uconsole-rnsd). Rein über Funk: Es ist keine Verbindung
+ ins Internet eingerichtet. Meshtastic, MeshCore und Reticulum schließen sich aus
+ (ein Funkchip).
+ .
+ Der Startmenü-Eintrag „Reticulum“ startet beides und öffnet MeshChatX.
+ MeshChatX zu = LoRa aus, außer Reticulum ist dauerhaft eingeschaltet
+ (uconsole-config unter Software → LoRa-Mesh).
+ .
+ Handy: per Bluetooth ist die uConsole für die App ein RNode (Funkgerät), per WLAN
+ verbindet sich die App per TCP mit Port 4242, nur im gewählten Handy-Hotspot.
+ Funkeinstellungen: /etc/uconsole-reticulum/config
+
+Package: uconsole-reticulum
+Architecture: all
+Version: 2027.01.01.2256
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2256), uconsole-ctl, rnode-nomu, reticulum, meshchatx, util-linux, procps, nftables, network-manager, polkitd, iproute2, libnotify-bin, uconsole-mesh-ble (>= 2027.01.01.2256)
+Filename: pool/main/uconsole-reticulum_2027.01.01.2256_all.deb
+Size: 9196
+MD5sum: 72fc4ae77f9b1cfe96952aedba2b6102
+SHA1: 827ea7ef27175988c5193c2e4bf98b3fbfba32ae
+SHA256: 5ba23a1790b143c919d9839a46d0930b84077c3e0cdcb1687ff57061e708ed49
+SHA512: 41913196dff9c7be7c8da79a7081b0eee9319054b141f2427fd9913c3c88fa4d8ae4547ffc18af0c5a1a9cfdfbac3da81fd3401cd81c58b075156136085a28ba
+Description: Reticulum mit dem LoRa-Funkchip der AIO V2 (ClockworkPi uConsole)
+ rnode-nomu macht den SX1262 der AIO V2 zum RNode (Dienst uconsole-rnode), darauf
+ läuft Reticulum (Dienst uconsole-rnsd). Rein über Funk: Es ist keine Verbindung
+ ins Internet eingerichtet. Meshtastic, MeshCore und Reticulum schließen sich aus
+ (ein Funkchip).
+ .
+ Der Startmenü-Eintrag „Reticulum“ startet beides und öffnet MeshChatX.
+ MeshChatX zu = LoRa aus, außer Reticulum ist dauerhaft eingeschaltet
+ (uconsole-config unter Software → LoRa-Mesh).
+ .
+ Handy: per Bluetooth ist die uConsole für die App ein RNode (Funkgerät), per WLAN
+ verbindet sich die App per TCP mit Port 4242, nur im gewählten Handy-Hotspot.
+ Funkeinstellungen: /etc/uconsole-reticulum/config
+
+Package: uconsole-rtl433
+Architecture: all
+Version: 2027.01.01.2213
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2213), uconsole-ctl, rtl-433, polkitd, libnotify-bin
+Filename: pool/main/uconsole-rtl433_2027.01.01.2213_all.deb
+Size: 3148
+MD5sum: 6e94ca697a4f43815ace3659f5adc888
+SHA1: 04862c1af08be6c3f965bc19b97bcf857eeb3ed0
+SHA256: 79231f359afe727d0fda5feece9fb2f1ea8af65290897829e925908333292f8f
+SHA512: d9d01881274f8a8e9edcd72af36bcfb3aad99793eb6e777c7aabc1666e0a2efc225373929abdc1e8bc45ee0b152730575eb62af3583e0cbaff72248c4e531298
+Description: Funksensoren (rtl_433) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ rtl_433 (unverändert aus Kali) liest Funksensoren auf 433 und 868 MHz:
+ Wetterstationen, Thermometer, Reifendruck, Funkklingeln, Stromzähler …
+ .
+ Startmenü-Einträge „Funksensoren 433 MHz“ und „Funksensoren 868 MHz“ öffnen
+ ein Terminal; der RTL-SDR geht dabei an und beim Schließen wieder aus.
+ Alles Empfangene wird zusätzlich in ~/rtl_433/ gespeichert (JSON, eine Datei
+ pro Tag). Auch rtl_433 in der Konsole schaltet den RTL-SDR selbst.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade ein
+ anderes (DAB+-Radio, SDR++, Flugradar, APRS …), startet rtl_433 nicht und meldet das.
+
+Package: uconsole-rtl433
+Architecture: all
+Version: 2027.01.01.2229
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2229), uconsole-ctl, rtl-433, polkitd, libnotify-bin
+Filename: pool/main/uconsole-rtl433_2027.01.01.2229_all.deb
+Size: 3152
+MD5sum: 376833d205928d20561ac9fb83ea3466
+SHA1: 6e24a3bf17c6a4f5d031ee25adce1c694ca51ac4
+SHA256: 5285405bd2a3bd94fb0b3d800cc116bee8af3b84b2262a6db4f731856a30d9bf
+SHA512: df328303a44f32cb4c3f87e4f4930d033bd0cb8bd61eb5f5088e62b1cd4c03c4c302f4bcebf675ab087432e3f88f09b4c04de63250ad0f78a5bb3a07692caaf8
+Description: Funksensoren (rtl_433) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ rtl_433 (unverändert aus Kali) liest Funksensoren auf 433 und 868 MHz:
+ Wetterstationen, Thermometer, Reifendruck, Funkklingeln, Stromzähler …
+ .
+ Startmenü-Einträge „Funksensoren 433 MHz“ und „Funksensoren 868 MHz“ öffnen
+ ein Terminal; der RTL-SDR geht dabei an und beim Schließen wieder aus.
+ Alles Empfangene wird zusätzlich in ~/rtl_433/ gespeichert (JSON, eine Datei
+ pro Tag). Auch rtl_433 in der Konsole schaltet den RTL-SDR selbst.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade ein
+ anderes (DAB+-Radio, SDR++, Flugradar, APRS …), startet rtl_433 nicht und meldet das.
+
+Package: uconsole-rtl433
+Architecture: all
+Version: 2027.01.01.2256
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2256), uconsole-ctl, rtl-433, polkitd, libnotify-bin
+Filename: pool/main/uconsole-rtl433_2027.01.01.2256_all.deb
+Size: 3144
+MD5sum: 0433b83acf793c7c42b29a5425aae958
+SHA1: 7fa011aeb099dc49bb94d9adfee3b9a38558ac19
+SHA256: 808a6638e265e1c19d588ea8db027c1d8fa68d84a375507e71cf130dd04ca744
+SHA512: 9b891a2ae8feee8637bb506e29a270e99da8fea5c53307571a3f64c83f783aa0c9f636f38d0b2e043df7068fcf61b9cbca80c86bbc75c1b372ffc72b02c4ee57
+Description: Funksensoren (rtl_433) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ rtl_433 (unverändert aus Kali) liest Funksensoren auf 433 und 868 MHz:
+ Wetterstationen, Thermometer, Reifendruck, Funkklingeln, Stromzähler …
+ .
+ Startmenü-Einträge „Funksensoren 433 MHz“ und „Funksensoren 868 MHz“ öffnen
+ ein Terminal; der RTL-SDR geht dabei an und beim Schließen wieder aus.
+ Alles Empfangene wird zusätzlich in ~/rtl_433/ gespeichert (JSON, eine Datei
+ pro Tag). Auch rtl_433 in der Konsole schaltet den RTL-SDR selbst.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade ein
+ anderes (DAB+-Radio, SDR++, Flugradar, APRS …), startet rtl_433 nicht und meldet das.
+
+Package: uconsole-satdump
+Architecture: all
+Version: 2027.01.01.2213
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2213), uconsole-ctl, satdump, polkitd, libnotify-bin
+Recommends: uconsole-gps
+Filename: pool/main/uconsole-satdump_2027.01.01.2213_all.deb
+Size: 2164
+MD5sum: 6765c333e371c0f5efdf54600d33b99f
+SHA1: 0b18bfca573121751942ef040e5fe8028e099a49
+SHA256: 9e1790a74a4603b5bcd24f89431e8dd5f5124608e6a3a771a246f7b91cc35419
+SHA512: 2168332aeaa76100f17f4c4aedc3eeccd45372ddb3866a815d4ba3eb013f006dde6a8070eb2b6417d45acb0583323097b6019c1b50b1b2707a0cb4c815da8395
+Description: SatDump (Wettersatelliten) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ SatDump empfängt und dekodiert Wetter- und andere Satelliten (NOAA APT,
+ Meteor LRPT …) über den RTL-SDR der HackerGadgets AIO V2 und erzeugt Bilder
+ (Paket satdump, unverändert aus dem Quellcode gebaut).
+ Der Startmenü-Eintrag von SatDump schaltet den RTL-SDR beim Öffnen ein und
+ beim Schließen wieder aus.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade ein
+ anderes (Flugradar, Schiffsradar, DAB+, SDR++ …), startet SatDump nicht und
+ meldet das. Die eigenen Einstellungen bleiben im Home-Ordner.
+
+Package: uconsole-satdump
+Architecture: all
+Version: 2027.01.01.2229
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2229), uconsole-ctl, satdump, polkitd, libnotify-bin
+Recommends: uconsole-gps
+Filename: pool/main/uconsole-satdump_2027.01.01.2229_all.deb
+Size: 2172
+MD5sum: 9d7f7424ac54bac6b3665d8be961ff4b
+SHA1: dd83281fc163c9049324d5a99e0905493ec77d5f
+SHA256: d7871c81b4686de8967880995b602defc180f7d6b720414611828414b22d2dbf
+SHA512: de2eb2b40f6c4ab78f9765f0ab013646166d8ad66b9753c98566d7d988edae2bc285a8d3cb90733630bfe079a26f03d04126fa7aa06f0f4cc1c5e84efb07411c
+Description: SatDump (Wettersatelliten) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ SatDump empfängt und dekodiert Wetter- und andere Satelliten (NOAA APT,
+ Meteor LRPT …) über den RTL-SDR der HackerGadgets AIO V2 und erzeugt Bilder
+ (Paket satdump, unverändert aus dem Quellcode gebaut).
+ Der Startmenü-Eintrag von SatDump schaltet den RTL-SDR beim Öffnen ein und
+ beim Schließen wieder aus.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade ein
+ anderes (Flugradar, Schiffsradar, DAB+, SDR++ …), startet SatDump nicht und
+ meldet das. Die eigenen Einstellungen bleiben im Home-Ordner.
+
+Package: uconsole-satdump
+Architecture: all
+Version: 2027.01.01.2256
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2256), uconsole-ctl, satdump, polkitd, libnotify-bin
+Recommends: uconsole-gps
+Filename: pool/main/uconsole-satdump_2027.01.01.2256_all.deb
+Size: 2168
+MD5sum: 1ad14438e18f80e5879f2439d023d82e
+SHA1: 918c55be1e2b40562973362f959f82ddb195e5aa
+SHA256: c10b950436520c94aba120b7c0f7d4067244e6c38fd44cf1acc1f8a606d69997
+SHA512: 49cf481ff74af41932af7a9ec750243d9c43fc552db37999207af3a0d3bdf765fe505489f4e2b7afc0e0ca10c18ff15739de6f9d37c5dc89f3c4788c4f0d264f
+Description: SatDump (Wettersatelliten) mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ SatDump empfängt und dekodiert Wetter- und andere Satelliten (NOAA APT,
+ Meteor LRPT …) über den RTL-SDR der HackerGadgets AIO V2 und erzeugt Bilder
+ (Paket satdump, unverändert aus dem Quellcode gebaut).
+ Der Startmenü-Eintrag von SatDump schaltet den RTL-SDR beim Öffnen ein und
+ beim Schließen wieder aus.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade ein
+ anderes (Flugradar, Schiffsradar, DAB+, SDR++ …), startet SatDump nicht und
+ meldet das. Die eigenen Einstellungen bleiben im Home-Ordner.
+
+Package: uconsole-sdr-analysis
+Architecture: all
+Version: 2027.01.01.2213
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2213), uconsole-ctl, gqrx-sdr, inspectrum, urh, multimon-ng, polkitd, libnotify-bin
+Filename: pool/main/uconsole-sdr-analysis_2027.01.01.2213_all.deb
+Size: 2764
+MD5sum: 197e9e185349da073b301e3f7bbbfbe1
+SHA1: aec228a96589a38f0b754687dec9491754784bc7
+SHA256: 27fdb87738fb99f5c75a34a5b4d160c85cd7df3315f29f093539bcad3abaa98f
+SHA512: 373fc20dbb85511c92d7e104c7a7b6f7ad2d1642851d0528628101bb8eed89cd632c5b1e2732747c500785d0b9e39ef2dce63cfb6c5d29b7197647f6ae17f46d
+Description: Funk-Analyse mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Werkzeuge zum Untersuchen von Funksignalen, alle unverändert aus Kali:
+  - GQRX: Empfänger mit Wasserfall, Aufnahme von Rohdaten (IQ)
+  - Universal Radio Hacker: Signale aufnehmen, dekodieren, Protokolle analysieren
+  - Inspectrum: aufgenommene Rohdaten (IQ-Dateien) genau ansehen
+  - multimon-ng: Dekoder für POCSAG, APRS, DTMF … (Konsole)
+ .
+ Die Startmenü-Einträge von GQRX und URH schalten den RTL-SDR beim Öffnen ein und
+ beim Schließen wieder aus. Der RTL-SDR kann immer nur von einem Programm benutzt
+ werden: Ist er belegt, startet GQRX nicht; URH startet dann ohne Empfänger
+ (zum Auswerten von Aufnahmen). Inspectrum braucht keinen Empfänger.
+
+Package: uconsole-sdr-analysis
+Architecture: all
+Version: 2027.01.01.2229
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2229), uconsole-ctl, gqrx-sdr, inspectrum, urh, multimon-ng, polkitd, libnotify-bin
+Filename: pool/main/uconsole-sdr-analysis_2027.01.01.2229_all.deb
+Size: 2768
+MD5sum: a22ba6cc30eb72a82f78b230a6f63743
+SHA1: 6c6f8444329849878a4ec74f17e2daacc2fb1c52
+SHA256: 83bda93afe2f58b0b1bf76e3096fa1682a0d827eb1e597e0ebaca6becf81207d
+SHA512: 4088975aca9dcc0c237f47e86bcec0d591f19a362590b696e7267dbf353981eaa333230bf3e8d5471386a451dcff44de41056b0140412b54d6394b04f7430e5e
+Description: Funk-Analyse mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Werkzeuge zum Untersuchen von Funksignalen, alle unverändert aus Kali:
+  - GQRX: Empfänger mit Wasserfall, Aufnahme von Rohdaten (IQ)
+  - Universal Radio Hacker: Signale aufnehmen, dekodieren, Protokolle analysieren
+  - Inspectrum: aufgenommene Rohdaten (IQ-Dateien) genau ansehen
+  - multimon-ng: Dekoder für POCSAG, APRS, DTMF … (Konsole)
+ .
+ Die Startmenü-Einträge von GQRX und URH schalten den RTL-SDR beim Öffnen ein und
+ beim Schließen wieder aus. Der RTL-SDR kann immer nur von einem Programm benutzt
+ werden: Ist er belegt, startet GQRX nicht; URH startet dann ohne Empfänger
+ (zum Auswerten von Aufnahmen). Inspectrum braucht keinen Empfänger.
+
+Package: uconsole-sdr-analysis
+Architecture: all
+Version: 2027.01.01.2256
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2256), uconsole-ctl, gqrx-sdr, inspectrum, urh, multimon-ng, polkitd, libnotify-bin
+Filename: pool/main/uconsole-sdr-analysis_2027.01.01.2256_all.deb
+Size: 2764
+MD5sum: 5e6c19a84adfe18e7ae8ece05279f552
+SHA1: 6bb4580fd02a7c708f9d0147345832b700af01a4
+SHA256: 47139311b56d9d24bfdd10d2575f11ff356af8930dc1a51941ab6d319a0df857
+SHA512: 17c8a3e044dcc7ded62165576bde16568bd573acfcc414a0d31b55f56e6927ffe2e438504cf8f4d617a5a42a9ca51b7686fc3e27af6b8f7aca937ceac7a7c8f9
+Description: Funk-Analyse mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Werkzeuge zum Untersuchen von Funksignalen, alle unverändert aus Kali:
+  - GQRX: Empfänger mit Wasserfall, Aufnahme von Rohdaten (IQ)
+  - Universal Radio Hacker: Signale aufnehmen, dekodieren, Protokolle analysieren
+  - Inspectrum: aufgenommene Rohdaten (IQ-Dateien) genau ansehen
+  - multimon-ng: Dekoder für POCSAG, APRS, DTMF … (Konsole)
+ .
+ Die Startmenü-Einträge von GQRX und URH schalten den RTL-SDR beim Öffnen ein und
+ beim Schließen wieder aus. Der RTL-SDR kann immer nur von einem Programm benutzt
+ werden: Ist er belegt, startet GQRX nicht; URH startet dann ohne Empfänger
+ (zum Auswerten von Aufnahmen). Inspectrum braucht keinen Empfänger.
+
+Package: uconsole-sdrangel
+Architecture: all
+Version: 2027.01.01.2213
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2213), uconsole-ctl, sdrangel, sdrangel-wisdom, polkitd, libnotify-bin
+Filename: pool/main/uconsole-sdrangel_2027.01.01.2213_all.deb
+Size: 2524
+MD5sum: ad032772cfb481020482d30c6a057d12
+SHA1: 8755337289ef2d1d6478308630dab94c9d2d629b
+SHA256: 8441c19f0bb72c0f13d560e144b2c59d385f1c702e722da5d419884204f14d17
+SHA512: eda53e1dcec884a3d188631b00e8d1b508f940ff4683e65213cd0b13378ce062db832e12d21955557d36e5d7dc715115f66e4bf958c1c06e37fac948dd55b49e
+Description: SDRangel mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ SDRangel (umfangreiches SDR-Programm mit vielen Modulatoren/Demodulatoren,
+ unverändert aus Kali) für den RTL-SDR der HackerGadgets AIO V2.
+ Der Startmenü-Eintrag von SDRangel schaltet den RTL-SDR beim Öffnen ein und
+ beim Schließen wieder aus.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade ein
+ anderes (Flugradar, Schiffsradar, DAB+-Radio, SDR++, APRS …), startet SDRangel
+ nicht und meldet das. Die eigenen Einstellungen von SDRangel bleiben im
+ Home-Ordner und werden nicht verändert.
+
+Package: uconsole-sdrangel
+Architecture: all
+Version: 2027.01.01.2229
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2229), uconsole-ctl, sdrangel, sdrangel-wisdom, polkitd, libnotify-bin
+Filename: pool/main/uconsole-sdrangel_2027.01.01.2229_all.deb
+Size: 2532
+MD5sum: 7bfadabc9f59e297f659d5d2479602cf
+SHA1: 66b8c9884a170851a32d2734d869e116c9a3cabc
+SHA256: 6d2d65786474517eb9dda6617c424deed1bbd464f65ddad73bd750f73d7d9991
+SHA512: 0783c6dfa409c9ed4aa8f7caf7d8b189165a7a1aa22fda531d8c6e084e33fc38054d27dc8bb4bef63f12c6de6eec2095038c052cc5ddd2c3ec57fa537d160eb1
+Description: SDRangel mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ SDRangel (umfangreiches SDR-Programm mit vielen Modulatoren/Demodulatoren,
+ unverändert aus Kali) für den RTL-SDR der HackerGadgets AIO V2.
+ Der Startmenü-Eintrag von SDRangel schaltet den RTL-SDR beim Öffnen ein und
+ beim Schließen wieder aus.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade ein
+ anderes (Flugradar, Schiffsradar, DAB+-Radio, SDR++, APRS …), startet SDRangel
+ nicht und meldet das. Die eigenen Einstellungen von SDRangel bleiben im
+ Home-Ordner und werden nicht verändert.
+
+Package: uconsole-sdrangel
+Architecture: all
+Version: 2027.01.01.2256
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2256), uconsole-ctl, sdrangel, sdrangel-wisdom, polkitd, libnotify-bin
+Filename: pool/main/uconsole-sdrangel_2027.01.01.2256_all.deb
+Size: 2524
+MD5sum: e761fa3c56b7484da8779f567283dbcd
+SHA1: 18655c1aa39b9e8bf64fb49558749a74bc64b725
+SHA256: 107415dc05c96531aaf56cf50b4f8dc3b376135dfebe380b7e51e843c4dd0688
+SHA512: 8fdbe420878589a60f4800ca32f604cc46e2f243999f64fa7bfb80ec23cc6f3e315c26efe34b963208627956e752e9e471b2a380546b8df6b097f92216533393
+Description: SDRangel mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ SDRangel (umfangreiches SDR-Programm mit vielen Modulatoren/Demodulatoren,
+ unverändert aus Kali) für den RTL-SDR der HackerGadgets AIO V2.
+ Der Startmenü-Eintrag von SDRangel schaltet den RTL-SDR beim Öffnen ein und
+ beim Schließen wieder aus.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade ein
+ anderes (Flugradar, Schiffsradar, DAB+-Radio, SDR++, APRS …), startet SDRangel
+ nicht und meldet das. Die eigenen Einstellungen von SDRangel bleiben im
+ Home-Ordner und werden nicht verändert.
+
+Package: uconsole-sdrpp
+Architecture: all
+Version: 2027.01.01.2213
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2213), uconsole-ctl, sdrpp-brown, polkitd, libnotify-bin
+Filename: pool/main/uconsole-sdrpp_2027.01.01.2213_all.deb
+Size: 2108
+MD5sum: cb45a2e65b0b7a2bf4873d80dde5acd8
+SHA1: f7910b35cd8429cae88b26cfa6bcf52beaf11a4a
+SHA256: a9314677627b982af9b7809dd457199872804498d5529192a5638f52e1fa9aa0
+SHA512: f7ca703a20730f2e2fc01405c28441ac9adb8c73d9ba06c1f459048b3c8ef13272b9db52e92abcfab6c7c0a57dd1e131867ebd0d39520f39fe54628e5a6d3eee
+Description: SDR++Brown mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ SDR++Brown (Fork von SDR++ mit DAB+, FT8, Pager … – Paket sdrpp-brown, unverändert
+ aus dem Quellcode gebaut) für den RTL-SDR der HackerGadgets AIO V2.
+ Der Startmenü-Eintrag von SDR++ schaltet den RTL-SDR beim Öffnen ein und
+ beim Schließen wieder aus.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade
+ APRS (Xastir) oder das DAB+-Radio, startet SDR++ nicht und meldet das.
+ Die eigenen Einstellungen von SDR++ (Quelle, Verstärkung, Module) bleiben
+ im Home-Ordner und werden nicht verändert.
+
+Package: uconsole-sdrpp
+Architecture: all
+Version: 2027.01.01.2229
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2229), uconsole-ctl, sdrpp-brown, polkitd, libnotify-bin
+Filename: pool/main/uconsole-sdrpp_2027.01.01.2229_all.deb
+Size: 2112
+MD5sum: d095c31feaedd737456a34c71a43c431
+SHA1: 892a2f8560457ec4f0190965f198ab040a63a35e
+SHA256: cd8f789e54e8c168ed8e7cf16a7debc476c25f9e03c90dfe8551035a5fc3e7dc
+SHA512: 6dadf8295beefffb4dcb628756c7b5182e08d258b51b2baf5693d7fccd2a354e2c5313db3cdf131d2c191ac4c569d565b115aca738e43d85c313cc3064fe8633
+Description: SDR++Brown mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ SDR++Brown (Fork von SDR++ mit DAB+, FT8, Pager … – Paket sdrpp-brown, unverändert
+ aus dem Quellcode gebaut) für den RTL-SDR der HackerGadgets AIO V2.
+ Der Startmenü-Eintrag von SDR++ schaltet den RTL-SDR beim Öffnen ein und
+ beim Schließen wieder aus.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade
+ APRS (Xastir) oder das DAB+-Radio, startet SDR++ nicht und meldet das.
+ Die eigenen Einstellungen von SDR++ (Quelle, Verstärkung, Module) bleiben
+ im Home-Ordner und werden nicht verändert.
+
+Package: uconsole-sdrpp
+Architecture: all
+Version: 2027.01.01.2256
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2256), uconsole-ctl, sdrpp-brown, polkitd, libnotify-bin
+Filename: pool/main/uconsole-sdrpp_2027.01.01.2256_all.deb
+Size: 2112
+MD5sum: 8e3466d63a5bd220e795bcd4c7edba8c
+SHA1: 60c63fdd28731eb9731b3aec931bce1915e50a63
+SHA256: 4f0c37937e14df2064d13188275d405cba34d288ebeb6f09fe1cdcab9daa53b5
+SHA512: 8a690565928723fc783233e7aac1c4a91fd2f23fecfcec68d51765674a8e00f1e845afab9cc2af56524285d7721eecd474d1cf95b85485cb15bd3cb31bdc40d3
+Description: SDR++Brown mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ SDR++Brown (Fork von SDR++ mit DAB+, FT8, Pager … – Paket sdrpp-brown, unverändert
+ aus dem Quellcode gebaut) für den RTL-SDR der HackerGadgets AIO V2.
+ Der Startmenü-Eintrag von SDR++ schaltet den RTL-SDR beim Öffnen ein und
+ beim Schließen wieder aus.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade
+ APRS (Xastir) oder das DAB+-Radio, startet SDR++ nicht und meldet das.
+ Die eigenen Einstellungen von SDR++ (Quelle, Verstärkung, Module) bleiben
+ im Home-Ordner und werden nicht verändert.
+
+Package: uconsole-tempest
+Architecture: all
+Version: 2027.01.01.2213
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2213), uconsole-ctl, tempest-sdr, polkitd, libnotify-bin
+Filename: pool/main/uconsole-tempest_2027.01.01.2213_all.deb
+Size: 1836
+MD5sum: 14cdb36c4d971152835ec0d073075b4e
+SHA1: 29cfb92c5b1582a5eaaf08702559ad7c71494b2e
+SHA256: ce19135ecafee72eb91eed726c0b8861684af2177701d79c5b2a3be9b584feef
+SHA512: ee3ba9548eb3fbee0fac07a7182d3525c42fd294879cc8ad470f86661f5f0469bc7fb0aced0a264cf237663b3136aa9fe28485089f017ab12d40f824684b1181
+Description: Tempest-SDR mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Tempest-SDR (deltj/TempestSDR, unverändert aus dem Quellcode gebaut – Paket
+ tempest-sdr) macht die unbeabsichtigte Funkabstrahlung von Bildschirmen sichtbar
+ und rekonstruiert daraus grob das Bild (van-Eck-Phreaking). Für Lehre und Demo.
+ Der Startmenü-Eintrag schaltet den RTL-SDR beim Öffnen ein und beim Schließen aus.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade ein
+ anderes SDR-Programm (APRS, SatDump, SDR++ …), startet Tempest-SDR nicht und
+ meldet, wer den RTL-SDR gerade hat.
+
+Package: uconsole-tempest
+Architecture: all
+Version: 2027.01.01.2229
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2229), uconsole-ctl, tempest-sdr, polkitd, libnotify-bin
+Filename: pool/main/uconsole-tempest_2027.01.01.2229_all.deb
+Size: 1840
+MD5sum: 7fc751ba15e1f8ec5bff8a4b9c7f003e
+SHA1: 2306c9bb8e2c87919f7a0bc5958c5e2c6258b09a
+SHA256: 4dd698a47c0a1119868fe8912bf501a67417d212dc78c41888830ad4eddc8aed
+SHA512: dd85f4bd3d8bbb5f13c51bfbfec9165d48858f67ccbdadf0ddfc4295df67b2a9aae4e49369ed7c33e7df0e5d4fb7be2b3c524f33e6a8c3f8b434a3752ddb7442
+Description: Tempest-SDR mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Tempest-SDR (deltj/TempestSDR, unverändert aus dem Quellcode gebaut – Paket
+ tempest-sdr) macht die unbeabsichtigte Funkabstrahlung von Bildschirmen sichtbar
+ und rekonstruiert daraus grob das Bild (van-Eck-Phreaking). Für Lehre und Demo.
+ Der Startmenü-Eintrag schaltet den RTL-SDR beim Öffnen ein und beim Schließen aus.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade ein
+ anderes SDR-Programm (APRS, SatDump, SDR++ …), startet Tempest-SDR nicht und
+ meldet, wer den RTL-SDR gerade hat.
+
+Package: uconsole-tempest
+Architecture: all
+Version: 2027.01.01.2256
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2256), uconsole-ctl, tempest-sdr, polkitd, libnotify-bin
+Filename: pool/main/uconsole-tempest_2027.01.01.2256_all.deb
+Size: 1836
+MD5sum: b409c8366bbbd258e561957ff5cc96ee
+SHA1: f9a2ddd111d840aca7734f9449033829b02facf6
+SHA256: aef3b27ac027a5a37950f567df9e9ec2c8c8829ab8738bf4fa8661a1e41831d7
+SHA512: 9b069c7ae3803a410bbeb226fada2f527a4cf86416f0b4a2def06b78e0c6440a4f9c69dbcaa71215bba9464140f36cd1e7a3ace11e06f6a78b3f3210b9929864
+Description: Tempest-SDR mit dem RTL-SDR des AIO-Boards (ClockworkPi uConsole)
+ Tempest-SDR (deltj/TempestSDR, unverändert aus dem Quellcode gebaut – Paket
+ tempest-sdr) macht die unbeabsichtigte Funkabstrahlung von Bildschirmen sichtbar
+ und rekonstruiert daraus grob das Bild (van-Eck-Phreaking). Für Lehre und Demo.
+ Der Startmenü-Eintrag schaltet den RTL-SDR beim Öffnen ein und beim Schließen aus.
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade ein
+ anderes SDR-Programm (APRS, SatDump, SDR++ …), startet Tempest-SDR nicht und
+ meldet, wer den RTL-SDR gerade hat.
+
+Package: uconsole-tools
+Architecture: all
+Version: 2027.01.01.2213
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.03.0000), btrfs-progs, snapper, apt, whiptail, dialog, util-linux, kmod, usbutils, python3, man-db
+Filename: pool/main/uconsole-tools_2027.01.01.2213_all.deb
+Size: 48444
+MD5sum: 712856733c43b86d2fe68055ca26b229
+SHA1: e995ec37323131c3e334fe782fa69198c7fa9aaf
+SHA256: dbbd9b860ec101578509fbe93938b5fe51b3ab0f963ffba84442b6df7d15e8d3
+SHA512: c84bd696c9901283443699329929f19932c084ef1b4a04219d52e6066d41db586f18729f272290f8c614bc11ac83c0f2d94a5686a35c590b9462ca535128ab31
+Description: Einstellungen und Software für Kali auf dem ClockworkPi uConsole (CM5)
+ uconsole-config: Kali-Werkzeuge auswählen (installiert = angehakt),
+ Software und System (Schnappschüsse, Kernel, Systembericht, Sprache,
+ Zeitzone, Desktop). Deutsch und Englisch.
+
+Package: uconsole-tools
+Architecture: all
+Version: 2027.01.01.2229
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.03.0000), btrfs-progs, snapper, apt, whiptail, dialog, util-linux, kmod, usbutils, python3, man-db
+Filename: pool/main/uconsole-tools_2027.01.01.2229_all.deb
+Size: 48456
+MD5sum: ecca6fbf13c4044da4e065d6905ebc06
+SHA1: 96dbf735e39d912ddcc3656b4cdd5aa923fbef0d
+SHA256: f88cd628fa07769b077e2f0a7c575fb8f9a71d664e4dfc6c3ff9dc304ff62643
+SHA512: b2f90b7559c37e15b20aac8be80b14980c39d6dd84f05217221b2dd126692b917efbbbc186628c7b00935b1a1567cbf778627fbd8ea02fed8d112d0503540eae
+Description: Einstellungen und Software für Kali auf dem ClockworkPi uConsole (CM5)
+ uconsole-config: Kali-Werkzeuge auswählen (installiert = angehakt),
+ Software und System (Schnappschüsse, Kernel, Systembericht, Sprache,
+ Zeitzone, Desktop). Deutsch und Englisch.
+
+Package: uconsole-tools
+Architecture: all
+Version: 2027.01.01.2256
+Priority: optional
+Section: admin
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2026.12.03.0000), btrfs-progs, snapper, apt, whiptail, dialog, util-linux, kmod, usbutils, python3, man-db
+Filename: pool/main/uconsole-tools_2027.01.01.2256_all.deb
+Size: 48428
+MD5sum: f960b65d7578e60ecc2460b17184ff54
+SHA1: fef826d367ed019b8a6eafed2f978395eaeb05fd
+SHA256: a045af5672e146bd9e2e3ca9436f3e9e58bf9938ee5ac2aef17afabbda782c46
+SHA512: 6420403d0ee0130efa959982347e762ba4c437a366e810bc1e7d9c051f2181a0ad684c4229328642fe62f5f0a8737dc327fb8bbcdc11526c545d1db95967415a
+Description: Einstellungen und Software für Kali auf dem ClockworkPi uConsole (CM5)
+ uconsole-config: Kali-Werkzeuge auswählen (installiert = angehakt),
+ Software und System (Schnappschüsse, Kernel, Systembericht, Sprache,
+ Zeitzone, Desktop). Deutsch und Englisch.
+
+Package: uconsole-wmbusmeters
+Architecture: all
+Version: 2027.01.01.2213
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2213), uconsole-ctl, wmbusmeters, rtl-wmbus, rtl-sdr, polkitd, libnotify-bin
+Filename: pool/main/uconsole-wmbusmeters_2027.01.01.2213_all.deb
+Size: 3244
+MD5sum: 36de42bd6a057e60acdbb9bc4330be1e
+SHA1: e18b22c8ef24f6465c5478538b0533b544a6cf49
+SHA256: df6750bd45c978fca17e780a4eac77a732bbdb9960e4a7afc7fab852cc591e28
+SHA512: 3b252124183ee617f53c05ddee075a1cd578b627c039bdb54eba443d322e291e37c771bd3df90c456989973d9fbc18ae117af57dfce51e94d81b262ca28ebe5d
+Description: wM-Bus-Verbrauchszähler auf 868 MHz lesen (ClockworkPi uConsole)
+ Empfängt Wireless-M-Bus-Telegramme (868,95 MHz) mit dem RTL-SDR des AIO-Boards
+ über wmbusmeters + rtl_wmbus. So lassen sich Funk-Verbrauchszähler mitlesen:
+ Heizkostenverteiler an den Heizkörpern, Wärmemengen-, Wasser- und Stromzähler.
+ .
+ Der Startmenü-Eintrag öffnet ein Terminal; der RTL-SDR geht dabei an und beim
+ Schließen wieder aus. Ohne Zähler-Definition zeigt es, WELCHE Zähler funken
+ (Hersteller, ID). Die meisten Zähler senden AES-verschlüsselt – den Messwert
+ gibt es nur mit dem Schlüssel des Zählers (Zähler-Definition in
+ /etc/default/uconsole-wmbusmeters eintragen).
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade ein
+ anderes (Funksensoren, Flugradar, DAB+ …), startet es nicht und meldet das.
+
+Package: uconsole-wmbusmeters
+Architecture: all
+Version: 2027.01.01.2229
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2229), uconsole-ctl, wmbusmeters, rtl-wmbus, rtl-sdr, polkitd, libnotify-bin
+Filename: pool/main/uconsole-wmbusmeters_2027.01.01.2229_all.deb
+Size: 3244
+MD5sum: 340804937d453f4593fa9dfa17dd8546
+SHA1: 260ff22dcc5a57f8f0b59ae85797e9dd52b08c22
+SHA256: 8efd0968033228b1dd9d859d22a191d25c92957e9c907fa3aaef96ea41304c89
+SHA512: ee09e04136e397b20f0ebb6420821e12b33c73a6994b3ba3273b8c7aa3a3ad0df2fa65dbae44dbcc8935d8bc66355706f21fb958c75c5adca236526701b58cff
+Description: wM-Bus-Verbrauchszähler auf 868 MHz lesen (ClockworkPi uConsole)
+ Empfängt Wireless-M-Bus-Telegramme (868,95 MHz) mit dem RTL-SDR des AIO-Boards
+ über wmbusmeters + rtl_wmbus. So lassen sich Funk-Verbrauchszähler mitlesen:
+ Heizkostenverteiler an den Heizkörpern, Wärmemengen-, Wasser- und Stromzähler.
+ .
+ Der Startmenü-Eintrag öffnet ein Terminal; der RTL-SDR geht dabei an und beim
+ Schließen wieder aus. Ohne Zähler-Definition zeigt es, WELCHE Zähler funken
+ (Hersteller, ID). Die meisten Zähler senden AES-verschlüsselt – den Messwert
+ gibt es nur mit dem Schlüssel des Zählers (Zähler-Definition in
+ /etc/default/uconsole-wmbusmeters eintragen).
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade ein
+ anderes (Funksensoren, Flugradar, DAB+ …), startet es nicht und meldet das.
+
+Package: uconsole-wmbusmeters
+Architecture: all
+Version: 2027.01.01.2256
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: uconsole-base (>= 2027.01.01.2256), uconsole-ctl, wmbusmeters, rtl-wmbus, rtl-sdr, polkitd, libnotify-bin
+Filename: pool/main/uconsole-wmbusmeters_2027.01.01.2256_all.deb
+Size: 3244
+MD5sum: 9ca448c5841e7020cc01b245f2248d98
+SHA1: 3a783d90832d545c4485fef4b7e49d55ddcc3141
+SHA256: 8dfe4abe0489f8ea4985f051fe8bda232094bc70f928a31ec10198d7addbfb51
+SHA512: 9072d0221329980c022a4228f13c46869183b69bf5f94badce3d8869176334e08ba69fefcef1b16c35465300bfc8565d775bf12f8c992a9f21a7629502bb9420
+Description: wM-Bus-Verbrauchszähler auf 868 MHz lesen (ClockworkPi uConsole)
+ Empfängt Wireless-M-Bus-Telegramme (868,95 MHz) mit dem RTL-SDR des AIO-Boards
+ über wmbusmeters + rtl_wmbus. So lassen sich Funk-Verbrauchszähler mitlesen:
+ Heizkostenverteiler an den Heizkörpern, Wärmemengen-, Wasser- und Stromzähler.
+ .
+ Der Startmenü-Eintrag öffnet ein Terminal; der RTL-SDR geht dabei an und beim
+ Schließen wieder aus. Ohne Zähler-Definition zeigt es, WELCHE Zähler funken
+ (Hersteller, ID). Die meisten Zähler senden AES-verschlüsselt – den Messwert
+ gibt es nur mit dem Schlüssel des Zählers (Zähler-Definition in
+ /etc/default/uconsole-wmbusmeters eintragen).
+ .
+ Der RTL-SDR kann immer nur von einem Programm benutzt werden: Läuft gerade ein
+ anderes (Funksensoren, Flugradar, DAB+ …), startet es nicht und meldet das.
+
+Package: urh
+Architecture: arm64
+Version: 2.10.0-202612071815
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: python3 (>= 3.9), python3-pyqt6, python3-numpy, python3-psutil, python3-setuptools
+Filename: pool/main/urh_2.10.0-202612071815_arm64.deb
+Size: 4082328
+MD5sum: 900033413ca4fb4341d9e11d296f442b
+SHA1: 926877592c3830cacca3db2e289054e81b8e97b8
+SHA256: abd9a76cf3cfa8d3f8559f852751ffa850ed2725a3df5c5599e2e26381afccd1
+SHA512: 38a4690b5525cb92c9d6e064a7cfff86b96427f54c158b9b2797e86f5aafcb2e569ce9f7c58b880d79fc60635fbe30c6f797f942012597ba7a256a6c1e758bfe
+Homepage: https://github.com/jopohl/urh
+Description: Universal Radio Hacker – Funkprotokolle untersuchen
+ Aufnehmen, Dekodieren und Analysieren unbekannter Funkprotokolle, mit grafischer
+ Oberfläche. Unverändert aus den Quellen für arm64 gebaut (nur RTL-SDR-Treiber).
+ .
+ Auf der ClockworkPi uConsole schaltet der Starter aus uconsole-sdr-analysis den
+ RTL-SDR des AIO-Boards mit ein und aus (ein Programm am SDR gleichzeitig).
+
+Package: zephcore
+Architecture: arm64
+Version: 1.18.3-202612052036
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: libc6
+Filename: pool/main/zephcore_1.18.3-202612052036_arm64.deb
+Size: 230524
+MD5sum: f6a9b3e5ddfea42cd7ef1ccbc2489b74
+SHA1: 060fe54cd6c809ab1304e88e816353ea5cec6abf
+SHA256: 9bd69ee7d3bf2bde74a40276cc50dd940ef8419914d45843c0b122e954d0cf5f
+SHA512: 1a823ed9af172ff929b979fad27d3e472247b52dd26dacff214600bbfef3523ae94f5436f7e3cbbe6b4de0f6fb07725393e348cc39b5fc911742964ba040e6cd
+Homepage: https://github.com/liquidraver/ZephCore
+Description: MeshCore-Knoten (ZephCore) als Linux-Programm für die uConsole
+ ZephCore 1.18.3-zephcore (MeshCore auf Zephyr), unverändert aus dem Quellcode
+ gebaut, mit der Funkchip-Belegung der HackerGadgets AIO V2 (SX1262 an
+ spidev1.0) im ClockworkPi uConsole (CM5).
+ .
+ Companion-Rolle: Die MeshCore-App oder Meshy verbindet sich per TCP
+ (Port 5000), immer nur ein Client gleichzeitig. Kein Bluetooth, kein GPS.
+ .
+ Nur das Programm /usr/bin/zephcore; Dienst und Einrichtung liefert
+ uconsole-meshcore.
+
+Package: zephcore
+Architecture: arm64
+Version: 1.19.1-202612190804
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: libc6
+Filename: pool/main/zephcore_1.19.1-202612190804_arm64.deb
+Size: 234180
+MD5sum: b42ce79c7a635bf2024feb004d041c3b
+SHA1: 05775e053e3db4335507c7ef81ec52916beec82d
+SHA256: 8d15044b1d824f27a295100fdcc4b6abade3c03dfc3ceae8118faa8336aa09cc
+SHA512: a403229b81522c18da702d176c52369d73ee1d095e398f66a2b9672d0dc27d01aead593f1215cdd24a4b2f6fe8dfb4fc60eca2d7d2a14a601c3d2e16c5bc0ab4
+Homepage: https://github.com/liquidraver/ZephCore
+Description: MeshCore-Knoten (ZephCore) als Linux-Programm für die uConsole
+ ZephCore 1.19.1-zephcore (MeshCore auf Zephyr), unverändert aus dem Quellcode
+ gebaut, mit der Funkchip-Belegung der HackerGadgets AIO V2 (SX1262 an
+ spidev1.0) im ClockworkPi uConsole (CM5).
+ .
+ Companion-Rolle: Die MeshCore-App oder Meshy verbindet sich per TCP
+ (Port 5000), immer nur ein Client gleichzeitig. Kein Bluetooth, kein GPS.
+ .
+ Nur das Programm /usr/bin/zephcore; Dienst und Einrichtung liefert
+ uconsole-meshcore.
+
+Package: zephcore
+Architecture: arm64
+Version: 1.19.2-202612292040
+Priority: optional
+Section: hamradio
+Maintainer: soocc-crypto <soocc-crypto@users.noreply.github.com>
+Depends: libc6
+Filename: pool/main/zephcore_1.19.2-202612292040_arm64.deb
+Size: 238876
+MD5sum: e67c9e608cbeda318245499316dd142a
+SHA1: 625c84e7f500e5ca06469248b2366f645867d8a6
+SHA256: bc368b9f6a9c3adffc620906c638bbb422c4d6dd5e6ab9c03c74bcbdecec7899
+SHA512: 45fb0285b92834034ba872d29325c4e2c56c98e48e97a799a6d3b1fd179d593af3a0755617c8b0db98a94ce732af65e82ae0877befce6f1233edec6a317261e9
+Homepage: https://github.com/liquidraver/ZephCore
+Description: MeshCore-Knoten (ZephCore) als Linux-Programm für die uConsole
+ ZephCore 1.19.2-zephcore (MeshCore auf Zephyr), unverändert aus dem Quellcode
+ gebaut, mit der Funkchip-Belegung der HackerGadgets AIO V2 (SX1262 an
+ spidev1.0) im ClockworkPi uConsole (CM5).
+ .
+ Companion-Rolle: Die MeshCore-App oder Meshy verbindet sich per TCP
+ (Port 5000), immer nur ein Client gleichzeitig. Kein Bluetooth, kein GPS.
+ .
+ Nur das Programm /usr/bin/zephcore; Dienst und Einrichtung liefert
+ uconsole-meshcore.
+
