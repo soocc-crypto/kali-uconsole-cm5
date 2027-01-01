@@ -44,7 +44,8 @@ fi
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 GPG_KEY="${GPG_KEY:-soocc-crypto@users.noreply.github.com}"
 PAGES="$BUILD_DIR/gh-pages"
-BEHALTEN=3
+BEHALTEN=3                        # Versionen je Paket in den Paketlisten
+BEHALTEN_KERNEL=2                 # Kernel je Versionsreihe (z. B. 7.3)
 GH_REPO="${GH_REPO:-soocc-crypto/kali-uconsole-cm5}"
 GROSS="$BUILD_DIR/large"          # Arbeitskopie der Paketquelle für große Pakete
 GROSS_MB=95
@@ -177,6 +178,25 @@ ohne() {   # $1 = Quelle, $2 = Ziel, $3 = Muster weg, $4 = Muster bleibt
         !(name ~ weg && name !~ bleibt)' "$1" > "$2.tmp"
     mv "$2.tmp" "$2"
 }
+# Je Paket nur die neuesten $BEHALTEN Versionen in der Liste lassen. Kernel tragen die Version im
+# Namen, darum zählt dort die Reihe (linux-image-7.3.*): je Reihe die neuesten $BEHALTEN_KERNEL.
+kuerzen() {   # $1 = Paketliste
+    awk -v RS= -v FS='\n' '
+        { n = v = d = ""
+          for (i = 1; i <= NF; i++) { if ($i ~ /^Package: /) n = substr($i, 10)
+              if ($i ~ /^Version: /) v = substr($i, 10); if ($i ~ /^Filename: /) d = substr($i, 11) }
+          art = "P"
+          if (n ~ /^linux-(image|headers)-[0-9][0-9.]*-uconsole$/) { art = "K"; sub(/[.][0-9]+-uconsole$/, "", n) }
+          if (n ~ /^linux-(image|headers)-uconsole-/) art = "K"      # Metapakete wie ihre Kernel
+          if (v !~ /^[0-9]+:/) v = "0:" v
+          print art, n, v, d }' "$1" \
+        | sort -k2,2 -k3,3Vr \
+        | awk -v p="$BEHALTEN" -v k="$BEHALTEN_KERNEL" '++z[$2] <= ($1 == "K" ? k : p) { print $4 }' > "$1.bleibt"
+    awk -v ORS='\n\n' 'NR == FNR { ok[$0]; next }
+        { for (i = 1; i <= NF; i++) if ($i ~ /^Filename: / && substr($i, 11) in ok) { print; break } }' \
+        "$1.bleibt" RS= FS='\n' "$1" > "$1.tmp"
+    mv "$1.tmp" "$1"; rm -f "$1.bleibt"
+}
 KERNEL="^linux-(image|headers)-[0-9][0-9.]*-uconsole$"          # echte Kernel-Pakete
 KERNEL_META="^linux-(image|headers)-uconsole-(lts|7|experimental)$"
 # Versionsreihe (z. B. 7.3), auf die das neueste Metapaket eines Zweigs in dev zeigt
@@ -229,24 +249,10 @@ if [[ $suite == dev ]]; then
             rm -f "$d"; info "aufgegeben: $(basename "$d")"
         done
     done
-    # je Paket nur die letzten $BEHALTEN Versionen behalten. Name und Version aus dem Dateinamen
-    # (name_version_arch.deb) lesen – Debian-Paketnamen haben kein '_', also ist der erste
-    # Unterstrich die Grenze. Das spart hunderte dpkg-deb-Aufrufe (war die große Bremse).
-    namen=$(for d in pool/main/*.deb; do b=$(basename "$d"); echo "${b%%_*}"; done | sort -u)
-    for name in $namen; do
-        mapfile -t alte < <(for d in pool/main/"${name}"_*.deb; do
-            b=$(basename "$d" .deb); rest=${b#*_}; echo "${rest%_*} $d"; done \
-            | sort -V | head -n -"$BEHALTEN" | cut -d' ' -f2)
-        for d in "${alte[@]}"; do
-            # Was ein freigegebener Kanal noch braucht, bleibt liegen
-            grep -qx "Filename: $d" dists/{stable,testing,experimental}/main/binary-arm64/Packages \
-                2>/dev/null && continue
-            rm -f "$d"; info "entfernt: $(basename "$d")"
-        done
-    done
     f=dists/dev/main/binary-arm64/Packages
     apt-ftparchive --arch arm64 packages pool > "$f.alle"
     ohne "$f.alle" "$f" "$KERNEL_ALT|^(${AUFGEGEBEN// /|})$"; rm -f "$f.alle"   # nicht $f.tmp: das benutzt ohne() selbst
+    kuerzen "$f"
     grep -q '^Package: uconsole-base$' "$f" || fehler "Paketliste von dev ist leer oder unvollständig"
 else
     dev=dists/dev/main/binary-arm64/Packages
@@ -259,7 +265,16 @@ else
     # von den Kerneln nur diese Reihe, von den Metapaketen nur das des Kanals
     ohne "$dev" "$ziel" "$KERNEL|$KERNEL_META" \
         "^linux-(image|headers)-(${serie//./[.]}[.][0-9]+-uconsole|uconsole-$zweig)$"
+    kuerzen "$ziel"
+    grep -q '^Package: uconsole-base$' "$ziel" || fehler "Paketliste von $suite ist leer oder unvollständig"
 fi
+
+# Dateien löschen, die in keinem Kanal mehr stehen
+cat dists/*/main/binary-arm64/Packages | sed -n 's/^Filename: //p' | sort -u > "$BUILD_DIR/gebraucht.tmp"
+while read -r d; do
+    rm -f "$d"; info "entfernt: $(basename "$d")"
+done < <(find pool/main -name '*.deb' | sort | comm -23 - "$BUILD_DIR/gebraucht.tmp")
+rm -f "$BUILD_DIR/gebraucht.tmp"
 
 # --- Release-Dateien für beide Suiten neu schreiben und signieren ----------------------------
 for s in "${SUITEN[@]}"; do
