@@ -21,7 +21,7 @@
 set -euo pipefail
 
 MESHCHATX_REPO="${MESHCHATX_REPO:-https://github.com/Quad4-Software/MeshChatX}"
-MESHCHATX_TAG="${MESHCHATX_TAG:-v4.13.0}"
+MESHCHATX_TAG="${MESHCHATX_TAG:-v5.0.0}"
 PYTHON_REIHE="${PYTHON_REIHE:-3.14}"
 PKG_REVISION="${PKG_REVISION:-$(date -u +%Y%m%d%H%M)}"
 
